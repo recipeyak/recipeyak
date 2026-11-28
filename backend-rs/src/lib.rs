@@ -7,7 +7,9 @@ mod realtime;
 mod routes;
 mod serializers;
 pub mod storage;
+// Public so tests can reach it until the recipe and note writes use it.
 mod urls;
+pub mod versioning;
 
 use std::sync::Arc;
 use std::time::Duration;
