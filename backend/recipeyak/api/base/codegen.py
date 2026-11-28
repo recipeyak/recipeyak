@@ -87,6 +87,17 @@ def _parameter_type(method: _MethodDict) -> str | None:
     )
 
 
+def _description(schema: dict[str, Any]) -> str:
+    if description := schema.get("description"):
+        return str(description)
+    # utoipa puts the description of an `Option<Struct>` field on the struct's
+    # variant of the `oneOf`, rather than on the property.
+    for variant in schema.get("anyOf") or schema.get("oneOf") or []:
+        if description := variant.get("description"):
+            return str(description)
+    return ""
+
+
 def _json_schema_to_typescript_type(
     schema: dict[str, Any], *, op: str, is_input_type: bool
 ) -> str:
@@ -141,7 +152,7 @@ def _json_schema_to_typescript_type(
             value = _json_schema_to_typescript_type(
                 schema["properties"][prop_name], op=op, is_input_type=is_input_type
             )
-            description = schema["properties"][prop_name].get("description", "")
+            description = _description(schema["properties"][prop_name])
             if description:
                 out += f"/** {description} */\n"
             optional = "?" if is_optional_prop else ""
@@ -255,6 +266,8 @@ def main(check: bool = False) -> None:
         json.loads(Path("../backend-rs/api-schema.json").read_text()),
         lazy_load=False,
         proxies=False,
+        # keep the `description` utoipa puts next to a `$ref`
+        merge_props=True,
     )
 
     paths = schema["paths"]

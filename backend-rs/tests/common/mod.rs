@@ -171,7 +171,7 @@ pub async fn query_one(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -
 }
 
 /// Run an `INSERT ... RETURNING id`.
-async fn insert(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -> i32 {
+pub async fn insert(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -> i32 {
     let client = pool.get().await.unwrap();
     client.query_one(sql, params).await.unwrap().get(0)
 }

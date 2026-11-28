@@ -2,6 +2,7 @@
 //! Each area registers its own handlers in its `router()`.
 
 pub mod calendar;
+pub mod recipe;
 pub mod upload;
 
 use utoipa_axum::router::OpenApiRouter;
@@ -11,5 +12,6 @@ use crate::AppState;
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .merge(calendar::router())
+        .merge(recipe::router())
         .merge(upload::router())
 }
