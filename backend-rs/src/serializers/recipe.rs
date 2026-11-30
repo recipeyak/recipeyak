@@ -425,7 +425,10 @@ impl Recipe {
             .params(
                 db,
                 &RecipeVersionsParams {
-                    storage_url: &versions_url_prefix(storage_url),
+                    // `Url` gives a bare host a `/` path, so this ends in `/`
+                    // and the query appends keys to it, unescaped like
+                    // `_get_versions`.
+                    storage_url: storage_url.as_str(),
                     recipe_id: recipe.id,
                 },
             )
@@ -456,17 +459,6 @@ impl Recipe {
             primary_image,
             versions,
         })
-    }
-}
-
-/// `_get_versions` builds URLs by appending the key to this, without escaping
-/// it like `public_url` does.
-fn versions_url_prefix(storage_url: &Url) -> String {
-    let url = storage_url.as_str();
-    if url.ends_with('/') {
-        url.to_owned()
-    } else {
-        format!("{url}/")
     }
 }
 
@@ -669,14 +661,5 @@ mod tests {
         for (source, expected) in cases {
             assert_eq!(scraped_from(source).as_deref(), expected, "{source}");
         }
-    }
-
-    #[test]
-    fn versions_url_prefix_has_trailing_slash() {
-        let url = Url::parse("https://images-cdn.recipeyak.com").unwrap();
-        assert_eq!(
-            versions_url_prefix(&url),
-            "https://images-cdn.recipeyak.com/"
-        );
     }
 }

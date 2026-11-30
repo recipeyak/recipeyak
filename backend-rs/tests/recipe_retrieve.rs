@@ -7,7 +7,10 @@ mod common;
 
 use axum::http::StatusCode;
 use chrono::{Days, Utc};
-use common::{Setup, create_account, create_recipe, execute, insert, schedule_recipe, setup};
+use common::{
+    Setup, create_account, create_recipe, execute, insert, schedule_recipe, set_primary_image,
+    setup,
+};
 use serde_json::json;
 
 async fn add_ingredient(db: &common::TestDb, recipe_id: i32, name: &str, position: &str) {
@@ -140,10 +143,23 @@ async fn includes_versions_newest_first() {
         )
         .await;
     }
+    let image_id = set_primary_image(&db, recipe_id, "1/ab/IMG 1.jpg").await;
+    execute(
+        &db,
+        "UPDATE recipe_historical SET primary_image_id = $1",
+        &[&image_id],
+    )
+    .await;
 
     let response = app.get(&format!("/api/v1/recipes/{recipe_id}/")).await;
 
     let versions = response.json()["versions"].clone();
+    // Like Django's `_get_versions`, the key is appended without escaping,
+    // unlike `primaryImage.url`.
+    assert_eq!(
+        versions[0]["primary_image"],
+        json!({"id": image_id, "url": "https://images.test/1/ab/IMG 1.jpg", "backgroundUrl": null})
+    );
     assert_eq!(versions[0]["name"], "New");
     assert_eq!(versions[1]["name"], "Old");
     assert_eq!(versions[0]["actor"]["name"], "alice@example.com");
