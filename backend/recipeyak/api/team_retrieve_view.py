@@ -1,18 +1,12 @@
 from __future__ import annotations
 
 import pydantic
-from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404
 
 from recipeyak.api.base.decorators import endpoint
 from recipeyak.api.base.request import AuthedHttpRequest
 from recipeyak.api.base.serialization import Params
-from recipeyak.models import Team
-from recipeyak.models.user import User
-
-
-def get_teams(user: User) -> QuerySet[Team]:
-    return Team.objects.filter(membership__user_id=user.id)
+from recipeyak.api.team_delete_view import get_teams
 
 
 class TeamRetrieveResponse(pydantic.BaseModel):

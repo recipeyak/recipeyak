@@ -4,9 +4,11 @@ import pydantic
 from django.db import transaction
 
 from recipeyak.api.base.decorators import endpoint
+from recipeyak.api.base.exceptions import APIError
 from recipeyak.api.base.request import AuthedHttpRequest
 from recipeyak.api.base.serialization import Params
-from recipeyak.models import Team
+from recipeyak.api.team_delete_view import is_team_admin
+from recipeyak.models import get_team_by_id
 from recipeyak.models.invite import Invite
 
 
@@ -30,7 +32,13 @@ def invite_create_view(
     We want id, user object, and team data response
     need to use to_representation or form_represenation
     """
-    team = Team.objects.get(pk=params.team_id)
+    team = get_team_by_id(user_id=request.user.id, team_id=params.team_id)
+    if not is_team_admin(team_id=team.id, user_id=request.user.id):
+        raise APIError(
+            code="insufficient_permissions",
+            message="Must be a team admin to invite members.",
+            status=403,
+        )
     with transaction.atomic():
         invite_ids = list[int]()
         for email in params.emails:

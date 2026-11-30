@@ -14,12 +14,18 @@ from recipeyak.models.user import User
 
 
 def get_teams(user: User) -> QuerySet[Team]:
-    return Team.objects.filter(membership__user_id=user.id)
+    """
+    Teams the user is an active member of.
+
+    Invites create inactive memberships, so without `is_active` an invite the
+    user hasn't accepted, or has declined, would count.
+    """
+    return Team.objects.filter(membership__user_id=user.id, membership__is_active=True)
 
 
 def is_team_admin(*, team_id: int, user_id: int) -> bool:
     return Membership.objects.filter(
-        team_id=team_id, user_id=user_id, level=Membership.ADMIN
+        team_id=team_id, user_id=user_id, level=Membership.ADMIN, is_active=True
     ).exists()
 
 
