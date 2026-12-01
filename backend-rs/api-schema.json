@@ -440,6 +440,60 @@
           }
         }
       }
+    },
+    "/api/v1/user/{user_id}/comments/": {
+      "get": {
+        "operationId": "UserCommentsList",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCommentsList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/{user_id}/uploads/": {
+      "get": {
+        "operationId": "UserUploadsList",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserUploadsList"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -590,6 +644,22 @@
             "items": {
               "$ref": "#/components/schemas/CalendarsListCalendar"
             }
+          }
+        }
+      },
+      "CommentRecipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -1705,12 +1775,44 @@
           }
         }
       },
+      "UploadNote": {
+        "type": "object",
+        "required": [
+          "id",
+          "recipe"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/UploadRecipe"
+          }
+        }
+      },
       "UploadPurpose": {
         "type": "string",
         "enum": [
           "recipe",
           "profile"
         ]
+      },
+      "UploadRecipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
       },
       "UploadStartParams": {
         "type": "object",
@@ -1847,6 +1949,35 @@
           }
         }
       },
+      "UserComment": {
+        "type": "object",
+        "required": [
+          "recipe",
+          "note"
+        ],
+        "properties": {
+          "recipe": {
+            "$ref": "#/components/schemas/CommentRecipe"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Note"
+          }
+        }
+      },
+      "UserCommentsList": {
+        "type": "object",
+        "required": [
+          "comments"
+        ],
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserComment"
+            }
+          }
+        }
+      },
       "UserStats": {
         "type": "object",
         "required": [
@@ -1881,6 +2012,51 @@
           "primaryPhotos": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "UserUpload": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl",
+          "contentType",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "url": {
+            "type": "string"
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "note": {
+            "$ref": "#/components/schemas/UploadNote"
+          }
+        }
+      },
+      "UserUploadsList": {
+        "type": "object",
+        "required": [
+          "uploads"
+        ],
+        "properties": {
+          "uploads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserUpload"
+            }
           }
         }
       },
