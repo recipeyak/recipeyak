@@ -4,6 +4,7 @@
 pub mod calendar;
 pub mod recipe;
 pub mod upload;
+pub mod user;
 
 use utoipa_axum::router::OpenApiRouter;
 
@@ -14,4 +15,5 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(calendar::router())
         .merge(recipe::router())
         .merge(upload::router())
+        .merge(user::router())
 }

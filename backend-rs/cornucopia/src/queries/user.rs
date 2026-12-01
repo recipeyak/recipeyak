@@ -1,10 +1,116 @@
 // This file was generated with `cornucopia`. Do not modify.
 
+#[derive(Clone, Copy, Debug)]
+pub struct HasTeamConnectionParams {
+    pub user_b: i32,
+    pub user_a: i32,
+}
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct SessionUser {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct UserProfile {
+    pub id: i32,
+    pub name: Option<String>,
+    pub email: String,
+    pub theme_day: String,
+    pub theme_night: String,
+    pub theme_mode: String,
+    pub schedule_team_id: Option<i32>,
+    pub pinned_calendar_id: Option<i32>,
+    pub created: chrono::NaiveDate,
+    pub profile_key: Option<String>,
+}
+pub struct UserProfileBorrowed<'a> {
+    pub id: i32,
+    pub name: Option<&'a str>,
+    pub email: &'a str,
+    pub theme_day: &'a str,
+    pub theme_night: &'a str,
+    pub theme_mode: &'a str,
+    pub schedule_team_id: Option<i32>,
+    pub pinned_calendar_id: Option<i32>,
+    pub created: chrono::NaiveDate,
+    pub profile_key: Option<&'a str>,
+}
+impl<'a> From<UserProfileBorrowed<'a>> for UserProfile {
+    fn from(
+        UserProfileBorrowed {
+            id,
+            name,
+            email,
+            theme_day,
+            theme_night,
+            theme_mode,
+            schedule_team_id,
+            pinned_calendar_id,
+            created,
+            profile_key,
+        }: UserProfileBorrowed<'a>,
+    ) -> Self {
+        Self {
+            id,
+            name: name.map(|v| v.into()),
+            email: email.into(),
+            theme_day: theme_day.into(),
+            theme_night: theme_night.into(),
+            theme_mode: theme_mode.into(),
+            schedule_team_id,
+            pinned_calendar_id,
+            created,
+            profile_key: profile_key.map(|v| v.into()),
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Copy)]
+pub struct UserStats {
+    pub recipes_added: i64,
+    pub recipes_archived: i64,
+    pub comments: i64,
+    pub scheduled: i64,
+    pub photos: i64,
+    pub primary_photos: i64,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct UserActivity {
+    pub recipe_id: i32,
+    pub name: String,
+    pub created_date: chrono::NaiveDate,
+    pub created: chrono::DateTime<chrono::Utc>,
+    pub note_id: Option<i32>,
+    pub r#type: String,
+}
+pub struct UserActivityBorrowed<'a> {
+    pub recipe_id: i32,
+    pub name: &'a str,
+    pub created_date: chrono::NaiveDate,
+    pub created: chrono::DateTime<chrono::Utc>,
+    pub note_id: Option<i32>,
+    pub r#type: &'a str,
+}
+impl<'a> From<UserActivityBorrowed<'a>> for UserActivity {
+    fn from(
+        UserActivityBorrowed {
+            recipe_id,
+            name,
+            created_date,
+            created,
+            note_id,
+            r#type,
+        }: UserActivityBorrowed<'a>,
+    ) -> Self {
+        Self {
+            recipe_id,
+            name: name.into(),
+            created_date,
+            created,
+            note_id,
+            r#type: r#type.into(),
+        }
+    }
 }
 use crate::client::async_::GenericClient;
 use futures::{self, StreamExt, TryStreamExt};
@@ -22,6 +128,268 @@ where
 {
     pub fn map<R>(self, mapper: fn(SessionUser) -> R) -> SessionUserQuery<'c, 'a, 's, C, R, N> {
         SessionUserQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
+pub struct UserProfileQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<UserProfileBorrowed, tokio_postgres::Error>,
+    mapper: fn(UserProfileBorrowed) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> UserProfileQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(
+        self,
+        mapper: fn(UserProfileBorrowed) -> R,
+    ) -> UserProfileQuery<'c, 'a, 's, C, R, N> {
+        UserProfileQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
+pub struct BoolQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<bool, tokio_postgres::Error>,
+    mapper: fn(bool) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> BoolQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(self, mapper: fn(bool) -> R) -> BoolQuery<'c, 'a, 's, C, R, N> {
+        BoolQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
+pub struct UserStatsQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<UserStats, tokio_postgres::Error>,
+    mapper: fn(UserStats) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> UserStatsQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(self, mapper: fn(UserStats) -> R) -> UserStatsQuery<'c, 'a, 's, C, R, N> {
+        UserStatsQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
+pub struct UserActivityQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<UserActivityBorrowed, tokio_postgres::Error>,
+    mapper: fn(UserActivityBorrowed) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> UserActivityQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(
+        self,
+        mapper: fn(UserActivityBorrowed) -> R,
+    ) -> UserActivityQuery<'c, 'a, 's, C, R, N> {
+        UserActivityQuery {
             client: self.client,
             params: self.params,
             query: self.query,
@@ -105,6 +473,186 @@ impl SessionUserStmt {
                 })
             },
             mapper: |it| SessionUser::from(it),
+        }
+    }
+}
+pub struct UserProfileStmt(&'static str, Option<tokio_postgres::Statement>);
+/// The user with what `serialize_user` and `get_avatar_url` need.
+pub fn user_profile() -> UserProfileStmt {
+    UserProfileStmt(
+        "SELECT u.id, u.name, u.email::text AS email, u.theme AS theme_day, u.theme_night, u.theme_mode, u.schedule_team_id, u.pinned_calendar_id, u.created, profile.key AS profile_key FROM core_myuser u LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id WHERE u.id = $1",
+        None,
+    )
+}
+impl UserProfileStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        id: &'a i32,
+    ) -> UserProfileQuery<'c, 'a, 's, C, UserProfile, 1> {
+        UserProfileQuery {
+            client,
+            params: [id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<UserProfileBorrowed, tokio_postgres::Error> {
+                    Ok(UserProfileBorrowed {
+                        id: row.try_get(0)?,
+                        name: row.try_get(1)?,
+                        email: row.try_get(2)?,
+                        theme_day: row.try_get(3)?,
+                        theme_night: row.try_get(4)?,
+                        theme_mode: row.try_get(5)?,
+                        schedule_team_id: row.try_get(6)?,
+                        pinned_calendar_id: row.try_get(7)?,
+                        created: row.try_get(8)?,
+                        profile_key: row.try_get(9)?,
+                    })
+                },
+            mapper: |it| UserProfile::from(it),
+        }
+    }
+}
+pub struct HasTeamConnectionStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Whether two users share a team. Like Django's, it counts memberships that
+/// are still invites.
+pub fn has_team_connection() -> HasTeamConnectionStmt {
+    HasTeamConnectionStmt(
+        "SELECT EXISTS ( SELECT 1 FROM core_membership a JOIN core_membership b ON b.user_id = $1 AND b.team_id = a.team_id WHERE a.user_id = $2 )",
+        None,
+    )
+}
+impl HasTeamConnectionStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        user_b: &'a i32,
+        user_a: &'a i32,
+    ) -> BoolQuery<'c, 'a, 's, C, bool, 2> {
+        BoolQuery {
+            client,
+            params: [user_b, user_a],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        HasTeamConnectionParams,
+        BoolQuery<'c, 'a, 's, C, bool, 2>,
+        C,
+    > for HasTeamConnectionStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a HasTeamConnectionParams,
+    ) -> BoolQuery<'c, 'a, 's, C, bool, 2> {
+        self.bind(client, &params.user_b, &params.user_a)
+    }
+}
+pub struct UserStatsStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `user_retrieve_by_id_view`'s six `get_*_count` queries, unchanged, in one
+/// round trip.
+pub fn user_stats() -> UserStatsStmt {
+    UserStatsStmt(
+        "SELECT ( SELECT count(DISTINCT recipe_id) FROM timeline_event JOIN core_recipe ON core_recipe.id = timeline_event.recipe_id WHERE action = 'created' AND created_by_id = $1 ) AS recipes_added, ( WITH ranked_events AS ( SELECT recipe_id, action, ROW_NUMBER() OVER (PARTITION BY recipe_id ORDER BY created DESC) AS rn FROM timeline_event WHERE action IN ('archived', 'unarchived') AND created_by_id = $1 ) SELECT count(*) FROM ranked_events WHERE rn = 1 AND action = 'archived' ) AS recipes_archived, ( SELECT count(*) FROM core_note JOIN core_recipe ON core_recipe.id = core_note.recipe_id WHERE core_note.created_by_id = $1 AND core_recipe.archived_at IS NULL ) AS comments, ( SELECT count(*) FROM core_scheduledrecipe WHERE created_by_id = $1 ) AS scheduled, ( SELECT count(*) FROM core_upload WHERE created_by_id = $1 AND recipe_id IS NOT NULL ) AS photos, ( SELECT count(*) FROM core_recipe JOIN core_upload ON core_upload.recipe_id = core_recipe.id AND core_recipe.primary_image_id = core_upload.id WHERE core_upload.created_by_id = $1 ) AS primary_photos",
+        None,
+    )
+}
+impl UserStatsStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        user_id: &'a i32,
+    ) -> UserStatsQuery<'c, 'a, 's, C, UserStats, 1> {
+        UserStatsQuery {
+            client,
+            params: [user_id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row: &tokio_postgres::Row| -> Result<UserStats, tokio_postgres::Error> {
+                Ok(UserStats {
+                    recipes_added: row.try_get(0)?,
+                    recipes_archived: row.try_get(1)?,
+                    comments: row.try_get(2)?,
+                    scheduled: row.try_get(3)?,
+                    photos: row.try_get(4)?,
+                    primary_photos: row.try_get(5)?,
+                })
+            },
+            mapper: |it| UserStats::from(it),
+        }
+    }
+}
+pub struct UserActivityStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `get_activity`, unchanged except for naming its columns: the user's last
+/// 3 months of activity, newest day first. Photos without a note have no
+/// note id.
+pub fn user_activity() -> UserActivityStmt {
+    UserActivityStmt(
+        "SELECT recipe_id, name, created_date, created, note_id, type FROM ( SELECT DISTINCT recipe_id, core_recipe.name, core_recipe.created::date AS created_date, core_recipe.created, -1 AS note_id, 'recipe_create' AS type FROM timeline_event JOIN core_recipe ON core_recipe.id = timeline_event.recipe_id WHERE action = 'created' AND created_by_id = $1 UNION SELECT DISTINCT core_note.recipe_id, core_recipe.name, core_note.created::date AS created_date, core_note.created, core_note.id, 'comment_create' AS type FROM timeline_event JOIN core_note ON core_note.recipe_id = timeline_event.recipe_id JOIN core_recipe ON core_recipe.id = core_note.recipe_id WHERE action = 'created' AND core_note.created_by_id = $1 UNION SELECT t.recipe_id, core_recipe.name, t.created::date AS created_date, t.created, -1, 'recipe_archived' AS type FROM ( SELECT te.recipe_id, te.created, te.action, ROW_NUMBER() OVER (PARTITION BY te.recipe_id ORDER BY te.created DESC) AS rn FROM timeline_event te WHERE te.action IN ('archived', 'unarchived') AND te.created_by_id = $1 ) AS t JOIN core_recipe ON core_recipe.id = t.recipe_id WHERE t.rn = 1 AND t.action = 'archived' UNION SELECT core_scheduledrecipe.recipe_id, core_recipe.name, core_scheduledrecipe.created::date AS created_date, core_scheduledrecipe.created, -1, 'recipe_scheduled' AS type FROM core_scheduledrecipe JOIN core_recipe ON core_recipe.id = core_scheduledrecipe.recipe_id WHERE created_by_id = $1 UNION SELECT core_upload.recipe_id, core_recipe.name, core_upload.created::date AS created_date, core_upload.created, core_upload.note_id, 'photo_created' AS type FROM core_upload JOIN core_recipe ON core_recipe.id = core_upload.recipe_id WHERE created_by_id = $1 AND recipe_id IS NOT NULL UNION SELECT core_upload.recipe_id, core_recipe.name, core_upload.created::date AS created_date, core_upload.created, -1, 'primary_photo_created' AS type FROM core_recipe JOIN core_upload ON core_upload.recipe_id = core_recipe.id AND core_recipe.primary_image_id = core_upload.id WHERE core_upload.created_by_id = $1 ORDER BY 3 DESC ) AS activity WHERE created_date >= (now() - '3 months'::interval)::date",
+        None,
+    )
+}
+impl UserActivityStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        user_id: &'a i32,
+    ) -> UserActivityQuery<'c, 'a, 's, C, UserActivity, 1> {
+        UserActivityQuery {
+            client,
+            params: [user_id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<UserActivityBorrowed, tokio_postgres::Error> {
+                    Ok(UserActivityBorrowed {
+                        recipe_id: row.try_get(0)?,
+                        name: row.try_get(1)?,
+                        created_date: row.try_get(2)?,
+                        created: row.try_get(3)?,
+                        note_id: row.try_get(4)?,
+                        r#type: row.try_get(5)?,
+                    })
+                },
+            mapper: |it| UserActivity::from(it),
         }
     }
 }
