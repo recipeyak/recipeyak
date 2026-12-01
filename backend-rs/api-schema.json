@@ -1739,7 +1739,6 @@
       },
       "RecipeVersion": {
         "type": "object",
-        "description": "Built as JSON by the `recipe_versions` query, so it's deserialized here\nrather than mapped from columns.",
         "required": [
           "id",
           "created_at",
