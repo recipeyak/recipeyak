@@ -274,6 +274,46 @@
         }
       }
     },
+    "/api/v1/recipes/recently_created": {
+      "get": {
+        "operationId": "RecipeRecentlyCreated",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentlyCreatedRecipe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/recently_viewed": {
+      "get": {
+        "operationId": "RecipeRecentlyViewed",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentlyViewedRecipe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/recipes/{recipe_id}/": {
       "get": {
         "operationId": "RecipeRetrieve",
@@ -799,6 +839,49 @@
           }
         }
       },
+      "RecentRecipeCreator": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "avatarUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "RecentRecipeImage": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "url": {
+            "type": "string"
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "RecentSchedule": {
         "type": "object",
         "required": [
@@ -813,6 +896,101 @@
           "on": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "RecentlyCreatedRecipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "author",
+          "archivedAt",
+          "primaryImage",
+          "createdBy"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "primaryImage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecentRecipeImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecentRecipeCreator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "RecentlyViewedRecipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "author",
+          "archivedAt",
+          "primaryImage"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "primaryImage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecentRecipeImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
