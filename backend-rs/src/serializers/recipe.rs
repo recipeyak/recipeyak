@@ -71,33 +71,33 @@ pub struct Recipe {
 }
 
 #[derive(Serialize, ToSchema)]
-pub struct Ingredient {
+struct Ingredient {
     /// Unique ID of the Ingredient.
-    pub id: i32,
+    id: i32,
     /// The quantity of the Ingredient.
-    pub quantity: String,
+    quantity: String,
     /// The name of the Ingredient.
-    pub name: String,
+    name: String,
     /// The description of the Ingredient.
-    pub description: String,
+    description: String,
     /// The position of the Ingredient in the Recipe.
-    pub position: String,
+    position: String,
     /// Whether the Ingredient is optional for the Recipe.
-    pub optional: bool,
+    optional: bool,
 }
 
 #[derive(Serialize, ToSchema)]
-pub struct Step {
-    pub id: i32,
-    pub text: String,
-    pub position: String,
+struct Step {
+    id: i32,
+    text: String,
+    position: String,
 }
 
 #[derive(Serialize, ToSchema)]
-pub struct Section {
-    pub id: i32,
-    pub title: String,
-    pub position: String,
+struct Section {
+    id: i32,
+    title: String,
+    position: String,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -114,7 +114,7 @@ enum TimelineItem {
 }
 
 #[derive(Serialize, ToSchema)]
-pub struct PublicUser {
+struct PublicUser {
     id: i32,
     name: String,
     email: String,
@@ -123,7 +123,7 @@ pub struct PublicUser {
 
 impl PublicUser {
     /// `serialize_public_user`
-    pub fn new(
+    fn new(
         storage_url: &Url,
         id: i32,
         name: Option<String>,
@@ -148,7 +148,7 @@ enum NoteType {
 }
 
 #[derive(Serialize, ToSchema)]
-pub struct Note {
+struct Note {
     id: String,
     text: String,
     created_by: PublicUser,
@@ -167,7 +167,7 @@ enum AttachmentType {
 
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NoteAttachment {
+struct NoteAttachment {
     id: String,
     url: String,
     #[schema(required)]
@@ -178,7 +178,7 @@ pub struct NoteAttachment {
 }
 
 #[derive(Serialize, ToSchema)]
-pub enum Emoji {
+enum Emoji {
     #[serde(rename = "❤️")]
     Heart,
     #[serde(rename = "😆")]
@@ -188,7 +188,7 @@ pub enum Emoji {
 }
 
 #[derive(Serialize, ToSchema)]
-pub struct Reaction {
+struct Reaction {
     id: String,
     r#type: Emoji,
     note_id: i32,
@@ -495,11 +495,14 @@ async fn timeline_items(
         )?));
     }
     for event in events {
-        items.push(TimelineItem::Event(TimelineEvent::from_row(
-            storage_url,
-            event,
-            recipe.scrape_id.is_some(),
-        )?));
+        let event = TimelineEvent::from_row(storage_url, event, recipe.scrape_id.is_some())?;
+        // IGNORED_TIMELINE_EVENTS
+        if !matches!(
+            event.action,
+            EventAction::SetPrimaryImage | EventAction::RemovePrimaryImage
+        ) {
+            items.push(TimelineItem::Event(event));
+        }
     }
     Ok(items)
 }
@@ -614,7 +617,14 @@ impl TimelineEvent {
 
 /// `serialize_upload` for the recipe's primary image.
 fn primary_image(storage_url: &Url, recipe: &RecipeDetail) -> Option<Upload> {
-    let id = recipe.image_id?;
+    // NOT NULL columns, only optional because of the LEFT JOIN.
+    let (Some(id), Some(key), Some(content_type)) = (
+        recipe.image_id,
+        recipe.image_key.as_deref(),
+        recipe.image_content_type.clone(),
+    ) else {
+        return None;
+    };
     let author = match (recipe.image_created_by_id, &recipe.image_recipe_source) {
         // added by scraper
         (None, Some(source)) if source.starts_with("http") => scraped_from(source),
@@ -624,9 +634,9 @@ fn primary_image(storage_url: &Url, recipe: &RecipeDetail) -> Option<Upload> {
     };
     Some(Upload {
         id: id.to_string(),
-        url: public_url(storage_url, recipe.image_key.as_deref().unwrap_or_default()),
+        url: public_url(storage_url, key),
         background_url: recipe.image_background_url.clone(),
-        content_type: recipe.image_content_type.clone().unwrap_or_default(),
+        content_type,
         author,
     })
 }

@@ -56,22 +56,25 @@ impl ScheduledRecipe {
         Self {
             id: row.id,
             created: row.created,
-            created_by: row.created_by_id.map(|id| {
-                let email = row.created_by_email.unwrap_or_default();
-                CreatedBy {
-                    id,
-                    avatar_url: avatar_url(
-                        storage_url,
-                        &email,
-                        row.created_by_profile_key.as_deref(),
-                    ),
-                    // User.get_display_name
-                    name: row
-                        .created_by_name
-                        .filter(|n| !n.is_empty())
-                        .unwrap_or(email),
-                }
-            }),
+            // NOT NULL columns, only optional because of the LEFT JOINs.
+            created_by: row
+                .created_by_id
+                .zip(row.created_by_email)
+                .map(|(id, email)| {
+                    CreatedBy {
+                        id,
+                        avatar_url: avatar_url(
+                            storage_url,
+                            &email,
+                            row.created_by_profile_key.as_deref(),
+                        ),
+                        // User.get_display_name
+                        name: row
+                            .created_by_name
+                            .filter(|n| !n.is_empty())
+                            .unwrap_or(email),
+                    }
+                }),
             team: team_id,
             user: user_id,
             recipe: RecipeMetadata {
@@ -79,11 +82,14 @@ impl ScheduledRecipe {
                 name: row.recipe_name,
                 author: row.recipe_author,
                 archived_at: row.recipe_archived_at,
-                primary_image: row.image_id.map(|id| PrimaryImage {
-                    id: id.to_string(),
-                    url: public_url(storage_url, row.image_key.as_deref().unwrap_or_default()),
-                    background_url: row.image_background_url,
-                }),
+                primary_image: row
+                    .image_id
+                    .zip(row.image_key)
+                    .map(|(id, key)| PrimaryImage {
+                        id: id.to_string(),
+                        url: public_url(storage_url, &key),
+                        background_url: row.image_background_url,
+                    }),
             },
             on: row.on,
         }

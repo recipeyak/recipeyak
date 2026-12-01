@@ -104,7 +104,8 @@ ORDER BY re.created DESC;
 --: RecipeTimelineEvent(created_by_id?, created_by_name?, created_by_email?, created_by_profile_key?)
 
 --! recipe_timeline_events : RecipeTimelineEvent
---- The model's `ordering = ["-created"]`, without `IGNORED_TIMELINE_EVENTS`.
+--- The model's `ordering = ["-created"]`. `IGNORED_TIMELINE_EVENTS` are
+--- filtered out in Rust, like the serializer does.
 SELECT
     e.id,
     e.action,
@@ -117,7 +118,6 @@ FROM timeline_event e
 LEFT JOIN core_myuser u ON u.id = e.created_by_id
 LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id
 WHERE e.recipe_id = :recipe_id
-  AND e.action NOT IN ('set_primary_image', 'remove_primary_image')
 ORDER BY e.created DESC;
 
 --! recipe_recent_schedules

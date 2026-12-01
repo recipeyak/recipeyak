@@ -1475,10 +1475,11 @@ impl RecipeNoteReactionsStmt {
     }
 }
 pub struct RecipeTimelineEventsStmt(&'static str, Option<tokio_postgres::Statement>);
-/// The model's `ordering = ["-created"]`, without `IGNORED_TIMELINE_EVENTS`.
+/// The model's `ordering = ["-created"]`. `IGNORED_TIMELINE_EVENTS` are
+/// filtered out in Rust, like the serializer does.
 pub fn recipe_timeline_events() -> RecipeTimelineEventsStmt {
     RecipeTimelineEventsStmt(
-        "SELECT e.id, e.action, e.created, u.id AS created_by_id, u.name AS created_by_name, u.email::text AS created_by_email, profile.key AS created_by_profile_key FROM timeline_event e LEFT JOIN core_myuser u ON u.id = e.created_by_id LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id WHERE e.recipe_id = $1 AND e.action NOT IN ('set_primary_image', 'remove_primary_image') ORDER BY e.created DESC",
+        "SELECT e.id, e.action, e.created, u.id AS created_by_id, u.name AS created_by_name, u.email::text AS created_by_email, profile.key AS created_by_profile_key FROM timeline_event e LEFT JOIN core_myuser u ON u.id = e.created_by_id LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id WHERE e.recipe_id = $1 ORDER BY e.created DESC",
         None,
     )
 }
