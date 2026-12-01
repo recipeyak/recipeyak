@@ -5,10 +5,7 @@
 
 use axum::extract::State;
 use chrono::{DateTime, NaiveDate, Utc};
-use cornucopia::client::Params as _;
-use cornucopia::queries::user::{
-    HasTeamConnectionParams, has_team_connection, user_activity, user_profile, user_stats,
-};
+use cornucopia::queries::user::{user_activity, user_profile, user_stats};
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -17,6 +14,7 @@ use crate::db::Db;
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::user::User;
 use crate::extract::{Json, Path};
+use crate::routes::user::require_team_connection;
 use crate::urls::avatar_url;
 
 #[derive(Serialize, ToSchema)]
@@ -83,19 +81,7 @@ pub async fn retrieve_by_id_view(
         .opt()
         .await?
         .or_not_found()?;
-    let connected = has_team_connection()
-        .params(
-            &db,
-            &HasTeamConnectionParams {
-                user_a: user_id,
-                user_b: user.id,
-            },
-        )
-        .one()
-        .await?;
-    if !connected {
-        return Err(ApiError::NotFound);
-    }
+    require_team_connection(&db, user_id, user.id).await?;
     let stats = user_stats().bind(&db, &user_id).one().await?;
     let activity = user_activity()
         .bind(&db, &user_id)

@@ -19,3 +19,21 @@ WITH upload AS (
     WHERE u.id = upload.profile_id
 )
 SELECT id, key, content_type FROM upload;
+
+--! user_uploads : (background_url?)
+--- Uploads the user attached to notes on the team's recipes, newest first,
+--- like `filter_uploads(...).exclude(recipe_id=None).exclude(note=None)`.
+SELECT
+    up.id,
+    up.key,
+    up.background_url,
+    up.content_type,
+    up.note_id,
+    r.id AS recipe_id,
+    r.name AS recipe_name
+FROM core_upload up
+JOIN core_recipe r ON r.id = up.recipe_id
+WHERE up.created_by_id = :user_id
+  AND r.team_id = :team_id
+  AND up.note_id IS NOT NULL
+ORDER BY up.created DESC;
