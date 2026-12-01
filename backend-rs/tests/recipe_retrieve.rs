@@ -8,14 +8,10 @@ mod common;
 use axum::http::StatusCode;
 use chrono::{Days, Utc};
 use common::{
-    Account, Setup, create_account, create_calendar, create_recipe, execute, insert,
+    Account, Setup, create_account, create_calendar, create_recipe, date, execute, insert,
     schedule_recipe, set_primary_image, setup,
 };
 use serde_json::json;
-
-fn date(s: &str) -> chrono::NaiveDate {
-    s.parse().unwrap()
-}
 
 async fn add_ingredient(db: &common::TestDb, recipe_id: i32, name: &str, position: &str) {
     execute(
