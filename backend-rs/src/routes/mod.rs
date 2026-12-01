@@ -3,6 +3,7 @@
 
 pub mod calendar;
 pub mod recipe;
+pub mod team;
 pub mod upload;
 pub mod user;
 
@@ -14,6 +15,7 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .merge(calendar::router())
         .merge(recipe::router())
+        .merge(team::router())
         .merge(upload::router())
         .merge(user::router())
 }
