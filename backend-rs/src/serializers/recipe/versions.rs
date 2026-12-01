@@ -110,9 +110,8 @@ pub(super) async fn load(
         .params(
             db,
             &RecipeVersionsParams {
-                // `Url` gives a bare host a `/` path, so this ends in `/`
-                // and the query appends keys to it, unescaped like
-                // `_get_versions`.
+                // The query appends keys to this unescaped, like
+                // `_get_versions`; see `urls::unescaped_url`.
                 storage_url: storage_url.as_str(),
                 recipe_id,
             },
