@@ -10,6 +10,16 @@ pub fn public_url(storage_url: &Url, key: &str) -> String {
     url.into()
 }
 
+/// The storage URL with the key appended as-is, like the Django views that
+/// build image URLs in SQL with `'https://images-cdn.recipeyak.com/' || key`
+/// (`recipe_recently_created_view` and `_get_versions`). A key with a space
+/// gives a URL with a space, where `public_url` escapes it. Only those ports
+/// should use this; the versions query does the same in SQL.
+pub fn unescaped_url(storage_url: &Url, key: &str) -> String {
+    // `Url` gives a bare host a `/` path, so this is `https://host/key`.
+    format!("{storage_url}{key}")
+}
+
 pub fn avatar_url(storage_url: &Url, email: &str, profile_upload_key: Option<&str>) -> String {
     if let Some(key) = profile_upload_key {
         return public_url(storage_url, key);
@@ -61,6 +71,19 @@ mod tests {
         for (key, expected) in cases {
             assert_eq!(public_url(&host(), key), expected, "{key}");
         }
+    }
+
+    #[test]
+    fn unescaped_url_appends_the_key_as_is() {
+        let key = "1/9f574ead181347c7a7b689158b5f3cd2/IMG 1.jpg";
+        assert_eq!(
+            unescaped_url(&host(), key),
+            "https://images-cdn.recipeyak.com/1/9f574ead181347c7a7b689158b5f3cd2/IMG 1.jpg"
+        );
+        assert_eq!(
+            public_url(&host(), key),
+            "https://images-cdn.recipeyak.com/1/9f574ead181347c7a7b689158b5f3cd2/IMG%201.jpg"
+        );
     }
 
     #[test]
