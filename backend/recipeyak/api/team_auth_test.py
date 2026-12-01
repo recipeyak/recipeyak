@@ -51,11 +51,8 @@ def test_missing_team_is_not_found(client: Client, user: User) -> None:
     assert invite(client, Team(pk=999_999), "new@example.com") == 404
 
 
-@pytest.mark.parametrize("level", [Membership.CONTRIBUTOR, Membership.READ_ONLY])
-def test_non_admin_member_cannot_invite(
-    client: Client, user2: User, team: Team, level: str
-) -> None:
-    team.force_join(user2, level=level)  # type: ignore[arg-type]
+def test_contributor_cannot_invite(client: Client, user2: User, team: Team) -> None:
+    team.force_join(user2, level=Membership.CONTRIBUTOR)
     client.force_login(user2)
 
     assert invite(client, team, "new@example.com") == 403
@@ -87,7 +84,7 @@ def test_pending_invite_is_not_admin(
     assert (
         client.patch(
             f"/api/v1/members/{owner.pk}/",
-            {"level": "read"},
+            {"level": "contributor"},
             content_type="application/json",
         )
     ).status_code == 403

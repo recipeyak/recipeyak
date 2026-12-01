@@ -36,12 +36,12 @@ class UserResponse(pydantic.BaseModel):
 class MemberUpdateResponse(pydantic.BaseModel):
     id: int
     created: datetime
-    level: Literal["admin", "contributor", "read"]
+    level: Literal["admin", "contributor"]
     user: UserResponse
 
 
 class MemberUpdateParams(Params):
-    level: Literal["admin", "contributor", "read"]
+    level: Literal["admin", "contributor"]
     member_id: int
 
 

@@ -14,7 +14,7 @@ from recipeyak.models.invite import Invite
 
 class InviteCreateParams(Params):
     emails: list[str]
-    level: Literal["admin", "contributor", "read"]
+    level: Literal["admin", "contributor"]
     team_id: int
 
 

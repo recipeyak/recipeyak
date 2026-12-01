@@ -10,9 +10,7 @@ import { useTeamCreate } from "@/queries/useTeamCreate"
 export function TeamCreatePage() {
   const [name, setName] = useState("")
   const [emails, setEmails] = useState("")
-  const [level, setLevel] = useState<"admin" | "contributor" | "read">(
-    "contributor",
-  )
+  const [level, setLevel] = useState<"admin" | "contributor">("contributor")
   const teamCreate = useTeamCreate()
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,7 +57,7 @@ export function TeamCreatePage() {
                   value={value}
                   onChange={(e) => {
                     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                    setLevel(e.target.value as "admin" | "contributor" | "read")
+                    setLevel(e.target.value as "admin" | "contributor")
                   }}
                 />
                 <div>

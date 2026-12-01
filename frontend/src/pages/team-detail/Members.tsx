@@ -31,7 +31,7 @@ function MembersList({
   members: {
     id: number
     created: string
-    level: "admin" | "contributor" | "read"
+    level: "admin" | "contributor"
     user: { id: number; name: string | null; avatar_url: string; email: string }
   }[]
   loading: boolean
@@ -157,16 +157,12 @@ function MembersList({
                               teamId,
                               memberId: member.id,
                               // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                              level: e.target.value as
-                                | "admin"
-                                | "contributor"
-                                | "read",
+                              level: e.target.value as "admin" | "contributor",
                             })
                           }}
                         >
                           <option value="admin">Admin</option>
                           <option value="contributor">Contributor</option>
-                          <option value="read">Read</option>
                         </Select>
                       ) : (
                         <div className="font-medium">{member.level}</div>

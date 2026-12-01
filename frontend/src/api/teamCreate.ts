@@ -4,7 +4,7 @@ import { http } from "@/apiClient"
 export function teamCreate(params: {
   name: string
   emails: ReadonlyArray<string>
-  level: "admin" | "contributor" | "read"
+  level: "admin" | "contributor"
 }) {
   return http<{
     id: number
