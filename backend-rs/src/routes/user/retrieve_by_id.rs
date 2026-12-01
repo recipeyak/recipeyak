@@ -1,11 +1,15 @@
 //! Port of `recipeyak.api.user_retrieve_by_id_view`: another user's profile,
-//! with their stats and the last 3 months of activity.
+//! with their stats and the last 3 months of activity in the teams the
+//! viewer shares with them. Django's cover every team.
 //!
 //! GET /api/v1/user/{user_id}/
 
 use axum::extract::State;
 use chrono::{DateTime, NaiveDate, Utc};
-use cornucopia::queries::user::{user_activity, user_profile, user_stats};
+use cornucopia::client::Params as _;
+use cornucopia::queries::user::{
+    UserActivityParams, UserStatsParams, user_activity, user_profile, user_stats,
+};
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -82,9 +86,25 @@ pub async fn retrieve_by_id_view(
         .await?
         .or_not_found()?;
     require_team_connection(&db, user_id, user.id).await?;
-    let stats = user_stats().bind(&db, &user_id).one().await?;
+    // Only what's in teams the viewer shares with the user.
+    let stats = user_stats()
+        .params(
+            &db,
+            &UserStatsParams {
+                viewer_id: user.id,
+                user_id,
+            },
+        )
+        .one()
+        .await?;
     let activity = user_activity()
-        .bind(&db, &user_id)
+        .params(
+            &db,
+            &UserActivityParams {
+                viewer_id: user.id,
+                user_id,
+            },
+        )
         .all()
         .await?
         .into_iter()
