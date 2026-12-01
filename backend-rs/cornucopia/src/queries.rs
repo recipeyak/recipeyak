@@ -1,10 +1,12 @@
 // This file was generated with `cornucopia`. Do not modify.
 
 pub mod calendar;
+pub mod cook_checklist;
 pub mod export;
 pub mod ical;
 pub mod membership;
 pub mod note;
+pub mod recently;
 pub mod recipe;
 pub mod scheduled_recipe;
 pub mod session;
