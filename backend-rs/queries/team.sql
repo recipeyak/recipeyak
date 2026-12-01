@@ -62,3 +62,7 @@ JOIN core_myuser u ON u.id = m.user_id
 LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id
 WHERE m.user_id = :user_id
 ORDER BY i.id;
+
+--! active_team_ids
+--- `get_teams(user)`: the teams the user is an active member of.
+SELECT team_id FROM core_membership WHERE user_id = :user_id AND is_active;
