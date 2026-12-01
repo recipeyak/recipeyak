@@ -11,7 +11,8 @@ curl -b sessionid=... 'localhost:8001/api/v1/calendar/?start=2026-09-06&end=2026
 Env vars, all prefixed with `RECIPEYAK_RS_`: `DATABASE_URL`, `STORAGE_HOSTNAME`,
 `STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
 `ABLY_API_KEY` (realtime updates are skipped when unset),
-`ALGOLIA_APPLICATION_ID`, `ALGOLIA_SEARCH_ONLY_API_KEY`, `PORT` (default
+`ALGOLIA_APPLICATION_ID`, `ALGOLIA_SEARCH_ONLY_API_KEY`,
+`IMAGE_TRANSFORM_FORMAT` (`imgix` or `twicpics`, the default), `PORT` (default
 8001), `LOG` (a `tracing` filter, default `info`), and `SENTRY_DSN`,
 `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` (Sentry is disabled when `SENTRY_DSN` is
 unset).

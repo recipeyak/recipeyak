@@ -220,6 +220,7 @@ impl TestApp {
             ably_url: ably.url.parse().unwrap(),
             algolia_application_id: "APPID".into(),
             algolia_search_api_key: "searchkey".into(),
+            image_transform: recipeyak::config::ImageTransform::Twicpics,
         };
         let state = AppState {
             pool: DbPool::new((**db).clone()),
