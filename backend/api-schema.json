@@ -1644,762 +1644,8 @@
                       },
                       "type": "array"
                     },
-                    "timelineItems": {
-                      "description": "The Notes and TimelineEvents of the Recipe.",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "text": {
-                                "type": "string"
-                              },
-                              "created_by": {
-                                "properties": {
-                                  "id": {
-                                    "type": "integer"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  },
-                                  "email": {
-                                    "type": "string"
-                                  },
-                                  "avatar_url": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "id",
-                                  "name",
-                                  "email",
-                                  "avatar_url"
-                                ],
-                                "type": "object"
-                              },
-                              "created": {
-                                "format": "date-time",
-                                "type": "string"
-                              },
-                              "modified": {
-                                "format": "date-time",
-                                "type": "string"
-                              },
-                              "attachments": {
-                                "items": {
-                                  "properties": {
-                                    "id": {
-                                      "type": "string"
-                                    },
-                                    "url": {
-                                      "type": "string"
-                                    },
-                                    "backgroundUrl": {
-                                      "anyOf": [
-                                        {
-                                          "type": "string"
-                                        },
-                                        {
-                                          "type": "null"
-                                        }
-                                      ]
-                                    },
-                                    "contentType": {
-                                      "type": "string"
-                                    },
-                                    "isPrimary": {
-                                      "type": "boolean"
-                                    },
-                                    "type": {
-                                      "const": "upload",
-                                      "default": "upload",
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "url",
-                                    "backgroundUrl",
-                                    "contentType",
-                                    "isPrimary"
-                                  ],
-                                  "type": "object"
-                                },
-                                "type": "array"
-                              },
-                              "reactions": {
-                                "items": {
-                                  "properties": {
-                                    "id": {
-                                      "type": "string"
-                                    },
-                                    "type": {
-                                      "enum": ["❤️", "😆", "🤮"],
-                                      "type": "string"
-                                    },
-                                    "note_id": {
-                                      "type": "integer"
-                                    },
-                                    "user": {
-                                      "properties": {
-                                        "id": {
-                                          "type": "integer"
-                                        },
-                                        "name": {
-                                          "type": "string"
-                                        },
-                                        "email": {
-                                          "type": "string"
-                                        },
-                                        "avatar_url": {
-                                          "type": "string"
-                                        }
-                                      },
-                                      "required": [
-                                        "id",
-                                        "name",
-                                        "email",
-                                        "avatar_url"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "created": {
-                                      "format": "date-time",
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "type",
-                                    "note_id",
-                                    "user",
-                                    "created"
-                                  ],
-                                  "type": "object"
-                                },
-                                "type": "array"
-                              },
-                              "type": {
-                                "const": "note",
-                                "default": "note",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "text",
-                              "created_by",
-                              "created",
-                              "modified",
-                              "attachments",
-                              "reactions"
-                            ],
-                            "type": "object"
-                          },
-                          {
-                            "properties": {
-                              "id": {
-                                "type": "integer"
-                              },
-                              "type": {
-                                "const": "recipe",
-                                "type": "string"
-                              },
-                              "action": {
-                                "enum": [
-                                  "created",
-                                  "archived",
-                                  "unarchived",
-                                  "deleted",
-                                  "scheduled",
-                                  "remove_primary_image",
-                                  "set_primary_image"
-                                ],
-                                "type": "string"
-                              },
-                              "created_by": {
-                                "anyOf": [
-                                  {
-                                    "properties": {
-                                      "id": {
-                                        "type": "integer"
-                                      },
-                                      "name": {
-                                        "type": "string"
-                                      },
-                                      "email": {
-                                        "type": "string"
-                                      },
-                                      "avatar_url": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "name",
-                                      "email",
-                                      "avatar_url"
-                                    ],
-                                    "type": "object"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "is_scraped": {
-                                "type": "boolean"
-                              },
-                              "created": {
-                                "format": "date-time",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "type",
-                              "action",
-                              "created_by",
-                              "is_scraped",
-                              "created"
-                            ],
-                            "type": "object"
-                          }
-                        ]
-                      },
-                      "type": "array"
-                    },
-                    "sections": {
-                      "description": "The Sections of the Recipe.",
-                      "items": {
-                        "properties": {
-                          "id": {
-                            "type": "integer"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "position": {
-                            "type": "string"
-                          }
-                        },
-                        "required": ["id", "title", "position"],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "modified": {
-                      "description": "The last modified time of the Recipe fields.",
-                      "format": "date-time",
-                      "type": "string"
-                    },
-                    "created": {
-                      "description": "The creation time of the Recipe.",
-                      "format": "date-time",
-                      "type": "string"
-                    },
-                    "archived_at": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "When the Recipe was archived."
-                    },
-                    "user_favorite": {
-                      "description": "Whether the User has favorited the Recipe.",
-                      "type": "boolean"
-                    },
-                    "tags": {
-                      "anyOf": [
-                        {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The tags of the Recipe."
-                    },
-                    "primaryImage": {
-                      "anyOf": [
-                        {
-                          "properties": {
-                            "id": {
-                              "description": "Unique ID of the Upload.",
-                              "type": "string"
-                            },
-                            "url": {
-                              "description": "The URL of the Upload.",
-                              "type": "string"
-                            },
-                            "backgroundUrl": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "The background URL of the Upload for progressive loading."
-                            },
-                            "contentType": {
-                              "description": "The content type of the Upload.",
-                              "type": "string"
-                            },
-                            "author": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "Name of User who created the Upload."
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "url",
-                            "backgroundUrl",
-                            "contentType",
-                            "author"
-                          ],
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The primary image of the Recipe."
-                    },
-                    "versions": {
-                      "description": "The previous versions of the Recipe.",
-                      "items": {
-                        "properties": {
-                          "id": {
-                            "type": "integer"
-                          },
-                          "created_at": {
-                            "type": "string"
-                          },
-                          "actor": {
-                            "anyOf": [
-                              {
-                                "properties": {
-                                  "id": {
-                                    "type": "integer"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  },
-                                  "avatar_url": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": ["id", "name", "avatar_url"],
-                                "type": "object"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "author": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "source": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "time": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "servings": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "archived_at": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "tags": {
-                            "anyOf": [
-                              {
-                                "items": {
-                                  "type": "string"
-                                },
-                                "type": "array"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "primary_image": {
-                            "anyOf": [
-                              {
-                                "properties": {
-                                  "id": {
-                                    "type": "integer"
-                                  },
-                                  "url": {
-                                    "type": "string"
-                                  },
-                                  "backgroundUrl": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "required": ["id", "url", "backgroundUrl"],
-                                "type": "object"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "ingredients": {
-                            "items": {
-                              "anyOf": [
-                                {
-                                  "properties": {
-                                    "id": {
-                                      "anyOf": [
-                                        {
-                                          "type": "integer"
-                                        },
-                                        {
-                                          "type": "null"
-                                        }
-                                      ]
-                                    },
-                                    "type": {
-                                      "const": "ingredient",
-                                      "type": "string"
-                                    },
-                                    "description": {
-                                      "type": "string"
-                                    },
-                                    "quantity": {
-                                      "type": "string"
-                                    },
-                                    "name": {
-                                      "type": "string"
-                                    },
-                                    "position": {
-                                      "type": "string"
-                                    },
-                                    "optional": {
-                                      "type": "boolean"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "type",
-                                    "description",
-                                    "quantity",
-                                    "name",
-                                    "position",
-                                    "optional"
-                                  ],
-                                  "type": "object"
-                                },
-                                {
-                                  "properties": {
-                                    "id": {
-                                      "anyOf": [
-                                        {
-                                          "type": "integer"
-                                        },
-                                        {
-                                          "type": "null"
-                                        }
-                                      ]
-                                    },
-                                    "type": {
-                                      "const": "section",
-                                      "type": "string"
-                                    },
-                                    "title": {
-                                      "type": "string"
-                                    },
-                                    "position": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "id",
-                                    "type",
-                                    "title",
-                                    "position"
-                                  ],
-                                  "type": "object"
-                                }
-                              ]
-                            },
-                            "type": "array"
-                          },
-                          "steps": {
-                            "items": {
-                              "properties": {
-                                "id": {
-                                  "anyOf": [
-                                    {
-                                      "type": "integer"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
-                                "text": {
-                                  "type": "string"
-                                },
-                                "position": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": ["id", "text", "position"],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "created_at",
-                          "actor",
-                          "name",
-                          "author",
-                          "source",
-                          "time",
-                          "servings",
-                          "archived_at",
-                          "tags",
-                          "primary_image",
-                          "ingredients",
-                          "steps"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "author",
-                    "source",
-                    "time",
-                    "servings",
-                    "ingredients",
-                    "steps",
-                    "recentSchedules",
-                    "timelineItems",
-                    "sections",
-                    "modified",
-                    "created",
-                    "archived_at",
-                    "user_favorite",
-                    "tags",
-                    "primaryImage",
-                    "versions"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response."
-          }
-        }
-      }
-    },
-    "/api/v1/recipes/{recipe_id}/": {
-      "get": {
-        "operationId": "RecipeRetrieve",
-        "parameters": [
-          {
-            "name": "recipe_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "id": {
-                      "description": "Unique ID of the Recipe.",
-                      "type": "integer"
-                    },
-                    "name": {
-                      "description": "The name of the Recipe.",
-                      "type": "string"
-                    },
-                    "author": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The author of the Recipe."
-                    },
-                    "source": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The source of the Recipe."
-                    },
-                    "time": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The time duration to make the Recipe."
-                    },
-                    "servings": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The number of servings the Recipe yields."
-                    },
-                    "ingredients": {
-                      "description": "The Ingredients of the Recipe.",
-                      "items": {
-                        "properties": {
-                          "id": {
-                            "description": "Unique ID of the Ingredient.",
-                            "type": "integer"
-                          },
-                          "quantity": {
-                            "description": "The quantity of the Ingredient.",
-                            "type": "string"
-                          },
-                          "name": {
-                            "description": "The name of the Ingredient.",
-                            "type": "string"
-                          },
-                          "description": {
-                            "description": "The description of the Ingredient.",
-                            "type": "string"
-                          },
-                          "position": {
-                            "description": "The position of the Ingredient in the Recipe.",
-                            "type": "string"
-                          },
-                          "optional": {
-                            "description": "Whether the Ingredient is optional for the Recipe.",
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "quantity",
-                          "name",
-                          "description",
-                          "position",
-                          "optional"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "steps": {
-                      "description": "The Steps of the Recipe.",
-                      "items": {
-                        "properties": {
-                          "id": {
-                            "type": "integer"
-                          },
-                          "text": {
-                            "type": "string"
-                          },
-                          "position": {
-                            "type": "string"
-                          }
-                        },
-                        "required": ["id", "text", "position"],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "recentSchedules": {
-                      "description": "The ScheduledRecipes of the Recipe in the past 3 weeks, and the next 3 weeks.",
+                    "schedules": {
+                      "description": "All the ScheduledRecipes of the Recipe, newest first.",
                       "items": {
                         "properties": {
                           "id": {
@@ -3019,6 +2265,796 @@
                     "ingredients",
                     "steps",
                     "recentSchedules",
+                    "schedules",
+                    "timelineItems",
+                    "sections",
+                    "modified",
+                    "created",
+                    "archived_at",
+                    "user_favorite",
+                    "tags",
+                    "primaryImage",
+                    "versions"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response."
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipe_id}/": {
+      "get": {
+        "operationId": "RecipeRetrieve",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "description": "Unique ID of the Recipe.",
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "The name of the Recipe.",
+                      "type": "string"
+                    },
+                    "author": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The author of the Recipe."
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The source of the Recipe."
+                    },
+                    "time": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The time duration to make the Recipe."
+                    },
+                    "servings": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The number of servings the Recipe yields."
+                    },
+                    "ingredients": {
+                      "description": "The Ingredients of the Recipe.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "description": "Unique ID of the Ingredient.",
+                            "type": "integer"
+                          },
+                          "quantity": {
+                            "description": "The quantity of the Ingredient.",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "The name of the Ingredient.",
+                            "type": "string"
+                          },
+                          "description": {
+                            "description": "The description of the Ingredient.",
+                            "type": "string"
+                          },
+                          "position": {
+                            "description": "The position of the Ingredient in the Recipe.",
+                            "type": "string"
+                          },
+                          "optional": {
+                            "description": "Whether the Ingredient is optional for the Recipe.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "quantity",
+                          "name",
+                          "description",
+                          "position",
+                          "optional"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "steps": {
+                      "description": "The Steps of the Recipe.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "text", "position"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "recentSchedules": {
+                      "description": "The ScheduledRecipes of the Recipe in the past 3 weeks, and the next 3 weeks.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "on": {
+                            "format": "date",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "on"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "schedules": {
+                      "description": "All the ScheduledRecipes of the Recipe, newest first.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "on": {
+                            "format": "date",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "on"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "timelineItems": {
+                      "description": "The Notes and TimelineEvents of the Recipe.",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "created_by": {
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "email": {
+                                    "type": "string"
+                                  },
+                                  "avatar_url": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "email",
+                                  "avatar_url"
+                                ],
+                                "type": "object"
+                              },
+                              "created": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "modified": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "attachments": {
+                                "items": {
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "backgroundUrl": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "contentType": {
+                                      "type": "string"
+                                    },
+                                    "isPrimary": {
+                                      "type": "boolean"
+                                    },
+                                    "type": {
+                                      "const": "upload",
+                                      "default": "upload",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "url",
+                                    "backgroundUrl",
+                                    "contentType",
+                                    "isPrimary"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "reactions": {
+                                "items": {
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "enum": ["❤️", "😆", "🤮"],
+                                      "type": "string"
+                                    },
+                                    "note_id": {
+                                      "type": "integer"
+                                    },
+                                    "user": {
+                                      "properties": {
+                                        "id": {
+                                          "type": "integer"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "email": {
+                                          "type": "string"
+                                        },
+                                        "avatar_url": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name",
+                                        "email",
+                                        "avatar_url"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "created": {
+                                      "format": "date-time",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "note_id",
+                                    "user",
+                                    "created"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "type": {
+                                "const": "note",
+                                "default": "note",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "text",
+                              "created_by",
+                              "created",
+                              "modified",
+                              "attachments",
+                              "reactions"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "type": {
+                                "const": "recipe",
+                                "type": "string"
+                              },
+                              "action": {
+                                "enum": [
+                                  "created",
+                                  "archived",
+                                  "unarchived",
+                                  "deleted",
+                                  "scheduled",
+                                  "remove_primary_image",
+                                  "set_primary_image"
+                                ],
+                                "type": "string"
+                              },
+                              "created_by": {
+                                "anyOf": [
+                                  {
+                                    "properties": {
+                                      "id": {
+                                        "type": "integer"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "email": {
+                                        "type": "string"
+                                      },
+                                      "avatar_url": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "email",
+                                      "avatar_url"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "is_scraped": {
+                                "type": "boolean"
+                              },
+                              "created": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "action",
+                              "created_by",
+                              "is_scraped",
+                              "created"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "type": "array"
+                    },
+                    "sections": {
+                      "description": "The Sections of the Recipe.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "title", "position"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "modified": {
+                      "description": "The last modified time of the Recipe fields.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "created": {
+                      "description": "The creation time of the Recipe.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "archived_at": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "When the Recipe was archived."
+                    },
+                    "user_favorite": {
+                      "description": "Whether the User has favorited the Recipe.",
+                      "type": "boolean"
+                    },
+                    "tags": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The tags of the Recipe."
+                    },
+                    "primaryImage": {
+                      "anyOf": [
+                        {
+                          "properties": {
+                            "id": {
+                              "description": "Unique ID of the Upload.",
+                              "type": "string"
+                            },
+                            "url": {
+                              "description": "The URL of the Upload.",
+                              "type": "string"
+                            },
+                            "backgroundUrl": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The background URL of the Upload for progressive loading."
+                            },
+                            "contentType": {
+                              "description": "The content type of the Upload.",
+                              "type": "string"
+                            },
+                            "author": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Name of User who created the Upload."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "backgroundUrl",
+                            "contentType",
+                            "author"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The primary image of the Recipe."
+                    },
+                    "versions": {
+                      "description": "The previous versions of the Recipe.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "anyOf": [
+                              {
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "avatar_url": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["id", "name", "avatar_url"],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "time": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "servings": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "archived_at": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "tags": {
+                            "anyOf": [
+                              {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "primary_image": {
+                            "anyOf": [
+                              {
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "backgroundUrl": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": ["id", "url", "backgroundUrl"],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ingredients": {
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "type": {
+                                      "const": "ingredient",
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    },
+                                    "quantity": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "position": {
+                                      "type": "string"
+                                    },
+                                    "optional": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "description",
+                                    "quantity",
+                                    "name",
+                                    "position",
+                                    "optional"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "properties": {
+                                    "id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "type": {
+                                      "const": "section",
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "position": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "title",
+                                    "position"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "type": "array"
+                          },
+                          "steps": {
+                            "items": {
+                              "properties": {
+                                "id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "position": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["id", "text", "position"],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "created_at",
+                          "actor",
+                          "name",
+                          "author",
+                          "source",
+                          "time",
+                          "servings",
+                          "archived_at",
+                          "tags",
+                          "primary_image",
+                          "ingredients",
+                          "steps"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "author",
+                    "source",
+                    "time",
+                    "servings",
+                    "ingredients",
+                    "steps",
+                    "recentSchedules",
+                    "schedules",
                     "timelineItems",
                     "sections",
                     "modified",
@@ -3300,6 +3336,23 @@
                       },
                       "type": "array"
                     },
+                    "schedules": {
+                      "description": "All the ScheduledRecipes of the Recipe, newest first.",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "on": {
+                            "format": "date",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "on"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "timelineItems": {
                       "description": "The Notes and TimelineEvents of the Recipe.",
                       "items": {
@@ -3904,6 +3957,7 @@
                     "ingredients",
                     "steps",
                     "recentSchedules",
+                    "schedules",
                     "timelineItems",
                     "sections",
                     "modified",
@@ -4613,46 +4667,6 @@
         "responses": {
           "204": {
             "description": "No content"
-          }
-        }
-      }
-    },
-    "/api/v1/recipes/{recipe_id}/timeline": {
-      "get": {
-        "operationId": "RecipeTimeline",
-        "parameters": [
-          {
-            "name": "recipe_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "on": {
-                        "format": "date",
-                        "type": "string"
-                      }
-                    },
-                    "required": ["id", "on"],
-                    "type": "object"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful response."
           }
         }
       }

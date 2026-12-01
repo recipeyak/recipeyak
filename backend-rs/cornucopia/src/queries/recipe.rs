@@ -370,6 +370,11 @@ pub struct RecipeRecentSchedules {
     pub id: i32,
     pub on: chrono::NaiveDate,
 }
+#[derive(Debug, Clone, PartialEq, Copy)]
+pub struct RecipeSchedules {
+    pub id: i32,
+    pub on: chrono::NaiveDate,
+}
 use crate::client::async_::GenericClient;
 use futures::{self, StreamExt, TryStreamExt};
 pub struct BoolQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
@@ -1041,6 +1046,73 @@ where
         Ok(mapped)
     }
 }
+pub struct RecipeSchedulesQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<RecipeSchedules, tokio_postgres::Error>,
+    mapper: fn(RecipeSchedules) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> RecipeSchedulesQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(
+        self,
+        mapper: fn(RecipeSchedules) -> R,
+    ) -> RecipeSchedulesQuery<'c, 'a, 's, C, R, N> {
+        RecipeSchedulesQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
 pub struct StringQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     client: &'c C,
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
@@ -1580,6 +1652,44 @@ impl<'c, 'a, 's, C: GenericClient>
             &params.start,
             &params.end,
         )
+    }
+}
+pub struct RecipeSchedulesStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Every ScheduledRecipe of the recipe in its team, on any calendar. The
+/// model's `ordering = ["-on"]`.
+pub fn recipe_schedules() -> RecipeSchedulesStmt {
+    RecipeSchedulesStmt(
+        "SELECT s.id, s.\"on\" FROM core_scheduledrecipe s JOIN core_recipe r ON r.id = s.recipe_id WHERE s.recipe_id = $1 AND s.team_id = r.team_id ORDER BY s.\"on\" DESC",
+        None,
+    )
+}
+impl RecipeSchedulesStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        recipe_id: &'a i32,
+    ) -> RecipeSchedulesQuery<'c, 'a, 's, C, RecipeSchedules, 1> {
+        RecipeSchedulesQuery {
+            client,
+            params: [recipe_id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<RecipeSchedules, tokio_postgres::Error> {
+                    Ok(RecipeSchedules {
+                        id: row.try_get(0)?,
+                        on: row.try_get(1)?,
+                    })
+                },
+            mapper: |it| RecipeSchedules::from(it),
+        }
     }
 }
 pub struct RecipeIsFavoriteStmt(&'static str, Option<tokio_postgres::Statement>);
