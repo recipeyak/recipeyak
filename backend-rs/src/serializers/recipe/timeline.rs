@@ -267,16 +267,19 @@ impl TimelineEvent {
                 )));
             }
         };
-        let created_by = match (event.created_by_id, event.created_by_email) {
-            (Some(id), Some(email)) => Some(PublicUser::new(
-                storage_url,
-                id,
-                event.created_by_name,
-                email,
-                event.created_by_profile_key.as_deref(),
-            )),
-            _ => None,
-        };
+        // NOT NULL columns, only optional because of the LEFT JOIN.
+        let created_by = event
+            .created_by_id
+            .zip(event.created_by_email)
+            .map(|(id, email)| {
+                PublicUser::new(
+                    storage_url,
+                    id,
+                    event.created_by_name,
+                    email,
+                    event.created_by_profile_key.as_deref(),
+                )
+            });
         Ok(Self {
             id: event.id,
             r#type: EventType::Recipe,

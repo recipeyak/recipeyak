@@ -250,12 +250,16 @@ fn primary_image(storage_url: &Url, recipe: &RecipeDetail) -> Option<Upload> {
     ) else {
         return None;
     };
-    let author = match (recipe.image_created_by_id, &recipe.image_recipe_source) {
-        // added by scraper
-        (None, Some(source)) if source.starts_with("http") => scraped_from(source),
-        // added by user
-        (Some(_), _) => recipe.image_created_by_name.clone(),
-        _ => None,
+    let author = if recipe.image_created_by_id.is_some() {
+        // added by a user, whose name may be unset
+        recipe.image_created_by_name.clone()
+    } else {
+        // added by the scraper
+        recipe
+            .image_recipe_source
+            .as_deref()
+            .filter(|source| source.starts_with("http"))
+            .and_then(scraped_from)
     };
     Some(Upload {
         id: id.to_string(),
@@ -269,14 +273,15 @@ fn primary_image(storage_url: &Url, recipe: &RecipeDetail) -> Option<Upload> {
 /// `tldextract.extract(source).domain`, e.g. `nytimes` for
 /// `https://cooking.nytimes.com/...`.
 fn scraped_from(source: &str) -> Option<String> {
-    let host = Url::parse(source).ok()?.host_str()?.to_owned();
-    let Some(domain) = psl::domain(host.as_bytes()) else {
-        // Not under a known suffix, like `localhost`, so it's all domain.
-        return Some(host);
+    let url = Url::parse(source).ok()?;
+    let host = url.host_str()?;
+    // The registrable domain is one label plus the public suffix, e.g.
+    // `nytimes.com`. Without one, like `localhost`, it's all domain.
+    let Some(domain) = psl::domain_str(host) else {
+        return Some(host.to_owned());
     };
-    let name = &domain.as_bytes()[..domain.as_bytes().len() - domain.suffix().as_bytes().len()];
-    let name = String::from_utf8_lossy(name);
-    Some(name.trim_end_matches('.').rsplit('.').next()?.to_owned())
+    let suffix = psl::suffix_str(domain)?;
+    Some(domain.strip_suffix(suffix)?.strip_suffix('.')?.to_owned())
 }
 
 #[cfg(test)]
@@ -289,12 +294,70 @@ mod tests {
             ("https://cooking.nytimes.com/recipes/1", Some("nytimes")),
             ("https://www.bbcgoodfood.com/recipes/x", Some("bbcgoodfood")),
             ("https://www.bbc.co.uk/food/recipes/x", Some("bbc")),
+            ("https://a.b.example.com/x", Some("example")),
             ("http://example.com", Some("example")),
             ("http://localhost:8000/x", Some("localhost")),
             ("httpnotaurl", None),
         ];
         for (source, expected) in cases {
             assert_eq!(scraped_from(source).as_deref(), expected, "{source}");
+        }
+    }
+
+    fn recipe_with_image(
+        created_by_id: Option<i32>,
+        created_by_name: Option<&str>,
+        source: Option<&str>,
+    ) -> RecipeDetail {
+        RecipeDetail {
+            id: 1,
+            name: "Pancakes".into(),
+            author: None,
+            source: None,
+            time: None,
+            servings: None,
+            created: Utc::now(),
+            modified: Utc::now(),
+            archived_at: None,
+            tags: None,
+            scrape_id: None,
+            image_id: Some(2),
+            image_key: Some("a.jpg".into()),
+            image_background_url: None,
+            image_content_type: Some("image/jpeg".into()),
+            image_created_by_id: created_by_id,
+            image_created_by_name: created_by_name.map(Into::into),
+            image_recipe_source: source.map(Into::into),
+        }
+    }
+
+    #[test]
+    fn primary_image_author() {
+        let storage_url = Url::parse("https://images.test").unwrap();
+        let cases = [
+            // uploaded by a user: their name, even with an http source
+            (Some(3), Some("Bob"), Some("https://x.com"), Some("Bob")),
+            // a user without a name gets no author, not their email
+            (Some(3), None, None, None),
+            // scraped: the site's name
+            (
+                None,
+                None,
+                Some("https://cooking.nytimes.com/1"),
+                Some("nytimes"),
+            ),
+            // neither
+            (None, None, Some("Grandma"), None),
+            (None, None, None, None),
+        ];
+        for (created_by_id, name, source, expected) in cases {
+            let recipe = recipe_with_image(created_by_id, name, source);
+            let image = primary_image(&storage_url, &recipe).unwrap();
+            assert_eq!(
+                image.author.as_deref(),
+                expected,
+                "{created_by_id:?} {source:?}"
+            );
         }
     }
 }
