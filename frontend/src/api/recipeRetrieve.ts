@@ -41,6 +41,11 @@ export function recipeRetrieve(params: { recipe_id: number }) {
       id: number
       on: string
     }>
+    /** All the ScheduledRecipes of the Recipe, newest first. */
+    schedules: Array<{
+      id: number
+      on: string
+    }>
     /** The Notes and TimelineEvents of the Recipe. */
     timelineItems: Array<
       | {

@@ -8,10 +8,14 @@ mod common;
 use axum::http::StatusCode;
 use chrono::{Days, Utc};
 use common::{
-    Setup, create_account, create_recipe, execute, insert, schedule_recipe, set_primary_image,
-    setup,
+    Account, Setup, create_account, create_calendar, create_recipe, execute, insert,
+    schedule_recipe, set_primary_image, setup,
 };
 use serde_json::json;
+
+fn date(s: &str) -> chrono::NaiveDate {
+    s.parse().unwrap()
+}
 
 async fn add_ingredient(db: &common::TestDb, recipe_id: i32, name: &str, position: &str) {
     execute(
@@ -166,5 +170,32 @@ async fn includes_versions_newest_first() {
     assert_eq!(
         versions[0]["steps"],
         json!([{"id": 42, "text": "Mix.", "position": "a"}])
+    );
+}
+
+#[tokio::test]
+async fn schedules_are_every_calendar_in_the_team_newest_first() {
+    let Setup { db, account, app } = setup().await;
+    let recipe_id = create_recipe(&db, account.team_id, "Pancakes").await;
+    let lunches = Account {
+        calendar_id: create_calendar(&db, account.team_id, "Lunches").await,
+        ..account
+    };
+    let first = schedule_recipe(&db, &account, recipe_id, date("1776-01-01")).await;
+    let third = schedule_recipe(&db, &lunches, recipe_id, date("1776-03-01")).await;
+    let second = schedule_recipe(&db, &account, recipe_id, date("1776-02-01")).await;
+    // another team's, which shouldn't happen, but isn't the recipe's
+    let other = create_account(&db, "bob@example.com").await;
+    schedule_recipe(&db, &other, recipe_id, date("1776-04-01")).await;
+
+    let response = app.get(&format!("/api/v1/recipes/{recipe_id}/")).await;
+
+    assert_eq!(
+        response.json()["schedules"],
+        json!([
+            {"id": third, "on": "1776-03-01"},
+            {"id": second, "on": "1776-02-01"},
+            {"id": first, "on": "1776-01-01"},
+        ])
     );
 }
