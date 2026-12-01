@@ -16,6 +16,10 @@ pub struct Config {
     pub ably_api_key: Option<String>,
     /// Ably's REST API, pointed at a fake in tests.
     pub ably_url: Url,
+    pub algolia_application_id: String,
+    /// The search-only key, which the secured keys given to the UI are
+    /// derived from.
+    pub algolia_search_api_key: String,
 }
 
 impl Config {
@@ -37,6 +41,8 @@ impl Config {
                 .unwrap_or(8001),
             ably_api_key: env::var("RECIPEYAK_RS_ABLY_API_KEY").ok(),
             ably_url: Url::parse("https://rest.ably.io").unwrap(),
+            algolia_application_id: required("RECIPEYAK_RS_ALGOLIA_APPLICATION_ID"),
+            algolia_search_api_key: required("RECIPEYAK_RS_ALGOLIA_SEARCH_ONLY_API_KEY"),
         }
     }
 }

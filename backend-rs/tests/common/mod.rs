@@ -217,6 +217,8 @@ impl TestApp {
             port: 0,
             ably_api_key: Some(ABLY_API_KEY.into()),
             ably_url: ably.url.parse().unwrap(),
+            algolia_application_id: "APPID".into(),
+            algolia_search_api_key: "searchkey".into(),
         };
         let state = AppState {
             pool: DbPool::new((**db).clone()),

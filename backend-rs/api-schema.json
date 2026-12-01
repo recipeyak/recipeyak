@@ -5,6 +5,46 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/auth/ably/": {
+      "get": {
+        "operationId": "AblyRetrieve",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/algolia/": {
+      "get": {
+        "operationId": "AlgoliaRetrieve",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/calendar/": {
       "get": {
         "operationId": "CalendarList",
