@@ -81,3 +81,76 @@ async fn user_without_shared_team_is_not_found() {
         assert_eq!(app.get(&uri).await.status, StatusCode::NOT_FOUND, "{uri}");
     }
 }
+
+/// An invite to `team_id`, which is an inactive membership.
+async fn invite(db: &common::TestDb, team_id: i32, user_id: i32, status: &str) {
+    let membership_id = common::insert(
+        db,
+        "INSERT INTO core_membership (team_id, user_id, level, is_active, calendar_sync_enabled, calendar_secret_key, created, modified)
+         VALUES ($1, $2, 'contributor', false, false, 'x', now(), now()) RETURNING id",
+        &[&team_id, &user_id],
+    )
+    .await;
+    execute(
+        db,
+        "INSERT INTO core_invite (membership_id, creator_id, status, created, modified)
+         VALUES ($1, $2, $3, now(), now())",
+        &[&membership_id, &user_id, &status],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn invites_dont_connect_users() {
+    let Setup { db, account, app } = setup().await;
+    // alice is invited to bob's team, and declined an invite to carol's
+    let bob = create_account(&db, "bob@example.com").await;
+    let carol = create_account(&db, "carol@example.com").await;
+    invite(&db, bob.team_id, account.user_id, "open").await;
+    invite(&db, carol.team_id, account.user_id, "declined").await;
+
+    for other in [bob.user_id, carol.user_id] {
+        for uri in [
+            format!("/api/v1/user/{other}/"),
+            format!("/api/v1/user/{other}/comments/"),
+            format!("/api/v1/user/{other}/uploads/"),
+        ] {
+            assert_eq!(app.get(&uri).await.status, StatusCode::NOT_FOUND, "{uri}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn profile_only_covers_shared_teams() {
+    let Setup { db, account, app } = setup().await;
+    // bob is in alice's team, and in his own, which alice isn't
+    let bob = create_account(&db, "bob@example.com").await;
+    add_member(&db, account.team_id, bob.user_id).await;
+    for (team_id, name) in [
+        (account.team_id, "Shared Soup"),
+        (bob.team_id, "Private Pie"),
+    ] {
+        let recipe_id = common::create_recipe(&db, team_id, name).await;
+        execute(
+            &db,
+            "INSERT INTO timeline_event (recipe_id, action, created_by_id, created, modified)
+             VALUES ($1, 'created', $2, now(), now())",
+            &[&recipe_id, &bob.user_id],
+        )
+        .await;
+    }
+
+    let body = app
+        .get(&format!("/api/v1/user/{}/", bob.user_id))
+        .await
+        .json();
+
+    assert_eq!(body["stats"]["recipesAdd"], 1);
+    let names: Vec<_> = body["activity"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a["recipe_name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["Shared Soup"]);
+}

@@ -21,8 +21,8 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(uploads::uploads_view))
 }
 
-/// `has_team_connection`: other users are only visible to their teammates,
-/// and are a 404 otherwise. Like Django's, it counts invites as membership.
+/// `has_team_connection`: other users are only visible to their active
+/// teammates, and are a 404 otherwise. Django's also counts invites.
 async fn require_team_connection(db: &Db, user_id: i32, viewer_id: i32) -> Result<(), ApiError> {
     let connected = has_team_connection()
         .params(

@@ -5,6 +5,16 @@ pub struct HasTeamConnectionParams {
     pub user_b: i32,
     pub user_a: i32,
 }
+#[derive(Clone, Copy, Debug)]
+pub struct UserStatsParams {
+    pub viewer_id: i32,
+    pub user_id: i32,
+}
+#[derive(Clone, Copy, Debug)]
+pub struct UserActivityParams {
+    pub viewer_id: i32,
+    pub user_id: i32,
+}
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct SessionUser {
     pub id: i32,
@@ -522,11 +532,11 @@ impl UserProfileStmt {
     }
 }
 pub struct HasTeamConnectionStmt(&'static str, Option<tokio_postgres::Statement>);
-/// Whether two users share a team. Like Django's, it counts memberships that
-/// are still invites.
+/// Whether two users are both active members of a team. Django's also counts
+/// invites, pending or declined.
 pub fn has_team_connection() -> HasTeamConnectionStmt {
     HasTeamConnectionStmt(
-        "SELECT EXISTS ( SELECT 1 FROM core_membership a JOIN core_membership b ON b.user_id = $1 AND b.team_id = a.team_id WHERE a.user_id = $2 )",
+        "SELECT EXISTS ( SELECT 1 FROM core_membership a JOIN core_membership b ON b.user_id = $1 AND b.team_id = a.team_id AND b.is_active WHERE a.user_id = $2 AND a.is_active )",
         None,
     )
 }
@@ -573,11 +583,11 @@ impl<'c, 'a, 's, C: GenericClient>
     }
 }
 pub struct UserStatsStmt(&'static str, Option<tokio_postgres::Statement>);
-/// `user_retrieve_by_id_view`'s six `get_*_count` queries, unchanged, in one
-/// round trip.
+/// `user_retrieve_by_id_view`'s six counts, only for recipes in teams the
+/// viewer and the user both actively belong to. Django's count every team.
 pub fn user_stats() -> UserStatsStmt {
     UserStatsStmt(
-        "SELECT ( SELECT count(DISTINCT recipe_id) FROM timeline_event JOIN core_recipe ON core_recipe.id = timeline_event.recipe_id WHERE action = 'created' AND created_by_id = $1 ) AS recipes_added, ( WITH ranked_events AS ( SELECT recipe_id, action, ROW_NUMBER() OVER (PARTITION BY recipe_id ORDER BY created DESC) AS rn FROM timeline_event WHERE action IN ('archived', 'unarchived') AND created_by_id = $1 ) SELECT count(*) FROM ranked_events WHERE rn = 1 AND action = 'archived' ) AS recipes_archived, ( SELECT count(*) FROM core_note JOIN core_recipe ON core_recipe.id = core_note.recipe_id WHERE core_note.created_by_id = $1 AND core_recipe.archived_at IS NULL ) AS comments, ( SELECT count(*) FROM core_scheduledrecipe WHERE created_by_id = $1 ) AS scheduled, ( SELECT count(*) FROM core_upload WHERE created_by_id = $1 AND recipe_id IS NOT NULL ) AS photos, ( SELECT count(*) FROM core_recipe JOIN core_upload ON core_upload.recipe_id = core_recipe.id AND core_recipe.primary_image_id = core_upload.id WHERE core_upload.created_by_id = $1 ) AS primary_photos",
+        "WITH shared AS ( SELECT a.team_id FROM core_membership a JOIN core_membership b ON b.team_id = a.team_id AND b.user_id = $1 AND b.is_active WHERE a.user_id = $2 AND a.is_active ) SELECT ( SELECT count(DISTINCT recipe_id) FROM timeline_event JOIN core_recipe ON core_recipe.id = timeline_event.recipe_id WHERE action = 'created' AND created_by_id = $2 AND core_recipe.team_id IN (SELECT team_id FROM shared) ) AS recipes_added, ( WITH ranked_events AS ( SELECT recipe_id, action, ROW_NUMBER() OVER (PARTITION BY recipe_id ORDER BY created DESC) AS rn FROM timeline_event WHERE action IN ('archived', 'unarchived') AND created_by_id = $2 ) SELECT count(*) FROM ranked_events JOIN core_recipe ON core_recipe.id = ranked_events.recipe_id WHERE rn = 1 AND action = 'archived' AND core_recipe.team_id IN (SELECT team_id FROM shared) ) AS recipes_archived, ( SELECT count(*) FROM core_note JOIN core_recipe ON core_recipe.id = core_note.recipe_id WHERE core_note.created_by_id = $2 AND core_recipe.archived_at IS NULL AND core_recipe.team_id IN (SELECT team_id FROM shared) ) AS comments, ( SELECT count(*) FROM core_scheduledrecipe JOIN core_recipe ON core_recipe.id = core_scheduledrecipe.recipe_id WHERE created_by_id = $2 AND core_recipe.team_id IN (SELECT team_id FROM shared) ) AS scheduled, ( SELECT count(*) FROM core_upload JOIN core_recipe ON core_recipe.id = core_upload.recipe_id WHERE core_upload.created_by_id = $2 AND core_recipe.team_id IN (SELECT team_id FROM shared) ) AS photos, ( SELECT count(*) FROM core_recipe JOIN core_upload ON core_upload.recipe_id = core_recipe.id AND core_recipe.primary_image_id = core_upload.id WHERE core_upload.created_by_id = $2 AND core_recipe.team_id IN (SELECT team_id FROM shared) ) AS primary_photos",
         None,
     )
 }
@@ -592,11 +602,12 @@ impl UserStatsStmt {
     pub fn bind<'c, 'a, 's, C: GenericClient>(
         &'s self,
         client: &'c C,
+        viewer_id: &'a i32,
         user_id: &'a i32,
-    ) -> UserStatsQuery<'c, 'a, 's, C, UserStats, 1> {
+    ) -> UserStatsQuery<'c, 'a, 's, C, UserStats, 2> {
         UserStatsQuery {
             client,
-            params: [user_id],
+            params: [viewer_id, user_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor: |row: &tokio_postgres::Row| -> Result<UserStats, tokio_postgres::Error> {
@@ -613,13 +624,31 @@ impl UserStatsStmt {
         }
     }
 }
+impl<'c, 'a, 's, C: GenericClient>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        UserStatsParams,
+        UserStatsQuery<'c, 'a, 's, C, UserStats, 2>,
+        C,
+    > for UserStatsStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a UserStatsParams,
+    ) -> UserStatsQuery<'c, 'a, 's, C, UserStats, 2> {
+        self.bind(client, &params.viewer_id, &params.user_id)
+    }
+}
 pub struct UserActivityStmt(&'static str, Option<tokio_postgres::Statement>);
-/// `get_activity`, unchanged except for naming its columns: the user's last
-/// 3 months of activity, newest day first. Photos without a note have no
-/// note id.
+/// `get_activity`: the user's last 3 months of activity, newest day first,
+/// only on recipes in teams the viewer and the user both actively belong
+/// to. Django's covers every team. Photos without a note have no note id.
 pub fn user_activity() -> UserActivityStmt {
     UserActivityStmt(
-        "SELECT recipe_id, name, created_date, created, note_id, type FROM ( SELECT DISTINCT recipe_id, core_recipe.name, core_recipe.created::date AS created_date, core_recipe.created, -1 AS note_id, 'recipe_create' AS type FROM timeline_event JOIN core_recipe ON core_recipe.id = timeline_event.recipe_id WHERE action = 'created' AND created_by_id = $1 UNION SELECT DISTINCT core_note.recipe_id, core_recipe.name, core_note.created::date AS created_date, core_note.created, core_note.id, 'comment_create' AS type FROM timeline_event JOIN core_note ON core_note.recipe_id = timeline_event.recipe_id JOIN core_recipe ON core_recipe.id = core_note.recipe_id WHERE action = 'created' AND core_note.created_by_id = $1 UNION SELECT t.recipe_id, core_recipe.name, t.created::date AS created_date, t.created, -1, 'recipe_archived' AS type FROM ( SELECT te.recipe_id, te.created, te.action, ROW_NUMBER() OVER (PARTITION BY te.recipe_id ORDER BY te.created DESC) AS rn FROM timeline_event te WHERE te.action IN ('archived', 'unarchived') AND te.created_by_id = $1 ) AS t JOIN core_recipe ON core_recipe.id = t.recipe_id WHERE t.rn = 1 AND t.action = 'archived' UNION SELECT core_scheduledrecipe.recipe_id, core_recipe.name, core_scheduledrecipe.created::date AS created_date, core_scheduledrecipe.created, -1, 'recipe_scheduled' AS type FROM core_scheduledrecipe JOIN core_recipe ON core_recipe.id = core_scheduledrecipe.recipe_id WHERE created_by_id = $1 UNION SELECT core_upload.recipe_id, core_recipe.name, core_upload.created::date AS created_date, core_upload.created, core_upload.note_id, 'photo_created' AS type FROM core_upload JOIN core_recipe ON core_recipe.id = core_upload.recipe_id WHERE created_by_id = $1 AND recipe_id IS NOT NULL UNION SELECT core_upload.recipe_id, core_recipe.name, core_upload.created::date AS created_date, core_upload.created, -1, 'primary_photo_created' AS type FROM core_recipe JOIN core_upload ON core_upload.recipe_id = core_recipe.id AND core_recipe.primary_image_id = core_upload.id WHERE core_upload.created_by_id = $1 ORDER BY 3 DESC ) AS activity WHERE created_date >= (now() - '3 months'::interval)::date",
+        "WITH shared AS ( SELECT a.team_id FROM core_membership a JOIN core_membership b ON b.team_id = a.team_id AND b.user_id = $1 AND b.is_active WHERE a.user_id = $2 AND a.is_active ) SELECT recipe_id, name, created_date, created, note_id, type FROM ( SELECT DISTINCT recipe_id, core_recipe.name, core_recipe.created::date AS created_date, core_recipe.created, -1 AS note_id, 'recipe_create' AS type, core_recipe.team_id FROM timeline_event JOIN core_recipe ON core_recipe.id = timeline_event.recipe_id WHERE action = 'created' AND created_by_id = $2 UNION SELECT DISTINCT core_note.recipe_id, core_recipe.name, core_note.created::date AS created_date, core_note.created, core_note.id, 'comment_create' AS type, core_recipe.team_id FROM timeline_event JOIN core_note ON core_note.recipe_id = timeline_event.recipe_id JOIN core_recipe ON core_recipe.id = core_note.recipe_id WHERE action = 'created' AND core_note.created_by_id = $2 UNION SELECT t.recipe_id, core_recipe.name, t.created::date AS created_date, t.created, -1, 'recipe_archived' AS type, core_recipe.team_id FROM ( SELECT te.recipe_id, te.created, te.action, ROW_NUMBER() OVER (PARTITION BY te.recipe_id ORDER BY te.created DESC) AS rn FROM timeline_event te WHERE te.action IN ('archived', 'unarchived') AND te.created_by_id = $2 ) AS t JOIN core_recipe ON core_recipe.id = t.recipe_id WHERE t.rn = 1 AND t.action = 'archived' UNION SELECT core_scheduledrecipe.recipe_id, core_recipe.name, core_scheduledrecipe.created::date AS created_date, core_scheduledrecipe.created, -1, 'recipe_scheduled' AS type, core_recipe.team_id FROM core_scheduledrecipe JOIN core_recipe ON core_recipe.id = core_scheduledrecipe.recipe_id WHERE created_by_id = $2 UNION SELECT core_upload.recipe_id, core_recipe.name, core_upload.created::date AS created_date, core_upload.created, core_upload.note_id, 'photo_created' AS type, core_recipe.team_id FROM core_upload JOIN core_recipe ON core_recipe.id = core_upload.recipe_id WHERE created_by_id = $2 AND recipe_id IS NOT NULL UNION SELECT core_upload.recipe_id, core_recipe.name, core_upload.created::date AS created_date, core_upload.created, -1, 'primary_photo_created' AS type, core_recipe.team_id FROM core_recipe JOIN core_upload ON core_upload.recipe_id = core_recipe.id AND core_recipe.primary_image_id = core_upload.id WHERE core_upload.created_by_id = $2 ORDER BY 3 DESC ) AS activity WHERE created_date >= (now() - '3 months'::interval)::date AND team_id IN (SELECT team_id FROM shared)",
         None,
     )
 }
@@ -634,11 +663,12 @@ impl UserActivityStmt {
     pub fn bind<'c, 'a, 's, C: GenericClient>(
         &'s self,
         client: &'c C,
+        viewer_id: &'a i32,
         user_id: &'a i32,
-    ) -> UserActivityQuery<'c, 'a, 's, C, UserActivity, 1> {
+    ) -> UserActivityQuery<'c, 'a, 's, C, UserActivity, 2> {
         UserActivityQuery {
             client,
-            params: [user_id],
+            params: [viewer_id, user_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor:
@@ -654,5 +684,23 @@ impl UserActivityStmt {
                 },
             mapper: |it| UserActivity::from(it),
         }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        UserActivityParams,
+        UserActivityQuery<'c, 'a, 's, C, UserActivity, 2>,
+        C,
+    > for UserActivityStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a UserActivityParams,
+    ) -> UserActivityQuery<'c, 'a, 's, C, UserActivity, 2> {
+        self.bind(client, &params.viewer_id, &params.user_id)
     }
 }
