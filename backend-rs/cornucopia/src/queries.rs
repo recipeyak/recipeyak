@@ -6,6 +6,7 @@ pub mod note;
 pub mod recipe;
 pub mod scheduled_recipe;
 pub mod session;
+pub mod shopping_list;
 pub mod team;
 pub mod upload;
 pub mod user;

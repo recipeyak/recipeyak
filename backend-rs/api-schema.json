@@ -456,6 +456,43 @@
         }
       }
     },
+    "/api/v1/shoppinglist/": {
+      "get": {
+        "operationId": "ShoppinglistRetrieve",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/t/": {
       "get": {
         "operationId": "TeamList",
@@ -2003,6 +2040,94 @@
           }
         }
       },
+      "ShoppingList": {
+        "type": "object",
+        "required": [
+          "ingredients",
+          "recipes"
+        ],
+        "properties": {
+          "ingredients": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ShoppingListIngredient"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "recipes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShoppingListRecipe"
+            }
+          }
+        }
+      },
+      "ShoppingListIngredient": {
+        "type": "object",
+        "required": [
+          "quantities",
+          "category"
+        ],
+        "properties": {
+          "quantities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShoppingListQuantity"
+            }
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShoppingListQuantity": {
+        "type": "object",
+        "required": [
+          "quantity",
+          "unit",
+          "unknown_unit"
+        ],
+        "properties": {
+          "quantity": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "unknown_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShoppingListRecipe": {
+        "type": "object",
+        "required": [
+          "scheduledRecipeId",
+          "recipeId",
+          "recipeName"
+        ],
+        "properties": {
+          "scheduledRecipeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipeName": {
+            "type": "string"
+          }
+        }
+      },
       "Step": {
         "type": "object",
         "required": [
@@ -2153,6 +2278,27 @@
           {
             "$ref": "#/components/schemas/TimelineEvent"
           }
+        ]
+      },
+      "Unit": {
+        "type": "string",
+        "enum": [
+          "POUND",
+          "OUNCE",
+          "GRAM",
+          "KILOGRAM",
+          "TEASPOON",
+          "TABLESPOON",
+          "FLUID_OUNCE",
+          "CUP",
+          "PINT",
+          "QUART",
+          "GALLON",
+          "LITER",
+          "MILLILITER",
+          "SOME",
+          "NONE",
+          "UNKNOWN"
         ]
       },
       "Upload": {
