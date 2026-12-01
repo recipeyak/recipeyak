@@ -5,17 +5,12 @@
 mod common;
 
 use axum::http::StatusCode;
-use chrono::NaiveDate;
 use common::{
-    Account, Setup, TestDb, create_calendar, create_recipe, execute, query_one, schedule_recipe,
-    setup,
+    Account, Setup, TestDb, create_calendar, create_recipe, date, execute, query_one,
+    schedule_recipe, setup,
 };
 use recipeyak::ingredients::category::category;
 use serde_json::json;
-
-fn date(s: &str) -> NaiveDate {
-    s.parse().unwrap()
-}
 
 async fn add_ingredients(db: &TestDb, recipe_id: i32, ingredients: &[(&str, &str)]) {
     for (i, (quantity, name)) in ingredients.iter().enumerate() {

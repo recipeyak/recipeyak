@@ -3,15 +3,10 @@
 mod common;
 
 use axum::http::StatusCode;
-use chrono::NaiveDate;
 use common::{
-    Setup, TestDb, create_account, create_recipe, execute, query_one, schedule_recipe, setup,
+    Setup, TestDb, create_account, create_recipe, date, execute, query_one, schedule_recipe, setup,
 };
 use serde_json::json;
-
-fn date(s: &str) -> NaiveDate {
-    s.parse().unwrap()
-}
 
 async fn scheduled_recipe_exists(db: &TestDb, id: i32) -> bool {
     query_one(
