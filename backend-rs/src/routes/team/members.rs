@@ -6,11 +6,11 @@ use axum::extract::State;
 use chrono::{DateTime, Utc};
 use cornucopia::client::Params as _;
 use cornucopia::queries::team::{ActiveTeamParams, active_team, team_members};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::AppState;
-use crate::db::Db;
+use crate::db::{Db, from_db};
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::user::User;
 use crate::extract::{Json, Path};
@@ -24,7 +24,7 @@ pub struct MemberListItem {
     user: Member,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 enum MemberLevel {
     Admin,
@@ -71,11 +71,7 @@ pub async fn members_view(
         .await?
         .into_iter()
         .map(|row| {
-            let level = match row.level.as_str() {
-                "admin" => MemberLevel::Admin,
-                "contributor" => MemberLevel::Contributor,
-                other => return Err(ApiError::internal(format!("unknown level {other:?}"))),
-            };
+            let level: MemberLevel = from_db(&row.level)?;
             Ok(MemberListItem {
                 id: row.id,
                 created: row.created,
