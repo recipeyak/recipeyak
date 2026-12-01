@@ -20,6 +20,14 @@ pub struct Config {
     /// The search-only key, which the secured keys given to the UI are
     /// derived from.
     pub algolia_search_api_key: String,
+    /// The image CDN's crop parameters for link preview images.
+    pub image_transform: ImageTransform,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum ImageTransform {
+    Imgix,
+    Twicpics,
 }
 
 impl Config {
@@ -43,6 +51,12 @@ impl Config {
             ably_url: Url::parse("https://rest.ably.io").unwrap(),
             algolia_application_id: required("RECIPEYAK_RS_ALGOLIA_APPLICATION_ID"),
             algolia_search_api_key: required("RECIPEYAK_RS_ALGOLIA_SEARCH_ONLY_API_KEY"),
+            // Django's IMAGE_TRANSFORM_FORMAT, with the same default
+            image_transform: match env::var("RECIPEYAK_RS_IMAGE_TRANSFORM_FORMAT").as_deref() {
+                Ok("imgix") => ImageTransform::Imgix,
+                Ok("twicpics") | Err(_) => ImageTransform::Twicpics,
+                Ok(other) => panic!("unexpected RECIPEYAK_RS_IMAGE_TRANSFORM_FORMAT {other:?}"),
+            },
         }
     }
 }
