@@ -9,7 +9,7 @@ import { http } from "@/apiClient"
  */
 export function inviteCreate(params: {
   emails: ReadonlyArray<string>
-  level: "admin" | "contributor" | "read"
+  level: "admin" | "contributor"
   team_id: number
 }) {
   return http<{

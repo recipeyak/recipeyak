@@ -165,11 +165,11 @@ def test_list_team_members(
     assert res.status_code == 200, "Team admins can view members"
     assert len(res.json()) == 1
 
-    # team viewer can see members
-    team.force_join(user3, level=Membership.READ_ONLY)
+    # contributors can view members
+    team.force_join(user3, level=Membership.CONTRIBUTOR)
     client.force_login(user3)
     res = client.get(url)
-    assert res.status_code == 200, "Viewer members can retrieve team members"
+    assert res.status_code == 200, "Contributors can retrieve team members"
 
 
 def test_destory_team_member(

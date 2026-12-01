@@ -32,7 +32,7 @@ class Team(CommonInfo):
     def force_join(
         self,
         user: User,
-        level: Literal["admin", "contributor", "read"] = "contributor",
+        level: Literal["admin", "contributor"] = "contributor",
     ) -> Membership:
         with transaction.atomic():
             m, created = Membership.objects.get_or_create(

@@ -23,7 +23,7 @@ class UserResponse(pydantic.BaseModel):
 class MemberListItem(pydantic.BaseModel):
     id: int
     created: datetime
-    level: Literal["admin", "contributor", "read"]
+    level: Literal["admin", "contributor"]
     user: UserResponse
 
 

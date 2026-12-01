@@ -21,14 +21,12 @@ class DemoteLastAdminError(Exception): ...
 class Membership(CommonInfo):
     ADMIN: Literal["admin"] = "admin"
     CONTRIBUTOR: Literal["contributor"] = "contributor"
-    READ_ONLY: Literal["read"] = "read"
     pk: int
     id: int
 
     MEMBERSHIP_CHOICES = (
         (ADMIN, ADMIN),
         (CONTRIBUTOR, CONTRIBUTOR),
-        (READ_ONLY, READ_ONLY),
     )
 
     level = models.CharField(

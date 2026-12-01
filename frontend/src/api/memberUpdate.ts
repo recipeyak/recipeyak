@@ -2,13 +2,13 @@
 import { http } from "@/apiClient"
 
 export function memberUpdate(params: {
-  level: "admin" | "contributor" | "read"
+  level: "admin" | "contributor"
   member_id: number
 }) {
   return http<{
     id: number
     created: string
-    level: "admin" | "contributor" | "read"
+    level: "admin" | "contributor"
     user: {
       id: number
       name: string | null

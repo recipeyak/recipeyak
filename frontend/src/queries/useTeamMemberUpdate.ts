@@ -5,7 +5,7 @@ import { memberUpdate } from "@/api/memberUpdate"
 import { cacheUpsertTeamMemberList } from "@/queries/useTeamMembersList"
 import { toast } from "@/toast"
 
-type Level = "admin" | "contributor" | "read"
+type Level = "admin" | "contributor"
 
 export function useTeamMemberUpdate() {
   const queryClient = useQueryClient()
@@ -16,7 +16,7 @@ export function useTeamMemberUpdate() {
     }: {
       teamId: number
       memberId: number
-      level: "admin" | "contributor" | "read"
+      level: "admin" | "contributor"
     }) => memberUpdate({ level, member_id: memberId }),
     onMutate: (vars) => {
       let prevLevel: Level | undefined

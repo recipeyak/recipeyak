@@ -16,9 +16,7 @@ export function TeamInvitePage(props: ITeamInviteProps) {
   const id = parseInt(props.match.params.teamId, 10)
   const teamInfo = useTeam({ teamId: id })
   const sendInvites = useTeamInviteCreate()
-  const [level, setLevel] = useState<"admin" | "contributor" | "read">(
-    "contributor",
-  )
+  const [level, setLevel] = useState<"admin" | "contributor">("contributor")
   const [emails, setEmails] = useState("")
 
   if (teamInfo.isError) {
@@ -77,7 +75,7 @@ export function TeamInvitePage(props: ITeamInviteProps) {
                 value={role.value}
                 onChange={(e) => {
                   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                  setLevel(e.target.value as "admin" | "contributor" | "read")
+                  setLevel(e.target.value as "admin" | "contributor")
                 }}
               />
               <div>

@@ -12,7 +12,7 @@ export function useTeamInviteCreate() {
     }: {
       teamId: number
       emails: string[]
-      level: "admin" | "contributor" | "read"
+      level: "admin" | "contributor"
     }) => inviteCreate({ team_id: teamId, emails, level }),
     onSuccess: () => {
       toast.success("invites sent!")

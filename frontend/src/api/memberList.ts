@@ -6,7 +6,7 @@ export function memberList(params: { team_id: number }) {
     Array<{
       id: number
       created: string
-      level: "admin" | "contributor" | "read"
+      level: "admin" | "contributor"
       user: {
         id: number
         name: string | null

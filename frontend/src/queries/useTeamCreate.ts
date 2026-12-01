@@ -19,7 +19,7 @@ export function useTeamCreate() {
     }: {
       name: string
       emails: string[]
-      level: "admin" | "contributor" | "read"
+      level: "admin" | "contributor"
     }) => teamCreate({ name, emails, level }),
     onSuccess: (res) => {
       void authorizeAbly()

@@ -20,7 +20,7 @@ class TeamCreateResponse(BaseModel):
 class TeamCreateParams(Params):
     name: str
     emails: list[str]
-    level: Literal["admin", "contributor", "read"]
+    level: Literal["admin", "contributor"]
 
 
 @endpoint()
