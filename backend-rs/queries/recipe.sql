@@ -130,6 +130,15 @@ WHERE recipe_id = :recipe_id
   AND "on" <= :end
 ORDER BY "on" DESC;
 
+--! recipe_schedules
+--- Every ScheduledRecipe of the recipe in its team, on any calendar. The
+--- model's `ordering = ["-on"]`.
+SELECT s.id, s."on"
+FROM core_scheduledrecipe s
+JOIN core_recipe r ON r.id = s.recipe_id
+WHERE s.recipe_id = :recipe_id AND s.team_id = r.team_id
+ORDER BY s."on" DESC;
+
 --! recipe_is_favorite
 SELECT EXISTS (
     SELECT 1 FROM recipe_favorite WHERE recipe_id = :recipe_id AND user_id = :user_id
