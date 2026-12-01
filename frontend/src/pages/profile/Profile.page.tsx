@@ -273,7 +273,7 @@ function getDescription(
     readonly recipe_name: string
     readonly created_date: string
     readonly created: string
-    readonly note_id: number
+    readonly note_id: number | null
     readonly type:
       | "recipe_create"
       | "recipe_archived"
@@ -361,7 +361,7 @@ function ActivityLog({
     readonly recipe_name: string
     readonly created_date: string
     readonly created: string
-    readonly note_id: number
+    readonly note_id: number | null
     readonly type:
       | "recipe_create"
       | "recipe_archived"

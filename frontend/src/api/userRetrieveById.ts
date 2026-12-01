@@ -21,7 +21,7 @@ export function userRetrieveById(params: { user_id: string }) {
       recipe_name: string
       created_date: string
       created: string
-      note_id: number
+      note_id: number | null
       type:
         | "recipe_create"
         | "comment_create"

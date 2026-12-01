@@ -51,8 +51,9 @@ struct UserActivity {
     recipe_name: String,
     created_date: NaiveDate,
     created: DateTime<Utc>,
-    // -1 when the activity isn't on a note.
-    note_id: i32,
+    // Only comments and photos on notes have one. Django uses -1 for the rest.
+    #[schema(required)]
+    note_id: Option<i32>,
     r#type: ActivityType,
 }
 
@@ -114,7 +115,7 @@ pub async fn retrieve_by_id_view(
                 recipe_name: row.name,
                 created_date: row.created_date,
                 created: row.created,
-                note_id: row.note_id.unwrap_or(-1),
+                note_id: row.note_id,
                 r#type: ActivityType::parse(&row.r#type)?,
             })
         })
