@@ -1,6 +1,7 @@
 // This file was generated with `cornucopia`. Do not modify.
 
 pub mod calendar;
+pub mod ical;
 pub mod membership;
 pub mod note;
 pub mod recipe;
