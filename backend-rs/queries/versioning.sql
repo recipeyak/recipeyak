@@ -57,3 +57,93 @@ SELECT
 FROM core_note n
 WHERE n.id = :note_id
 RETURNING id;
+
+--! recipe_versions
+--- Ported from `serializers.recipe._get_versions`, which builds each version
+--- as JSON. `:storage_url` replaces its hardcoded images-cdn.recipeyak.com/.
+SELECT
+  json_object(
+    'id': recipe_historical.id,
+    'created_at': recipe_historical.created,
+    'actor': (
+      SELECT json_object(
+        'id': id,
+        'name': coalesce(name, email),
+        'avatar_url': coalesce(
+          (
+            SELECT :storage_url || key
+            FROM core_upload
+            WHERE core_myuser.profile_upload_id = core_upload.id
+          ),
+          '/avatar/' || md5(core_myuser.email) || '?d=identicon&r=g'
+        )
+      )
+      FROM core_myuser
+      WHERE core_myuser.id = recipe_historical.actor_id
+    ),
+    'name': recipe_historical.name,
+    'author': recipe_historical.author,
+    'source': recipe_historical.source,
+    'time': recipe_historical.time,
+    'servings': recipe_historical.servings,
+    'archived_at': recipe_historical.archived_at,
+    'tags': recipe_historical.tags,
+    'primary_image': (
+      SELECT json_object(
+        'id': core_upload.id,
+        'url': :storage_url || key,
+        'backgroundUrl': background_url
+      )
+      FROM core_upload
+      WHERE core_upload.id = recipe_historical.primary_image_id
+    ),
+    'ingredients': (
+      SELECT coalesce(json_agg(ingredient), '[]'::json)
+      FROM (
+        SELECT ingredient
+        FROM (
+          SELECT
+            json_object(
+              'id': ingredient_id,
+              'type': 'ingredient',
+              'description': description,
+              'quantity': quantity,
+              'name': name,
+              'position': position,
+              'optional': optional
+            ) AS ingredient
+          FROM ingredient_historical
+          WHERE ingredient_historical.recipe_historical_id = recipe_historical.id
+          UNION ALL (
+            SELECT
+              json_object(
+                'id': section_id,
+                'type': 'section',
+                'title': title,
+                'position': position
+              ) AS ingredient
+            FROM section_historical
+            WHERE section_historical.recipe_historical_id = recipe_historical.id
+          )
+        ) all_ingredients
+        ORDER BY (ingredient->'position')::text ASC
+      ) sub
+    ),
+    'steps': (
+      SELECT coalesce(json_agg(step), '[]'::json)
+      FROM (
+        SELECT
+          json_object(
+            'id': step_id,
+            'text': text,
+            'position': position
+          ) AS step
+        FROM step_historical
+        WHERE step_historical.recipe_historical_id = recipe_historical.id
+        ORDER BY position ASC
+      ) sub
+    )
+  )::text AS version
+FROM recipe_historical
+WHERE recipe_historical.recipe_id = :recipe_id
+ORDER BY recipe_historical.created DESC;

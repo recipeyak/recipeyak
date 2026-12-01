@@ -1,7 +1,7 @@
 //! The recipe's previous `versions`, ported from `_get_versions`.
 
 use cornucopia::client::Params as _;
-use cornucopia::queries::recipe::{RecipeVersionsParams, recipe_versions};
+use cornucopia::queries::versioning::{RecipeVersionsParams, recipe_versions};
 use serde::{Deserialize, Serialize};
 use url::Url;
 use utoipa::ToSchema;

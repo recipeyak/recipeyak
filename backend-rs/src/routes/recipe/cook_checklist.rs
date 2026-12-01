@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use cornucopia::client::Params as _;
-use cornucopia::queries::recipe::{CookChecklistParams, cook_checklist};
+use cornucopia::queries::cook_checklist::{CookChecklistParams, cook_checklist};
 
 use crate::db::Db;
 use crate::error::ApiError;

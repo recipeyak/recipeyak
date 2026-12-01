@@ -7,7 +7,7 @@
 use axum::extract::State;
 use chrono::{DateTime, Utc};
 use cornucopia::client::Params as _;
-use cornucopia::queries::recipe::{
+use cornucopia::queries::recently::{
     RecentlyViewedRecipesParams, recently_created_recipes, recently_viewed_recipes,
 };
 use serde::Serialize;
