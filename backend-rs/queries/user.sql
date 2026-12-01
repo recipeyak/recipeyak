@@ -99,7 +99,8 @@ SELECT
 --! user_activity : (note_id?)
 --- `get_activity`: the user's last 3 months of activity, newest day first,
 --- only on recipes in teams the viewer and the user both actively belong
---- to. Django's covers every team. Photos without a note have no note id.
+--- to. Django's covers every team. Only comments and photos on notes have a
+--- note id; Django uses -1 for the rest.
 WITH shared AS (
     SELECT a.team_id
     FROM core_membership a
@@ -113,7 +114,7 @@ SELECT DISTINCT
     core_recipe.name,
     core_recipe.created::date AS created_date,
     core_recipe.created,
-    -1 AS note_id,
+    NULL::int4 AS note_id,
     'recipe_create' AS type,
     core_recipe.team_id
 FROM timeline_event
@@ -140,7 +141,7 @@ SELECT
     core_recipe.name,
     t.created::date AS created_date,
     t.created,
-    -1,
+    NULL,
     'recipe_archived' AS type,
     core_recipe.team_id
 FROM (
@@ -161,7 +162,7 @@ SELECT
     core_recipe.name,
     core_scheduledrecipe.created::date AS created_date,
     core_scheduledrecipe.created,
-    -1,
+    NULL,
     'recipe_scheduled' AS type,
     core_recipe.team_id
 FROM core_scheduledrecipe
@@ -187,7 +188,7 @@ SELECT
     core_recipe.name,
     core_upload.created::date AS created_date,
     core_upload.created,
-    -1,
+    NULL,
     'primary_photo_created' AS type,
     core_recipe.team_id
 FROM core_recipe

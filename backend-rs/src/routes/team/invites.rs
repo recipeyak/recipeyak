@@ -5,11 +5,11 @@
 use axum::extract::State;
 use chrono::{DateTime, Utc};
 use cornucopia::queries::team::user_invites;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::AppState;
-use crate::db::Db;
+use crate::db::{Db, from_db};
 use crate::error::ApiError;
 use crate::extract::Json;
 use crate::extract::user::User;
@@ -24,7 +24,7 @@ pub struct InviteListItem {
     creator: InviteCreator,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 enum InviteStatus {
     Accepted,
@@ -63,12 +63,7 @@ pub async fn invites_view(
         .await?
         .into_iter()
         .map(|row| {
-            let status = match row.status.as_str() {
-                "accepted" => InviteStatus::Accepted,
-                "declined" => InviteStatus::Declined,
-                "open" => InviteStatus::Open,
-                other => return Err(ApiError::internal(format!("unknown status {other:?}"))),
-            };
+            let status: InviteStatus = from_db(&row.status)?;
             Ok(InviteListItem {
                 id: row.id,
                 created: row.created,
