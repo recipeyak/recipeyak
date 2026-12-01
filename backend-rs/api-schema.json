@@ -274,6 +274,34 @@
         }
       }
     },
+    "/api/v1/recipes/{recipe_id}/": {
+      "get": {
+        "operationId": "RecipeRetrieve",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/upload/": {
       "post": {
         "operationId": "UploadStart",
@@ -332,6 +360,12 @@
   },
   "components": {
     "schemas": {
+      "AttachmentType": {
+        "type": "string",
+        "enum": [
+          "upload"
+        ]
+      },
       "CalendarCreateParams": {
         "type": "object",
         "required": [
@@ -484,6 +518,212 @@
           }
         }
       },
+      "Emoji": {
+        "type": "string",
+        "enum": [
+          "❤️",
+          "😆",
+          "🤮"
+        ]
+      },
+      "EventAction": {
+        "type": "string",
+        "enum": [
+          "created",
+          "archived",
+          "unarchived",
+          "deleted",
+          "scheduled",
+          "remove_primary_image",
+          "set_primary_image"
+        ]
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "recipe"
+        ]
+      },
+      "Ingredient": {
+        "type": "object",
+        "required": [
+          "id",
+          "quantity",
+          "name",
+          "description",
+          "position",
+          "optional"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unique ID of the Ingredient."
+          },
+          "quantity": {
+            "type": "string",
+            "description": "The quantity of the Ingredient."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the Ingredient."
+          },
+          "description": {
+            "type": "string",
+            "description": "The description of the Ingredient."
+          },
+          "position": {
+            "type": "string",
+            "description": "The position of the Ingredient in the Recipe."
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Whether the Ingredient is optional for the Recipe."
+          }
+        }
+      },
+      "IngredientOrSectionVersion": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IngredientVersion"
+          },
+          {
+            "$ref": "#/components/schemas/SectionVersion"
+          }
+        ]
+      },
+      "IngredientVersion": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "description",
+          "quantity",
+          "name",
+          "position",
+          "optional"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/IngredientVersionType"
+          },
+          "description": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IngredientVersionType": {
+        "type": "string",
+        "enum": [
+          "ingredient"
+        ]
+      },
+      "Note": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "created_by",
+          "created",
+          "modified",
+          "attachments",
+          "reactions",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/PublicUser"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteAttachment"
+            }
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reaction"
+            }
+          },
+          "type": {
+            "$ref": "#/components/schemas/NoteType"
+          }
+        }
+      },
+      "NoteAttachment": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl",
+          "contentType",
+          "isPrimary",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AttachmentType"
+          }
+        }
+      },
+      "NoteType": {
+        "type": "string",
+        "enum": [
+          "note"
+        ]
+      },
       "PrimaryImage": {
         "type": "object",
         "required": [
@@ -503,6 +743,223 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "PublicUser": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "avatar_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
+          }
+        }
+      },
+      "Reaction": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "note_id",
+          "user",
+          "created"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Emoji"
+          },
+          "note_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicUser"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RecentSchedule": {
+        "type": "object",
+        "required": [
+          "id",
+          "on"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "on": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Recipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "author",
+          "source",
+          "time",
+          "servings",
+          "ingredients",
+          "steps",
+          "recentSchedules",
+          "timelineItems",
+          "sections",
+          "modified",
+          "created",
+          "archived_at",
+          "user_favorite",
+          "tags",
+          "primaryImage",
+          "versions"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unique ID of the Recipe."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the Recipe."
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The author of the Recipe."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The source of the Recipe."
+          },
+          "time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The time duration to make the Recipe."
+          },
+          "servings": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number of servings the Recipe yields."
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ingredient"
+            },
+            "description": "The Ingredients of the Recipe."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "description": "The Steps of the Recipe."
+          },
+          "recentSchedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentSchedule"
+            },
+            "description": "The ScheduledRecipes of the Recipe in the past 3 weeks, and the next 3 weeks."
+          },
+          "timelineItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineItem"
+            },
+            "description": "The Notes and TimelineEvents of the Recipe."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "description": "The Sections of the Recipe."
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The last modified time of the Recipe fields."
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The creation time of the Recipe."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the Recipe was archived."
+          },
+          "user_favorite": {
+            "type": "boolean",
+            "description": "Whether the User has favorited the Recipe."
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The tags of the Recipe."
+          },
+          "primaryImage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Upload",
+                "description": "The primary image of the Recipe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeVersion"
+            },
+            "description": "The previous versions of the Recipe."
           }
         }
       },
@@ -545,6 +1002,128 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "RecipeVersion": {
+        "type": "object",
+        "description": "Built as JSON by the `recipe_versions` query, so it's deserialized here\nrather than mapped from columns.",
+        "required": [
+          "id",
+          "created_at",
+          "actor",
+          "name",
+          "author",
+          "source",
+          "time",
+          "servings",
+          "archived_at",
+          "tags",
+          "primary_image",
+          "ingredients",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "actor": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecipeVersionActor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "servings": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "primary_image": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VersionPrimaryImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientOrSectionVersion"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepVersion"
+            }
+          }
+        }
+      },
+      "RecipeVersionActor": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "avatar_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
           }
         }
       },
@@ -612,6 +1191,190 @@
           }
         },
         "additionalProperties": false
+      },
+      "Section": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          }
+        }
+      },
+      "SectionVersion": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SectionVersionType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          }
+        }
+      },
+      "SectionVersionType": {
+        "type": "string",
+        "enum": [
+          "section"
+        ]
+      },
+      "Step": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          }
+        }
+      },
+      "StepVersion": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          }
+        }
+      },
+      "TimelineEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "action",
+          "created_by",
+          "is_scraped",
+          "created"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "action": {
+            "$ref": "#/components/schemas/EventAction"
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_scraped": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TimelineItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Note"
+          },
+          {
+            "$ref": "#/components/schemas/TimelineEvent"
+          }
+        ]
+      },
+      "Upload": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl",
+          "contentType",
+          "author"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique ID of the Upload."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the Upload."
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The background URL of the Upload for progressive loading."
+          },
+          "contentType": {
+            "type": "string",
+            "description": "The content type of the Upload."
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of User who created the Upload."
+          }
+        }
       },
       "UploadCompleteResponse": {
         "type": "object",
@@ -693,6 +1456,29 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        }
+      },
+      "VersionPrimaryImage": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "url": {
+            "type": "string"
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }
