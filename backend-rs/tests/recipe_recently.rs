@@ -71,7 +71,7 @@ async fn recently_created_is_the_teams_last_six_with_creator() {
         &[&recipes[0], &account.user_id],
     )
     .await;
-    let image_id = set_primary_image(&db, recipes[0], "1/a/IMG 1.jpg").await;
+    let image_id = set_primary_image(&db, recipes[0], "1/a/100% rye #2.jpg").await;
     let other = create_account(&db, "bob@example.com").await;
     create_recipe(&db, other.team_id, "Secret").await;
 
@@ -79,10 +79,10 @@ async fn recently_created_is_the_teams_last_six_with_creator() {
 
     let expected: Vec<i64> = recipes[..6].iter().map(|&id| id.into()).collect();
     assert_eq!(ids(&body), expected);
-    // unescaped, like Django's query
+    // escaped, where Django's query appends the key as-is
     assert_eq!(
         body[0]["primaryImage"],
-        json!({"id": image_id, "url": "https://images.test/1/a/IMG 1.jpg", "backgroundUrl": null})
+        json!({"id": image_id, "url": "https://images.test/1/a/100%25%20rye%20%232.jpg", "backgroundUrl": null})
     );
     assert_eq!(
         body[0]["createdBy"],
