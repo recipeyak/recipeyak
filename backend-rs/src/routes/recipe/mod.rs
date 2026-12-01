@@ -1,3 +1,4 @@
+mod cook_checklist;
 mod recently;
 mod retrieve;
 
@@ -11,4 +12,5 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(retrieve::retrieve_view))
         .routes(routes!(recently::recently_viewed_view))
         .routes(routes!(recently::recently_created_view))
+        .routes(routes!(cook_checklist::retrieve_view))
 }

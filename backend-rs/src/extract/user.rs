@@ -21,6 +21,8 @@ pub struct User {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
+    /// The session this request was authenticated with.
+    pub session_key: String,
 }
 
 /// Extracting a `User` rejects anonymous requests with `not_authenticated`.
@@ -54,12 +56,13 @@ async fn authenticate(pool: &DbPool, session_key: Option<&str>) -> Result<Option
     let client = pool.get().await?;
     let user = session_user()
         .bind(&client, &session_key)
+        .opt()
+        .await?
         .map(|row| User {
             id: row.id,
             schedule_team_id: row.schedule_team_id,
             pinned_calendar_id: row.pinned_calendar_id,
-        })
-        .opt()
-        .await?;
+            session_key: session_key.to_owned(),
+        });
     Ok(user)
 }
