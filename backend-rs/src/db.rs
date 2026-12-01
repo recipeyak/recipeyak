@@ -4,11 +4,24 @@
 use std::future::Future;
 use std::sync::Mutex;
 
+use crate::error::ApiError;
 use cornucopia::client::GenericClient;
 use deadpool_postgres::{Client, Object, Pool, PoolError, StatementCache, Transaction};
 use sentry::protocol::SpanStatus;
+use serde::de::{DeserializeOwned, IntoDeserializer};
 use tokio_postgres::types::{BorrowToSql, ToSql};
 use tokio_postgres::{Client as PgClient, Error, Row, RowStream, Statement, ToStatement};
+
+/// A text column's value as an enum, by the enum's serde names, so each
+/// mapping is written once, in its attributes. An unexpected value is a 500.
+pub fn from_db<T: DeserializeOwned>(value: &str) -> Result<T, ApiError> {
+    T::deserialize(value.into_deserializer()).map_err(|_: serde::de::value::Error| {
+        ApiError::internal(format!(
+            "unexpected {} {value:?}",
+            std::any::type_name::<T>()
+        ))
+    })
+}
 
 /// Hands out [`Db`] clients so handlers keep calling `state.pool.get()`.
 #[derive(Clone)]
@@ -211,5 +224,33 @@ impl<C: Connection> GenericClient for Traced<C> {
     {
         self.traced(self.client.pg().query_raw(statement, params))
             .await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde::Deserialize;
+
+    use super::*;
+
+    #[derive(Debug, PartialEq, Deserialize)]
+    #[serde(rename_all = "snake_case")]
+    enum Action {
+        SetPrimaryImage,
+        #[serde(rename = "❤️")]
+        Heart,
+    }
+
+    #[test]
+    fn from_db_uses_serde_names() {
+        assert_eq!(
+            from_db::<Action>("set_primary_image").unwrap(),
+            Action::SetPrimaryImage
+        );
+        assert_eq!(from_db::<Action>("❤️").unwrap(), Action::Heart);
+        assert!(matches!(
+            from_db::<Action>("SetPrimaryImage"),
+            Err(ApiError::Internal(_))
+        ));
     }
 }
