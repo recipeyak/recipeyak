@@ -7,3 +7,4 @@ pub mod scheduled_recipe;
 pub mod team;
 pub mod upload;
 pub mod user;
+pub mod versioning;
