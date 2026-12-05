@@ -590,6 +590,9 @@ function useGallery(
     onStar,
     openPrimaryImage,
     image,
+    previousImage: hasPrevious ? uploads[imagePosition - 1] : null,
+    nextImage:
+      hasNext && imagePosition >= 0 ? uploads[imagePosition + 1] : null,
   }
 }
 function isNote(x: TimelineItem): x is Note {
@@ -861,13 +864,13 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
 
   const {
     openImage,
-    hasNext,
-    hasPrevious,
     onStar,
     onClose,
     onNext,
     onPrevious,
     image,
+    previousImage,
+    nextImage,
     openPrimaryImage,
   } = useGallery(uploads, myRecipe?.id ?? null, myRecipe?.primaryImage ?? null)
 
@@ -950,11 +953,10 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
       ) : null}
       {image != null && (
         <Gallery
-          imageUrl={image.url}
+          current={image}
+          previous={previousImage}
+          next={nextImage}
           isPrimary={image.isPrimary}
-          contentType={image.contentType}
-          hasPrevious={hasPrevious}
-          hasNext={hasNext}
           onPrevious={onPrevious}
           onNext={onNext}
           onStar={onStar}
