@@ -193,6 +193,7 @@ pub struct TestApp {
 
 pub struct TestResponse {
     pub status: StatusCode,
+    pub headers: HeaderMap,
     pub body: Vec<u8>,
 }
 
@@ -257,6 +258,10 @@ impl TestApp {
         self.request(Method::DELETE, uri, None).await
     }
 
+    pub async fn head(&self, uri: &str) -> TestResponse {
+        self.request(Method::HEAD, uri, None).await
+    }
+
     /// A POST with a body that isn't necessarily JSON.
     pub async fn post_raw(
         &self,
@@ -307,11 +312,16 @@ impl TestApp {
             .await
             .unwrap();
         let status = response.status();
+        let headers = response.headers().clone();
         let body = to_bytes(response.into_body(), usize::MAX)
             .await
             .unwrap()
             .to_vec();
-        TestResponse { status, body }
+        TestResponse {
+            status,
+            headers,
+            body,
+        }
     }
 }
 

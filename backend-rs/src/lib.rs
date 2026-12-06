@@ -2,11 +2,14 @@ pub mod config;
 pub mod db;
 mod error;
 mod extract;
+mod ical;
 pub mod ingredients;
 mod middleware;
+pub mod pages;
 mod realtime;
 mod routes;
 mod serializers;
+mod slug;
 pub mod storage;
 // Public so tests can reach it until the recipe and note writes use it.
 mod urls;
@@ -44,7 +47,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 
 pub fn app(state: AppState) -> Router {
     let (api, _) = routes::router().split_for_parts();
-    api.route("/healthz", get(|| async { "OK" }))
+    api.merge(pages::router())
+        .route("/healthz", get(|| async { "OK" }))
         .route("/readiness", get(readiness))
         .fallback(|| async { StatusCode::NOT_FOUND })
         // Innermost so the timeout response still gets the headers and

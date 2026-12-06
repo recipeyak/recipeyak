@@ -1,0 +1,127 @@
+//! Port of `recipeyak.api.ical_retrieve_view`: a team's schedule for
+//! calendar apps, behind the membership's secret key. Calendar sync has to
+//! be on, and it covers the last 2 years.
+//!
+//! GET /t/{team_id}/ical/{ical_id}/schedule.ics
+//! GET /t/{team_id}/ical/{ical_id}/calendar/{calendar_id}/schedule.ics
+
+use axum::extract::State;
+use axum::http::{StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use chrono::Days;
+use cornucopia::client::Params as _;
+use cornucopia::queries::calendar::{CalendarExistsParams, calendar_exists};
+use cornucopia::queries::ical::{
+    IcalEventsParams, IcalTeamNameParams, IcalUserCalendarParams, ical_events, ical_team_name,
+    ical_user_calendar,
+};
+
+use crate::AppState;
+use crate::db::Db;
+use crate::error::ApiError;
+use crate::extract::Path;
+use crate::ical::{Event, calendar};
+use crate::slug::slugify;
+
+pub const TEAM_PATH: &str = "/t/{team_id}/ical/{ical_id}/schedule.ics";
+pub const CALENDAR_PATH: &str = "/t/{team_id}/ical/{ical_id}/calendar/{calendar_id}/schedule.ics";
+
+pub async fn team_view(
+    State(state): State<AppState>,
+    Path((team_id, ical_id)): Path<(i32, String)>,
+) -> Result<Response, ApiError> {
+    ical(state, team_id, ical_id, None).await
+}
+
+pub async fn calendar_view(
+    State(state): State<AppState>,
+    Path((team_id, ical_id, calendar_id)): Path<(i32, String, i32)>,
+) -> Result<Response, ApiError> {
+    ical(state, team_id, ical_id, Some(calendar_id)).await
+}
+
+async fn ical(
+    state: AppState,
+    team_id: i32,
+    secret_key: String,
+    calendar_id: Option<i32>,
+) -> Result<Response, ApiError> {
+    let db: Db = state.pool.get().await?;
+    let Some(pinned_calendar_id) = ical_user_calendar()
+        .params(
+            &db,
+            &IcalUserCalendarParams {
+                team_id,
+                secret_key: &secret_key,
+            },
+        )
+        .opt()
+        .await?
+    else {
+        return Ok(StatusCode::NOT_FOUND.into_response());
+    };
+    if let Some(id) = calendar_id {
+        let exists = calendar_exists()
+            .params(&db, &CalendarExistsParams { id, team_id })
+            .one()
+            .await?;
+        if !exists {
+            return Ok((
+                StatusCode::FORBIDDEN,
+                [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+                "You don't have permission to view this calendar",
+            )
+                .into_response());
+        }
+    }
+    let Some(team_name) = ical_team_name()
+        .params(
+            &db,
+            &IcalTeamNameParams {
+                team_id,
+                secret_key: &secret_key,
+            },
+        )
+        .opt()
+        .await?
+    else {
+        return Ok(StatusCode::NOT_FOUND.into_response());
+    };
+    let events: Vec<Event> = ical_events()
+        .params(
+            &db,
+            &IcalEventsParams {
+                team_id,
+                calendar_id: calendar_id.or(pinned_calendar_id),
+            },
+        )
+        .all()
+        .await?
+        .into_iter()
+        .map(|s| Event {
+            id: format!("core_scheduledrecipe:{}", s.id),
+            description: s
+                .recipe_time
+                .filter(|time| !time.is_empty())
+                .map(|time| format!("Takes about {time}"))
+                .unwrap_or_default(),
+            url: format!(
+                "https://recipeyak.com/recipes/{}-{}",
+                s.recipe_id,
+                slugify(&s.recipe_name)
+            ),
+            start: s.on,
+            end: s.on + Days::new(1),
+            summary: s.recipe_name,
+            created: s.created,
+            modified: s.created,
+        })
+        .collect();
+    let body = calendar(
+        "-//Recipe Yak//Schedule//EN",
+        "Scheduled Recipes",
+        &format!("Recipe Yak Schedule for Team {team_name}"),
+        &events,
+    );
+    Ok(([(header::CONTENT_TYPE, "text/calendar")], body).into_response())
+}
