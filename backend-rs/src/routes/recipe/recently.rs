@@ -19,7 +19,7 @@ use crate::error::ApiError;
 use crate::extract::Json;
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::urls::{avatar_url, public_url, unescaped_url};
+use crate::urls::{avatar_url, public_url};
 
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -137,7 +137,7 @@ pub async fn recently_created_view(
                 .zip(row.image_key)
                 .map(|(id, key)| RecentRecipeImage {
                     id,
-                    url: unescaped_url(storage_url, &key),
+                    url: public_url(storage_url, &key),
                     background_url: row.image_background_url,
                 }),
             created_by: row
@@ -146,10 +146,11 @@ pub async fn recently_created_view(
                 .map(|(id, email)| {
                     RecentRecipeCreator {
                         id,
-                        avatar_url: match &row.created_by_profile_key {
-                            Some(key) => unescaped_url(storage_url, key),
-                            None => avatar_url(storage_url, &email, None),
-                        },
+                        avatar_url: avatar_url(
+                            storage_url,
+                            &email,
+                            row.created_by_profile_key.as_deref(),
+                        ),
                         // COALESCE(name, email): an empty name stays empty.
                         name: row.created_by_name.unwrap_or(email),
                     }

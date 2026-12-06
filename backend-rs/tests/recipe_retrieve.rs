@@ -143,7 +143,7 @@ async fn includes_versions_newest_first() {
         )
         .await;
     }
-    let image_id = set_primary_image(&db, recipe_id, "1/ab/IMG 1.jpg").await;
+    let image_id = set_primary_image(&db, recipe_id, "1/ab/100% rye #2.jpg").await;
     execute(
         &db,
         "UPDATE recipe_historical SET primary_image_id = $1",
@@ -154,11 +154,15 @@ async fn includes_versions_newest_first() {
     let response = app.get(&format!("/api/v1/recipes/{recipe_id}/")).await;
 
     let versions = response.json()["versions"].clone();
-    // Like Django's `_get_versions`, the key is appended without escaping,
-    // unlike `primaryImage.url`.
+    // Escaped like `primaryImage.url`, where Django's `_get_versions`
+    // appends the key as-is.
     assert_eq!(
         versions[0]["primary_image"],
-        json!({"id": image_id, "url": "https://images.test/1/ab/IMG 1.jpg", "backgroundUrl": null})
+        json!({"id": image_id, "url": "https://images.test/1/ab/100%25%20rye%20%232.jpg", "backgroundUrl": null})
+    );
+    assert_eq!(
+        versions[0]["actor"]["avatar_url"],
+        "/avatar/c160f8cc69a4f0bf2b0362752353d060?d=identicon&r=g"
     );
     assert_eq!(versions[0]["name"], "New");
     assert_eq!(versions[1]["name"], "Old");

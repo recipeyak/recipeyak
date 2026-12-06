@@ -26,11 +26,6 @@ pub struct InsertNoteVersionParams {
     pub actor_id: i32,
     pub note_id: i32,
 }
-#[derive(Debug)]
-pub struct RecipeVersionsParams<T1: crate::StringSql> {
-    pub storage_url: T1,
-    pub recipe_id: i32,
-}
 use crate::client::async_::GenericClient;
 use futures::{self, StreamExt, TryStreamExt};
 pub struct I32Query<'c, 'a, 's, C: GenericClient, T, const N: usize> {
@@ -409,10 +404,11 @@ impl<'c, 'a, 's, C: GenericClient>
 }
 pub struct RecipeVersionsStmt(&'static str, Option<tokio_postgres::Statement>);
 /// Ported from `serializers.recipe._get_versions`, which builds each version
-/// as JSON. `:storage_url` replaces its hardcoded images-cdn.recipeyak.com/.
+/// as JSON. Django builds the image and avatar URLs in SQL too, unescaped;
+/// this returns the keys for Rust to build them with `public_url`.
 pub fn recipe_versions() -> RecipeVersionsStmt {
     RecipeVersionsStmt(
-        "SELECT json_object( 'id': recipe_historical.id, 'created_at': recipe_historical.created, 'actor': ( SELECT json_object( 'id': id, 'name': coalesce(name, email), 'avatar_url': coalesce( ( SELECT $1 || key FROM core_upload WHERE core_myuser.profile_upload_id = core_upload.id ), '/avatar/' || md5(core_myuser.email) || '?d=identicon&r=g' ) ) FROM core_myuser WHERE core_myuser.id = recipe_historical.actor_id ), 'name': recipe_historical.name, 'author': recipe_historical.author, 'source': recipe_historical.source, 'time': recipe_historical.time, 'servings': recipe_historical.servings, 'archived_at': recipe_historical.archived_at, 'tags': recipe_historical.tags, 'primary_image': ( SELECT json_object( 'id': core_upload.id, 'url': $1 || key, 'backgroundUrl': background_url ) FROM core_upload WHERE core_upload.id = recipe_historical.primary_image_id ), 'ingredients': ( SELECT coalesce(json_agg(ingredient), '[]'::json) FROM ( SELECT ingredient FROM ( SELECT json_object( 'id': ingredient_id, 'type': 'ingredient', 'description': description, 'quantity': quantity, 'name': name, 'position': position, 'optional': optional ) AS ingredient FROM ingredient_historical WHERE ingredient_historical.recipe_historical_id = recipe_historical.id UNION ALL ( SELECT json_object( 'id': section_id, 'type': 'section', 'title': title, 'position': position ) AS ingredient FROM section_historical WHERE section_historical.recipe_historical_id = recipe_historical.id ) ) all_ingredients ORDER BY (ingredient->'position')::text ASC ) sub ), 'steps': ( SELECT coalesce(json_agg(step), '[]'::json) FROM ( SELECT json_object( 'id': step_id, 'text': text, 'position': position ) AS step FROM step_historical WHERE step_historical.recipe_historical_id = recipe_historical.id ORDER BY position ASC ) sub ) )::text AS version FROM recipe_historical WHERE recipe_historical.recipe_id = $2 ORDER BY recipe_historical.created DESC",
+        "SELECT json_object( 'id': recipe_historical.id, 'created_at': recipe_historical.created, 'actor': ( SELECT json_object( 'id': id, 'name': coalesce(name, email), 'email': email, 'profile_key': ( SELECT key FROM core_upload WHERE core_upload.id = core_myuser.profile_upload_id ) ) FROM core_myuser WHERE core_myuser.id = recipe_historical.actor_id ), 'name': recipe_historical.name, 'author': recipe_historical.author, 'source': recipe_historical.source, 'time': recipe_historical.time, 'servings': recipe_historical.servings, 'archived_at': recipe_historical.archived_at, 'tags': recipe_historical.tags, 'primary_image': ( SELECT json_object( 'id': core_upload.id, 'key': key, 'backgroundUrl': background_url ) FROM core_upload WHERE core_upload.id = recipe_historical.primary_image_id ), 'ingredients': ( SELECT coalesce(json_agg(ingredient), '[]'::json) FROM ( SELECT ingredient FROM ( SELECT json_object( 'id': ingredient_id, 'type': 'ingredient', 'description': description, 'quantity': quantity, 'name': name, 'position': position, 'optional': optional ) AS ingredient FROM ingredient_historical WHERE ingredient_historical.recipe_historical_id = recipe_historical.id UNION ALL ( SELECT json_object( 'id': section_id, 'type': 'section', 'title': title, 'position': position ) AS ingredient FROM section_historical WHERE section_historical.recipe_historical_id = recipe_historical.id ) ) all_ingredients ORDER BY (ingredient->'position')::text ASC ) sub ), 'steps': ( SELECT coalesce(json_agg(step), '[]'::json) FROM ( SELECT json_object( 'id': step_id, 'text': text, 'position': position ) AS step FROM step_historical WHERE step_historical.recipe_historical_id = recipe_historical.id ORDER BY position ASC ) sub ) )::text AS version FROM recipe_historical WHERE recipe_historical.recipe_id = $1 ORDER BY recipe_historical.created DESC",
         None,
     )
 }
@@ -424,37 +420,18 @@ impl RecipeVersionsStmt {
         self.1 = Some(client.prepare(self.0).await?);
         Ok(self)
     }
-    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
         &'s self,
         client: &'c C,
-        storage_url: &'a T1,
         recipe_id: &'a i32,
-    ) -> StringQuery<'c, 'a, 's, C, String, 2> {
+    ) -> StringQuery<'c, 'a, 's, C, String, 1> {
         StringQuery {
             client,
-            params: [storage_url, recipe_id],
+            params: [recipe_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor: |row| Ok(row.try_get(0)?),
             mapper: |it| it.into(),
         }
-    }
-}
-impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
-    crate::client::async_::Params<
-        'c,
-        'a,
-        's,
-        RecipeVersionsParams<T1>,
-        StringQuery<'c, 'a, 's, C, String, 2>,
-        C,
-    > for RecipeVersionsStmt
-{
-    fn params(
-        &'s self,
-        client: &'c C,
-        params: &'a RecipeVersionsParams<T1>,
-    ) -> StringQuery<'c, 'a, 's, C, String, 2> {
-        self.bind(client, &params.storage_url, &params.recipe_id)
     }
 }
