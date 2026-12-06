@@ -828,6 +828,7 @@
           "ingredients",
           "steps",
           "recentSchedules",
+          "schedules",
           "timelineItems",
           "sections",
           "modified",
@@ -896,6 +897,13 @@
               "$ref": "#/components/schemas/RecentSchedule"
             },
             "description": "The ScheduledRecipes of the Recipe in the past 3 weeks, and the next 3 weeks."
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentSchedule"
+            },
+            "description": "All the ScheduledRecipes of the Recipe, newest first."
           },
           "timelineItems": {
             "type": "array",

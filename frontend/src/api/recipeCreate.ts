@@ -45,6 +45,11 @@ export function recipeCreate(params: {
       id: number
       on: string
     }>
+    /** All the ScheduledRecipes of the Recipe, newest first. */
+    schedules: Array<{
+      id: number
+      on: string
+    }>
     /** The Notes and TimelineEvents of the Recipe. */
     timelineItems: Array<
       | {

@@ -9,7 +9,7 @@ use cornucopia::client::Params as _;
 use cornucopia::queries::recipe::{
     RecipeDetail, RecipeDetailParams, RecipeIsFavoriteParams, RecipeRecentSchedulesParams,
     recipe_detail, recipe_ingredients, recipe_is_favorite, recipe_recent_schedules,
-    recipe_sections, recipe_steps,
+    recipe_schedules, recipe_sections, recipe_steps,
 };
 use serde::Serialize;
 use url::Url;
@@ -48,6 +48,8 @@ pub struct Recipe {
     /// The ScheduledRecipes of the Recipe in the past 3 weeks, and the next 3 weeks.
     #[serde(rename = "recentSchedules")]
     recent_schedules: Vec<RecentSchedule>,
+    /// All the ScheduledRecipes of the Recipe, newest first.
+    schedules: Vec<RecentSchedule>,
     /// The Notes and TimelineEvents of the Recipe.
     #[serde(rename = "timelineItems")]
     timeline_items: Vec<TimelineItem>,
@@ -201,6 +203,15 @@ impl Recipe {
             .all()
             .await?;
 
+        let schedules = recipe_schedules()
+            .bind(db, &recipe.id)
+            .map(|row| RecentSchedule {
+                id: row.id,
+                on: row.on,
+            })
+            .all()
+            .await?;
+
         let timeline_items = timeline::load(db, storage_url, &recipe).await?;
 
         let user_favorite = recipe_is_favorite()
@@ -227,6 +238,7 @@ impl Recipe {
             ingredients,
             steps,
             recent_schedules,
+            schedules,
             timeline_items,
             sections,
             modified: recipe.modified,
