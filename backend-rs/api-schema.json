@@ -274,6 +274,26 @@
         }
       }
     },
+    "/api/v1/invites/": {
+      "get": {
+        "operationId": "InviteList",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InviteListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/recipes/recently_created": {
       "get": {
         "operationId": "RecipeRecentlyCreated",
@@ -335,6 +355,85 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/t/": {
+      "get": {
+        "operationId": "TeamList",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/t/{team_id}/": {
+      "get": {
+        "operationId": "TeamRetrieve",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRetrieveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/t/{team_id}/members/": {
+      "get": {
+        "operationId": "MemberList",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberListItem"
+                  }
                 }
               }
             }
@@ -853,6 +952,138 @@
         "enum": [
           "ingredient"
         ]
+      },
+      "InviteCreator": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "avatar_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
+          }
+        }
+      },
+      "InviteListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "status",
+          "team",
+          "creator"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InviteStatus"
+          },
+          "team": {
+            "$ref": "#/components/schemas/InviteTeam"
+          },
+          "creator": {
+            "$ref": "#/components/schemas/InviteCreator"
+          }
+        }
+      },
+      "InviteStatus": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "declined",
+          "open"
+        ]
+      },
+      "InviteTeam": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "avatar_url",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatar_url": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberLevel": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "contributor"
+        ]
+      },
+      "MemberListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "level",
+          "user"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "level": {
+            "$ref": "#/components/schemas/MemberLevel"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Member"
+          }
+        }
       },
       "Note": {
         "type": "object",
@@ -1647,6 +1878,48 @@
             "type": "string"
           },
           "position": {
+            "type": "string"
+          }
+        }
+      },
+      "TeamListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created",
+          "members"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TeamRetrieveResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
             "type": "string"
           }
         }
