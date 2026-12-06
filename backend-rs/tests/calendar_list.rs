@@ -3,16 +3,11 @@
 mod common;
 
 use axum::http::StatusCode;
-use chrono::NaiveDate;
 use common::{
-    Account, Setup, create_calendar, create_recipe, execute, schedule_recipe, set_primary_image,
-    setup,
+    Account, Setup, create_calendar, create_recipe, date, execute, schedule_recipe,
+    set_primary_image, setup,
 };
 use serde_json::json;
-
-fn date(s: &str) -> NaiveDate {
-    s.parse().unwrap()
-}
 
 #[tokio::test]
 async fn returns_scheduled_recipe_with_recipe_and_creator() {
