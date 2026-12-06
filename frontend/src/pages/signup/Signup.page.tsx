@@ -135,7 +135,11 @@ export function SignupPage() {
             />
           </div>
 
-          <Turnstile ref={turnstile} onToken={setTurnstileToken} />
+          <Turnstile
+            ref={turnstile}
+            action="signup"
+            onToken={setTurnstileToken}
+          />
 
           <FormErrorHandler error={errors != null ? [errors] : null} />
 

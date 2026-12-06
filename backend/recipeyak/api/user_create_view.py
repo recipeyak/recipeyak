@@ -9,6 +9,7 @@ from django.db import transaction
 from pydantic import AfterValidator, model_validator
 
 from recipeyak.api.base.decorators import endpoint
+from recipeyak.api.base.exceptions import APIError
 from recipeyak.api.base.request import AnonymousHttpRequest
 from recipeyak.api.base.serialization import Params
 from recipeyak.api.user_retrieve_view import UserSerializer, serialize_user
@@ -30,17 +31,11 @@ def _validate_password(password: str) -> str:
     return password
 
 
-def _validate_turnstile_token(token: str) -> str:
-    if not verify_token(token):
-        raise ValueError("Captcha verification failed. Please try again.")
-    return token
-
-
 class UserCreateParams(Params):
     email: Annotated[str, AfterValidator(_validate_email)]
     password1: Annotated[str, AfterValidator(_validate_password)]
     password2: str
-    turnstile_token: Annotated[str, AfterValidator(_validate_turnstile_token)]
+    turnstile_token: str
 
     @model_validator(mode="after")
     def check_passwords_match(self) -> UserCreateParams:
@@ -57,6 +52,16 @@ class UserCreateResponse(pydantic.BaseModel):
 def user_create_view(
     request: AnonymousHttpRequest, params: UserCreateParams
 ) -> UserCreateResponse:
+    if not verify_token(
+        params.turnstile_token,
+        action="signup",
+        remote_ip=request.META.get("REMOTE_ADDR"),
+    ):
+        raise APIError(
+            code="captcha_failed",
+            message="Captcha verification failed. Please try again.",
+        )
+
     with transaction.atomic():
         team = Team.objects.create(name="Personal")
         calendar = Calendar.objects.create(team=team, name="Default")
