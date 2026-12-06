@@ -2,6 +2,7 @@ pub mod config;
 pub mod db;
 mod error;
 mod extract;
+pub mod ingredients;
 mod middleware;
 mod realtime;
 mod routes;

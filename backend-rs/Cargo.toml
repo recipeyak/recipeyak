@@ -12,11 +12,14 @@ anyhow = "1"
 axum = "0.8"
 axum-extra = { version = "0.12.6", features = ["cookie"] }
 base64 = "0.22"
+bigdecimal = "0.4"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4.6.7", features = ["derive"] }
 cornucopia = { path = "cornucopia", default-features = false, features = ["deadpool"] }
 hmac = "0.12"
+indexmap = { version = "2", features = ["serde"] }
 md-5 = "0.10"
+num-integer = "0.1"
 psl = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
