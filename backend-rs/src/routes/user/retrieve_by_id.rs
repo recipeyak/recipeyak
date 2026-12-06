@@ -10,11 +10,11 @@ use cornucopia::client::Params as _;
 use cornucopia::queries::user::{
     UserActivityParams, UserStatsParams, user_activity, user_profile, user_stats,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::AppState;
-use crate::db::Db;
+use crate::db::{Db, from_db};
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::user::User;
 use crate::extract::{Json, Path};
@@ -51,12 +51,13 @@ struct UserActivity {
     recipe_name: String,
     created_date: NaiveDate,
     created: DateTime<Utc>,
-    // -1 when the activity isn't on a note.
-    note_id: i32,
+    // Only comments and photos on notes have one. Django uses -1 for the rest.
+    #[schema(required)]
+    note_id: Option<i32>,
     r#type: ActivityType,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 enum ActivityType {
     RecipeCreate,
@@ -114,8 +115,8 @@ pub async fn retrieve_by_id_view(
                 recipe_name: row.name,
                 created_date: row.created_date,
                 created: row.created,
-                note_id: row.note_id.unwrap_or(-1),
-                r#type: ActivityType::parse(&row.r#type)?,
+                note_id: row.note_id,
+                r#type: from_db(&row.r#type)?,
             })
         })
         .collect::<Result<_, ApiError>>()?;
@@ -145,18 +146,4 @@ pub async fn retrieve_by_id_view(
         },
         activity,
     }))
-}
-
-impl ActivityType {
-    fn parse(kind: &str) -> Result<Self, ApiError> {
-        Ok(match kind {
-            "recipe_create" => ActivityType::RecipeCreate,
-            "comment_create" => ActivityType::CommentCreate,
-            "recipe_archived" => ActivityType::RecipeArchived,
-            "recipe_scheduled" => ActivityType::RecipeScheduled,
-            "photo_created" => ActivityType::PhotoCreated,
-            "primary_photo_created" => ActivityType::PrimaryPhotoCreated,
-            other => return Err(ApiError::internal(format!("unknown activity {other:?}"))),
-        })
-    }
 }

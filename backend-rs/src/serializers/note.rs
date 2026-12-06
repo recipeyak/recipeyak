@@ -7,11 +7,11 @@ use chrono::{DateTime, Utc};
 use cornucopia::queries::note::{
     Note as NoteRow, NoteReaction, NoteUpload, note_reactions, note_uploads,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use utoipa::ToSchema;
 
-use crate::db::Db;
+use crate::db::{Db, from_db};
 use crate::error::ApiError;
 use crate::serializers::user::PublicUser;
 use crate::urls::public_url;
@@ -52,7 +52,7 @@ struct NoteAttachment {
     r#type: AttachmentType,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 enum Emoji {
     #[serde(rename = "❤️")]
     Heart,
@@ -143,7 +143,7 @@ impl Note {
                 .map(|reaction| {
                     Ok(Reaction {
                         id: reaction.id.to_string(),
-                        r#type: Emoji::parse(&reaction.emoji)?,
+                        r#type: from_db(&reaction.emoji)?,
                         note_id: reaction.note_id,
                         user: PublicUser::new(
                             storage_url,
@@ -158,16 +158,5 @@ impl Note {
                 .collect::<Result<_, ApiError>>()?,
             r#type: NoteType::Note,
         })
-    }
-}
-
-impl Emoji {
-    fn parse(emoji: &str) -> Result<Self, ApiError> {
-        match emoji {
-            "❤️" => Ok(Emoji::Heart),
-            "😆" => Ok(Emoji::Laughing),
-            "🤮" => Ok(Emoji::Vomiting),
-            other => Err(ApiError::internal(format!("unknown reaction {other:?}"))),
-        }
     }
 }

@@ -4,17 +4,17 @@
 
 use axum::extract::State;
 use cornucopia::queries::user::user_profile;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::AppState;
-use crate::db::Db;
+use crate::db::{Db, from_db};
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::Json;
 use crate::extract::user::User;
 use crate::urls::avatar_url;
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 enum Theme {
     Light,
@@ -24,20 +24,7 @@ enum Theme {
     Solarized,
 }
 
-impl Theme {
-    fn parse(theme: &str) -> Result<Self, ApiError> {
-        Ok(match theme {
-            "light" => Theme::Light,
-            "dark" => Theme::Dark,
-            "dark_dimmed" => Theme::DarkDimmed,
-            "autumn" => Theme::Autumn,
-            "solarized" => Theme::Solarized,
-            other => return Err(ApiError::internal(format!("unknown theme {other:?}"))),
-        })
-    }
-}
-
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 enum ThemeMode {
     Single,
@@ -75,11 +62,6 @@ pub async fn retrieve_view(
         .opt()
         .await?
         .or_not_found()?;
-    let theme_mode = match row.theme_mode.as_str() {
-        "single" => ThemeMode::Single,
-        "sync_with_system" => ThemeMode::SyncWithSystem,
-        other => return Err(ApiError::internal(format!("unknown theme mode {other:?}"))),
-    };
     Ok(Json(CurrentUser {
         id: row.id,
         avatar_url: avatar_url(
@@ -93,9 +75,9 @@ pub async fn retrieve_view(
             .filter(|n| !n.is_empty())
             .unwrap_or_else(|| row.email.clone()),
         email: row.email,
-        theme_day: Theme::parse(&row.theme_day)?,
-        theme_night: Theme::parse(&row.theme_night)?,
-        theme_mode,
+        theme_day: from_db(&row.theme_day)?,
+        theme_night: from_db(&row.theme_night)?,
+        theme_mode: from_db(&row.theme_mode)?,
         schedule_team: row.schedule_team_id,
         calendar_id: row.pinned_calendar_id,
     }))

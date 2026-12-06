@@ -2480,7 +2480,10 @@
             "format": "date-time"
           },
           "note_id": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "type": {
