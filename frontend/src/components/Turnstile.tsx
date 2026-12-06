@@ -9,6 +9,7 @@ declare global {
         el: HTMLElement,
         options: {
           sitekey: string
+          action: string
           callback: (token: string) => void
           "expired-callback": () => void
           "error-callback": () => void
@@ -48,8 +49,9 @@ export type TurnstileHandle = { reset: () => void }
 
 export const Turnstile = forwardRef<
   TurnstileHandle,
-  { onToken: (token: string | null) => void }
->(function Turnstile({ onToken }, ref) {
+  // Checked by the backend, so a token from one form can't be used on another.
+  { action: string; onToken: (token: string | null) => void }
+>(function Turnstile({ action, onToken }, ref) {
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetId = useRef<string | null>(null)
   const onTokenRef = useRef(onToken)
@@ -72,6 +74,7 @@ export const Turnstile = forwardRef<
       }
       widgetId.current = window.turnstile.render(containerRef.current, {
         sitekey: TURNSTILE_SITE_KEY,
+        action,
         callback: (token) => {
           onTokenRef.current(token)
         },
@@ -90,7 +93,7 @@ export const Turnstile = forwardRef<
         widgetId.current = null
       }
     }
-  }, [])
+  }, [action])
 
   return <div ref={containerRef} />
 })
