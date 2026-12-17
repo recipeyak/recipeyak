@@ -44,6 +44,7 @@ dependencies = [
     "pywatchman~=4.0.0",
     "pydantic[email]~=2.13.5",
     "markdownify>=0.13.1",
+    "curl-cffi~=0.17.1",
 ]
 
 [tool.uv]
