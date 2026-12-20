@@ -1,5 +1,12 @@
 //! Port of `recipeyak.user_agent`: a rough device, OS and browser for the
 //! sessions list. The first matching entry wins, so the order matters.
+//!
+//! Unlike Django's, it knows Edge, which also says Chrome, and macOS and
+//! Windows through their latest versions. Browsers stopped reporting newer
+//! ones, though: since macOS 11 they all say `Mac OS X 10_15_7`, and Windows
+//! 11 says `Windows NT 10.0` like Windows 10, so those can only be "macOS"
+//! and "Windows 10/11". Only some apps and embedded browsers send the real
+//! macOS version.
 
 use std::sync::LazyLock;
 
@@ -31,7 +38,10 @@ macro_rules! re {
     };
 }
 
-const BROWSERS: [(&str, &str); 5] = [
+const BROWSERS: [(&str, &str); 7] = [
+    // Chromium Edge is `Edg/`, the older one `Edge/`; both also say Chrome.
+    ("Edg/", "Edge"),
+    ("Edge/", "Edge"),
     ("Chrome", "Chrome"),
     ("Safari", "Safari"),
     ("Firefox", "Firefox"),
@@ -45,7 +55,7 @@ const MOBILE_DEVICES: [(&str, &str); 3] = [
     ("iPad", "iPad"),
 ];
 
-static DESKTOP_DEVICES: [(Matcher, &str); 15] = [
+static DESKTOP_DEVICES: [(Matcher, &str); 23] = [
     (Matcher::Contains("Linux"), "Linux"),
     (re!("Mac OS X 10[._]9"), "OS X Mavericks"),
     (re!("Mac OS X 10[._]10"), "OS X Yosemite"),
@@ -53,13 +63,24 @@ static DESKTOP_DEVICES: [(Matcher, &str); 15] = [
     (re!("Mac OS X 10[._]12"), "macOS Sierra"),
     (re!("Mac OS X 10[._]13"), "macOS High Sierra"),
     (re!("Mac OS X 10[._]14"), "macOS Mojave"),
+    // What browsers send for Catalina and everything since.
+    (re!("Mac OS X 10[._]15"), "macOS"),
+    (re!(r"Mac OS X 11(\D|$)"), "macOS Big Sur"),
+    (re!(r"Mac OS X 12(\D|$)"), "macOS Monterey"),
+    (re!(r"Mac OS X 13(\D|$)"), "macOS Ventura"),
+    (re!(r"Mac OS X 14(\D|$)"), "macOS Sonoma"),
+    (re!(r"Mac OS X 15(\D|$)"), "macOS Sequoia"),
+    (re!(r"Mac OS X 26(\D|$)"), "macOS Tahoe"),
+    // anything newer than this list
+    (re!(r"Mac OS X (1[6-9]|[2-9]\d)(\D|$)"), "macOS"),
     (Matcher::Contains("Mac OS X"), "OS X"),
     (Matcher::Contains("NT 5.1"), "Windows XP"),
     (Matcher::Contains("NT 6.0"), "Windows Vista"),
     (Matcher::Contains("NT 6.1"), "Windows 7"),
     (Matcher::Contains("NT 6.2"), "Windows 8"),
     (Matcher::Contains("NT 6.3"), "Windows 8.1"),
-    (Matcher::Contains("NT 10.0"), "Windows 10"),
+    // Windows 11 sends this too.
+    (Matcher::Contains("NT 10.0"), "Windows 10/11"),
     (Matcher::Contains("Windows"), "Windows"),
 ];
 
@@ -216,6 +237,104 @@ mod tests {
                 None,
             ),
             ("Windows", Some("desktop"), Some("Windows"), None),
+        ];
+        for (agent, kind, os, browser) in cases {
+            let device = parse(agent);
+            assert_eq!(
+                (device.kind, device.os, device.browser),
+                (kind, os, browser),
+                "{agent}"
+            );
+        }
+    }
+
+    /// Where this differs from Django's: Edge, and macOS and Windows since
+    /// Mojave and Windows 10.
+    #[test]
+    fn knows_edge_and_newer_macos_and_windows() {
+        let cases = [
+            (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+                Some("desktop"),
+                Some("Windows 10/11"),
+                Some("Edge"),
+            ),
+            (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.102 Safari/537.36 Edge/18.19582",
+                Some("desktop"),
+                Some("Windows 10/11"),
+                Some("Edge"),
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+                Some("desktop"),
+                Some("macOS"),
+                Some("Safari"),
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0",
+                Some("desktop"),
+                Some("macOS"),
+                Some("Firefox"),
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                Some("desktop"),
+                Some("macOS Sonoma"),
+                Some("Chrome"),
+            ),
+            // an app's web view that sends the real version
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 26_1) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+                Some("desktop"),
+                Some("macOS Tahoe"),
+                None,
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 11_7_10) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+                Some("desktop"),
+                Some("macOS Big Sur"),
+                None,
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 15.2) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+                Some("desktop"),
+                Some("macOS Sequoia"),
+                None,
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 27_0) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+                Some("desktop"),
+                Some("macOS"),
+                None,
+            ),
+            // Windows 11 is indistinguishable from 10
+            (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                Some("desktop"),
+                Some("Windows 10/11"),
+                Some("Chrome"),
+            ),
+            // Mojave and older keep Django's names
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1 Safari/605.1.15",
+                Some("desktop"),
+                Some("macOS Mojave"),
+                Some("Safari"),
+            ),
+            (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_2) AppleWebKit/536.26.17 (KHTML, like Gecko) Version/6.0.2 Safari/536.26.17",
+                Some("desktop"),
+                Some("OS X"),
+                Some("Safari"),
+            ),
+            // phones say "like Mac OS X", and are still phones
+            (
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+                Some("mobile"),
+                Some("iPhone"),
+                Some("Safari"),
+            ),
         ];
         for (agent, kind, os, browser) in cases {
             let device = parse(agent);
