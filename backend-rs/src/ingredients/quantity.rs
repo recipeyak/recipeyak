@@ -288,36 +288,21 @@ pub fn parse_quantity(val: &str) -> Result<Quantity, IncompatibleUnits> {
 /// decimal places.
 pub fn fmt_decimal(d: f64) -> String {
     if d < 1.0 {
-        let (num, den) = limit_denominator(d, 1_000_000);
+        let (num, den) = fraction(d);
         return format!("{num}/{den}");
     }
     let s = format!("{d:.3}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
-/// `Fraction.limit_denominator`: the closest fraction to `x` with a
-/// denominator of at most `max_den`, from its continued fraction.
-fn limit_denominator(x: f64, max_den: u64) -> (u64, u64) {
-    let (mut p0, mut q0, mut p1, mut q1) = (0, 1, 1, 0);
-    let mut rest = x;
-    loop {
-        let a = rest.floor();
-        if q0 as f64 + a * q1 as f64 > max_den as f64 {
-            break;
-        }
-        let a = a as u64;
-        (p0, q0, p1, q1) = (p1, q1, p0 + a * p1, q0 + a * q1);
-        if rest == a as f64 {
-            return (p1, q1);
-        }
-        rest = 1.0 / (rest - a as f64);
-    }
-    let k = (max_den - q0) / q1;
-    let (p2, q2) = (p0 + k * p1, q0 + k * q1);
-    let error = |p: u64, q: u64| (p as f64 / q as f64 - x).abs();
-    if error(p1, q1) <= error(p2, q2) {
-        (p1, q1)
-    } else {
-        (p2, q2)
-    }
+/// Python's `Fraction(x).limit_denominator()`: `x` as a fraction if one
+/// with a denominator of at most a million is exact, else the closest.
+fn fraction(x: f64) -> (u64, u64) {
+    let candidates = (1..=1_000_000).map(|den| ((x * den as f64).round() as u64, den));
+    let error = |&(num, den): &(u64, u64)| (num as f64 / den as f64 - x).abs();
+    candidates
+        .clone()
+        .find(|c| error(c) <= x * 1e-12)
+        .or_else(|| candidates.min_by(|a, b| error(a).total_cmp(&error(b))))
+        .expect("at least one denominator")
 }
