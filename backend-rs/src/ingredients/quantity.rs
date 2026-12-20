@@ -1,19 +1,7 @@
 //! Ingredient quantities, ported from `recipeyak/parsing.py`'s
 //! `parse_quantity` and `Quantity`, and `api/base/decimal.py`'s
 //! `fmt_decimal`.
-//!
-//! Python's `Decimal` rounds every operation to 28 significant digits,
-//! half-even, so [`ctx`] does the same after each one here, and the unit
-//! constants are the exact values Python computed.
 
-use std::num::NonZeroU64;
-use std::str::FromStr;
-use std::sync::LazyLock;
-
-use bigdecimal::num_bigint::BigInt;
-use bigdecimal::num_traits::{One, Signed, Zero};
-use bigdecimal::{BigDecimal, RoundingMode};
-use num_integer::Integer;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -51,82 +39,42 @@ pub enum BaseUnit {
     Unknown,
 }
 
-/// `str(Decimal(...))` of `_VOLUME` and `_MASS` as Python computes them:
-/// teaspoons and ounces from floats, with every digit, and the rest
-/// multiplied from them and rounded to 28 digits.
-fn volume_ml(unit: Unit) -> Option<&'static BigDecimal> {
-    static TABLE: LazyLock<Vec<(Unit, BigDecimal)>> = LazyLock::new(|| {
-        [
-            (Unit::Milliliter, "1"),
-            (
-                Unit::Teaspoon,
-                "4.9289199999999997459099176921881735324859619140625",
-            ),
-            (Unit::Tablespoon, "14.78675999999999923772975308"),
-            (Unit::FluidOunce, "29.57351999999999847545950616"),
-            (Unit::Cup, "236.5881599999999878036760493"),
-            (Unit::Pint, "473.1763199999999756073520986"),
-            (Unit::Quart, "946.3526399999999512147041972"),
-            (Unit::Liter, "1000"),
-            (Unit::Gallon, "3785.410559999999804858816789"),
-        ]
-        .into_iter()
-        .map(|(unit, ml)| (unit, BigDecimal::from_str(ml).unwrap()))
-        .collect()
-    });
-    TABLE.iter().find(|(u, _)| *u == unit).map(|(_, ml)| ml)
-}
-
-fn mass_grams(unit: Unit) -> Option<&'static BigDecimal> {
-    static TABLE: LazyLock<Vec<(Unit, BigDecimal)>> = LazyLock::new(|| {
-        [
-            (Unit::Gram, "1"),
-            (
-                Unit::Ounce,
-                "28.3495199999999982765075401403009891510009765625",
-            ),
-            (Unit::Pound, "453.5923199999999724241206422"),
-            (Unit::Kilogram, "1000"),
-        ]
-        .into_iter()
-        .map(|(unit, grams)| (unit, BigDecimal::from_str(grams).unwrap()))
-        .collect()
-    });
-    TABLE
-        .iter()
-        .find(|(u, _)| *u == unit)
-        .map(|(_, grams)| grams)
-}
+const TEASPOON_ML: f64 = 4.92892;
+const OUNCE_GRAMS: f64 = 28.34952;
 
 impl Unit {
     pub fn base_unit(self) -> BaseUnit {
-        if volume_ml(self).is_some() {
-            BaseUnit::Volume
-        } else if mass_grams(self).is_some() {
-            BaseUnit::Mass
-        } else {
-            match self {
-                Unit::Some => BaseUnit::Some,
-                Unit::None => BaseUnit::None,
-                _ => BaseUnit::Unknown,
-            }
+        match self {
+            Unit::Pound | Unit::Ounce | Unit::Gram | Unit::Kilogram => BaseUnit::Mass,
+            Unit::Some => BaseUnit::Some,
+            Unit::None => BaseUnit::None,
+            Unit::Unknown => BaseUnit::Unknown,
+            _ => BaseUnit::Volume,
         }
     }
 
-    /// The unit's size in its base unit, for volumes and masses.
-    fn size(self) -> Option<&'static BigDecimal> {
-        volume_ml(self).or_else(|| mass_grams(self))
+    /// The unit's size in millilitres or grams.
+    fn size(self) -> Option<f64> {
+        Some(match self {
+            Unit::Milliliter | Unit::Gram => 1.0,
+            Unit::Liter | Unit::Kilogram => 1000.0,
+            Unit::Teaspoon => TEASPOON_ML,
+            Unit::Tablespoon => 3.0 * TEASPOON_ML,
+            Unit::FluidOunce => 6.0 * TEASPOON_ML,
+            Unit::Cup => 48.0 * TEASPOON_ML,
+            Unit::Pint => 96.0 * TEASPOON_ML,
+            Unit::Quart => 192.0 * TEASPOON_ML,
+            Unit::Gallon => 768.0 * TEASPOON_ML,
+            Unit::Ounce => OUNCE_GRAMS,
+            Unit::Pound => 16.0 * OUNCE_GRAMS,
+            Unit::Some | Unit::None | Unit::Unknown => return None,
+        })
     }
-}
-
-/// Python's decimal context: 28 significant digits, half-even.
-fn ctx(value: BigDecimal) -> BigDecimal {
-    value.with_precision_round(NonZeroU64::new(28).unwrap(), RoundingMode::HalfEven)
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Quantity {
-    pub quantity: BigDecimal,
+    pub quantity: f64,
     pub unit: Unit,
     pub unknown_unit: Option<String>,
 }
@@ -136,7 +84,7 @@ pub struct Quantity {
 pub struct IncompatibleUnits(pub Unit, pub Unit);
 
 impl Quantity {
-    fn new(quantity: BigDecimal, unit: Unit) -> Self {
+    fn new(quantity: f64, unit: Unit) -> Self {
         Self {
             quantity,
             unit,
@@ -147,17 +95,14 @@ impl Quantity {
     /// `Quantity.__add__`
     pub fn try_add(self, other: Quantity) -> Result<Quantity, IncompatibleUnits> {
         if self.unit == other.unit && self.unit != Unit::Unknown {
-            return Ok(Quantity::new(
-                ctx(self.quantity + other.quantity),
-                self.unit,
-            ));
+            return Ok(Quantity::new(self.quantity + other.quantity, self.unit));
         }
         if self.unit == Unit::Unknown
             && other.unit == Unit::Unknown
             && self.unknown_unit == other.unknown_unit
         {
             return Ok(Quantity {
-                quantity: ctx(self.quantity + other.quantity),
+                quantity: self.quantity + other.quantity,
                 unit: Unit::Unknown,
                 unknown_unit: self.unknown_unit,
             });
@@ -168,18 +113,16 @@ impl Quantity {
         if other.unit == Unit::Some {
             return Ok(self);
         }
-        if self.unit.base_unit() == other.unit.base_unit() {
-            let (Some(self_size), Some(other_size)) = (self.unit.size(), other.unit.size()) else {
-                return Err(IncompatibleUnits(self.unit, other.unit));
-            };
-            let smallest = if self_size < other_size {
-                self.unit
+        if self.unit.base_unit() == other.unit.base_unit()
+            && let (Some(self_size), Some(other_size)) = (self.unit.size(), other.unit.size())
+        {
+            let (smallest, size) = if self_size < other_size {
+                (self.unit, self_size)
             } else {
-                other.unit
+                (other.unit, other_size)
             };
-            let base = ctx(ctx(self_size * &self.quantity) + ctx(other_size * &other.quantity));
-            let size = smallest.size().expect("a volume or mass");
-            return Ok(Quantity::new(ctx(base / size), smallest));
+            let total = self_size * self.quantity + other_size * other.quantity;
+            return Ok(Quantity::new(total / size, smallest));
         }
         Err(IncompatibleUnits(self.unit, other.unit))
     }
@@ -276,41 +219,20 @@ fn max_quantity(quantity: &str) -> &str {
     }
 }
 
-/// `Decimal(s)` for the characters `_parse_quantity` keeps: digits and at
-/// most one `.`, with a digit on one side of it.
-fn parse_decimal(s: &str) -> Option<BigDecimal> {
-    let (whole, fraction) = s.split_once('.').unwrap_or((s, ""));
-    let digits = |part: &str| part.chars().all(|c| c.is_ascii_digit());
-    if (whole.is_empty() && fraction.is_empty()) || !digits(whole) || !digits(fraction) {
-        return None;
-    }
-    BigDecimal::from_str(&format!(
-        "{}.{}",
-        if whole.is_empty() { "0" } else { whole },
-        if fraction.is_empty() { "0" } else { fraction }
-    ))
-    .ok()
-}
-
 /// `_fraction_to_decimal`: `1 1/2` is 1.5. Python also raises on `1/0` and
 /// `1/2/3`, which 500s Django's shopping list; here they're unparseable like
 /// any other bad quantity.
-fn fraction_to_decimal(val: &str) -> Option<BigDecimal> {
-    let mut total = BigDecimal::zero();
-    for part in val.trim().split(' ') {
-        let value = match part.split_once('/') {
+fn fraction_to_decimal(val: &str) -> Option<f64> {
+    val.trim()
+        .split(' ')
+        .map(|part| match part.split_once('/') {
             Some((top, bottom)) => {
-                let (top, bottom) = (parse_decimal(top)?, parse_decimal(bottom)?);
-                if bottom.is_zero() {
-                    return None;
-                }
-                ctx(top / bottom)
+                let bottom: f64 = bottom.parse().ok()?;
+                (bottom != 0.0).then_some(top.parse::<f64>().ok()? / bottom)
             }
-            None => parse_decimal(part)?,
-        };
-        total = ctx(total + value);
-    }
-    Some(total)
+            None => part.parse().ok(),
+        })
+        .sum()
 }
 
 const QUANTITY_CHARS: &str = " /.0123456789";
@@ -345,8 +267,8 @@ fn parse_one(val: &str) -> Quantity {
     Quantity {
         // `or Decimal(1)`, so zero is 1 too
         quantity: fraction_to_decimal(&quantity)
-            .filter(|q| !q.is_zero())
-            .unwrap_or_else(BigDecimal::one),
+            .filter(|q| *q != 0.0)
+            .unwrap_or(1.0),
         unit: parsed_unit,
         unknown_unit: (parsed_unit == Unit::Unknown).then_some(unit),
     }
@@ -363,93 +285,39 @@ pub fn parse_quantity(val: &str) -> Result<Quantity, IncompatibleUnits> {
 }
 
 /// `fmt_decimal`: fractions below 1, like `1/3`, and otherwise at most 3
-/// decimal places. Like Python's, a value that rounds to a multiple of 10,
-/// like 10.0001, comes out in scientific notation, `1E+1`.
-pub fn fmt_decimal(d: &BigDecimal) -> String {
-    if *d < BigDecimal::one() {
-        // Fraction(d).limit_denominator()
-        let (num, den) = limit_denominator(exact_ratio(d), &BigInt::from(1_000_000));
+/// decimal places.
+pub fn fmt_decimal(d: f64) -> String {
+    if d < 1.0 {
+        let (num, den) = limit_denominator(d, 1_000_000);
         return format!("{num}/{den}");
     }
-    let d = d.with_scale_round(8, RoundingMode::HalfEven);
-    if d.is_integer() {
-        return d
-            .with_scale_round(0, RoundingMode::HalfEven)
-            .to_plain_string();
-    }
-    let rounded = d.normalized().with_scale_round(3, RoundingMode::HalfEven);
-    python_str(&rounded.normalized())
+    let s = format!("{d:.3}");
+    s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
-/// The decimal as a reduced fraction.
-fn exact_ratio(d: &BigDecimal) -> (BigInt, BigInt) {
-    let (digits, scale) = d.as_bigint_and_exponent();
-    let (num, den) = if scale >= 0 {
-        (digits, BigInt::from(10).pow(scale as u32))
-    } else {
-        (
-            digits * BigInt::from(10).pow((-scale) as u32),
-            BigInt::one(),
-        )
-    };
-    let gcd = num.gcd(&den);
-    (num / &gcd, den / &gcd)
-}
-
-/// `Fraction.limit_denominator`: the closest fraction with a denominator of
-/// at most `max_den`.
-fn limit_denominator((num, den): (BigInt, BigInt), max_den: &BigInt) -> (BigInt, BigInt) {
-    if den <= *max_den {
-        return (num, den);
-    }
-    let (mut p0, mut q0, mut p1, mut q1) =
-        (BigInt::zero(), BigInt::one(), BigInt::one(), BigInt::zero());
-    let (mut n, mut d) = (num.clone(), den.clone());
+/// `Fraction.limit_denominator`: the closest fraction to `x` with a
+/// denominator of at most `max_den`, from its continued fraction.
+fn limit_denominator(x: f64, max_den: u64) -> (u64, u64) {
+    let (mut p0, mut q0, mut p1, mut q1) = (0, 1, 1, 0);
+    let mut rest = x;
     loop {
-        let a = n.div_floor(&d);
-        let q2 = &q0 + &a * &q1;
-        if q2 > *max_den {
+        let a = rest.floor();
+        if q0 as f64 + a * q1 as f64 > max_den as f64 {
             break;
         }
-        let p2 = &p0 + &a * &p1;
-        (p0, q0, p1, q1) = (p1, q1, p2, q2);
-        let r = &n - &a * &d;
-        (n, d) = (d, r);
+        let a = a as u64;
+        (p0, q0, p1, q1) = (p1, q1, p0 + a * p1, q0 + a * q1);
+        if rest == a as f64 {
+            return (p1, q1);
+        }
+        rest = 1.0 / (rest - a as f64);
     }
-    let k = (max_den - &q0).div_floor(&q1);
-    if BigInt::from(2) * &d * (&q0 + &k * &q1) <= den {
+    let k = (max_den - q0) / q1;
+    let (p2, q2) = (p0 + k * p1, q0 + k * q1);
+    let error = |p: u64, q: u64| (p as f64 / q as f64 - x).abs();
+    if error(p1, q1) <= error(p2, q2) {
         (p1, q1)
     } else {
-        (&p0 + &k * &p1, &q0 + &k * &q1)
+        (p2, q2)
     }
-}
-
-/// Python's `str(Decimal)`: plain unless the exponent is positive or the
-/// number is very small, then scientific, like `1E+1` or `1.2E+2`.
-fn python_str(d: &BigDecimal) -> String {
-    let (digits, scale) = d.as_bigint_and_exponent();
-    let negative = digits.is_negative();
-    let digits = digits.abs().to_string();
-    let exponent = -scale;
-    let adjusted = exponent + digits.len() as i64 - 1;
-    let body = if exponent <= 0 && adjusted >= -6 {
-        if exponent == 0 {
-            digits
-        } else {
-            let places = (-exponent) as usize;
-            let padded = format!("{digits:0>width$}", width = places + 1);
-            let (whole, fraction) = padded.split_at(padded.len() - places);
-            format!("{whole}.{fraction}")
-        }
-    } else {
-        let (first, rest) = digits.split_at(1);
-        let mantissa = if rest.is_empty() {
-            first.to_owned()
-        } else {
-            format!("{first}.{rest}")
-        };
-        let sign = if adjusted >= 0 { "+" } else { "" };
-        format!("{mantissa}E{sign}{adjusted}")
-    };
-    if negative { format!("-{body}") } else { body }
 }
