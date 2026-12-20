@@ -16,6 +16,7 @@ use cornucopia::queries::team::active_team_ids;
 use hmac::{Hmac, Mac};
 use serde::Serialize;
 use sha2::Sha256;
+use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::db::Db;
@@ -24,11 +25,13 @@ use crate::extract::Json;
 use crate::extract::user::User;
 
 /// `TokenRequest.to_dict`
-#[derive(Serialize, Debug, PartialEq)]
+#[derive(Serialize, Debug, PartialEq, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct TokenRequest {
     key_name: String,
     client_id: String,
+    // Ably's default when null.
+    #[schema(required)]
     ttl: Option<i64>,
     nonce: String,
     capability: String,
@@ -40,7 +43,7 @@ pub struct TokenRequest {
     get,
     path = "/api/v1/auth/ably/",
     operation_id = "AblyRetrieve",
-    responses((status = 200, description = "Successful response.", body = Object)),
+    responses((status = 200, description = "Successful response.", body = TokenRequest)),
 )]
 pub async fn retrieve_view(
     State(state): State<AppState>,
