@@ -1,14 +1,12 @@
 //! The shopping list's ingredient handling, checked against Django's
 //! outputs in `fixtures/ingredients.json` (see `generate_ingredients.py`).
 
-use bigdecimal::BigDecimal;
 use indexmap::IndexMap;
 use recipeyak::ingredients::category::category;
 use recipeyak::ingredients::combine::{Ingredient, combine_ingredients};
 use recipeyak::ingredients::inflect::singularize;
 use recipeyak::ingredients::quantity::{Quantity, fmt_decimal, parse_quantity};
 use serde_json::{Value, json};
-use std::str::FromStr;
 
 fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/ingredients.json")).unwrap()
@@ -16,7 +14,7 @@ fn fixture() -> Value {
 
 fn as_json(quantity: &Quantity) -> Value {
     json!({
-        "quantity": fmt_decimal(&quantity.quantity),
+        "quantity": fmt_decimal(quantity.quantity),
         "unit": quantity.unit,
         "unknown_unit": quantity.unknown_unit,
     })
@@ -89,6 +87,17 @@ fn parse_quantity_matches_django() {
     check("parse_quantity", mismatches);
 }
 
+/// Where `fmt_decimal` deliberately differs from Django's: Python prints
+/// round tens in scientific notation, and rounds a 4th decimal of exactly 5
+/// to even.
+const FMT_DECIMAL_CHANGES: [(&str, &str); 5] = [
+    ("10.0001", "10"),
+    ("20.0003", "20"),
+    ("100.0004", "100"),
+    ("999.9995", "1000"),
+    ("2.0045", "2.005"),
+];
+
 #[test]
 fn fmt_decimal_matches_django() {
     let mismatches = fixture()["fmt_decimal"]
@@ -96,9 +105,12 @@ fn fmt_decimal_matches_django() {
         .unwrap()
         .iter()
         .filter_map(|(value, expected)| {
-            let actual = fmt_decimal(&BigDecimal::from_str(value).unwrap());
-            (actual != expected.as_str().unwrap())
-                .then(|| format!("{value}: {actual:?} != {expected}"))
+            let actual = fmt_decimal(value.parse().unwrap());
+            let expected = FMT_DECIMAL_CHANGES
+                .iter()
+                .find(|(v, _)| v == value)
+                .map_or(expected.as_str().unwrap(), |(_, changed)| changed);
+            (actual != expected).then(|| format!("{value}: {actual:?} != {expected}"))
         })
         .collect();
     check("fmt_decimal", mismatches);

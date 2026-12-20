@@ -139,7 +139,7 @@ pub async fn retrieve_view(
                 quantities: quantities
                     .into_iter()
                     .map(|q| ShoppingListQuantity {
-                        quantity: fmt_decimal(&q.quantity),
+                        quantity: fmt_decimal(q.quantity),
                         unit: q.unit,
                         unknown_unit: q.unknown_unit,
                     })
