@@ -12,6 +12,8 @@ use aws_sdk_s3::presigning::PresigningConfig;
 /// boto3's default `ExpiresIn`.
 const EXPIRES_IN: Duration = Duration::from_secs(3600);
 
+/// Only signs URLs, so the client is built without HTTP support: setting up TLS
+/// takes over 100ms. Sending requests needs aws-sdk-s3's `default-https-client`.
 #[derive(Clone, Debug)]
 pub struct S3 {
     pub bucket: String,
