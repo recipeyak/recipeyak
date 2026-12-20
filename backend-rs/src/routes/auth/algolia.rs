@@ -3,37 +3,43 @@
 //!
 //! GET /api/v1/auth/algolia/
 
-use std::collections::BTreeMap;
-
 use axum::extract::State;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use chrono::{Duration, Utc};
 use hmac::{Hmac, Mac};
+use serde::Serialize;
 use sha2::Sha256;
 use url::form_urlencoded;
+use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::error::ApiError;
 use crate::extract::Json;
 use crate::extract::team::Team;
 
+#[derive(Serialize, ToSchema)]
+pub struct AlgoliaKey {
+    app_id: String,
+    api_key: String,
+}
+
 #[utoipa::path(
     get,
     path = "/api/v1/auth/algolia/",
     operation_id = "AlgoliaRetrieve",
-    responses((status = 200, description = "Successful response.", body = BTreeMap<String, String>)),
+    responses((status = 200, description = "Successful response.", body = AlgoliaKey)),
 )]
 pub async fn retrieve_view(
     State(state): State<AppState>,
     team: Team,
-) -> Result<Json<BTreeMap<&'static str, String>>, ApiError> {
+) -> Result<Json<AlgoliaKey>, ApiError> {
     let valid_until = (Utc::now() + Duration::hours(1)).timestamp();
     let api_key = secured_api_key(&state.config.algolia_search_api_key, team.id, valid_until)?;
-    Ok(Json(BTreeMap::from([
-        ("app_id", state.config.algolia_application_id.clone()),
-        ("api_key", api_key),
-    ])))
+    Ok(Json(AlgoliaKey {
+        app_id: state.config.algolia_application_id.clone(),
+        api_key,
+    }))
 }
 
 /// `SearchClient.generate_secured_api_key`: the hex HMAC of the

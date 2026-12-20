@@ -2,7 +2,10 @@
 import { http } from "@/apiClient"
 
 export function algoliaRetrieve() {
-  return http<Record<string, string>>({
+  return http<{
+    app_id: string
+    api_key: string
+  }>({
     url: "/api/v1/auth/algolia/",
     method: "get",
   })
