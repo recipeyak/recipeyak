@@ -5,6 +5,10 @@
 pub mod category;
 mod category_data;
 pub mod combine;
-pub mod inflect;
-mod inflect_data;
 pub mod quantity;
+
+/// "eggs" is "egg", for combining and categorising ingredients. Django uses
+/// the Pattern library's rules, which turn "asparagus" into "asparagu".
+pub fn singularize(word: &str) -> String {
+    pluralizer::pluralize(word, 1, false)
+}

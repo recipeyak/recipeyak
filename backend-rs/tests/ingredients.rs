@@ -4,8 +4,8 @@
 use indexmap::IndexMap;
 use recipeyak::ingredients::category::category;
 use recipeyak::ingredients::combine::{Ingredient, combine_ingredients};
-use recipeyak::ingredients::inflect::singularize;
 use recipeyak::ingredients::quantity::{Quantity, fmt_decimal, parse_quantity};
+use recipeyak::ingredients::singularize;
 use serde_json::{Value, json};
 
 fn fixture() -> Value {
@@ -30,20 +30,28 @@ fn check(section: &str, mismatches: Vec<String>) {
     );
 }
 
+/// Words Django gets wrong.
 #[test]
-fn singularize_matches_django() {
-    let mismatches = fixture()["singularize"]
-        .as_object()
-        .unwrap()
-        .iter()
-        .filter_map(|(word, expected)| {
-            let actual = singularize(word);
-            (actual != expected.as_str().unwrap())
-                .then(|| format!("{word:?}: {actual:?} != {expected}"))
-        })
-        .collect();
-    check("singularize", mismatches);
+fn singularize_foods() {
+    for (plural, singular) in [
+        ("eggs", "egg"),
+        ("tomatoes", "tomato"),
+        ("leaves", "leaf"),
+        ("cookies", "cookie"),
+        ("asparagus", "asparagus"),
+        ("couscous", "couscous"),
+        ("lemongrass", "lemongrass"),
+        ("feta", "feta"),
+        ("nori", "nori"),
+        ("almond flour", "almond flour"),
+    ] {
+        assert_eq!(singularize(plural), singular);
+    }
 }
+
+/// Where `category` differs from Django's, through `singularize`: "olive" is
+/// found as "olives", and "beeves" isn't "beef".
+const CATEGORY_CHANGES: [(&str, &str); 2] = [("olive", "condiments"), ("beeves", "unknown")];
 
 #[test]
 fn category_matches_django() {
@@ -53,8 +61,11 @@ fn category_matches_django() {
         .iter()
         .filter_map(|(name, expected)| {
             let actual = category(name);
-            (actual != expected.as_str().unwrap())
-                .then(|| format!("{name:?}: {actual:?} != {expected}"))
+            let expected = CATEGORY_CHANGES
+                .iter()
+                .find(|(n, _)| n == name)
+                .map_or(expected.as_str().unwrap(), |(_, changed)| changed);
+            (actual != expected).then(|| format!("{name:?}: {actual:?} != {expected}"))
         })
         .collect();
     check("category", mismatches);

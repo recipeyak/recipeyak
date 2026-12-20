@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use super::category_data::DEPARTMENTS;
-use super::inflect::singularize;
+use super::singularize;
 
 #[derive(Default)]
 struct Node {

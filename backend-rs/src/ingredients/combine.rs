@@ -3,8 +3,8 @@
 
 use indexmap::IndexMap;
 
-use super::inflect::singularize;
 use super::quantity::{BaseUnit, IncompatibleUnits, Quantity, parse_quantity};
+use super::singularize;
 
 pub struct Ingredient<'a> {
     pub quantity: &'a str,

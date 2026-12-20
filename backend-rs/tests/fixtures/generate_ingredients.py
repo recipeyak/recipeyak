@@ -1,5 +1,5 @@
 """
-Writes ingredients.json: Django's outputs for singularize, category,
+Writes ingredients.json: Django's outputs for category,
 parse_quantity and combine_ingredients, which tests/ingredients.rs checks
 the Rust port against.
 
@@ -85,7 +85,6 @@ for _ in range(400):
     combos.append({"ingredients": group, "result": out})
 
 fixture = {
-    "singularize": {w: inflect.singularize(w) for w in words},
     "category": {n: category.category(n) for n in sorted(set(names) | set(words))},
     "parse_quantity": {q: parse(q) for q in all_quantities},
     "fmt_decimal": {
@@ -96,4 +95,4 @@ fixture = {
 }
 out = Path(__file__).with_name("ingredients.json")
 out.write_text(json.dumps(fixture, ensure_ascii=False, indent=1, sort_keys=False) + "\n")
-print(f"wrote {out}: {len(fixture['singularize'])} words, {len(fixture['category'])} names, {len(fixture['parse_quantity'])} quantities, {len(combos)} combinations")
+print(f"wrote {out}: {len(fixture['category'])} names, {len(fixture['parse_quantity'])} quantities, {len(combos)} combinations")
