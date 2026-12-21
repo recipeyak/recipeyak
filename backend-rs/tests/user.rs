@@ -65,7 +65,7 @@ async fn returns_teammate_with_stats_and_activity() {
     );
     assert_eq!(body["activity"][0]["type"], "recipe_create");
     assert_eq!(body["activity"][0]["recipe_name"], "Pancakes");
-    assert_eq!(body["activity"][0]["note_id"], -1);
+    assert_eq!(body["activity"][0]["note_id"], json!(null));
 }
 
 #[tokio::test]

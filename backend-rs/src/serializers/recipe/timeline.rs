@@ -4,11 +4,11 @@
 use chrono::{DateTime, Utc};
 use cornucopia::queries::note::recipe_notes;
 use cornucopia::queries::recipe::{RecipeDetail, RecipeTimelineEvent, recipe_timeline_events};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use url::Url;
 use utoipa::ToSchema;
 
-use crate::db::Db;
+use crate::db::{Db, from_db};
 use crate::error::ApiError;
 use crate::serializers::note::Note;
 use crate::serializers::user::PublicUser;
@@ -26,7 +26,7 @@ enum EventType {
     Recipe,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 enum EventAction {
     Created,
@@ -81,20 +81,7 @@ impl TimelineEvent {
         event: RecipeTimelineEvent,
         is_scraped: bool,
     ) -> Result<Self, ApiError> {
-        let action = match event.action.as_str() {
-            "created" => EventAction::Created,
-            "archived" => EventAction::Archived,
-            "unarchived" => EventAction::Unarchived,
-            "deleted" => EventAction::Deleted,
-            "scheduled" => EventAction::Scheduled,
-            "remove_primary_image" => EventAction::RemovePrimaryImage,
-            "set_primary_image" => EventAction::SetPrimaryImage,
-            other => {
-                return Err(ApiError::internal(format!(
-                    "unknown timeline event {other:?}"
-                )));
-            }
-        };
+        let action: EventAction = from_db(&event.action)?;
         // NOT NULL columns, only optional because of the LEFT JOIN.
         let created_by = event
             .created_by_id
