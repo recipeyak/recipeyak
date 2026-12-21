@@ -53,11 +53,11 @@ async fn returns_the_pinned_calendar_without_a_session() {
         format!(
             "BEGIN:VCALENDAR\r\nPRODID:-//Recipe Yak//Schedule//EN\r\nCALSCALE:GREGORIAN\r\nVERSION:2.0\r\n\
              X-WR-CALNAME:Scheduled Recipes\r\nX-WR-CALDESC:Recipe Yak Schedule for Team Household\r\n\
-             BEGIN:VEVENT\r\nUID:core_scheduledrecipe:{scheduled}\r\nDTSTART;VALUE=DATE:20300706\r\n\
-             DTEND;VALUE=DATE:20300707\r\nSUMMARY:Crème Brûlée\\, Classic\r\nDESCRIPTION:Takes about 1 hour\r\n\
-             URL:https://recipeyak.com/recipes/{recipe}-creme-brulee-classic\r\nTRANSP:TRANSPARENT\r\n\
-             CREATED:20260102T030405Z\r\nDTSTAMP:20260102T030405Z\r\nLAST-MODIFIED:20260102T030405Z\r\n\
-             END:VEVENT\r\nEND:VCALENDAR\r\n"
+             BEGIN:VEVENT\r\nCREATED:20260102T030405Z\r\nDESCRIPTION:Takes about 1 hour\r\n\
+             DTEND;VALUE=DATE:20300707\r\nDTSTAMP:20260102T030405Z\r\nDTSTART;VALUE=DATE:20300706\r\n\
+             LAST-MODIFIED:20260102T030405Z\r\nSUMMARY:Crème Brûlée\\, Classic\r\nTRANSP:TRANSPARENT\r\n\
+             UID:core_scheduledrecipe:{scheduled}\r\n\
+             URL:https://recipeyak.com/recipes/{recipe}-creme-brulee-classic\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
         )
     );
 
