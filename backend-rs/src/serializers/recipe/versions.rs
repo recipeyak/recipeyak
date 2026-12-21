@@ -1,7 +1,7 @@
 //! The recipe's previous `versions`, ported from `_get_versions`.
 
 use cornucopia::client::Params as _;
-use cornucopia::queries::recipe::{RecipeVersionsParams, recipe_versions};
+use cornucopia::queries::versioning::{RecipeVersionsParams, recipe_versions};
 use serde::{Deserialize, Serialize};
 use url::Url;
 use utoipa::ToSchema;
@@ -110,9 +110,8 @@ pub(super) async fn load(
         .params(
             db,
             &RecipeVersionsParams {
-                // `Url` gives a bare host a `/` path, so this ends in `/`
-                // and the query appends keys to it, unescaped like
-                // `_get_versions`.
+                // The query appends keys to this unescaped, like
+                // `_get_versions`; see `urls::unescaped_url`.
                 storage_url: storage_url.as_str(),
                 recipe_id,
             },

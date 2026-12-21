@@ -5,13 +5,9 @@ mod common;
 
 use axum::http::{StatusCode, header};
 use common::{
-    Account, Setup, TestApp, create_account, create_calendar, create_recipe, execute,
+    Account, Setup, TestApp, create_account, create_calendar, create_recipe, date, execute,
     schedule_recipe, setup,
 };
-
-fn date(s: &str) -> chrono::NaiveDate {
-    s.parse().unwrap()
-}
 
 async fn enable_sync(db: &common::TestDb, account: &Account) {
     execute(

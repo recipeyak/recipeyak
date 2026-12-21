@@ -7,11 +7,10 @@
 use axum::extract::State;
 use chrono::{DateTime, Utc};
 use cornucopia::client::Params as _;
-use cornucopia::queries::recipe::{
+use cornucopia::queries::recently::{
     RecentlyViewedRecipesParams, recently_created_recipes, recently_viewed_recipes,
 };
 use serde::Serialize;
-use url::Url;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -20,7 +19,7 @@ use crate::error::ApiError;
 use crate::extract::Json;
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::urls::{avatar_url, public_url};
+use crate::urls::{avatar_url, public_url, unescaped_url};
 
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -158,10 +157,4 @@ pub async fn recently_created_view(
         })
         .collect();
     Ok(Json(recipes))
-}
-
-/// Django's query builds these URLs in SQL by appending the key, without
-/// escaping it like `public_url` does. `Url` gives a bare host a `/` path.
-fn unescaped_url(storage_url: &Url, key: &str) -> String {
-    format!("{storage_url}{key}")
 }

@@ -211,6 +211,12 @@ pub async fn query_one(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -
     client.query_one(sql, params).await.unwrap()
 }
 
+/// A date from a literal like "2030-01-06".
+#[track_caller]
+pub fn date(s: &str) -> NaiveDate {
+    s.parse().expect("a YYYY-MM-DD date")
+}
+
 /// Run an `INSERT ... RETURNING id`.
 pub async fn insert(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -> i32 {
     let client = pool.get().await.unwrap();
@@ -261,6 +267,7 @@ impl TestApp {
             ably_url: ably.url.parse().unwrap(),
             algolia_application_id: "APPID".into(),
             algolia_search_api_key: "searchkey".into(),
+            image_transform: recipeyak::config::ImageTransform::Twicpics,
         };
         let state = AppState {
             pool: DbPool::new((**db).clone()),
