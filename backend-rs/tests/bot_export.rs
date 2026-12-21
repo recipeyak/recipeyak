@@ -88,7 +88,7 @@ async fn exports_the_teams_recipes() {
     assert_eq!(
         String::from_utf8(response.body).unwrap(),
         format!(
-            "{{\n  \"id\": {recipe},\n  \"name\": \"Cr\\u00e8me br\\u00fbl\\u00e9e\",\n  \"ingredients\": [\n    {{\n      \"section\": \"Custard\"\n    }},\n    {{\n      \"quantity\": \"2\",\n      \"name\": \"eggs\",\n      \"optional\": true\n    }},\n    {{\n      \"quantity\": \"1 cup\",\n      \"name\": \"cream\",\n      \"description\": \"cold\"\n    }}\n  ],\n  \"steps\": [\n    \"Mix.\",\n    \"Bake.\"\n  ],\n  \"tags\": [\n    \"dessert\"\n  ]\n}}"
+            "{{\n  \"id\": {recipe},\n  \"name\": \"Crème brûlée\",\n  \"ingredients\": [\n    {{\n      \"section\": \"Custard\"\n    }},\n    {{\n      \"quantity\": \"2\",\n      \"name\": \"eggs\",\n      \"optional\": true\n    }},\n    {{\n      \"quantity\": \"1 cup\",\n      \"name\": \"cream\",\n      \"description\": \"cold\"\n    }}\n  ],\n  \"steps\": [\n    \"Mix.\",\n    \"Bake.\"\n  ],\n  \"tags\": [\n    \"dessert\"\n  ]\n}}"
         )
     );
 

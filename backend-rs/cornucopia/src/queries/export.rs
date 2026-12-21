@@ -44,66 +44,40 @@ impl<'a> From<ExportRecipesBorrowed<'a>> for ExportRecipes {
     }
 }
 #[derive(Debug, Clone, PartialEq)]
-pub struct ExportIngredients {
+pub struct ExportItems {
     pub recipe_id: i32,
-    pub quantity: String,
-    pub name: String,
-    pub description: String,
-    pub optional: bool,
-    pub position: String,
+    pub quantity: Option<String>,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub optional: Option<bool>,
+    pub section: Option<String>,
 }
-pub struct ExportIngredientsBorrowed<'a> {
+pub struct ExportItemsBorrowed<'a> {
     pub recipe_id: i32,
-    pub quantity: &'a str,
-    pub name: &'a str,
-    pub description: &'a str,
-    pub optional: bool,
-    pub position: &'a str,
+    pub quantity: Option<&'a str>,
+    pub name: Option<&'a str>,
+    pub description: Option<&'a str>,
+    pub optional: Option<bool>,
+    pub section: Option<&'a str>,
 }
-impl<'a> From<ExportIngredientsBorrowed<'a>> for ExportIngredients {
+impl<'a> From<ExportItemsBorrowed<'a>> for ExportItems {
     fn from(
-        ExportIngredientsBorrowed {
+        ExportItemsBorrowed {
             recipe_id,
             quantity,
             name,
             description,
             optional,
-            position,
-        }: ExportIngredientsBorrowed<'a>,
+            section,
+        }: ExportItemsBorrowed<'a>,
     ) -> Self {
         Self {
             recipe_id,
-            quantity: quantity.into(),
-            name: name.into(),
-            description: description.into(),
+            quantity: quantity.map(|v| v.into()),
+            name: name.map(|v| v.into()),
+            description: description.map(|v| v.into()),
             optional,
-            position: position.into(),
-        }
-    }
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct ExportSections {
-    pub recipe_id: i32,
-    pub title: String,
-    pub position: String,
-}
-pub struct ExportSectionsBorrowed<'a> {
-    pub recipe_id: i32,
-    pub title: &'a str,
-    pub position: &'a str,
-}
-impl<'a> From<ExportSectionsBorrowed<'a>> for ExportSections {
-    fn from(
-        ExportSectionsBorrowed {
-            recipe_id,
-            title,
-            position,
-        }: ExportSectionsBorrowed<'a>,
-    ) -> Self {
-        Self {
-            recipe_id,
-            title: title.into(),
-            position: position.into(),
+            section: section.map(|v| v.into()),
         }
     }
 }
@@ -111,25 +85,16 @@ impl<'a> From<ExportSectionsBorrowed<'a>> for ExportSections {
 pub struct ExportSteps {
     pub recipe_id: i32,
     pub text: String,
-    pub position: String,
 }
 pub struct ExportStepsBorrowed<'a> {
     pub recipe_id: i32,
     pub text: &'a str,
-    pub position: &'a str,
 }
 impl<'a> From<ExportStepsBorrowed<'a>> for ExportSteps {
-    fn from(
-        ExportStepsBorrowed {
-            recipe_id,
-            text,
-            position,
-        }: ExportStepsBorrowed<'a>,
-    ) -> Self {
+    fn from(ExportStepsBorrowed { recipe_id, text }: ExportStepsBorrowed<'a>) -> Self {
         Self {
             recipe_id,
             text: text.into(),
-            position: position.into(),
         }
     }
 }
@@ -232,90 +197,23 @@ where
         Ok(mapped)
     }
 }
-pub struct ExportIngredientsQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+pub struct ExportItemsQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     client: &'c C,
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
     query: &'static str,
     cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<ExportIngredientsBorrowed, tokio_postgres::Error>,
-    mapper: fn(ExportIngredientsBorrowed) -> T,
+    extractor: fn(&tokio_postgres::Row) -> Result<ExportItemsBorrowed, tokio_postgres::Error>,
+    mapper: fn(ExportItemsBorrowed) -> T,
 }
-impl<'c, 'a, 's, C, T: 'c, const N: usize> ExportIngredientsQuery<'c, 'a, 's, C, T, N>
+impl<'c, 'a, 's, C, T: 'c, const N: usize> ExportItemsQuery<'c, 'a, 's, C, T, N>
 where
     C: GenericClient,
 {
     pub fn map<R>(
         self,
-        mapper: fn(ExportIngredientsBorrowed) -> R,
-    ) -> ExportIngredientsQuery<'c, 'a, 's, C, R, N> {
-        ExportIngredientsQuery {
-            client: self.client,
-            params: self.params,
-            query: self.query,
-            cached: self.cached,
-            extractor: self.extractor,
-            mapper,
-        }
-    }
-    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
-        let row =
-            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
-        Ok((self.mapper)((self.extractor)(&row)?))
-    }
-    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
-        self.iter().await?.try_collect().await
-    }
-    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
-        let opt_row =
-            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
-        Ok(opt_row
-            .map(|row| {
-                let extracted = (self.extractor)(&row)?;
-                Ok((self.mapper)(extracted))
-            })
-            .transpose()?)
-    }
-    pub async fn iter(
-        self,
-    ) -> Result<
-        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
-        tokio_postgres::Error,
-    > {
-        let stream = crate::client::async_::raw(
-            self.client,
-            self.query,
-            crate::slice_iter(&self.params),
-            self.cached,
-        )
-        .await?;
-        let mapped = stream
-            .map(move |res| {
-                res.and_then(|row| {
-                    let extracted = (self.extractor)(&row)?;
-                    Ok((self.mapper)(extracted))
-                })
-            })
-            .into_stream();
-        Ok(mapped)
-    }
-}
-pub struct ExportSectionsQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
-    client: &'c C,
-    params: [&'a (dyn postgres_types::ToSql + Sync); N],
-    query: &'static str,
-    cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<ExportSectionsBorrowed, tokio_postgres::Error>,
-    mapper: fn(ExportSectionsBorrowed) -> T,
-}
-impl<'c, 'a, 's, C, T: 'c, const N: usize> ExportSectionsQuery<'c, 'a, 's, C, T, N>
-where
-    C: GenericClient,
-{
-    pub fn map<R>(
-        self,
-        mapper: fn(ExportSectionsBorrowed) -> R,
-    ) -> ExportSectionsQuery<'c, 'a, 's, C, R, N> {
-        ExportSectionsQuery {
+        mapper: fn(ExportItemsBorrowed) -> R,
+    ) -> ExportItemsQuery<'c, 'a, 's, C, R, N> {
+        ExportItemsQuery {
             client: self.client,
             params: self.params,
             query: self.query,
@@ -498,11 +396,11 @@ where
     }
 }
 pub struct ExportRecipesStmt(&'static str, Option<tokio_postgres::Statement>);
-/// The team's recipes, or one of them. Django has no order; this orders by
-/// id.
+/// The team's recipes, or one of them, with blanks as NULL. Django has no
+/// order; this orders by id.
 pub fn export_recipes() -> ExportRecipesStmt {
     ExportRecipesStmt(
-        "SELECT id, name, author, \"time\", source, tags FROM core_recipe WHERE team_id = $1 AND ($2::int4 IS NULL OR id = $2) ORDER BY id",
+        "SELECT id, name, NULLIF(author, '') AS author, NULLIF(\"time\", '') AS \"time\", NULLIF(source, '') AS source, NULLIF(tags, '{}') AS tags FROM core_recipe WHERE team_id = $1 AND ($2::int4 IS NULL OR id = $2) ORDER BY id",
         None,
     )
 }
@@ -558,14 +456,16 @@ impl<'c, 'a, 's, C: GenericClient>
         self.bind(client, &params.team_id, &params.recipe_id)
     }
 }
-pub struct ExportIngredientsStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn export_ingredients() -> ExportIngredientsStmt {
-    ExportIngredientsStmt(
-        "SELECT recipe_id, quantity, name, description, optional, \"position\" FROM core_ingredient WHERE recipe_id = ANY($1) ORDER BY recipe_id, \"position\"",
+pub struct ExportItemsStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Ingredients and sections together, by position compared by code point
+/// like Python, ingredients first on a tie.
+pub fn export_items() -> ExportItemsStmt {
+    ExportItemsStmt(
+        "SELECT recipe_id, quantity, name, description, optional, section FROM ( SELECT recipe_id, quantity, name, description, optional, NULL AS section, \"position\", 0 AS kind, id FROM core_ingredient WHERE recipe_id = ANY($1) UNION ALL SELECT recipe_id, NULL, NULL, NULL, NULL, title, \"position\", 1, id FROM core_section WHERE recipe_id = ANY($1) ) items ORDER BY recipe_id, \"position\" COLLATE \"C\", kind, id",
         None,
     )
 }
-impl ExportIngredientsStmt {
+impl ExportItemsStmt {
     pub async fn prepare<'a, C: GenericClient>(
         mut self,
         client: &'a C,
@@ -577,70 +477,31 @@ impl ExportIngredientsStmt {
         &'s self,
         client: &'c C,
         recipe_ids: &'a T1,
-    ) -> ExportIngredientsQuery<'c, 'a, 's, C, ExportIngredients, 1> {
-        ExportIngredientsQuery {
+    ) -> ExportItemsQuery<'c, 'a, 's, C, ExportItems, 1> {
+        ExportItemsQuery {
             client,
             params: [recipe_ids],
             query: self.0,
             cached: self.1.as_ref(),
-            extractor: |
-                row: &tokio_postgres::Row,
-            | -> Result<ExportIngredientsBorrowed, tokio_postgres::Error> {
-                Ok(ExportIngredientsBorrowed {
-                    recipe_id: row.try_get(0)?,
-                    quantity: row.try_get(1)?,
-                    name: row.try_get(2)?,
-                    description: row.try_get(3)?,
-                    optional: row.try_get(4)?,
-                    position: row.try_get(5)?,
-                })
-            },
-            mapper: |it| ExportIngredients::from(it),
-        }
-    }
-}
-pub struct ExportSectionsStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn export_sections() -> ExportSectionsStmt {
-    ExportSectionsStmt(
-        "SELECT recipe_id, title, \"position\" FROM core_section WHERE recipe_id = ANY($1) ORDER BY recipe_id, \"position\"",
-        None,
-    )
-}
-impl ExportSectionsStmt {
-    pub async fn prepare<'a, C: GenericClient>(
-        mut self,
-        client: &'a C,
-    ) -> Result<Self, tokio_postgres::Error> {
-        self.1 = Some(client.prepare(self.0).await?);
-        Ok(self)
-    }
-    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::ArraySql<Item = i32>>(
-        &'s self,
-        client: &'c C,
-        recipe_ids: &'a T1,
-    ) -> ExportSectionsQuery<'c, 'a, 's, C, ExportSections, 1> {
-        ExportSectionsQuery {
-            client,
-            params: [recipe_ids],
-            query: self.0,
-            cached: self.1.as_ref(),
-            extractor: |
-                row: &tokio_postgres::Row,
-            | -> Result<ExportSectionsBorrowed, tokio_postgres::Error> {
-                Ok(ExportSectionsBorrowed {
-                    recipe_id: row.try_get(0)?,
-                    title: row.try_get(1)?,
-                    position: row.try_get(2)?,
-                })
-            },
-            mapper: |it| ExportSections::from(it),
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<ExportItemsBorrowed, tokio_postgres::Error> {
+                    Ok(ExportItemsBorrowed {
+                        recipe_id: row.try_get(0)?,
+                        quantity: row.try_get(1)?,
+                        name: row.try_get(2)?,
+                        description: row.try_get(3)?,
+                        optional: row.try_get(4)?,
+                        section: row.try_get(5)?,
+                    })
+                },
+            mapper: |it| ExportItems::from(it),
         }
     }
 }
 pub struct ExportStepsStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn export_steps() -> ExportStepsStmt {
     ExportStepsStmt(
-        "SELECT recipe_id, text, \"position\" FROM core_step WHERE recipe_id = ANY($1) ORDER BY recipe_id, \"position\"",
+        "SELECT recipe_id, text FROM core_step WHERE recipe_id = ANY($1) ORDER BY recipe_id, \"position\" COLLATE \"C\", id",
         None,
     )
 }
@@ -667,7 +528,6 @@ impl ExportStepsStmt {
                     Ok(ExportStepsBorrowed {
                         recipe_id: row.try_get(0)?,
                         text: row.try_get(1)?,
-                        position: row.try_get(2)?,
                     })
                 },
             mapper: |it| ExportSteps::from(it),
