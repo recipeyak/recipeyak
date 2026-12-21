@@ -340,6 +340,101 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Port of `recipeyak.api.cook_checklist_create_view`: checks or unchecks\none of the recipe's ingredients.",
+        "operationId": "CookChecklistCreate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookChecklistCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookChecklistCreateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{ingredient_id}/": {
+      "delete": {
+        "operationId": "IngredientDelete",
+        "parameters": [
+          {
+            "name": "ingredient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "IngredientUpdate",
+        "parameters": [
+          {
+            "name": "ingredient_id",
+            "in": "path",
+            "description": "Unique ID of the ingredient.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/invites/": {
@@ -358,6 +453,118 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/notes/{note_id}/": {
+      "delete": {
+        "operationId": "NoteDelete",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "NoteUpdate",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notes/{note_id}/reactions/": {
+      "post": {
+        "operationId": "ReactionCreate",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reaction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reactions/{reaction_id}/": {
+      "delete": {
+        "operationId": "ReactionDelete",
+        "parameters": [
+          {
+            "name": "reaction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           }
         }
       }
@@ -428,6 +635,292 @@
             }
           }
         }
+      },
+      "delete": {
+        "operationId": "RecipeDelete",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "RecipeUpdate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipe_id}/ingredients/": {
+      "post": {
+        "operationId": "IngredientCreate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipe_id}/notes/": {
+      "post": {
+        "operationId": "NoteCreate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipe_id}/sections": {
+      "post": {
+        "operationId": "SectionCreate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipe_id}/steps/": {
+      "post": {
+        "operationId": "StepCreate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Step"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipe_id}/view": {
+      "post": {
+        "description": "Record that the user opened the recipe. Separate from the recipe GET so\nprefetching a recipe doesn't count as viewing it.",
+        "operationId": "RecipeViewCreate",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/api/v1/sections/{section_id}/": {
+      "delete": {
+        "operationId": "SectionDelete",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "SectionUpdate",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/sessions/": {
@@ -480,6 +973,63 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ShoppingList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/steps/{step_id}/": {
+      "delete": {
+        "operationId": "StepDelete",
+        "parameters": [
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "StepUpdate",
+        "parameters": [
+          {
+            "name": "step_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Step"
                 }
               }
             }
@@ -902,6 +1452,39 @@
           }
         }
       },
+      "CookChecklistCreateParams": {
+        "type": "object",
+        "required": [
+          "ingredient_id",
+          "checked"
+        ],
+        "properties": {
+          "ingredient_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checked": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CookChecklistCreateResponse": {
+        "type": "object",
+        "required": [
+          "ingredient_id",
+          "checked"
+        ],
+        "properties": {
+          "ingredient_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checked": {
+            "type": "boolean"
+          }
+        }
+      },
       "CreatedBy": {
         "type": "object",
         "required": [
@@ -1009,6 +1592,7 @@
       },
       "Ingredient": {
         "type": "object",
+        "description": "`serialize_ingredient`",
         "required": [
           "id",
           "quantity",
@@ -1045,6 +1629,36 @@
           }
         }
       },
+      "IngredientCreateParams": {
+        "type": "object",
+        "required": [
+          "quantity",
+          "name",
+          "description",
+          "position"
+        ],
+        "properties": {
+          "quantity": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "optional": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "IngredientOrSectionVersion": {
         "oneOf": [
           {
@@ -1054,6 +1668,48 @@
             "$ref": "#/components/schemas/SectionVersion"
           }
         ]
+      },
+      "IngredientUpdateParams": {
+        "type": "object",
+        "description": "Fields left out, or `null`, are unchanged.",
+        "properties": {
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The new quantity of the Ingredient."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The new name of the Ingredient."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The new description of the Ingredient."
+          },
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The new position of the Ingredient."
+          },
+          "optional": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether the Ingredient is required for the Recipe."
+          }
+        },
+        "additionalProperties": false
       },
       "IngredientVersion": {
         "type": "object",
@@ -1313,11 +1969,54 @@
           }
         }
       },
+      "NoteCreateParams": {
+        "type": "object",
+        "required": [
+          "text",
+          "attachment_upload_ids"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "attachment_upload_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The user's own uploads to attach. Others are ignored."
+          }
+        },
+        "additionalProperties": false
+      },
       "NoteType": {
         "type": "string",
         "enum": [
           "note"
         ]
+      },
+      "NoteUpdateParams": {
+        "type": "object",
+        "description": "Fields left out, `null` or empty are unchanged.",
+        "properties": {
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attachment_upload_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Replaces the note's attachments with these of the user's uploads."
+          }
+        },
+        "additionalProperties": false
       },
       "PrimaryImage": {
         "type": "object",
@@ -1367,6 +2066,7 @@
       },
       "Reaction": {
         "type": "object",
+        "description": "`serialize_reactions`",
         "required": [
           "id",
           "type",
@@ -1393,6 +2093,18 @@
             "format": "date-time"
           }
         }
+      },
+      "ReactionCreateParams": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/Emoji"
+          }
+        },
+        "additionalProperties": false
       },
       "RecentRecipeCreator": {
         "type": "object",
@@ -1746,6 +2458,71 @@
           }
         }
       },
+      "RecipeUpdateParams": {
+        "type": "object",
+        "description": "Fields left out are unchanged, and `null` clears them.",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "servings": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "user_favorite": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "primaryImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "RecipeVersion": {
         "type": "object",
         "required": [
@@ -1934,6 +2711,7 @@
       },
       "Section": {
         "type": "object",
+        "description": "`serialize_section`",
         "required": [
           "id",
           "title",
@@ -1951,6 +2729,44 @@
             "type": "string"
           }
         }
+      },
+      "SectionCreateParams": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Defaults to after the last section, or the last ingredient if there are no sections."
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SectionUpdateParams": {
+        "type": "object",
+        "description": "Fields left out, or `null`, are unchanged.",
+        "properties": {
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "SectionVersion": {
         "type": "object",
@@ -2138,6 +2954,7 @@
       },
       "Step": {
         "type": "object",
+        "description": "`serialize_step`",
         "required": [
           "id",
           "text",
@@ -2155,6 +2972,41 @@
             "type": "string"
           }
         }
+      },
+      "StepCreateParams": {
+        "type": "object",
+        "required": [
+          "text",
+          "position"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StepUpdateParams": {
+        "type": "object",
+        "description": "Fields left out, or `null`, are unchanged.",
+        "properties": {
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "StepVersion": {
         "type": "object",

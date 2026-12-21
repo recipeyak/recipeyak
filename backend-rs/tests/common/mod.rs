@@ -564,3 +564,112 @@ pub async fn setup() -> Setup {
     let app = TestApp::new(&db).with_session(&session_key);
     Setup { db, account, app }
 }
+
+/// Run a `SELECT count(*) ...`.
+pub async fn count(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -> i64 {
+    query_one(pool, sql, params).await.get(0)
+}
+
+pub async fn insert_ingredient(
+    pool: &Pool,
+    recipe_id: i32,
+    quantity: &str,
+    name: &str,
+    position: &str,
+) -> i32 {
+    insert(
+        pool,
+        "INSERT INTO core_ingredient (recipe_id, quantity, name, description, position, optional, created, modified)
+         VALUES ($1, $2, $3, '', $4, false, now(), now()) RETURNING id",
+        &[&recipe_id, &quantity, &name, &position],
+    )
+    .await
+}
+
+pub async fn insert_step(pool: &Pool, recipe_id: i32, text: &str, position: &str) -> i32 {
+    insert(
+        pool,
+        "INSERT INTO core_step (recipe_id, text, position, created, modified)
+         VALUES ($1, $2, $3, now(), now()) RETURNING id",
+        &[&recipe_id, &text, &position],
+    )
+    .await
+}
+
+pub async fn insert_section(pool: &Pool, recipe_id: i32, title: &str, position: &str) -> i32 {
+    insert(
+        pool,
+        "INSERT INTO core_section (recipe_id, title, position, created, modified)
+         VALUES ($1, $2, $3, now(), now()) RETURNING id",
+        &[&recipe_id, &title, &position],
+    )
+    .await
+}
+
+pub async fn insert_note(pool: &Pool, recipe_id: i32, user_id: i32, text: &str) -> i32 {
+    insert(
+        pool,
+        "INSERT INTO core_note (recipe_id, created_by_id, last_modified_by_id, text, created, modified)
+         VALUES ($1, $2, $2, $3, now(), now()) RETURNING id",
+        &[&recipe_id, &user_id, &text],
+    )
+    .await
+}
+
+/// A completed upload by the user, not yet attached to anything.
+pub async fn insert_upload(pool: &Pool, user_id: i32, key: &str) -> i32 {
+    insert(
+        pool,
+        "INSERT INTO core_upload (bucket, key, content_type, completed, created_by_id, created, modified)
+         VALUES ('test-bucket', $1, 'image/jpeg', true, $2, now(), now()) RETURNING id",
+        &[&key, &user_id],
+    )
+    .await
+}
+
+pub async fn insert_reaction(pool: &Pool, note_id: i32, user_id: i32, emoji: &str) -> i32 {
+    insert(
+        pool,
+        "INSERT INTO core_reaction (note_id, created_by_id, emoji, created, modified)
+         VALUES ($1, $2, $3, now(), now()) RETURNING id",
+        &[&note_id, &user_id, &emoji],
+    )
+    .await
+}
+
+/// The recipe's `RecipeChange`s, oldest first, as (type, before, after).
+pub async fn recipe_changes(pool: &Pool, recipe_id: i32) -> Vec<(String, String, String)> {
+    let client = pool.get().await.unwrap();
+    client
+        .query(
+            "SELECT change_type, before, after FROM core_recipechange WHERE recipe_id = $1 ORDER BY id",
+            &[&recipe_id],
+        )
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|row| (row.get(0), row.get(1), row.get(2)))
+        .collect()
+}
+
+pub async fn recipe_version_count(pool: &Pool, recipe_id: i32) -> i64 {
+    count(
+        pool,
+        "SELECT count(*) FROM recipe_historical WHERE recipe_id = $1",
+        &[&recipe_id],
+    )
+    .await
+}
+
+/// Asserts the app published exactly one `recipe_modified` for the recipe.
+#[track_caller]
+pub fn assert_recipe_published(app: &TestApp, team_id: i32, recipe_id: i32) {
+    let published = app.ably.published();
+    assert_eq!(published.len(), 1, "{published:?}");
+    assert_eq!(
+        published[0].path,
+        format!("/channels/team:{team_id}:recipe:{recipe_id}/messages")
+    );
+    assert_eq!(published[0].name, "recipe_modified");
+    assert_eq!(published[0].data, serde_json::json!({"id": recipe_id}));
+}

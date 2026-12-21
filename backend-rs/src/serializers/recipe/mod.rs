@@ -75,34 +75,37 @@ pub struct Recipe {
     versions: Vec<RecipeVersion>,
 }
 
+/// `serialize_ingredient`
 #[derive(Serialize, ToSchema)]
-struct Ingredient {
+pub(crate) struct Ingredient {
     /// Unique ID of the Ingredient.
-    id: i32,
+    pub(crate) id: i32,
     /// The quantity of the Ingredient.
-    quantity: String,
+    pub(crate) quantity: String,
     /// The name of the Ingredient.
-    name: String,
+    pub(crate) name: String,
     /// The description of the Ingredient.
-    description: String,
+    pub(crate) description: String,
     /// The position of the Ingredient in the Recipe.
-    position: String,
+    pub(crate) position: String,
     /// Whether the Ingredient is optional for the Recipe.
-    optional: bool,
+    pub(crate) optional: bool,
 }
 
+/// `serialize_step`
 #[derive(Serialize, ToSchema)]
-struct Step {
-    id: i32,
-    text: String,
-    position: String,
+pub(crate) struct Step {
+    pub(crate) id: i32,
+    pub(crate) text: String,
+    pub(crate) position: String,
 }
 
+/// `serialize_section`
 #[derive(Serialize, ToSchema)]
-struct Section {
-    id: i32,
-    title: String,
-    position: String,
+pub(crate) struct Section {
+    pub(crate) id: i32,
+    pub(crate) title: String,
+    pub(crate) position: String,
 }
 
 #[derive(Serialize, ToSchema)]
