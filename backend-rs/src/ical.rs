@@ -26,58 +26,22 @@ fn escape(text: &str) -> String {
 
 const MAX_LINE: usize = 75;
 
-/// `_ical_fold`: lines of 75 characters or more are wrapped with
-/// `textwrap.wrap` and continued with a leading space. Like Python, this
-/// counts characters, where RFC 5545 counts octets.
+/// RFC 5545 3.1: lines longer than 75 octets are split, never inside a
+/// character, and each continuation starts with a space. Django wraps with
+/// `textwrap` instead, which folds elsewhere and counts characters, but
+/// both unfold to the same line.
 fn fold(line: &str) -> String {
-    if line.chars().count() < MAX_LINE {
-        return line.to_owned();
+    let mut out = String::with_capacity(line.len());
+    let mut octets = 0;
+    for c in line.chars() {
+        if octets + c.len_utf8() > MAX_LINE {
+            out.push_str("\r\n ");
+            octets = 1;
+        }
+        octets += c.len_utf8();
+        out.push(c);
     }
-    wrap(line, MAX_LINE).join("\r\n ")
-}
-
-/// `textwrap.wrap` with `expand_tabs`, `replace_whitespace`,
-/// `drop_whitespace` and `break_on_hyphens` off: chunks of words and
-/// whitespace fill each line, and a chunk longer than a line is broken.
-fn wrap(text: &str, width: usize) -> Vec<String> {
-    // TextWrapper._split: runs of whitespace and of everything else
-    let is_space = |c: char| matches!(c, '\t' | '\n' | '\x0b' | '\x0c' | '\r' | ' ');
-    let mut chunks: Vec<Vec<char>> = Vec::new();
-    for c in text.chars() {
-        match chunks.last_mut() {
-            Some(chunk) if is_space(chunk[0]) == is_space(c) => chunk.push(c),
-            _ => chunks.push(vec![c]),
-        }
-    }
-    // TextWrapper._wrap_chunks, popping from the end like Python's
-    chunks.reverse();
-    let mut lines = Vec::new();
-    while !chunks.is_empty() {
-        let mut line: Vec<char> = Vec::new();
-        while let Some(chunk) = chunks.last() {
-            if line.len() + chunk.len() > width {
-                break;
-            }
-            line.extend(chunks.pop().unwrap());
-        }
-        // _handle_long_word
-        if let Some(chunk) = chunks.last_mut()
-            && chunk.len() > width
-        {
-            let space_left = width - line.len();
-            if space_left > 0 {
-                let rest = chunk.split_off(space_left);
-                line.append(chunk);
-                *chunk = rest;
-            } else if line.is_empty() {
-                line.extend(chunks.pop().unwrap());
-            }
-        }
-        if !line.is_empty() {
-            lines.push(line.into_iter().collect());
-        }
-    }
-    lines
+    out
 }
 
 const DATE: &str = "%Y%m%d";
@@ -123,12 +87,29 @@ pub fn calendar(id: &str, name: &str, description: &str, events: &[Event]) -> St
 mod tests {
     use super::*;
 
-    /// Values from Python's `_ical_fold`, from `textwrap.wrap`.
     #[test]
-    fn fold_matches_python() {
-        for (line, expected) in include!("ical_fold_cases.rs") {
-            assert_eq!(fold(line), expected, "{line:?}");
+    fn fold_fits_lines_in_75_octets() {
+        for line in [
+            "SUMMARY:Short".to_owned(),
+            format!("SUMMARY:{}", "a".repeat(67)),
+            format!("SUMMARY:{}", "a".repeat(68)),
+            format!("DESCRIPTION:{}", "word ".repeat(40)),
+            format!("SUMMARY:{}", "é".repeat(80)),
+            format!("SUMMARY:{}", "🍜".repeat(50)),
+            format!("SUMMARY:{}", "ab🍜\t,é ".repeat(30)),
+        ] {
+            let folded = fold(&line);
+            assert!(
+                folded.split("\r\n").all(|l| l.len() <= MAX_LINE),
+                "{folded:?}"
+            );
+            assert_eq!(folded.replace("\r\n ", ""), line);
         }
+        assert_eq!(fold("SUMMARY:Short"), "SUMMARY:Short");
+        assert_eq!(
+            fold(&"a".repeat(80)),
+            format!("{}\r\n {}", "a".repeat(75), "a".repeat(5))
+        );
     }
 
     #[test]
