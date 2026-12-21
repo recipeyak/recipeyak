@@ -2,11 +2,10 @@
 //! sessions list. The first matching entry wins, so the order matters.
 //!
 //! Unlike Django's, it knows Edge, which also says Chrome, and macOS and
-//! Windows through their latest versions. Browsers stopped reporting newer
-//! ones, though: since macOS 11 they all say `Mac OS X 10_15_7`, and Windows
-//! 11 says `Windows NT 10.0` like Windows 10, so those can only be "macOS"
-//! and "Windows 10/11". Only some apps and embedded browsers send the real
-//! macOS version.
+//! Windows 10 and later. Browsers stopped reporting newer versions: since
+//! macOS 11 they all say `Mac OS X 10_15_7`, and Windows 11 says
+//! `Windows NT 10.0` like Windows 10, so those are just "macOS" and
+//! "Windows 10/11".
 
 use std::sync::LazyLock;
 
@@ -55,7 +54,7 @@ const MOBILE_DEVICES: [(&str, &str); 3] = [
     ("iPad", "iPad"),
 ];
 
-static DESKTOP_DEVICES: [(Matcher, &str); 23] = [
+static DESKTOP_DEVICES: [(Matcher, &str); 16] = [
     (Matcher::Contains("Linux"), "Linux"),
     (re!("Mac OS X 10[._]9"), "OS X Mavericks"),
     (re!("Mac OS X 10[._]10"), "OS X Yosemite"),
@@ -63,16 +62,9 @@ static DESKTOP_DEVICES: [(Matcher, &str); 23] = [
     (re!("Mac OS X 10[._]12"), "macOS Sierra"),
     (re!("Mac OS X 10[._]13"), "macOS High Sierra"),
     (re!("Mac OS X 10[._]14"), "macOS Mojave"),
-    // What browsers send for Catalina and everything since.
-    (re!("Mac OS X 10[._]15"), "macOS"),
-    (re!(r"Mac OS X 11(\D|$)"), "macOS Big Sur"),
-    (re!(r"Mac OS X 12(\D|$)"), "macOS Monterey"),
-    (re!(r"Mac OS X 13(\D|$)"), "macOS Ventura"),
-    (re!(r"Mac OS X 14(\D|$)"), "macOS Sonoma"),
-    (re!(r"Mac OS X 15(\D|$)"), "macOS Sequoia"),
-    (re!(r"Mac OS X 26(\D|$)"), "macOS Tahoe"),
-    // anything newer than this list
-    (re!(r"Mac OS X (1[6-9]|[2-9]\d)(\D|$)"), "macOS"),
+    // Catalina and everything since, which browsers all report as 10_15_7,
+    // and the real version a few apps send
+    (re!(r"Mac OS X (10[._]15|1[1-9]|[2-9]\d)(\D|$)"), "macOS"),
     (Matcher::Contains("Mac OS X"), "OS X"),
     (Matcher::Contains("NT 5.1"), "Windows XP"),
     (Matcher::Contains("NT 6.0"), "Windows Vista"),
@@ -248,8 +240,8 @@ mod tests {
         }
     }
 
-    /// Where this differs from Django's: Edge, and macOS and Windows since
-    /// Mojave and Windows 10.
+    /// Where this differs from Django's: Edge, macOS since Catalina, and
+    /// Windows 10 and 11.
     #[test]
     fn knows_edge_and_newer_macos_and_windows() {
         let cases = [
@@ -277,33 +269,22 @@ mod tests {
                 Some("macOS"),
                 Some("Firefox"),
             ),
+            // what Safari sends on macOS 27
             (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15",
                 Some("desktop"),
-                Some("macOS Sonoma"),
-                Some("Chrome"),
+                Some("macOS"),
+                Some("Safari"),
             ),
             // an app's web view that sends the real version
             (
                 "Mozilla/5.0 (Macintosh; Intel Mac OS X 26_1) AppleWebKit/605.1.15 (KHTML, like Gecko)",
                 Some("desktop"),
-                Some("macOS Tahoe"),
+                Some("macOS"),
                 None,
             ),
             (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 11_7_10) AppleWebKit/605.1.15 (KHTML, like Gecko)",
-                Some("desktop"),
-                Some("macOS Big Sur"),
-                None,
-            ),
-            (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 15.2) AppleWebKit/605.1.15 (KHTML, like Gecko)",
-                Some("desktop"),
-                Some("macOS Sequoia"),
-                None,
-            ),
-            (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 27_0) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 11.7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
                 Some("desktop"),
                 Some("macOS"),
                 None,
