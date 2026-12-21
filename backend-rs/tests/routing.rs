@@ -46,7 +46,8 @@ fn nginx_keys() -> Vec<(String, Key)> {
         .collect()
 }
 
-/// `"<METHOD> <path>"` for each operation, with path params filled in.
+/// `"<METHOD> <path>"` for each operation in the schema and each page route,
+/// with path params filled in.
 fn schema_requests() -> Vec<String> {
     let param = Regex::new(r"\{[^}]+\}").unwrap();
     let api = serde_json::to_value(recipeyak::openapi()).unwrap();
@@ -56,6 +57,9 @@ fn schema_requests() -> Vec<String> {
             let uri = param.replace_all(path, "123");
             requests.push(format!("{} {uri}", method.to_uppercase()));
         }
+    }
+    for (method, path) in recipeyak::pages::ROUTES {
+        requests.push(format!("{method} {}", param.replace_all(path, "123")));
     }
     requests
 }
