@@ -14,7 +14,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/TokenRequest"
                 }
               }
             }
@@ -31,13 +31,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "propertyNames": {
-                    "type": "string"
-                  }
+                  "$ref": "#/components/schemas/AlgoliaKey"
                 }
               }
             }
@@ -738,6 +732,21 @@
           "photo_created",
           "primary_photo_created"
         ]
+      },
+      "AlgoliaKey": {
+        "type": "object",
+        "required": [
+          "app_id",
+          "api_key"
+        ],
+        "properties": {
+          "app_id": {
+            "type": "string"
+          },
+          "api_key": {
+            "type": "string"
+          }
+        }
       },
       "AttachmentType": {
         "type": "string",
@@ -2278,6 +2287,47 @@
             "$ref": "#/components/schemas/TimelineEvent"
           }
         ]
+      },
+      "TokenRequest": {
+        "type": "object",
+        "description": "`TokenRequest.to_dict`",
+        "required": [
+          "keyName",
+          "clientId",
+          "ttl",
+          "nonce",
+          "capability",
+          "timestamp",
+          "mac"
+        ],
+        "properties": {
+          "keyName": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "ttl": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "nonce": {
+            "type": "string"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mac": {
+            "type": "string"
+          }
+        }
       },
       "Unit": {
         "type": "string",

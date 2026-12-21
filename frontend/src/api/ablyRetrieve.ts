@@ -2,7 +2,15 @@
 import { http } from "@/apiClient"
 
 export function ablyRetrieve() {
-  return http<Record<string, unknown>>({
+  return http<{
+    keyName: string
+    clientId: string
+    ttl: number | null
+    nonce: string
+    capability: string
+    timestamp: number
+    mac: string
+  }>({
     url: "/api/v1/auth/ably/",
     method: "get",
   })
