@@ -36,6 +36,7 @@ class ScheduledRecipe(CommonInfo):
     team = models.ForeignKey["Team"](
         "Team", on_delete=models.CASCADE, blank=True, null=True
     )
+    team_id: int | None
     created_by = models.ForeignKey["User"](
         "User", on_delete=models.CASCADE, null=True, related_name="+"
     )

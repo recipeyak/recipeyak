@@ -5,7 +5,6 @@ import { Link } from "react-router-dom"
 import { formatHumanDate } from "@/date"
 import { SectionTitle } from "@/pages/recipe-detail/RecipeHelpers"
 import { pathSchedule } from "@/paths"
-import { useTimelineList } from "@/queries/useTimelineList"
 
 interface ITimeProps {
   readonly dateTime: Date | string
@@ -38,45 +37,31 @@ function TimelineList({ children }: { children: React.ReactNode }) {
   )
 }
 interface IRecipeTimelineProps {
-  readonly recipeId: number
+  readonly schedules: ReadonlyArray<{
+    readonly id: number
+    readonly on: string
+  }>
   readonly createdAt: string
 }
 
-export function RecipeTimeline({ createdAt, recipeId }: IRecipeTimelineProps) {
-  const res = useTimelineList(recipeId)
-  if (res.data == null) {
-    return null
-  }
+export function RecipeTimeline({ createdAt, schedules }: IRecipeTimelineProps) {
   return (
     <div className="max-w-[600px]">
       <SectionTitle>Timeline</SectionTitle>
       <TimelineList>
-        {res.data.map((e) => {
-          switch (e.type) {
-            case "comment":
-              return (
-                <TimelineItem key={e.id}>
-                  <div>💬 {e.author} commented</div>
-                </TimelineItem>
-              )
-            case "scheduled":
-              return (
-                <TimelineItem key={e.id}>
-                  📅 Scheduled for{" "}
-                  <Link
-                    to={{
-                      pathname: pathSchedule({}),
-                      search: `week=${e.date}`,
-                    }}
-                  >
-                    <Time dateTime={e.date} />
-                  </Link>
-                </TimelineItem>
-              )
-            default:
-              return null
-          }
-        })}
+        {schedules.map((schedule) => (
+          <TimelineItem key={schedule.id}>
+            📅 Scheduled for{" "}
+            <Link
+              to={{
+                pathname: pathSchedule({}),
+                search: `week=${schedule.on}`,
+              }}
+            >
+              <Time dateTime={schedule.on} />
+            </Link>
+          </TimelineItem>
+        ))}
         <TimelineItem>
           🎉 Recipe created on <Time dateTime={createdAt} />
         </TimelineItem>

@@ -978,7 +978,10 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
         />
 
         {isTimeline ? (
-          <RecipeTimeline recipeId={recipe.id} createdAt={recipe.created} />
+          <RecipeTimeline
+            schedules={recipe.schedules}
+            createdAt={recipe.created}
+          />
         ) : (
           <RecipeDetails
             recipe={recipe}

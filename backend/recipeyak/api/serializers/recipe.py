@@ -282,6 +282,10 @@ class RecipeSerializer(pydantic.BaseModel):
             description="The ScheduledRecipes of the Recipe in the past 3 weeks, and the next 3 weeks."
         ),
     ]
+    schedules: Annotated[
+        list[RecentScheduleResponse],
+        Field(description="All the ScheduledRecipes of the Recipe, newest first."),
+    ]
     timelineItems: Annotated[
         list[NoteSerializer | TimelineEventResponse],
         Field(description="The Notes and TimelineEvents of the Recipe."),
@@ -525,6 +529,12 @@ def serialize_recipe(recipe: Recipe, user: User) -> RecipeSerializer:
         ingredients=ingredients,
         steps=steps,
         recentSchedules=recent_schedules,
+        schedules=[
+            RecentScheduleResponse(id=s.id, on=s.on)
+            # the model's ordering is newest first
+            for s in recipe.scheduledrecipe_set.all()
+            if s.team_id == recipe.team_id
+        ],
         timelineItems=timeline_items,
         sections=sections,
         servings=recipe.servings,
