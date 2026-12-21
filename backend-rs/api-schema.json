@@ -274,6 +274,40 @@
         }
       }
     },
+    "/api/v1/cook-checklist/{recipe_id}/": {
+      "get": {
+        "operationId": "CookChecklistRetrieve",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/invites/": {
       "get": {
         "operationId": "InviteList",
@@ -355,6 +389,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/": {
+      "get": {
+        "operationId": "SessionList",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionListItem"
+                  }
                 }
               }
             }
@@ -833,6 +887,13 @@
             "format": "int32"
           }
         }
+      },
+      "DeviceKind": {
+        "type": "string",
+        "enum": [
+          "mobile",
+          "desktop"
+        ]
       },
       "Emoji": {
         "type": "string",
@@ -1838,6 +1899,69 @@
         "enum": [
           "section"
         ]
+      },
+      "SessionDevice": {
+        "type": "object",
+        "required": [
+          "kind",
+          "os",
+          "browser"
+        ],
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DeviceKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "os": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SessionListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "last_activity",
+          "ip",
+          "current"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SessionDevice"
+          },
+          "last_activity": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "current": {
+            "type": "boolean"
+          }
+        }
       },
       "Step": {
         "type": "object",
