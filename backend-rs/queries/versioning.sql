@@ -60,7 +60,8 @@ RETURNING id;
 
 --! recipe_versions
 --- Ported from `serializers.recipe._get_versions`, which builds each version
---- as JSON. `:storage_url` replaces its hardcoded images-cdn.recipeyak.com/.
+--- as JSON. Django builds the image and avatar URLs in SQL too, unescaped;
+--- this returns the keys for Rust to build them with `public_url`.
 SELECT
   json_object(
     'id': recipe_historical.id,
@@ -69,13 +70,9 @@ SELECT
       SELECT json_object(
         'id': id,
         'name': coalesce(name, email),
-        'avatar_url': coalesce(
-          (
-            SELECT :storage_url || key
-            FROM core_upload
-            WHERE core_myuser.profile_upload_id = core_upload.id
-          ),
-          '/avatar/' || md5(core_myuser.email) || '?d=identicon&r=g'
+        'email': email,
+        'profile_key': (
+          SELECT key FROM core_upload WHERE core_upload.id = core_myuser.profile_upload_id
         )
       )
       FROM core_myuser
@@ -91,7 +88,7 @@ SELECT
     'primary_image': (
       SELECT json_object(
         'id': core_upload.id,
-        'url': :storage_url || key,
+        'key': key,
         'backgroundUrl': background_url
       )
       FROM core_upload

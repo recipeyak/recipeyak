@@ -1,17 +1,15 @@
 //! The recipe's previous `versions`, ported from `_get_versions`.
 
-use cornucopia::client::Params as _;
-use cornucopia::queries::versioning::{RecipeVersionsParams, recipe_versions};
+use cornucopia::queries::versioning::recipe_versions;
 use serde::{Deserialize, Serialize};
 use url::Url;
 use utoipa::ToSchema;
 
 use crate::db::Db;
 use crate::error::ApiError;
+use crate::urls::{avatar_url, public_url};
 
-/// Built as JSON by the `recipe_versions` query, so it's deserialized here
-/// rather than mapped from columns.
-#[derive(Serialize, Deserialize, ToSchema)]
+#[derive(Serialize, ToSchema)]
 pub(super) struct RecipeVersion {
     id: i32,
     created_at: String,
@@ -36,14 +34,14 @@ pub(super) struct RecipeVersion {
     steps: Vec<StepVersion>,
 }
 
-#[derive(Serialize, Deserialize, ToSchema)]
+#[derive(Serialize, ToSchema)]
 struct RecipeVersionActor {
     id: i32,
     name: String,
     avatar_url: String,
 }
 
-#[derive(Serialize, Deserialize, ToSchema)]
+#[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 struct VersionPrimaryImage {
     id: i32,
@@ -100,26 +98,85 @@ struct StepVersion {
     position: String,
 }
 
+/// A version as the `recipe_versions` query builds it in JSON, with the keys
+/// its URLs are made from.
+#[derive(Deserialize)]
+struct VersionRow {
+    id: i32,
+    created_at: String,
+    actor: Option<ActorRow>,
+    name: String,
+    author: Option<String>,
+    source: Option<String>,
+    time: Option<String>,
+    servings: Option<String>,
+    archived_at: Option<String>,
+    tags: Option<Vec<String>>,
+    primary_image: Option<PrimaryImageRow>,
+    ingredients: Vec<IngredientOrSectionVersion>,
+    steps: Vec<StepVersion>,
+}
+
+#[derive(Deserialize)]
+struct ActorRow {
+    id: i32,
+    name: String,
+    email: String,
+    profile_key: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PrimaryImageRow {
+    id: i32,
+    key: String,
+    background_url: Option<String>,
+}
+
+impl VersionRow {
+    /// Django builds these URLs without escaping the key, which breaks for
+    /// names with `#` or `%`; these escape it like every other image URL.
+    fn into_version(self, storage_url: &Url) -> RecipeVersion {
+        RecipeVersion {
+            id: self.id,
+            created_at: self.created_at,
+            actor: self.actor.map(|actor| RecipeVersionActor {
+                id: actor.id,
+                name: actor.name,
+                avatar_url: avatar_url(storage_url, &actor.email, actor.profile_key.as_deref()),
+            }),
+            name: self.name,
+            author: self.author,
+            source: self.source,
+            time: self.time,
+            servings: self.servings,
+            archived_at: self.archived_at,
+            tags: self.tags,
+            primary_image: self.primary_image.map(|image| VersionPrimaryImage {
+                id: image.id,
+                url: public_url(storage_url, &image.key),
+                background_url: image.background_url,
+            }),
+            ingredients: self.ingredients,
+            steps: self.steps,
+        }
+    }
+}
+
 /// Newest first.
 pub(super) async fn load(
     db: &Db,
     storage_url: &Url,
     recipe_id: i32,
 ) -> Result<Vec<RecipeVersion>, ApiError> {
-    let versions = recipe_versions()
-        .params(
-            db,
-            &RecipeVersionsParams {
-                // The query appends keys to this unescaped, like
-                // `_get_versions`; see `urls::unescaped_url`.
-                storage_url: storage_url.as_str(),
-                recipe_id,
-            },
-        )
+    recipe_versions()
+        .bind(db, &recipe_id)
         .all()
         .await?
         .iter()
-        .map(|version| serde_json::from_str(version))
-        .collect::<Result<_, _>>()?;
-    Ok(versions)
+        .map(|version| {
+            let row: VersionRow = serde_json::from_str(version)?;
+            Ok(row.into_version(storage_url))
+        })
+        .collect()
 }
