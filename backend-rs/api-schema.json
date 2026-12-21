@@ -396,10 +396,65 @@
           }
         }
       }
+    },
+    "/api/v1/user/": {
+      "get": {
+        "operationId": "UserRetrieve",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/{user_id}/": {
+      "get": {
+        "operationId": "UserRetrieveById",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserById"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActivityType": {
+        "type": "string",
+        "enum": [
+          "recipe_create",
+          "comment_create",
+          "recipe_archived",
+          "recipe_scheduled",
+          "photo_created",
+          "primary_photo_created"
+        ]
+      },
       "AttachmentType": {
         "type": "string",
         "enum": [
@@ -555,6 +610,58 @@
           },
           "avatar_url": {
             "type": "string"
+          }
+        }
+      },
+      "CurrentUser": {
+        "type": "object",
+        "description": "`serialize_user`",
+        "required": [
+          "id",
+          "name",
+          "avatar_url",
+          "email",
+          "theme_day",
+          "theme_night",
+          "theme_mode",
+          "schedule_team"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "theme_day": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "theme_night": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "theme_mode": {
+            "$ref": "#/components/schemas/ThemeMode"
+          },
+          "schedule_team": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "calendar_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -1474,6 +1581,23 @@
           }
         }
       },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "light",
+          "dark",
+          "dark_dimmed",
+          "autumn",
+          "solarized"
+        ]
+      },
+      "ThemeMode": {
+        "type": "string",
+        "enum": [
+          "single",
+          "sync_with_system"
+        ]
+      },
       "TimelineEvent": {
         "type": "object",
         "required": [
@@ -1642,6 +1766,121 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        }
+      },
+      "UserActivity": {
+        "type": "object",
+        "required": [
+          "recipe_id",
+          "recipe_name",
+          "created_date",
+          "created",
+          "note_id",
+          "type"
+        ],
+        "properties": {
+          "recipe_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipe_name": {
+            "type": "string"
+          },
+          "created_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityType"
+          }
+        }
+      },
+      "UserById": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "avatar_url",
+          "created",
+          "stats",
+          "activity"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/UserStats"
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserActivity"
+            }
+          }
+        }
+      },
+      "UserStats": {
+        "type": "object",
+        "required": [
+          "recipesAdd",
+          "recipesArchived",
+          "scheduled",
+          "comments",
+          "photos",
+          "primaryPhotos"
+        ],
+        "properties": {
+          "recipesAdd": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recipesArchived": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scheduled": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "comments": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "photos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "primaryPhotos": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
