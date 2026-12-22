@@ -80,7 +80,9 @@ jobs:
             GIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}
 
   build_api_rs_container:
-    runs-on: ubuntu-latest
+    # The binary is built on the runner, so its glibc (2.39) must not be newer
+    # than the runtime image's (Debian 13, 2.41).
+    runs-on: ubuntu-24.04
     if: ${{ github.event_name != 'workflow_dispatch' }}
     env:
       # Dependabot and fork PRs don't get secrets, so build without pushing.
@@ -89,6 +91,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        with:
+          toolchain: 1.99.0
+      - uses: jdx/mr-boxington-action@fa2438baea736deb5fc7c78eb80d1d1625f34bed # v1.10.2
+        with:
+          version: 2.4.0
+          working-directory: backend-rs
+      - name: Build
+        working-directory: backend-rs
+        run: mbx build --release --locked --bin recipeyak
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to Docker Hub
@@ -100,12 +112,10 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: "{{defaultContext}}:backend-rs"
+          context: backend-rs
           push: ${{ env.PUSH == 'true' }}
-          file: "rust.Dockerfile"
+          file: backend-rs/rust.Dockerfile
           tags: recipeyak/rust:${{ github.event.pull_request.head.sha || github.sha }}
-          cache-from: type=gha,scope=rust
-          cache-to: type=gha,scope=rust,mode=max
 
   build_ui_container:
     runs-on: ubuntu-latest
