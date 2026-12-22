@@ -44,6 +44,9 @@ jobs:
         with:
           version: 2.4.0
           working-directory: backend-rs
+          # lint and test build different artifacts, but mbx gives them the same
+          # cache key by default, so only the first to finish would be saved.
+          cache-generation: v1-lint
       - name: Format
         working-directory: backend-rs
         run: cargo fmt --check
@@ -79,10 +82,20 @@ jobs:
         with:
           version: 2.4.0
           working-directory: backend-rs
+          # Keep separate from lint, see above.
+          cache-generation: v1-test
       - name: Run tests
         working-directory: backend-rs
         run: mbx test --locked
+      # mbx doesn't cache installed binaries.
+      - name: Cache cornucopia
+        id: cache-cornucopia
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cornucopia
+          key: cornucopia-${{ runner.os }}-${{ runner.arch }}-1.0.1
       - name: Install cornucopia
+        if: ${{ steps.cache-cornucopia.outputs.cache-hit != 'true' }}
         run: cargo install cornucopia --version 1.0.1 --locked
       - name: Check generated queries are up to date
         working-directory: backend-rs
