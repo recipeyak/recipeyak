@@ -100,10 +100,7 @@ jobs:
           working-directory: backend-rs
       - name: Build
         working-directory: backend-rs
-        run: |
-          mbx build --release --locked --bin recipeyak
-          mkdir -p "$RUNNER_TEMP/image"
-          cp "$(cargo metadata --format-version 1 --no-deps | jq -r .target_directory)/release/recipeyak" rust.Dockerfile "$RUNNER_TEMP/image/"
+        run: mbx build --release --locked --bin recipeyak
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to Docker Hub
@@ -115,9 +112,9 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: ${{ runner.temp }}/image
+          context: backend-rs
           push: ${{ env.PUSH == 'true' }}
-          file: ${{ runner.temp }}/image/rust.Dockerfile
+          file: backend-rs/rust.Dockerfile
           tags: recipeyak/rust:${{ github.event.pull_request.head.sha || github.sha }}
 
   build_ui_container:
