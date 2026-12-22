@@ -6,6 +6,11 @@ pub struct InsertSectionParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub title: T1,
     pub position: T2,
 }
+#[derive(Clone, Copy, Debug)]
+pub struct TeamSectionParams {
+    pub id: i32,
+    pub team_id: i32,
+}
 #[derive(Debug)]
 pub struct UpdateSectionParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub title: T1,
@@ -42,106 +47,8 @@ impl<'a> From<SectionBorrowed<'a>> for Section {
         }
     }
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct SectionWithTeam {
-    pub id: i32,
-    pub recipe_id: i32,
-    pub title: String,
-    pub position: String,
-    pub team_id: Option<i32>,
-}
-pub struct SectionWithTeamBorrowed<'a> {
-    pub id: i32,
-    pub recipe_id: i32,
-    pub title: &'a str,
-    pub position: &'a str,
-    pub team_id: Option<i32>,
-}
-impl<'a> From<SectionWithTeamBorrowed<'a>> for SectionWithTeam {
-    fn from(
-        SectionWithTeamBorrowed {
-            id,
-            recipe_id,
-            title,
-            position,
-            team_id,
-        }: SectionWithTeamBorrowed<'a>,
-    ) -> Self {
-        Self {
-            id,
-            recipe_id,
-            title: title.into(),
-            position: position.into(),
-            team_id,
-        }
-    }
-}
 use crate::client::async_::GenericClient;
 use futures::{self, StreamExt, TryStreamExt};
-pub struct Optioni32Query<'c, 'a, 's, C: GenericClient, T, const N: usize> {
-    client: &'c C,
-    params: [&'a (dyn postgres_types::ToSql + Sync); N],
-    query: &'static str,
-    cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<Option<i32>, tokio_postgres::Error>,
-    mapper: fn(Option<i32>) -> T,
-}
-impl<'c, 'a, 's, C, T: 'c, const N: usize> Optioni32Query<'c, 'a, 's, C, T, N>
-where
-    C: GenericClient,
-{
-    pub fn map<R>(self, mapper: fn(Option<i32>) -> R) -> Optioni32Query<'c, 'a, 's, C, R, N> {
-        Optioni32Query {
-            client: self.client,
-            params: self.params,
-            query: self.query,
-            cached: self.cached,
-            extractor: self.extractor,
-            mapper,
-        }
-    }
-    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
-        let row =
-            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
-        Ok((self.mapper)((self.extractor)(&row)?))
-    }
-    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
-        self.iter().await?.try_collect().await
-    }
-    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
-        let opt_row =
-            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
-        Ok(opt_row
-            .map(|row| {
-                let extracted = (self.extractor)(&row)?;
-                Ok((self.mapper)(extracted))
-            })
-            .transpose()?)
-    }
-    pub async fn iter(
-        self,
-    ) -> Result<
-        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
-        tokio_postgres::Error,
-    > {
-        let stream = crate::client::async_::raw(
-            self.client,
-            self.query,
-            crate::slice_iter(&self.params),
-            self.cached,
-        )
-        .await?;
-        let mapped = stream
-            .map(move |res| {
-                res.and_then(|row| {
-                    let extracted = (self.extractor)(&row)?;
-                    Ok((self.mapper)(extracted))
-                })
-            })
-            .into_stream();
-        Ok(mapped)
-    }
-}
 pub struct OptionStringQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     client: &'c C,
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
@@ -270,101 +177,6 @@ where
         Ok(mapped)
     }
 }
-pub struct SectionWithTeamQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
-    client: &'c C,
-    params: [&'a (dyn postgres_types::ToSql + Sync); N],
-    query: &'static str,
-    cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<SectionWithTeamBorrowed, tokio_postgres::Error>,
-    mapper: fn(SectionWithTeamBorrowed) -> T,
-}
-impl<'c, 'a, 's, C, T: 'c, const N: usize> SectionWithTeamQuery<'c, 'a, 's, C, T, N>
-where
-    C: GenericClient,
-{
-    pub fn map<R>(
-        self,
-        mapper: fn(SectionWithTeamBorrowed) -> R,
-    ) -> SectionWithTeamQuery<'c, 'a, 's, C, R, N> {
-        SectionWithTeamQuery {
-            client: self.client,
-            params: self.params,
-            query: self.query,
-            cached: self.cached,
-            extractor: self.extractor,
-            mapper,
-        }
-    }
-    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
-        let row =
-            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
-        Ok((self.mapper)((self.extractor)(&row)?))
-    }
-    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
-        self.iter().await?.try_collect().await
-    }
-    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
-        let opt_row =
-            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
-        Ok(opt_row
-            .map(|row| {
-                let extracted = (self.extractor)(&row)?;
-                Ok((self.mapper)(extracted))
-            })
-            .transpose()?)
-    }
-    pub async fn iter(
-        self,
-    ) -> Result<
-        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
-        tokio_postgres::Error,
-    > {
-        let stream = crate::client::async_::raw(
-            self.client,
-            self.query,
-            crate::slice_iter(&self.params),
-            self.cached,
-        )
-        .await?;
-        let mapped = stream
-            .map(move |res| {
-                res.and_then(|row| {
-                    let extracted = (self.extractor)(&row)?;
-                    Ok((self.mapper)(extracted))
-                })
-            })
-            .into_stream();
-        Ok(mapped)
-    }
-}
-pub struct RecipeTeamStmt(&'static str, Option<tokio_postgres::Statement>);
-/// The recipe's team, for `has_recipe_access`.
-pub fn recipe_team() -> RecipeTeamStmt {
-    RecipeTeamStmt("SELECT team_id FROM core_recipe WHERE id = $1", None)
-}
-impl RecipeTeamStmt {
-    pub async fn prepare<'a, C: GenericClient>(
-        mut self,
-        client: &'a C,
-    ) -> Result<Self, tokio_postgres::Error> {
-        self.1 = Some(client.prepare(self.0).await?);
-        Ok(self)
-    }
-    pub fn bind<'c, 'a, 's, C: GenericClient>(
-        &'s self,
-        client: &'c C,
-        id: &'a i32,
-    ) -> Optioni32Query<'c, 'a, 's, C, Option<i32>, 1> {
-        Optioni32Query {
-            client,
-            params: [id],
-            query: self.0,
-            cached: self.1.as_ref(),
-            extractor: |row| Ok(row.try_get(0)?),
-            mapper: |it| it,
-        }
-    }
-}
 pub struct LastSectionPositionStmt(&'static str, Option<tokio_postgres::Statement>);
 /// `recipe.section_set.last()`, by the model's `ordering = ["position"]`.
 pub fn last_section_position() -> LastSectionPositionStmt {
@@ -485,16 +297,15 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
         self.bind(client, &params.recipe_id, &params.title, &params.position)
     }
 }
-pub struct SectionWithTeamStmt(&'static str, Option<tokio_postgres::Statement>);
-/// `get_object_or_404(Section, pk=...)`, with its recipe's team for
-/// `has_recipe_access`. Locked for the update.
-pub fn section_with_team() -> SectionWithTeamStmt {
-    SectionWithTeamStmt(
-        "SELECT s.id, s.recipe_id, s.title, s.\"position\", r.team_id FROM core_section s JOIN core_recipe r ON r.id = s.recipe_id WHERE s.id = $1 FOR UPDATE OF s",
+pub struct TeamSectionStmt(&'static str, Option<tokio_postgres::Statement>);
+/// The team's section, locked for the update.
+pub fn team_section() -> TeamSectionStmt {
+    TeamSectionStmt(
+        "SELECT s.id, s.recipe_id, s.title, s.\"position\" FROM core_section s JOIN core_recipe r ON r.id = s.recipe_id WHERE s.id = $1 AND r.team_id = $2 FOR UPDATE OF s",
         None,
     )
 }
-impl SectionWithTeamStmt {
+impl TeamSectionStmt {
     pub async fn prepare<'a, C: GenericClient>(
         mut self,
         client: &'a C,
@@ -506,25 +317,42 @@ impl SectionWithTeamStmt {
         &'s self,
         client: &'c C,
         id: &'a i32,
-    ) -> SectionWithTeamQuery<'c, 'a, 's, C, SectionWithTeam, 1> {
-        SectionWithTeamQuery {
+        team_id: &'a i32,
+    ) -> SectionQuery<'c, 'a, 's, C, Section, 2> {
+        SectionQuery {
             client,
-            params: [id],
+            params: [id, team_id],
             query: self.0,
             cached: self.1.as_ref(),
-            extractor: |
-                row: &tokio_postgres::Row,
-            | -> Result<SectionWithTeamBorrowed, tokio_postgres::Error> {
-                Ok(SectionWithTeamBorrowed {
-                    id: row.try_get(0)?,
-                    recipe_id: row.try_get(1)?,
-                    title: row.try_get(2)?,
-                    position: row.try_get(3)?,
-                    team_id: row.try_get(4)?,
-                })
-            },
-            mapper: |it| SectionWithTeam::from(it),
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<SectionBorrowed, tokio_postgres::Error> {
+                    Ok(SectionBorrowed {
+                        id: row.try_get(0)?,
+                        recipe_id: row.try_get(1)?,
+                        title: row.try_get(2)?,
+                        position: row.try_get(3)?,
+                    })
+                },
+            mapper: |it| Section::from(it),
         }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        TeamSectionParams,
+        SectionQuery<'c, 'a, 's, C, Section, 2>,
+        C,
+    > for TeamSectionStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a TeamSectionParams,
+    ) -> SectionQuery<'c, 'a, 's, C, Section, 2> {
+        self.bind(client, &params.id, &params.team_id)
     }
 }
 pub struct UpdateSectionStmt(&'static str, Option<tokio_postgres::Statement>);

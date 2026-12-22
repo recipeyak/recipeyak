@@ -1,9 +1,5 @@
 --: Section()
 
---! recipe_team : (team_id?)
---- The recipe's team, for `has_recipe_access`.
-SELECT team_id FROM core_recipe WHERE id = :id;
-
 --! last_section_position : (position?)
 --- `recipe.section_set.last()`, by the model's `ordering = ["position"]`.
 SELECT max("position") AS "position" FROM core_section WHERE recipe_id = :recipe_id;
@@ -17,15 +13,12 @@ INSERT INTO core_section (recipe_id, title, "position", created, modified)
 VALUES (:recipe_id, :title, :position, now(), now())
 RETURNING id, recipe_id, title, "position";
 
---: SectionWithTeam(team_id?)
-
---! section_with_team : SectionWithTeam
---- `get_object_or_404(Section, pk=...)`, with its recipe's team for
---- `has_recipe_access`. Locked for the update.
-SELECT s.id, s.recipe_id, s.title, s."position", r.team_id
+--! team_section : Section
+--- The team's section, locked for the update.
+SELECT s.id, s.recipe_id, s.title, s."position"
 FROM core_section s
 JOIN core_recipe r ON r.id = s.recipe_id
-WHERE s.id = :id
+WHERE s.id = :id AND r.team_id = :team_id
 FOR UPDATE OF s;
 
 --! update_section

@@ -5,7 +5,7 @@
 use axum::extract::State;
 use cornucopia::client::Params as _;
 use cornucopia::queries::section::{
-    Section as SectionRow, UpdateSectionParams, section_with_team, update_section,
+    Section as SectionRow, TeamSectionParams, UpdateSectionParams, team_section, update_section,
 };
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -13,6 +13,7 @@ use utoipa::ToSchema;
 use crate::AppState;
 use crate::db::Db;
 use crate::error::{ApiError, OrNotFound};
+use crate::extract::team::Team;
 use crate::extract::user::User;
 use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
@@ -43,17 +44,23 @@ pub struct SectionUpdateParams {
 pub async fn update_view(
     State(state): State<AppState>,
     user: User,
+    team: Team,
     mut db: Db,
     Path(section_id): Path<i32>,
     Json(params): Json<SectionUpdateParams>,
 ) -> Result<Json<Section>, ApiError> {
     let tx = db.transaction().await?;
-    let row = section_with_team()
-        .bind(&tx, &section_id)
+    let row = team_section()
+        .params(
+            &tx,
+            &TeamSectionParams {
+                id: section_id,
+                team_id: team.id,
+            },
+        )
         .opt()
         .await?
         .or_not_found()?;
-    super::check_access(&tx, row.team_id, user.id, super::no_access()).await?;
 
     // Django records the new title as `before` too; this keeps the old one.
     record_change(
@@ -84,8 +91,6 @@ pub async fn update_view(
     save_recipe_version(&tx, section.recipe_id, Some(user.id), None).await?;
     tx.commit().await?;
 
-    if let Some(team_id) = row.team_id {
-        publish_recipe(&state, section.recipe_id, team_id).await;
-    }
+    publish_recipe(&state, section.recipe_id, team.id).await;
     Ok(Json(section.into()))
 }

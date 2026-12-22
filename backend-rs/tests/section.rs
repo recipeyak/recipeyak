@@ -67,7 +67,7 @@ async fn position_defaults_to_after_the_last_section_or_ingredient() {
 }
 
 #[tokio::test]
-async fn sections_on_any_of_the_users_teams_are_accessible() {
+async fn sections_on_unselected_teams_are_not_found() {
     let Setup { db, account, app } = setup().await;
     let other = create_account(&db, "bob@example.com").await;
     add_member(&db, other.team_id, account.user_id).await;
@@ -80,8 +80,11 @@ async fn sections_on_any_of_the_users_teams_are_accessible() {
         )
         .await;
 
-    assert_eq!(response.status, StatusCode::OK);
-    assert_recipe_published(&app, other.team_id, recipe_id);
+    assert_eq!(response.status, StatusCode::NOT_FOUND);
+    assert_eq!(
+        count(&db, "SELECT count(*) FROM core_section", &[]).await,
+        0
+    );
 }
 
 #[tokio::test]
@@ -131,7 +134,7 @@ async fn deletes_section() {
 }
 
 #[tokio::test]
-async fn non_members_are_forbidden() {
+async fn other_teams_sections_are_not_found() {
     let Setup { db, app, .. } = setup().await;
     let other = create_account(&db, "bob@example.com").await;
     let recipe_id = create_recipe(&db, other.team_id, "Secret").await;
@@ -151,12 +154,9 @@ async fn non_members_are_forbidden() {
         .await;
     let delete = app.delete(&format!("/api/v1/sections/{section_id}/")).await;
 
-    assert_eq!(create.status, StatusCode::FORBIDDEN);
-    assert_eq!(create.json()["error"]["code"], "no_access");
-    assert_eq!(update.status, StatusCode::FORBIDDEN);
-    assert_eq!(update.json()["error"]["code"], "no_access");
-    assert_eq!(delete.status, StatusCode::FORBIDDEN);
-    assert_eq!(delete.json()["error"]["code"], "forbidden");
+    assert_eq!(create.status, StatusCode::NOT_FOUND);
+    assert_eq!(update.status, StatusCode::NOT_FOUND);
+    assert_eq!(delete.status, StatusCode::NOT_FOUND);
     assert_eq!(
         count(
             &db,

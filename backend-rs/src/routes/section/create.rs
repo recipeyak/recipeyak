@@ -4,16 +4,17 @@
 
 use axum::extract::State;
 use cornucopia::client::Params as _;
+use cornucopia::queries::recipe::{RecipeExistsParams, recipe_exists};
 use cornucopia::queries::section::{
     InsertSectionParams, insert_section, last_ingredient_position, last_section_position,
-    recipe_team,
 };
 use serde::Deserialize;
 use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::db::Db;
-use crate::error::{ApiError, OrNotFound};
+use crate::error::ApiError;
+use crate::extract::team::Team;
 use crate::extract::user::User;
 use crate::extract::{Json, Path};
 use crate::ordering::{FIRST_POSITION, position_after};
@@ -43,18 +44,26 @@ pub struct SectionCreateParams {
 pub async fn create_view(
     State(state): State<AppState>,
     user: User,
+    team: Team,
     mut db: Db,
     Path(recipe_id): Path<i32>,
     Json(SectionCreateParams { position, title }): Json<SectionCreateParams>,
 ) -> Result<Json<Section>, ApiError> {
-    let tx = db.transaction().await?;
-    let team_id = recipe_team()
-        .bind(&tx, &recipe_id)
-        .opt()
-        .await?
-        .or_not_found()?;
-    super::check_access(&tx, team_id, user.id, super::no_access()).await?;
+    let exists = recipe_exists()
+        .params(
+            &db,
+            &RecipeExistsParams {
+                id: recipe_id,
+                team_id: team.id,
+            },
+        )
+        .one()
+        .await?;
+    if !exists {
+        return Err(ApiError::NotFound);
+    }
 
+    let tx = db.transaction().await?;
     record_change(
         &tx,
         recipe_id,
@@ -95,8 +104,6 @@ pub async fn create_view(
     save_recipe_version(&tx, recipe_id, Some(user.id), None).await?;
     tx.commit().await?;
 
-    if let Some(team_id) = team_id {
-        publish_recipe(&state, recipe_id, team_id).await;
-    }
+    publish_recipe(&state, recipe_id, team.id).await;
     Ok(Json(section.into()))
 }
