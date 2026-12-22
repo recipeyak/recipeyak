@@ -7,6 +7,7 @@ use cornucopia::client::Params as _;
 use cornucopia::queries::recipe::{RecipeExistsParams, recipe_exists};
 use cornucopia::queries::step::{InsertStepParams, insert_step};
 use serde::Deserialize;
+use serde_with::serde_as;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -14,15 +15,17 @@ use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path};
+use crate::extract::{Json, Path, Trim};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Step;
 use crate::versioning::save_recipe_version;
 
+#[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct StepCreateParams {
+    #[serde_as(as = "Trim")]
     text: String,
     position: String,
 }
@@ -63,7 +66,7 @@ pub async fn create_view(
             &tx,
             &InsertStepParams {
                 recipe_id,
-                text: text.trim(),
+                text,
                 position,
             },
         )

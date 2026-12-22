@@ -11,7 +11,7 @@ use cornucopia::queries::recipe::{
     recipe_for_update, recipe_upload_exists, remove_favorite, update_recipe,
 };
 use serde::Deserialize;
-use serde_with::rust::double_option;
+use serde_with::serde_as;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -19,41 +19,50 @@ use crate::db::{Db, Tx};
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path};
+use crate::extract::{Json, Nullable, Path, Trim};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, RecipeChange, record_changes};
 use crate::serializers::recipe::Recipe;
 use crate::versioning::save_recipe_version;
 
 /// Fields left out are unchanged, and `null` clears them.
+#[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeUpdateParams {
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable<Trim>")]
     #[schema(value_type = Option<String>, required = false)]
     name: Option<Option<String>>,
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable<Trim>")]
     #[schema(value_type = Option<String>, required = false)]
     author: Option<Option<String>>,
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable<Trim>")]
     #[schema(value_type = Option<String>, required = false)]
     time: Option<Option<String>>,
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable<Vec<Trim>>")]
     #[schema(value_type = Option<Vec<String>>, required = false)]
     tags: Option<Option<Vec<String>>>,
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable<Trim>")]
     #[schema(value_type = Option<String>, required = false)]
     servings: Option<Option<String>>,
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable<Trim>")]
     #[schema(value_type = Option<String>, required = false)]
     source: Option<Option<String>>,
-    #[serde(default, with = "double_option")]
+    #[serde(default)]
+    #[serde_as(as = "Nullable")]
     #[schema(value_type = Option<DateTime<Utc>>, required = false)]
     archived_at: Option<Option<DateTime<Utc>>>,
     #[serde(default)]
     #[schema(required = false)]
     user_favorite: Option<bool>,
-    #[serde(default, with = "double_option", rename = "primaryImageId")]
+    #[serde(default, rename = "primaryImageId")]
+    #[serde_as(as = "Nullable")]
     #[schema(value_type = Option<String>, required = false)]
     primary_image_id: Option<Option<String>>,
 }
@@ -104,27 +113,17 @@ async fn update(
         .await?
         .or_not_found()?;
 
-    let trim = |value: Option<Option<String>>| value.map(|v| v.map(|v| v.trim().to_owned()));
-    let name = trim(params.name);
-    let author = trim(params.author);
-    let source = trim(params.source);
-    let servings = trim(params.servings);
-    let time = trim(params.time);
-    let tags = params.tags.map(|tags| {
-        tags.map(|tags| {
-            tags.iter()
-                .map(|tag| tag.trim().to_owned())
-                .collect::<Vec<_>>()
-        })
-    });
-
     let mut changes = Vec::new();
     let fields = [
-        (&name, Some(&recipe.name), ChangeType::Name),
-        (&author, recipe.author.as_ref(), ChangeType::Author),
-        (&source, recipe.source.as_ref(), ChangeType::Source),
-        (&servings, recipe.servings.as_ref(), ChangeType::Servings),
-        (&time, recipe.time.as_ref(), ChangeType::Time),
+        (&params.name, Some(&recipe.name), ChangeType::Name),
+        (&params.author, recipe.author.as_ref(), ChangeType::Author),
+        (&params.source, recipe.source.as_ref(), ChangeType::Source),
+        (
+            &params.servings,
+            recipe.servings.as_ref(),
+            ChangeType::Servings,
+        ),
+        (&params.time, recipe.time.as_ref(), ChangeType::Time),
     ];
     for (new, old, change_type) in fields {
         if let Some(new) = new
@@ -201,7 +200,7 @@ async fn update(
 
     // Django's `name` is required in the database, so clearing it is a 500
     // there; a validation error is kinder.
-    let name = match name {
+    let name = match params.name {
         Some(None) => return Err(ApiError::validation("name may not be null")),
         Some(Some(name)) => name,
         None => recipe.name,
@@ -211,12 +210,12 @@ async fn update(
             tx,
             &UpdateRecipeParams {
                 name,
-                author: author.unwrap_or(recipe.author),
-                source: source.unwrap_or(recipe.source),
-                time: time.unwrap_or(recipe.time),
-                servings: servings.unwrap_or(recipe.servings),
+                author: params.author.unwrap_or(recipe.author),
+                source: params.source.unwrap_or(recipe.source),
+                time: params.time.unwrap_or(recipe.time),
+                servings: params.servings.unwrap_or(recipe.servings),
                 archived_at: params.archived_at.unwrap_or(recipe.archived_at),
-                tags: tags.unwrap_or(recipe.tags),
+                tags: params.tags.unwrap_or(recipe.tags),
                 primary_image_id,
                 id: recipe_id,
             },

@@ -7,6 +7,7 @@ use cornucopia::client::Params as _;
 use cornucopia::queries::ingredient::{InsertIngredientParams, insert_ingredient};
 use cornucopia::queries::recipe::{RecipeExistsParams, recipe_exists};
 use serde::Deserialize;
+use serde_with::serde_as;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -14,17 +15,21 @@ use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path};
+use crate::extract::{Json, Path, Trim};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Ingredient;
 use crate::versioning::save_recipe_version;
 
+#[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct IngredientCreateParams {
+    #[serde_as(as = "Trim")]
     quantity: String,
+    #[serde_as(as = "Trim")]
     name: String,
+    #[serde_as(as = "Trim")]
     description: String,
     position: String,
     #[serde(default)]
@@ -68,9 +73,9 @@ pub async fn create_view(
             &tx,
             &InsertIngredientParams {
                 recipe_id,
-                quantity: params.quantity.trim(),
-                name: params.name.trim(),
-                description: params.description.trim(),
+                quantity: params.quantity,
+                name: params.name,
+                description: params.description,
                 position: params.position,
                 optional: params.optional.unwrap_or(false),
             },

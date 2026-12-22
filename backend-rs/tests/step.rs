@@ -48,7 +48,7 @@ async fn updates_step() {
     let response = app
         .patch(
             &format!("/api/v1/steps/{step_id}/"),
-            json!({"text": "Garnish with chives."}),
+            json!({"text": " Garnish with chives. "}),
         )
         .await;
 

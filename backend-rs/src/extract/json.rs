@@ -3,12 +3,18 @@
 //! Like Django's `Params.parse_raw`, the body is parsed whatever its
 //! `Content-Type`, and failures are a `validation_error` rather than axum's
 //! plain text 415 or 422.
+//!
+//! `Trim` and `Nullable` are for fields of request bodies, with `serde_as`.
+
+use std::marker::PhantomData;
 
 use axum::body::Bytes;
 use axum::extract::{FromRequest, Request};
 use axum::response::{IntoResponse, Response};
-use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_with::de::DeserializeAsWrap;
+use serde_with::{DeserializeAs, Same};
 
 use crate::error::ApiError;
 
@@ -34,5 +40,82 @@ where
 impl<T: Serialize> IntoResponse for Json<T> {
     fn into_response(self) -> Response {
         axum::Json(self.0).into_response()
+    }
+}
+
+/// A string with surrounding whitespace removed, like pydantic's
+/// `StringConstraints(strip_whitespace=True)`.
+pub struct Trim;
+
+impl<'de> DeserializeAs<'de, String> for Trim {
+    fn deserialize_as<D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+        String::deserialize(deserializer).map(|value| value.trim().to_owned())
+    }
+}
+
+/// For PATCH fields that `null` clears. With `#[serde(default)]` on an
+/// `Option<Option<T>>`, a missing field is `None` and `null` is `Some(None)`,
+/// where serde would make both `None`. `U` is how to read the `T`.
+pub struct Nullable<U = Same>(PhantomData<U>);
+
+impl<'de, T, U> DeserializeAs<'de, Option<Option<T>>> for Nullable<U>
+where
+    U: DeserializeAs<'de, T>,
+{
+    fn deserialize_as<D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Option<T>>, D::Error> {
+        let value = Option::<DeserializeAsWrap<T, U>>::deserialize(deserializer)?;
+        Ok(Some(value.map(DeserializeAsWrap::into_inner)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_with::serde_as;
+
+    use super::*;
+
+    #[serde_as]
+    #[derive(Debug, PartialEq, Deserialize)]
+    struct Patch {
+        #[serde(default)]
+        #[serde_as(as = "Nullable<Trim>")]
+        name: Option<Option<String>>,
+        #[serde(default)]
+        #[serde_as(as = "Nullable<Vec<Trim>>")]
+        tags: Option<Option<Vec<String>>>,
+        #[serde(default)]
+        #[serde_as(as = "Nullable")]
+        count: Option<Option<i32>>,
+    }
+
+    #[test]
+    fn nullable_tells_null_from_missing() {
+        let parse = |body| serde_json::from_str::<Patch>(body).unwrap();
+        assert_eq!(
+            parse("{}"),
+            Patch {
+                name: None,
+                tags: None,
+                count: None
+            }
+        );
+        assert_eq!(
+            parse(r#"{"name": null, "tags": null, "count": null}"#),
+            Patch {
+                name: Some(None),
+                tags: Some(None),
+                count: Some(None)
+            }
+        );
+        assert_eq!(
+            parse(r#"{"name": " a b ", "tags": [" c", "d "], "count": 1}"#),
+            Patch {
+                name: Some(Some("a b".into())),
+                tags: Some(Some(vec!["c".into(), "d".into()])),
+                count: Some(Some(1))
+            }
+        );
     }
 }

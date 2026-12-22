@@ -80,7 +80,7 @@ async fn updates_given_fields() {
     let response = app
         .patch(
             &format!("/api/v1/ingredients/{ingredient_id}/"),
-            json!({"quantity": "3 cups", "optional": true, "name": null}),
+            json!({"quantity": " 3 cups ", "optional": true, "name": null}),
         )
         .await;
 

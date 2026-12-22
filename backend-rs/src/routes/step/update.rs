@@ -6,6 +6,7 @@ use axum::extract::State;
 use cornucopia::client::Params as _;
 use cornucopia::queries::step::{TeamStepParams, UpdateStepParams, team_step, update_step};
 use serde::Deserialize;
+use serde_with::serde_as;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -13,17 +14,19 @@ use crate::db::Db;
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path};
+use crate::extract::{Json, Path, Trim};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Step;
 use crate::versioning::save_recipe_version;
 
 /// Fields left out, or `null`, are unchanged.
+#[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct StepUpdateParams {
     #[serde(default)]
+    #[serde_as(as = "Option<Trim>")]
     #[schema(required = false)]
     text: Option<String>,
     #[serde(default)]
@@ -61,7 +64,7 @@ pub async fn update_view(
         .or_not_found()?;
     let before = step.text.clone();
     if let Some(text) = params.text {
-        step.text = text.trim().to_owned();
+        step.text = text;
     }
     if let Some(position) = params.position {
         step.position = position;

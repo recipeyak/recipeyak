@@ -9,6 +9,6 @@ mod path;
 pub mod team;
 pub mod user;
 
-pub use json::Json;
+pub use json::{Json, Nullable, Trim};
 pub use params::Params;
 pub use path::Path;
