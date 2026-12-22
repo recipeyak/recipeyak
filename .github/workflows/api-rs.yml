@@ -2,8 +2,8 @@ name: API (Rust)
 
 on:
   pull_request:
-  # mbx only saves its build cache on pushes to main. Pull requests restore that
-  # cache but don't save their own, so without this they'd always build cold.
+  # The build cache is only saved on main, because one saved by a pull request
+  # can't be restored by any other. Without this, new pull requests build cold.
   push:
     branches:
       - main
@@ -25,7 +25,7 @@ jobs:
         with:
           paths: '["backend-rs/**", "infra/nginx/recipeyak.conf", ".github/workflows/api-rs.yml"]'
           # A squash merge can put the exact files a PR already tested on main.
-          # Still run there, otherwise mbx never saves its cache.
+          # Still run there, otherwise the build cache is never saved.
           skip_after_successful_duplicate: ${{ github.event_name == 'pull_request' }}
 
   lint:
@@ -40,19 +40,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
         with:
           components: rustfmt, clippy
-      - uses: jdx/mr-boxington-action@fa2438baea736deb5fc7c78eb80d1d1625f34bed # v1.10.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          version: 2.4.0
-          working-directory: backend-rs
-          # lint and test build different artifacts, but mbx gives them the same
-          # cache key by default, so only the first to finish would be saved.
-          cache-generation: v1-lint
-      - name: Format
+          workspaces: backend-rs
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Lint
         working-directory: backend-rs
-        run: cargo fmt --check
-      - name: Clippy
-        working-directory: backend-rs
-        run: mbx clippy --locked --all-targets -- -D warnings
+        run: ./s/lint
 
   test:
     needs: pre_job
@@ -78,24 +72,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
-      - uses: jdx/mr-boxington-action@fa2438baea736deb5fc7c78eb80d1d1625f34bed # v1.10.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          version: 2.4.0
-          working-directory: backend-rs
-          # Keep separate from lint, see above.
-          cache-generation: v1-test
+          workspaces: backend-rs
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Run tests
         working-directory: backend-rs
-        run: mbx test --locked
-      # mbx doesn't cache installed binaries.
-      - name: Cache cornucopia
-        id: cache-cornucopia
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/cornucopia
-          key: cornucopia-${{ runner.os }}-${{ runner.arch }}-1.0.1
+        run: cargo test --locked
       - name: Install cornucopia
-        if: ${{ steps.cache-cornucopia.outputs.cache-hit != 'true' }}
         run: cargo install cornucopia --version 1.0.1 --locked
       - name: Check generated queries are up to date
         working-directory: backend-rs
