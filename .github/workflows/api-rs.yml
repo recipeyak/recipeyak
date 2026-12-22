@@ -2,6 +2,9 @@ name: API (Rust)
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
 
 permissions: {}
 
@@ -32,12 +35,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: jdx/mr-boxington-action@fa2438baea736deb5fc7c78eb80d1d1625f34bed # v1.10.2
         with:
-          workspaces: backend-rs
-      - name: Lint
+          version: 2.4.0
+          working-directory: backend-rs
+      - name: Format
         working-directory: backend-rs
-        run: ./s/lint
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: backend-rs
+        run: mbx clippy --locked --all-targets -- -D warnings
 
   test:
     needs: pre_job
@@ -63,12 +70,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: jdx/mr-boxington-action@fa2438baea736deb5fc7c78eb80d1d1625f34bed # v1.10.2
         with:
-          workspaces: backend-rs
+          version: 2.4.0
+          working-directory: backend-rs
       - name: Run tests
         working-directory: backend-rs
-        run: cargo test --locked
+        run: mbx test --locked
       - name: Install cornucopia
         run: cargo install cornucopia --version 1.0.1 --locked
       - name: Check generated queries are up to date
