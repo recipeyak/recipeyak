@@ -73,6 +73,9 @@ jobs:
           --health-retries 5
     env:
       RECIPEYAK_RS_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      # Full debug info makes the test binaries, and so the mbx cache, much bigger
+      # and slower to restore. Backtraces still show files and line numbers.
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
