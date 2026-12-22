@@ -49,13 +49,3 @@ where
 {
     Option::<T>::deserialize(deserializer).map(Some)
 }
-
-/// pydantic's `StringConstraints(strip_whitespace=True)`.
-pub fn strip(value: String) -> String {
-    let trimmed = value.trim();
-    if trimmed.len() == value.len() {
-        value
-    } else {
-        trimmed.to_owned()
-    }
-}

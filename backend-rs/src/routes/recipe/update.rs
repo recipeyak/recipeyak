@@ -18,7 +18,7 @@ use crate::db::{Db, Tx};
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path, present, strip};
+use crate::extract::{Json, Path, present};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, RecipeChange, record_changes};
 use crate::serializers::recipe::Recipe;
@@ -103,15 +103,19 @@ async fn update(
         .await?
         .or_not_found()?;
 
-    let strip_opt = |value: Option<Option<String>>| value.map(|v| v.map(strip));
-    let name = strip_opt(params.name);
-    let author = strip_opt(params.author);
-    let source = strip_opt(params.source);
-    let servings = strip_opt(params.servings);
-    let time = strip_opt(params.time);
-    let tags = params
-        .tags
-        .map(|tags| tags.map(|tags| tags.into_iter().map(strip).collect::<Vec<_>>()));
+    let trim = |value: Option<Option<String>>| value.map(|v| v.map(|v| v.trim().to_owned()));
+    let name = trim(params.name);
+    let author = trim(params.author);
+    let source = trim(params.source);
+    let servings = trim(params.servings);
+    let time = trim(params.time);
+    let tags = params.tags.map(|tags| {
+        tags.map(|tags| {
+            tags.iter()
+                .map(|tag| tag.trim().to_owned())
+                .collect::<Vec<_>>()
+        })
+    });
 
     let mut changes = Vec::new();
     let fields = [

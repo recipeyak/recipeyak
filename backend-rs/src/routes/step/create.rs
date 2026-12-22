@@ -14,7 +14,7 @@ use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path, strip};
+use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Step;
@@ -63,7 +63,7 @@ pub async fn create_view(
             &tx,
             &InsertStepParams {
                 recipe_id,
-                text: strip(text),
+                text: text.trim(),
                 position,
             },
         )

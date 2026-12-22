@@ -13,7 +13,7 @@ use crate::db::Db;
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path, strip};
+use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Step;
@@ -61,7 +61,7 @@ pub async fn update_view(
         .or_not_found()?;
     let before = step.text.clone();
     if let Some(text) = params.text {
-        step.text = strip(text);
+        step.text = text.trim().to_owned();
     }
     if let Some(position) = params.position {
         step.position = position;

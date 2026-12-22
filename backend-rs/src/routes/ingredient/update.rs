@@ -15,7 +15,7 @@ use crate::db::Db;
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path, strip};
+use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Ingredient;
@@ -77,13 +77,13 @@ pub async fn update_view(
         .or_not_found()?;
     let before = super::to_text(&ingredient);
     if let Some(quantity) = params.quantity {
-        ingredient.quantity = strip(quantity);
+        ingredient.quantity = quantity.trim().to_owned();
     }
     if let Some(name) = params.name {
-        ingredient.name = strip(name);
+        ingredient.name = name.trim().to_owned();
     }
     if let Some(description) = params.description {
-        ingredient.description = strip(description);
+        ingredient.description = description.trim().to_owned();
     }
     if let Some(position) = params.position {
         ingredient.position = position;

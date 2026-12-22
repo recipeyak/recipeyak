@@ -14,7 +14,7 @@ use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path, strip};
+use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, record_change};
 use crate::serializers::recipe::Ingredient;
@@ -68,9 +68,9 @@ pub async fn create_view(
             &tx,
             &InsertIngredientParams {
                 recipe_id,
-                quantity: strip(params.quantity),
-                name: strip(params.name),
-                description: strip(params.description),
+                quantity: params.quantity.trim(),
+                name: params.name.trim(),
+                description: params.description.trim(),
                 position: params.position,
                 optional: params.optional.unwrap_or(false),
             },
