@@ -6,11 +6,14 @@ mod versions;
 
 use chrono::{DateTime, Days, NaiveDate, Utc};
 use cornucopia::client::Params as _;
+use cornucopia::queries::ingredient::Ingredient as IngredientRow;
 use cornucopia::queries::recipe::{
     RecipeDetail, RecipeDetailParams, RecipeIsFavoriteParams, RecipeRecentSchedulesParams,
     recipe_detail, recipe_ingredients, recipe_is_favorite, recipe_recent_schedules,
     recipe_schedules, recipe_sections, recipe_steps,
 };
+use cornucopia::queries::section::Section as SectionRow;
+use cornucopia::queries::step::Step as StepRow;
 use serde::Serialize;
 use url::Url;
 use utoipa::ToSchema;
@@ -79,33 +82,66 @@ pub struct Recipe {
 #[derive(Serialize, ToSchema)]
 pub(crate) struct Ingredient {
     /// Unique ID of the Ingredient.
-    pub(crate) id: i32,
+    id: i32,
     /// The quantity of the Ingredient.
-    pub(crate) quantity: String,
+    quantity: String,
     /// The name of the Ingredient.
-    pub(crate) name: String,
+    name: String,
     /// The description of the Ingredient.
-    pub(crate) description: String,
+    description: String,
     /// The position of the Ingredient in the Recipe.
-    pub(crate) position: String,
+    position: String,
     /// Whether the Ingredient is optional for the Recipe.
-    pub(crate) optional: bool,
+    optional: bool,
+}
+
+impl From<IngredientRow> for Ingredient {
+    fn from(ingredient: IngredientRow) -> Self {
+        Self {
+            id: ingredient.id,
+            quantity: ingredient.quantity,
+            name: ingredient.name,
+            description: ingredient.description,
+            position: ingredient.position,
+            optional: ingredient.optional,
+        }
+    }
 }
 
 /// `serialize_step`
 #[derive(Serialize, ToSchema)]
 pub(crate) struct Step {
-    pub(crate) id: i32,
-    pub(crate) text: String,
-    pub(crate) position: String,
+    id: i32,
+    text: String,
+    position: String,
+}
+
+impl From<StepRow> for Step {
+    fn from(step: StepRow) -> Self {
+        Self {
+            id: step.id,
+            text: step.text,
+            position: step.position,
+        }
+    }
 }
 
 /// `serialize_section`
 #[derive(Serialize, ToSchema)]
 pub(crate) struct Section {
-    pub(crate) id: i32,
-    pub(crate) title: String,
-    pub(crate) position: String,
+    id: i32,
+    title: String,
+    position: String,
+}
+
+impl From<SectionRow> for Section {
+    fn from(section: SectionRow) -> Self {
+        Self {
+            id: section.id,
+            title: section.title,
+            position: section.position,
+        }
+    }
 }
 
 #[derive(Serialize, ToSchema)]

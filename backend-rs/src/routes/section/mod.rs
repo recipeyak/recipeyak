@@ -7,7 +7,6 @@ mod delete;
 mod update;
 
 use cornucopia::client::Params as _;
-use cornucopia::queries::section::Section as SectionRow;
 use cornucopia::queries::team::{IsActiveMemberParams, is_active_member};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -15,7 +14,6 @@ use utoipa_axum::routes;
 use crate::AppState;
 use crate::db::Tx;
 use crate::error::ApiError;
-use crate::serializers::recipe::Section;
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -40,13 +38,4 @@ async fn check_access(
 
 fn no_access() -> ApiError {
     ApiError::forbidden("no_access", "No access to recipe")
-}
-
-/// `serialize_section`
-fn serialize(section: SectionRow) -> Section {
-    Section {
-        id: section.id,
-        title: section.title,
-        position: section.position,
-    }
 }

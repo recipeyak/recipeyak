@@ -89,5 +89,5 @@ pub async fn update_view(
     tx.commit().await?;
 
     publish_recipe(&state, step.recipe_id, team.id).await;
-    Ok(Json(super::serialize(step)))
+    Ok(Json(step.into()))
 }

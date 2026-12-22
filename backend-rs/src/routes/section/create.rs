@@ -98,5 +98,5 @@ pub async fn create_view(
     if let Some(team_id) = team_id {
         publish_recipe(&state, recipe_id, team_id).await;
     }
-    Ok(Json(super::serialize(section)))
+    Ok(Json(section.into()))
 }

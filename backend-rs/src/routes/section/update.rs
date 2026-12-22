@@ -87,5 +87,5 @@ pub async fn update_view(
     if let Some(team_id) = row.team_id {
         publish_recipe(&state, section.recipe_id, team_id).await;
     }
-    Ok(Json(super::serialize(section)))
+    Ok(Json(section.into()))
 }

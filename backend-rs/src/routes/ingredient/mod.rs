@@ -7,7 +7,6 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
 use crate::AppState;
-use crate::serializers::recipe::Ingredient;
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -26,16 +25,4 @@ fn to_text(ingredient: &IngredientRow) -> String {
         text.push_str(" [optional]");
     }
     text
-}
-
-/// `serialize_ingredient`
-fn serialize(ingredient: IngredientRow) -> Ingredient {
-    Ingredient {
-        id: ingredient.id,
-        quantity: ingredient.quantity,
-        name: ingredient.name,
-        description: ingredient.description,
-        position: ingredient.position,
-        optional: ingredient.optional,
-    }
 }
