@@ -1,8 +1,11 @@
 //! Port of the parts of `recipeyak.ordering` the API uses: fractional
 //! positions, strings of printable ASCII that sort in order.
 //!
-//! The original implementation is described in
-//! <https://steve.dignam.xyz/2020/03/31/practical-ordering/>.
+//! Ordering code taken from Figma's app bundle.
+//!
+//! <https://www.figma.com/blog/realtime-editing-of-ordered-sequences/#fractional-indexing/>
+//! <https://web.archive.org/web/20200326040431/https://www.figma.com/figbuild/symlinks/figma_app.0380b72e2bc066b109c64b66ba865baa.min.js>
+//! <https://steve.dignam.xyz/2020/03/31/practical-ordering/>
 
 const START_CHAR_CODE: u8 = 32;
 const END_CHAR_CODE: u8 = 126;
