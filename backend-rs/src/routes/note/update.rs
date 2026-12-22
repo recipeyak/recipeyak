@@ -9,6 +9,7 @@ use cornucopia::queries::note::{
     team_note, touch_note, update_note_text,
 };
 use serde::Deserialize;
+use serde_with::{DisplayFromStr, serde_as};
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -22,6 +23,7 @@ use crate::serializers::note::Note;
 use crate::versioning::save_note_version;
 
 /// Fields left out, `null` or empty are unchanged.
+#[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NoteUpdateParams {
@@ -30,8 +32,9 @@ pub struct NoteUpdateParams {
     text: Option<String>,
     /// Replaces the note's attachments with these of the user's uploads.
     #[serde(default)]
-    #[schema(required = false)]
-    attachment_upload_ids: Option<Vec<String>>,
+    #[serde_as(as = "Option<Vec<DisplayFromStr>>")]
+    #[schema(value_type = Option<Vec<String>>, required = false)]
+    attachment_upload_ids: Option<Vec<i32>>,
 }
 
 #[utoipa::path(
@@ -51,15 +54,7 @@ pub async fn update_view(
     Json(params): Json<NoteUpdateParams>,
 ) -> Result<Json<Note>, ApiError> {
     let text = params.text.filter(|text| !text.is_empty());
-    let upload_ids = params
-        .attachment_upload_ids
-        .filter(|ids| !ids.is_empty())
-        .map(|ids| {
-            ids.iter()
-                .map(|id| id.parse())
-                .collect::<Result<Vec<i32>, _>>()
-        })
-        .transpose()?;
+    let upload_ids = params.attachment_upload_ids.filter(|ids| !ids.is_empty());
 
     let note = team_note()
         .params(

@@ -11,6 +11,7 @@ use cornucopia::queries::recipe::{
     recipe_for_update, recipe_upload_exists, remove_favorite, update_recipe,
 };
 use serde::Deserialize;
+use serde_with::rust::double_option;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -18,7 +19,7 @@ use crate::db::{Db, Tx};
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::team::Team;
 use crate::extract::user::User;
-use crate::extract::{Json, Path, present};
+use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
 use crate::recipe_change::{ChangeType, RecipeChange, record_changes};
 use crate::serializers::recipe::Recipe;
@@ -28,31 +29,31 @@ use crate::versioning::save_recipe_version;
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeUpdateParams {
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<String>, required = false)]
     name: Option<Option<String>>,
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<String>, required = false)]
     author: Option<Option<String>>,
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<String>, required = false)]
     time: Option<Option<String>>,
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<Vec<String>>, required = false)]
     tags: Option<Option<Vec<String>>>,
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<String>, required = false)]
     servings: Option<Option<String>>,
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<String>, required = false)]
     source: Option<Option<String>>,
-    #[serde(default, deserialize_with = "present")]
+    #[serde(default, with = "double_option")]
     #[schema(value_type = Option<DateTime<Utc>>, required = false)]
     archived_at: Option<Option<DateTime<Utc>>>,
     #[serde(default)]
     #[schema(required = false)]
     user_favorite: Option<bool>,
-    #[serde(default, deserialize_with = "present", rename = "primaryImageId")]
+    #[serde(default, with = "double_option", rename = "primaryImageId")]
     #[schema(value_type = Option<String>, required = false)]
     primary_image_id: Option<Option<String>>,
 }

@@ -9,6 +9,7 @@ use cornucopia::queries::note::{
 };
 use cornucopia::queries::recipe::{TeamRecipeParams, team_recipe};
 use serde::Deserialize;
+use serde_with::{DisplayFromStr, serde_as};
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -20,12 +21,15 @@ use crate::extract::{Json, Path};
 use crate::realtime::publish_recipe;
 use crate::serializers::note::Note;
 
+#[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NoteCreateParams {
     text: String,
     /// The user's own uploads to attach. Others are ignored.
-    attachment_upload_ids: Vec<String>,
+    #[serde_as(as = "Vec<DisplayFromStr>")]
+    #[schema(value_type = Vec<String>)]
+    attachment_upload_ids: Vec<i32>,
 }
 
 #[utoipa::path(
@@ -44,11 +48,6 @@ pub async fn create_view(
     Path(recipe_id): Path<i32>,
     Json(params): Json<NoteCreateParams>,
 ) -> Result<Json<Note>, ApiError> {
-    let upload_ids: Vec<i32> = params
-        .attachment_upload_ids
-        .iter()
-        .map(|id| id.parse())
-        .collect::<Result<_, _>>()?;
     let recipe = team_recipe()
         .params(
             &db,
@@ -78,7 +77,7 @@ pub async fn create_view(
             &tx,
             &AttachUploadsParams {
                 note_id,
-                upload_ids: &upload_ids,
+                upload_ids: &params.attachment_upload_ids,
                 user_id: user.id,
             },
         )

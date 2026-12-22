@@ -45,6 +45,7 @@ aws-sdk-s3 = { version = "1.152.0", default-features = false, features = ["rt-to
 aws-credential-types = "1.3.0"
 pluralizer = "0.6.0"
 icalendar = { version = "0.17.17", default-features = false }
+serde_with = "3.25.0"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["sync"] }
