@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use cornucopia::queries::note::{
-    Note as NoteRow, NoteReaction, NoteUpload, note_reactions, note_uploads,
+    Note as NoteRow, NoteReaction, NoteUpload, note, note_reactions, note_uploads,
 };
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -52,8 +52,8 @@ struct NoteAttachment {
     r#type: AttachmentType,
 }
 
-#[derive(Serialize, Deserialize, ToSchema)]
-enum Emoji {
+#[derive(Clone, Copy, Serialize, Deserialize, ToSchema)]
+pub(crate) enum Emoji {
     #[serde(rename = "❤️")]
     Heart,
     #[serde(rename = "😆")]
@@ -62,8 +62,9 @@ enum Emoji {
     Vomiting,
 }
 
+/// `serialize_reactions`
 #[derive(Serialize, ToSchema)]
-struct Reaction {
+pub(crate) struct Reaction {
     id: String,
     r#type: Emoji,
     note_id: i32,
@@ -71,7 +72,50 @@ struct Reaction {
     created: DateTime<Utc>,
 }
 
+impl Emoji {
+    /// The `emoji` column's value.
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Emoji::Heart => "❤️",
+            Emoji::Laughing => "😆",
+            Emoji::Vomiting => "🤮",
+        }
+    }
+}
+
+impl Reaction {
+    pub(crate) fn from_row(storage_url: &Url, reaction: NoteReaction) -> Result<Self, ApiError> {
+        Ok(Reaction {
+            id: reaction.id.to_string(),
+            r#type: from_db(&reaction.emoji)?,
+            note_id: reaction.note_id,
+            user: PublicUser::new(
+                storage_url,
+                reaction.created_by_id,
+                reaction.created_by_name,
+                reaction.created_by_email,
+                reaction.created_by_profile_key.as_deref(),
+            ),
+            created: reaction.created,
+        })
+    }
+}
+
 impl Note {
+    /// `serialize_note` for one note.
+    pub(crate) async fn load(
+        db: &Db,
+        storage_url: &Url,
+        note_id: i32,
+        primary_image_id: Option<i32>,
+    ) -> Result<Self, ApiError> {
+        let row = note().bind(db, &note_id).one().await?;
+        let mut notes = Self::load_all(db, storage_url, vec![row], primary_image_id).await?;
+        notes
+            .pop()
+            .ok_or_else(|| ApiError::internal("note went missing"))
+    }
+
     /// `serialize_note` for each of `notes`, in order, with their uploads
     /// and reactions. An attachment is primary when it's `primary_image_id`.
     pub(crate) async fn load_all(
@@ -140,21 +184,7 @@ impl Note {
                 .collect(),
             reactions: reactions
                 .into_iter()
-                .map(|reaction| {
-                    Ok(Reaction {
-                        id: reaction.id.to_string(),
-                        r#type: from_db(&reaction.emoji)?,
-                        note_id: reaction.note_id,
-                        user: PublicUser::new(
-                            storage_url,
-                            reaction.created_by_id,
-                            reaction.created_by_name,
-                            reaction.created_by_email,
-                            reaction.created_by_profile_key.as_deref(),
-                        ),
-                        created: reaction.created,
-                    })
-                })
+                .map(|reaction| Reaction::from_row(storage_url, reaction))
                 .collect::<Result<_, ApiError>>()?,
             r#type: NoteType::Note,
         })

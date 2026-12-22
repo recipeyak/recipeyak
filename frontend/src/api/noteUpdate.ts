@@ -3,6 +3,7 @@ import { http } from "@/apiClient"
 
 export function noteUpdate(params: {
   text?: string | null
+  /** Replaces the note's attachments with these of the user's uploads. */
   attachment_upload_ids?: ReadonlyArray<string> | null
   note_id: string
 }) {

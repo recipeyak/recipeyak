@@ -2,6 +2,7 @@
 import { http } from "@/apiClient"
 
 export function sectionCreate(params: {
+  /** Defaults to after the last section, or the last ingredient if there are no sections. */
   position?: string | null
   title: string
   recipe_id: number

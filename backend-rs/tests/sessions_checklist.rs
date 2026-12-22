@@ -42,6 +42,7 @@ async fn lists_unexpired_sessions_newest_first() {
 async fn cook_checklist_is_checks_by_ingredient_for_team_recipes() {
     let Setup { db, account, app } = setup().await;
     let recipe_id = create_recipe(&db, account.team_id, "Pancakes").await;
+    let mut expected = serde_json::Map::new();
     for (name, position, checked) in [("flour", "a", true), ("eggs", "b", false)] {
         let ingredient_id = insert(
             &db,
@@ -57,6 +58,7 @@ async fn cook_checklist_is_checks_by_ingredient_for_team_recipes() {
             &[&recipe_id, &ingredient_id, &checked],
         )
         .await;
+        expected.insert(ingredient_id.to_string(), json!(checked));
     }
     let other = create_account(&db, "bob@example.com").await;
     let other_recipe = create_recipe(&db, other.team_id, "Secret").await;
@@ -65,13 +67,7 @@ async fn cook_checklist_is_checks_by_ingredient_for_team_recipes() {
         .get(&format!("/api/v1/cook-checklist/{recipe_id}/"))
         .await
         .json();
-    let checks: Vec<bool> = body
-        .as_object()
-        .unwrap()
-        .values()
-        .map(|v| v.as_bool().unwrap())
-        .collect();
-    assert_eq!(checks, [true, false]);
+    assert_eq!(body, json!(expected));
 
     let body = app
         .get(&format!("/api/v1/cook-checklist/{other_recipe}/"))

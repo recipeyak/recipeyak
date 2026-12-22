@@ -3,6 +3,7 @@ import { http } from "@/apiClient"
 
 export function noteCreate(params: {
   text: string
+  /** The user's own uploads to attach. Others are ignored. */
   attachment_upload_ids: ReadonlyArray<string>
   recipe_id: number
 }) {

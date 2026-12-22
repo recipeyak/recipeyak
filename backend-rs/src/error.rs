@@ -33,6 +33,15 @@ impl ApiError {
         }
     }
 
+    /// An `APIError(..., status=403)`.
+    pub fn forbidden(code: &'static str, message: &'static str) -> Self {
+        ApiError::Api {
+            code,
+            message,
+            status: StatusCode::FORBIDDEN,
+        }
+    }
+
     pub fn internal(message: impl Display + Debug + Send + Sync + 'static) -> Self {
         ApiError::Internal(anyhow::Error::msg(message))
     }
