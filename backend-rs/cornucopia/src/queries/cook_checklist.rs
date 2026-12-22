@@ -5,6 +5,12 @@ pub struct CookChecklistParams {
     pub recipe_id: i32,
     pub team_id: i32,
 }
+#[derive(Clone, Copy, Debug)]
+pub struct UpsertCookChecklistCheckParams {
+    pub recipe_id: i32,
+    pub ingredient_id: i32,
+    pub checked: bool,
+}
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct CookChecklist {
     pub ingredient_id: i32,
@@ -129,5 +135,59 @@ impl<'c, 'a, 's, C: GenericClient>
         params: &'a CookChecklistParams,
     ) -> CookChecklistQuery<'c, 'a, 's, C, CookChecklist, 2> {
         self.bind(client, &params.recipe_id, &params.team_id)
+    }
+}
+pub struct UpsertCookChecklistCheckStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn upsert_cook_checklist_check() -> UpsertCookChecklistCheckStmt {
+    UpsertCookChecklistCheckStmt(
+        "INSERT INTO recipe_cook_checklist_check (recipe_id, ingredient_id, checked, created, modified) VALUES ($1, $2, $3, now(), now()) ON CONFLICT ON CONSTRAINT recipe_ingredient_uniq DO UPDATE SET checked = EXCLUDED.checked, modified = now()",
+        None,
+    )
+}
+impl UpsertCookChecklistCheckStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        recipe_id: &'a i32,
+        ingredient_id: &'a i32,
+        checked: &'a bool,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client
+            .execute(self.0, &[recipe_id, ingredient_id, checked])
+            .await
+    }
+}
+impl<'a, C: GenericClient + Send + Sync>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        UpsertCookChecklistCheckParams,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for UpsertCookChecklistCheckStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a UpsertCookChecklistCheckParams,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(
+            client,
+            &params.recipe_id,
+            &params.ingredient_id,
+            &params.checked,
+        ))
     }
 }

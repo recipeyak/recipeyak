@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
         - 'fkirc/skip-duplicate-actions@v5.3.2'
-        - 'jdx/mr-boxington-action@v1.10.2'
+        - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/api.yml':
         - 'actions/checkout@v3.6.0'
         - 'actions/setup-node@v3.9.1'
@@ -30,7 +30,7 @@ workflows:
         - 'docker/setup-qemu-action@v2.2.0'
         - 'dtolnay/rust-toolchain@v1'
         - 'jbergstroem/hadolint-gh-action@v1.12.0'
-        - 'jdx/mr-boxington-action@v1.10.2'
+        - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/ui.yml':
         - 'actions/checkout@v3.6.0'
         - 'actions/setup-node@v3.9.1'
@@ -146,11 +146,6 @@ dependencies:
         commit: 'sha1-b403573a010c19a87416d7b414a15d0ab91f26d0'
         owner_id: 176984
         repo_id: 347645338
-    'jdx/mr-boxington-action@v1.10.2':
-        ref: 'v1.10.2'
-        commit: 'sha1-fa2438baea736deb5fc7c78eb80d1d1625f34bed'
-        owner_id: 216188
-        repo_id: 1345301886
     'pnpm/action-setup@v2.4.1':
         ref: 'v2.4.1'
         commit: 'sha1-eae0cfeb286e66ffb5155f1a79b90583a127a68b'
@@ -163,3 +158,8 @@ dependencies:
         repo_id: 518175053
         uses:
             - 'actions/setup-node@v3'
+    'swatinem/rust-cache@v2.9.3':
+        ref: 'v2.9.3'
+        commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
+        owner_id: 580492
+        repo_id: 298565987

@@ -94,13 +94,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@v1
         with:
           toolchain: 1.99.0
-      - uses: jdx/mr-boxington-action@v1.10.2
+      # Main can't restore a cache saved by a pull request, so only code already on
+      # main can affect what gets deployed.
+      - uses: Swatinem/rust-cache@v2.9.3 # zizmor: ignore[cache-poisoning]
         with:
-          version: 2.4.0
-          working-directory: backend-rs
+          workspaces: backend-rs
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build
         working-directory: backend-rs
-        run: mbx build --release --locked --bin recipeyak
+        run: cargo build --release --locked --bin recipeyak
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
       - name: Login to Docker Hub

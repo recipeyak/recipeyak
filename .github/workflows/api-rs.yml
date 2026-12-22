@@ -2,8 +2,8 @@ name: API (Rust)
 
 on:
   pull_request:
-  # mbx only saves its build cache on pushes to main. Pull requests restore that
-  # cache but don't save their own, so without this they'd always build cold.
+  # The build cache is only saved on main, because one saved by a pull request
+  # can't be restored by any other. Without this, new pull requests build cold.
   push:
     branches:
       - main
@@ -25,7 +25,7 @@ jobs:
         with:
           paths: '["backend-rs/**", "infra/nginx/recipeyak.conf", ".github/workflows/api-rs.yml", ".github/workflows/actions.lock"]'
           # A squash merge can put the exact files a PR already tested on main.
-          # Still run there, otherwise mbx never saves its cache.
+          # Still run there, otherwise the build cache is never saved.
           skip_after_successful_duplicate: ${{ github.event_name == 'pull_request' }}
 
   lint:
@@ -41,16 +41,13 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - uses: jdx/mr-boxington-action@v1.10.2
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
-          version: 2.4.0
-          working-directory: backend-rs
-      - name: Format
+          workspaces: backend-rs
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Lint
         working-directory: backend-rs
-        run: cargo fmt --check
-      - name: Clippy
-        working-directory: backend-rs
-        run: mbx clippy --locked --all-targets -- -D warnings
+        run: ./s/lint
 
   test:
     needs: pre_job
@@ -78,13 +75,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@v1
         with:
           toolchain: stable
-      - uses: jdx/mr-boxington-action@v1.10.2
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
-          version: 2.4.0
-          working-directory: backend-rs
+          workspaces: backend-rs
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Run tests
         working-directory: backend-rs
-        run: mbx test --locked
+        run: cargo test --locked
       - name: Install cornucopia
         run: cargo install cornucopia --version 1.0.1 --locked
       - name: Check generated queries are up to date

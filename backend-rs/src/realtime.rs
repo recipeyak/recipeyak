@@ -41,6 +41,33 @@ pub async fn publish_calendar_event_deleted(
     .await;
 }
 
+/// `publish_recipe`: tells open recipe pages to refetch it.
+pub async fn publish_recipe(state: &AppState, recipe_id: i32, team_id: i32) {
+    publish(
+        state,
+        &format!("team:{team_id}:recipe:{recipe_id}"),
+        "recipe_modified",
+        &json!({"id": recipe_id}),
+    )
+    .await;
+}
+
+pub async fn publish_cook_checklist(
+    state: &AppState,
+    recipe_id: i32,
+    team_id: i32,
+    ingredient_id: i32,
+    checked: bool,
+) {
+    publish(
+        state,
+        &format!("team:{team_id}:cook_checklist:{recipe_id}"),
+        "checkmark_updated",
+        &json!({"ingredientId": ingredient_id, "checked": checked}),
+    )
+    .await;
+}
+
 async fn publish(state: &AppState, channel: &str, name: &str, data: &impl Serialize) {
     let Some(api_key) = &state.config.ably_api_key else {
         tracing::warn!(

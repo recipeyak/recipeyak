@@ -6,11 +6,14 @@ mod versions;
 
 use chrono::{DateTime, Days, NaiveDate, Utc};
 use cornucopia::client::Params as _;
+use cornucopia::queries::ingredient::Ingredient as IngredientRow;
 use cornucopia::queries::recipe::{
     RecipeDetail, RecipeDetailParams, RecipeIsFavoriteParams, RecipeRecentSchedulesParams,
     recipe_detail, recipe_ingredients, recipe_is_favorite, recipe_recent_schedules,
     recipe_schedules, recipe_sections, recipe_steps,
 };
+use cornucopia::queries::section::Section as SectionRow;
+use cornucopia::queries::step::Step as StepRow;
 use serde::Serialize;
 use url::Url;
 use utoipa::ToSchema;
@@ -75,8 +78,9 @@ pub struct Recipe {
     versions: Vec<RecipeVersion>,
 }
 
+/// `serialize_ingredient`
 #[derive(Serialize, ToSchema)]
-struct Ingredient {
+pub(crate) struct Ingredient {
     /// Unique ID of the Ingredient.
     id: i32,
     /// The quantity of the Ingredient.
@@ -91,18 +95,53 @@ struct Ingredient {
     optional: bool,
 }
 
+impl From<IngredientRow> for Ingredient {
+    fn from(ingredient: IngredientRow) -> Self {
+        Self {
+            id: ingredient.id,
+            quantity: ingredient.quantity,
+            name: ingredient.name,
+            description: ingredient.description,
+            position: ingredient.position,
+            optional: ingredient.optional,
+        }
+    }
+}
+
+/// `serialize_step`
 #[derive(Serialize, ToSchema)]
-struct Step {
+pub(crate) struct Step {
     id: i32,
     text: String,
     position: String,
 }
 
+impl From<StepRow> for Step {
+    fn from(step: StepRow) -> Self {
+        Self {
+            id: step.id,
+            text: step.text,
+            position: step.position,
+        }
+    }
+}
+
+/// `serialize_section`
 #[derive(Serialize, ToSchema)]
-struct Section {
+pub(crate) struct Section {
     id: i32,
     title: String,
     position: String,
+}
+
+impl From<SectionRow> for Section {
+    fn from(section: SectionRow) -> Self {
+        Self {
+            id: section.id,
+            title: section.title,
+            position: section.position,
+        }
+    }
 }
 
 #[derive(Serialize, ToSchema)]
