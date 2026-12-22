@@ -20,7 +20,7 @@ pub fn slugify(value: &str) -> String {
         .filter(|&c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || is_space(c))
         .collect();
     // [-\s]+ to -
-    let mut slug = String::with_capacity(kept.len());
+    let mut slug = String::with_capacity(kept.len() + 1);
     let mut in_run = false;
     for c in kept.chars() {
         if c == '-' || is_space(c) {
