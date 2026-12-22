@@ -10,6 +10,20 @@ pub struct DeleteSessionParams<T1: crate::StringSql> {
     pub session_key: T1,
     pub user_id: i32,
 }
+#[derive(Debug)]
+pub struct InsertSessionParams<
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+    T4: crate::StringSql,
+> {
+    pub session_key: T1,
+    pub session_data: T2,
+    pub age_days: i32,
+    pub user_agent: Option<T3>,
+    pub ip: Option<T4>,
+    pub user_id: i32,
+}
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserSessions {
     pub session_key: String,
@@ -307,5 +321,127 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
         params: &'a DeleteSessionParams<T1>,
     ) -> StringQuery<'c, 'a, 's, C, String, 2> {
         self.bind(client, &params.session_key, &params.user_id)
+    }
+}
+pub struct InsertSessionStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_session() -> InsertSessionStmt {
+    InsertSessionStmt(
+        "INSERT INTO user_sessions_session ( session_key, session_data, expire_date, user_agent, last_activity, ip, user_id ) VALUES ( $1, $2, now() + make_interval(days => $3), $4, now(), $5::text::inet, $6 )",
+        None,
+    )
+}
+impl InsertSessionStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::StringSql,
+        T3: crate::StringSql,
+        T4: crate::StringSql,
+    >(
+        &'s self,
+        client: &'c C,
+        session_key: &'a T1,
+        session_data: &'a T2,
+        age_days: &'a i32,
+        user_agent: &'a Option<T3>,
+        ip: &'a Option<T4>,
+        user_id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client
+            .execute(
+                self.0,
+                &[session_key, session_data, age_days, user_agent, ip, user_id],
+            )
+            .await
+    }
+}
+impl<
+    'a,
+    C: GenericClient + Send + Sync,
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+    T4: crate::StringSql,
+>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        InsertSessionParams<T1, T2, T3, T4>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for InsertSessionStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a InsertSessionParams<T1, T2, T3, T4>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(
+            client,
+            &params.session_key,
+            &params.session_data,
+            &params.age_days,
+            &params.user_agent,
+            &params.ip,
+            &params.user_id,
+        ))
+    }
+}
+pub struct DeleteSessionByKeyStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn delete_session_by_key() -> DeleteSessionByKeyStmt {
+    DeleteSessionByKeyStmt(
+        "DELETE FROM user_sessions_session WHERE session_key = $1",
+        None,
+    )
+}
+impl DeleteSessionByKeyStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        session_key: &'a T1,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[session_key]).await
+    }
+}
+pub struct DeleteUserSessionsStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn delete_user_sessions() -> DeleteUserSessionsStmt {
+    DeleteUserSessionsStmt("DELETE FROM user_sessions_session WHERE user_id = $1", None)
+}
+impl DeleteUserSessionsStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        user_id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[user_id]).await
     }
 }

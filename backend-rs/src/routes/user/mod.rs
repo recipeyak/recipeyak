@@ -5,6 +5,7 @@ mod retrieve_by_id;
 mod update;
 mod uploads;
 
+pub use retrieve::CurrentUser;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 

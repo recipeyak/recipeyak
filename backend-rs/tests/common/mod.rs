@@ -15,13 +15,16 @@ use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
 use axum::extract::{OriginalUri, State};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use axum::routing::post;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use chrono::NaiveDate;
 use deadpool_postgres::{Manager, Pool};
+use lettre::transport::stub::AsyncStubTransport;
 use recipeyak::AppState;
 use recipeyak::config::Config;
 use recipeyak::db::DbPool;
+use recipeyak::email::Mailer;
 use recipeyak::storage::S3;
 use recipeyak::versioning::{save_note_version, save_recipe_version};
 use serde_json::Value;
@@ -226,6 +229,33 @@ pub async fn insert(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -> i
 
 pub const HOST: &str = "recipeyak.test";
 
+pub const SECRET_KEY: &str = "test-secret-key";
+
+/// The captcha token `start_fake_turnstile` accepts.
+pub const TURNSTILE_TOKEN: &str = "solved";
+
+/// Cloudflare's siteverify API. Returns its URL.
+fn start_fake_turnstile() -> String {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let listener = tokio::net::TcpListener::from_std(listener).unwrap();
+    let router = Router::new().route(
+        "/",
+        post(|axum::Json(body): axum::Json<Value>| async move {
+            let success =
+                body["secret"] == "turnstile-secret" && body["response"] == TURNSTILE_TOKEN;
+            axum::Json(serde_json::json!({
+                "success": success,
+                "hostname": "recipeyak.com",
+                "action": "signup",
+            }))
+        }),
+    );
+    tokio::spawn(async move { axum::serve(listener, router).await });
+    url
+}
+
 const ABLY_API_KEY: &str = "app.key:secret";
 
 /// Sends requests to the app, as the user whose session it was given with
@@ -234,7 +264,10 @@ const ABLY_API_KEY: &str = "app.key:secret";
 pub struct TestApp {
     router: Router,
     session_key: Option<String>,
+    /// Sent with every request.
+    headers: Vec<(&'static str, &'static str)>,
     pub ably: FakeAbly,
+    mail: AsyncStubTransport,
     /// Keeps the database around while the app is.
     _db: TestDb,
 }
@@ -246,6 +279,14 @@ pub struct TestResponse {
 }
 
 impl TestResponse {
+    /// The value of the session cookie it sets.
+    #[track_caller]
+    pub fn session_cookie(&self) -> String {
+        let cookie = self.headers[header::SET_COOKIE].to_str().unwrap();
+        let value = cookie.strip_prefix("sessionid=").unwrap();
+        value.split(';').next().unwrap().to_string()
+    }
+
     pub fn json(&self) -> Value {
         serde_json::from_slice(&self.body).unwrap_or_else(|err| {
             panic!(
@@ -259,6 +300,7 @@ impl TestResponse {
 impl TestApp {
     pub fn new(db: &TestDb) -> Self {
         let ably = FakeAbly::start();
+        let mail = AsyncStubTransport::new_ok();
         let config = Config {
             database_url: String::new(),
             storage_url: "https://images.test".parse().unwrap(),
@@ -269,16 +311,24 @@ impl TestApp {
             algolia_application_id: "APPID".into(),
             algolia_search_api_key: "searchkey".into(),
             image_transform: recipeyak::config::ImageTransform::Twicpics,
+            secret_key: SECRET_KEY.into(),
+            secure_cookies: true,
+            smtp: None,
+            turnstile_secret_key: Some("turnstile-secret".into()),
+            turnstile_url: start_fake_turnstile().parse().unwrap(),
         };
         let state = AppState {
             pool: DbPool::new((**db).clone()),
             config: Arc::new(config),
             http: reqwest::Client::new(),
+            mailer: Mailer::Stub(mail.clone()),
         };
         Self {
             router: recipeyak::app(state),
             session_key: None,
+            headers: Vec::new(),
             ably,
+            mail,
             _db: db.clone(),
         }
     }
@@ -289,6 +339,25 @@ impl TestApp {
             session_key: Some(session_key.into()),
             ..self.clone()
         }
+    }
+
+    /// The same app, logged in with the session cookie from a response.
+    #[track_caller]
+    pub fn with_session_from(&self, response: &TestResponse) -> Self {
+        self.with_session(&response.session_cookie())
+    }
+
+    /// The same app, sending requests with this header.
+    pub fn with_header(&self, name: &'static str, value: &'static str) -> Self {
+        let mut app = self.clone();
+        app.headers.push((name, value));
+        app
+    }
+
+    /// The emails sent, headers included.
+    pub async fn emails(&self) -> Vec<String> {
+        let messages = self.mail.messages().await;
+        messages.into_iter().map(|(_, message)| message).collect()
     }
 
     pub async fn get(&self, uri: &str) -> TestResponse {
@@ -350,6 +419,9 @@ impl TestApp {
             .header(header::HOST, HOST);
         if let Some(key) = &self.session_key {
             request = request.header(header::COOKIE, format!("sessionid={key}"));
+        }
+        for (name, value) in &self.headers {
+            request = request.header(*name, *value);
         }
         if let Some(content_type) = content_type {
             request = request.header(header::CONTENT_TYPE, content_type);

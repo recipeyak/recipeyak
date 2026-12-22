@@ -1,0 +1,390 @@
+// This file was generated with `cornucopia`. Do not modify.
+
+#[derive(Debug)]
+pub struct UpdatePasswordParams<T1: crate::StringSql, T2: crate::StringSql> {
+    pub new: T1,
+    pub id: i32,
+    pub current: T2,
+}
+#[derive(Debug)]
+pub struct InsertUserParams<T1: crate::StringSql, T2: crate::StringSql> {
+    pub email: T1,
+    pub password: T2,
+    pub schedule_team_id: i32,
+    pub pinned_calendar_id: i32,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct UserCredentials {
+    pub id: i32,
+    pub email: String,
+    pub password: String,
+    pub last_login: Option<chrono::DateTime<chrono::Utc>>,
+}
+pub struct UserCredentialsBorrowed<'a> {
+    pub id: i32,
+    pub email: &'a str,
+    pub password: &'a str,
+    pub last_login: Option<chrono::DateTime<chrono::Utc>>,
+}
+impl<'a> From<UserCredentialsBorrowed<'a>> for UserCredentials {
+    fn from(
+        UserCredentialsBorrowed {
+            id,
+            email,
+            password,
+            last_login,
+        }: UserCredentialsBorrowed<'a>,
+    ) -> Self {
+        Self {
+            id,
+            email: email.into(),
+            password: password.into(),
+            last_login,
+        }
+    }
+}
+use crate::client::async_::GenericClient;
+use futures::{self, StreamExt, TryStreamExt};
+pub struct UserCredentialsQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<UserCredentialsBorrowed, tokio_postgres::Error>,
+    mapper: fn(UserCredentialsBorrowed) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> UserCredentialsQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(
+        self,
+        mapper: fn(UserCredentialsBorrowed) -> R,
+    ) -> UserCredentialsQuery<'c, 'a, 's, C, R, N> {
+        UserCredentialsQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
+pub struct I32Query<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<i32, tokio_postgres::Error>,
+    mapper: fn(i32) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> I32Query<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(self, mapper: fn(i32) -> R) -> I32Query<'c, 'a, 's, C, R, N> {
+        I32Query {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
+pub struct CredentialsByEmailStmt(&'static str, Option<tokio_postgres::Statement>);
+/// The email column is citext, so this ignores case.
+pub fn credentials_by_email() -> CredentialsByEmailStmt {
+    CredentialsByEmailStmt(
+        "SELECT id, email::text AS email, password, last_login FROM core_myuser WHERE email = $1::text::citext",
+        None,
+    )
+}
+impl CredentialsByEmailStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        email: &'a T1,
+    ) -> UserCredentialsQuery<'c, 'a, 's, C, UserCredentials, 1> {
+        UserCredentialsQuery {
+            client,
+            params: [email],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |
+                row: &tokio_postgres::Row,
+            | -> Result<UserCredentialsBorrowed, tokio_postgres::Error> {
+                Ok(UserCredentialsBorrowed {
+                    id: row.try_get(0)?,
+                    email: row.try_get(1)?,
+                    password: row.try_get(2)?,
+                    last_login: row.try_get(3)?,
+                })
+            },
+            mapper: |it| UserCredentials::from(it),
+        }
+    }
+}
+pub struct CredentialsByIdStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn credentials_by_id() -> CredentialsByIdStmt {
+    CredentialsByIdStmt(
+        "SELECT id, email::text AS email, password, last_login FROM core_myuser WHERE id = $1",
+        None,
+    )
+}
+impl CredentialsByIdStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        id: &'a i32,
+    ) -> UserCredentialsQuery<'c, 'a, 's, C, UserCredentials, 1> {
+        UserCredentialsQuery {
+            client,
+            params: [id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |
+                row: &tokio_postgres::Row,
+            | -> Result<UserCredentialsBorrowed, tokio_postgres::Error> {
+                Ok(UserCredentialsBorrowed {
+                    id: row.try_get(0)?,
+                    email: row.try_get(1)?,
+                    password: row.try_get(2)?,
+                    last_login: row.try_get(3)?,
+                })
+            },
+            mapper: |it| UserCredentials::from(it),
+        }
+    }
+}
+pub struct UpdatePasswordStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Returns the id, or no row when the password was changed since `current`
+/// was read.
+pub fn update_password() -> UpdatePasswordStmt {
+    UpdatePasswordStmt(
+        "UPDATE core_myuser SET password = $1, last_updated = now() WHERE id = $2 AND password = $3 RETURNING id",
+        None,
+    )
+}
+impl UpdatePasswordStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        new: &'a T1,
+        id: &'a i32,
+        current: &'a T2,
+    ) -> I32Query<'c, 'a, 's, C, i32, 3> {
+        I32Query {
+            client,
+            params: [new, id, current],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        UpdatePasswordParams<T1, T2>,
+        I32Query<'c, 'a, 's, C, i32, 3>,
+        C,
+    > for UpdatePasswordStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a UpdatePasswordParams<T1, T2>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 3> {
+        self.bind(client, &params.new, &params.id, &params.current)
+    }
+}
+pub struct UpdateLastLoginStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn update_last_login() -> UpdateLastLoginStmt {
+    UpdateLastLoginStmt(
+        "UPDATE core_myuser SET last_login = now() WHERE id = $1",
+        None,
+    )
+}
+impl UpdateLastLoginStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[id]).await
+    }
+}
+pub struct InsertUserStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Returns the id, or no row when there's already a user with the email.
+pub fn insert_user() -> InsertUserStmt {
+    InsertUserStmt(
+        "INSERT INTO core_myuser ( email, password, theme, theme_night, theme_mode, schedule_team_id, pinned_calendar_id, last_login, created, last_updated ) VALUES ( $1::text::citext, $2, 'light', 'dark', 'single', $3, $4, now(), now(), now() ) ON CONFLICT (email) DO NOTHING RETURNING id",
+        None,
+    )
+}
+impl InsertUserStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        email: &'a T1,
+        password: &'a T2,
+        schedule_team_id: &'a i32,
+        pinned_calendar_id: &'a i32,
+    ) -> I32Query<'c, 'a, 's, C, i32, 4> {
+        I32Query {
+            client,
+            params: [email, password, schedule_team_id, pinned_calendar_id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        InsertUserParams<T1, T2>,
+        I32Query<'c, 'a, 's, C, i32, 4>,
+        C,
+    > for InsertUserStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a InsertUserParams<T1, T2>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 4> {
+        self.bind(
+            client,
+            &params.email,
+            &params.password,
+            &params.schedule_team_id,
+            &params.pinned_calendar_id,
+        )
+    }
+}
