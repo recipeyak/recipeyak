@@ -1,5 +1,8 @@
 //! Port of the parts of `recipeyak.ordering` the API uses: fractional
 //! positions, strings of printable ASCII that sort in order.
+//!
+//! The original implementation is described in
+//! <https://steve.dignam.xyz/2020/03/31/practical-ordering/>.
 
 const START_CHAR_CODE: u8 = 32;
 const END_CHAR_CODE: u8 = 126;
