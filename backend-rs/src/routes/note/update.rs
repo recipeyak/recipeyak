@@ -54,7 +54,11 @@ pub async fn update_view(
     let upload_ids = params
         .attachment_upload_ids
         .filter(|ids| !ids.is_empty())
-        .map(|ids| super::parse_upload_ids(&ids))
+        .map(|ids| {
+            ids.iter()
+                .map(|id| id.parse())
+                .collect::<Result<Vec<i32>, _>>()
+        })
         .transpose()?;
 
     let note = team_note()

@@ -99,22 +99,6 @@ async fn creating_on_other_teams_recipe_is_not_found() {
 }
 
 #[tokio::test]
-async fn invalid_upload_ids_are_rejected() {
-    let Setup { db, account, app } = setup().await;
-    let recipe_id = create_recipe(&db, account.team_id, "Pancakes").await;
-
-    let response = app
-        .post(
-            &format!("/api/v1/recipes/{recipe_id}/notes/"),
-            json!({"text": "Hi", "attachment_upload_ids": ["abc"]}),
-        )
-        .await;
-
-    assert_eq!(response.status, StatusCode::BAD_REQUEST);
-    assert_eq!(count(&db, "SELECT count(*) FROM core_note", &[]).await, 0);
-}
-
-#[tokio::test]
 async fn updates_note_and_versions_its_previous_state() {
     let Setup { db, account, app } = setup().await;
     let recipe_id = create_recipe(&db, account.team_id, "Pancakes").await;

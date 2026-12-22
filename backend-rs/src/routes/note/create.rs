@@ -44,7 +44,11 @@ pub async fn create_view(
     Path(recipe_id): Path<i32>,
     Json(params): Json<NoteCreateParams>,
 ) -> Result<Json<Note>, ApiError> {
-    let upload_ids = super::parse_upload_ids(&params.attachment_upload_ids)?;
+    let upload_ids: Vec<i32> = params
+        .attachment_upload_ids
+        .iter()
+        .map(|id| id.parse())
+        .collect::<Result<_, _>>()?;
     let recipe = team_recipe()
         .params(
             &db,
