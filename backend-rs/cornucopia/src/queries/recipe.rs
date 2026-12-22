@@ -89,9 +89,9 @@ pub struct RemoveFavoriteParams {
     pub recipe_id: i32,
     pub user_id: i32,
 }
-#[derive(Clone, Copy, Debug)]
-pub struct DeleteRecipeParams {
-    pub id: i32,
+#[derive(Debug)]
+pub struct DeleteRecipesParams<T1: crate::ArraySql<Item = i32>> {
+    pub ids: T1,
     pub team_id: i32,
 }
 #[derive(Clone, Copy, Debug)]
@@ -2045,18 +2045,18 @@ impl<'a, C: GenericClient + Send + Sync>
         Box::pin(self.bind(client, &params.recipe_id, &params.user_id))
     }
 }
-pub struct DeleteRecipeStmt(&'static str, Option<tokio_postgres::Statement>);
-/// `recipe.delete()`. The foreign keys don't cascade in the database, so
+pub struct DeleteRecipesStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `recipe.delete()` for each of the team's recipes in `ids`. The foreign keys don't cascade in the database, so
 /// this does what Django's collector does: delete the rows that cascade and
 /// null the ones that are `SET_NULL`. They're deferred, so order doesn't
-/// matter. Returns the id, or no row when the recipe isn't on the team.
-pub fn delete_recipe() -> DeleteRecipeStmt {
-    DeleteRecipeStmt(
-        "WITH recipe AS ( SELECT id FROM core_recipe WHERE id = $1 AND team_id = $2 ), notes AS ( SELECT n.id FROM core_note n JOIN recipe ON recipe.id = n.recipe_id ), versions AS ( SELECT h.id FROM recipe_historical h JOIN recipe ON recipe.id = h.recipe_id ), schedules AS ( SELECT s.id FROM core_scheduledrecipe s JOIN recipe ON recipe.id = s.recipe_id ), checks AS ( DELETE FROM recipe_cook_checklist_check c WHERE c.recipe_id IN (SELECT id FROM recipe) OR c.ingredient_id IN ( SELECT i.id FROM core_ingredient i JOIN recipe ON recipe.id = i.recipe_id ) ), ingredients AS ( DELETE FROM core_ingredient WHERE recipe_id IN (SELECT id FROM recipe) ), steps AS ( DELETE FROM core_step WHERE recipe_id IN (SELECT id FROM recipe) ), sections AS ( DELETE FROM core_section WHERE recipe_id IN (SELECT id FROM recipe) ), reactions AS ( DELETE FROM core_reaction WHERE note_id IN (SELECT id FROM notes) ), note_versions AS ( DELETE FROM note_historical WHERE note_id IN (SELECT id FROM notes) ), deleted_notes AS ( DELETE FROM core_note WHERE id IN (SELECT id FROM notes) ), ingredient_versions AS ( DELETE FROM ingredient_historical WHERE recipe_historical_id IN (SELECT id FROM versions) ), section_versions AS ( DELETE FROM section_historical WHERE recipe_historical_id IN (SELECT id FROM versions) ), step_versions AS ( DELETE FROM step_historical WHERE recipe_historical_id IN (SELECT id FROM versions) ), recipe_versions AS ( DELETE FROM recipe_historical WHERE id IN (SELECT id FROM versions) ), schedule_events AS ( DELETE FROM schedule_event WHERE scheduled_recipe_id IN (SELECT id FROM schedules) ), scheduled_recipes AS ( DELETE FROM core_scheduledrecipe WHERE id IN (SELECT id FROM schedules) ), timeline_events AS ( DELETE FROM timeline_event WHERE recipe_id IN (SELECT id FROM recipe) ), views AS ( DELETE FROM recipe_view WHERE recipe_id IN (SELECT id FROM recipe) ), changes AS ( UPDATE core_recipechange SET recipe_id = NULL WHERE recipe_id IN (SELECT id FROM recipe) ), favorites AS ( UPDATE recipe_favorite SET recipe_id = NULL WHERE recipe_id IN (SELECT id FROM recipe) ), uploads AS ( UPDATE core_upload SET recipe_id = CASE WHEN recipe_id IN (SELECT id FROM recipe) THEN NULL ELSE recipe_id END, note_id = CASE WHEN note_id IN (SELECT id FROM notes) THEN NULL ELSE note_id END WHERE recipe_id IN (SELECT id FROM recipe) OR note_id IN (SELECT id FROM notes) ) DELETE FROM core_recipe WHERE id IN (SELECT id FROM recipe) RETURNING id",
+/// matter. Returns the ids deleted, leaving out recipes not on the team.
+pub fn delete_recipes() -> DeleteRecipesStmt {
+    DeleteRecipesStmt(
+        "WITH recipe AS ( SELECT id FROM core_recipe WHERE id = ANY($1) AND team_id = $2 ), notes AS ( SELECT n.id FROM core_note n JOIN recipe ON recipe.id = n.recipe_id ), versions AS ( SELECT h.id FROM recipe_historical h JOIN recipe ON recipe.id = h.recipe_id ), schedules AS ( SELECT s.id FROM core_scheduledrecipe s JOIN recipe ON recipe.id = s.recipe_id ), checks AS ( DELETE FROM recipe_cook_checklist_check c WHERE c.recipe_id IN (SELECT id FROM recipe) OR c.ingredient_id IN ( SELECT i.id FROM core_ingredient i JOIN recipe ON recipe.id = i.recipe_id ) ), ingredients AS ( DELETE FROM core_ingredient WHERE recipe_id IN (SELECT id FROM recipe) ), steps AS ( DELETE FROM core_step WHERE recipe_id IN (SELECT id FROM recipe) ), sections AS ( DELETE FROM core_section WHERE recipe_id IN (SELECT id FROM recipe) ), reactions AS ( DELETE FROM core_reaction WHERE note_id IN (SELECT id FROM notes) ), note_versions AS ( DELETE FROM note_historical WHERE note_id IN (SELECT id FROM notes) ), deleted_notes AS ( DELETE FROM core_note WHERE id IN (SELECT id FROM notes) ), ingredient_versions AS ( DELETE FROM ingredient_historical WHERE recipe_historical_id IN (SELECT id FROM versions) ), section_versions AS ( DELETE FROM section_historical WHERE recipe_historical_id IN (SELECT id FROM versions) ), step_versions AS ( DELETE FROM step_historical WHERE recipe_historical_id IN (SELECT id FROM versions) ), recipe_versions AS ( DELETE FROM recipe_historical WHERE id IN (SELECT id FROM versions) ), schedule_events AS ( DELETE FROM schedule_event WHERE scheduled_recipe_id IN (SELECT id FROM schedules) ), scheduled_recipes AS ( DELETE FROM core_scheduledrecipe WHERE id IN (SELECT id FROM schedules) ), timeline_events AS ( DELETE FROM timeline_event WHERE recipe_id IN (SELECT id FROM recipe) ), views AS ( DELETE FROM recipe_view WHERE recipe_id IN (SELECT id FROM recipe) ), changes AS ( UPDATE core_recipechange SET recipe_id = NULL WHERE recipe_id IN (SELECT id FROM recipe) ), favorites AS ( UPDATE recipe_favorite SET recipe_id = NULL WHERE recipe_id IN (SELECT id FROM recipe) ), uploads AS ( UPDATE core_upload SET recipe_id = CASE WHEN recipe_id IN (SELECT id FROM recipe) THEN NULL ELSE recipe_id END, note_id = CASE WHEN note_id IN (SELECT id FROM notes) THEN NULL ELSE note_id END WHERE recipe_id IN (SELECT id FROM recipe) OR note_id IN (SELECT id FROM notes) ) DELETE FROM core_recipe WHERE id IN (SELECT id FROM recipe) RETURNING id",
         None,
     )
 }
-impl DeleteRecipeStmt {
+impl DeleteRecipesStmt {
     pub async fn prepare<'a, C: GenericClient>(
         mut self,
         client: &'a C,
@@ -2064,15 +2064,15 @@ impl DeleteRecipeStmt {
         self.1 = Some(client.prepare(self.0).await?);
         Ok(self)
     }
-    pub fn bind<'c, 'a, 's, C: GenericClient>(
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::ArraySql<Item = i32>>(
         &'s self,
         client: &'c C,
-        id: &'a i32,
+        ids: &'a T1,
         team_id: &'a i32,
     ) -> I32Query<'c, 'a, 's, C, i32, 2> {
         I32Query {
             client,
-            params: [id, team_id],
+            params: [ids, team_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor: |row| Ok(row.try_get(0)?),
@@ -2080,22 +2080,22 @@ impl DeleteRecipeStmt {
         }
     }
 }
-impl<'c, 'a, 's, C: GenericClient>
+impl<'c, 'a, 's, C: GenericClient, T1: crate::ArraySql<Item = i32>>
     crate::client::async_::Params<
         'c,
         'a,
         's,
-        DeleteRecipeParams,
+        DeleteRecipesParams<T1>,
         I32Query<'c, 'a, 's, C, i32, 2>,
         C,
-    > for DeleteRecipeStmt
+    > for DeleteRecipesStmt
 {
     fn params(
         &'s self,
         client: &'c C,
-        params: &'a DeleteRecipeParams,
+        params: &'a DeleteRecipesParams<T1>,
     ) -> I32Query<'c, 'a, 's, C, i32, 2> {
-        self.bind(client, &params.id, &params.team_id)
+        self.bind(client, &params.ids, &params.team_id)
     }
 }
 pub struct RecordRecipeViewStmt(&'static str, Option<tokio_postgres::Statement>);

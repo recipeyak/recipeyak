@@ -457,6 +457,120 @@
         }
       }
     },
+    "/api/v1/invites/{invite_id}/accept/": {
+      "post": {
+        "operationId": "InviteAccept",
+        "parameters": [
+          {
+            "name": "invite_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteRespondResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invites/{invite_id}/decline/": {
+      "post": {
+        "operationId": "InviteDecline",
+        "parameters": [
+          {
+            "name": "invite_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteRespondResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/members/{member_id}/": {
+      "delete": {
+        "summary": "Admins can remove any member of the team, and members can remove themselves.",
+        "operationId": "MemberDelete",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "MemberUpdate",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberListItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notes/{note_id}/": {
       "delete": {
         "operationId": "NoteDelete",
@@ -941,6 +1055,35 @@
             }
           }
         }
+      },
+      "delete": {
+        "summary": "Logs the user out everywhere else, keeping the current session.",
+        "operationId": "SessionDeleteAll",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/": {
+      "delete": {
+        "operationId": "SessionDelete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
       }
     },
     "/api/v1/shoppinglist/": {
@@ -1055,6 +1198,31 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "TeamCreate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamCreateResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/t/{team_id}/": {
@@ -1078,6 +1246,99 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TeamRetrieveResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "TeamDelete",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "TeamUpdate",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamUpdateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/t/{team_id}/invites/": {
+      "post": {
+        "operationId": "InviteCreate",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteCreateResponse"
                 }
               }
             }
@@ -1174,6 +1435,39 @@
     "/api/v1/user/": {
       "get": {
         "operationId": "UserRetrieve",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "UserDelete",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "UserUpdate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful response.",
@@ -1756,6 +2050,40 @@
           "ingredient"
         ]
       },
+      "InviteCreateParams": {
+        "type": "object",
+        "required": [
+          "emails",
+          "level"
+        ],
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "$ref": "#/components/schemas/MemberLevel"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InviteCreateResponse": {
+        "type": "object",
+        "required": [
+          "invite_ids"
+        ],
+        "properties": {
+          "invite_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "InviteCreator": {
         "type": "object",
         "required": [
@@ -1802,6 +2130,17 @@
           },
           "creator": {
             "$ref": "#/components/schemas/InviteCreator"
+          }
+        }
+      },
+      "InviteRespondResponse": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
           }
         }
       },
@@ -1887,6 +2226,18 @@
             "$ref": "#/components/schemas/Member"
           }
         }
+      },
+      "MemberUpdateParams": {
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/MemberLevel"
+          }
+        },
+        "additionalProperties": false
       },
       "Note": {
         "type": "object",
@@ -3031,6 +3382,45 @@
           }
         }
       },
+      "TeamCreateParams": {
+        "type": "object",
+        "required": [
+          "name",
+          "emails",
+          "level"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "$ref": "#/components/schemas/MemberLevel"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TeamCreateResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "TeamListItem": {
         "type": "object",
         "required": [
@@ -3058,6 +3448,34 @@
         }
       },
       "TeamRetrieveResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "TeamUpdateParams": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TeamUpdateResponse": {
         "type": "object",
         "required": [
           "id",
@@ -3501,6 +3919,62 @@
             "format": "int64"
           }
         }
+      },
+      "UserUpdateParams": {
+        "type": "object",
+        "description": "Fields left out or `null` are unchanged.",
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "schedule_team": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "theme_day": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme_night": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme_mode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ThemeMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "UserUpload": {
         "type": "object",

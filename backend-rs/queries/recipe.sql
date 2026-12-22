@@ -149,13 +149,13 @@ ON CONFLICT ON CONSTRAINT recipe_user_uniq DO NOTHING;
 --! remove_favorite
 DELETE FROM recipe_favorite WHERE recipe_id = :recipe_id AND user_id = :user_id;
 
---! delete_recipe
---- `recipe.delete()`. The foreign keys don't cascade in the database, so
+--! delete_recipes
+--- `recipe.delete()` for each of the team's recipes in `ids`. The foreign keys don't cascade in the database, so
 --- this does what Django's collector does: delete the rows that cascade and
 --- null the ones that are `SET_NULL`. They're deferred, so order doesn't
---- matter. Returns the id, or no row when the recipe isn't on the team.
+--- matter. Returns the ids deleted, leaving out recipes not on the team.
 WITH recipe AS (
-    SELECT id FROM core_recipe WHERE id = :id AND team_id = :team_id
+    SELECT id FROM core_recipe WHERE id = ANY(:ids) AND team_id = :team_id
 ),
 notes AS (
     SELECT n.id FROM core_note n JOIN recipe ON recipe.id = n.recipe_id

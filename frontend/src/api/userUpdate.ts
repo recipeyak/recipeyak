@@ -5,8 +5,8 @@ export function userUpdate(params: {
   email?: string | null
   name?: string | null
   schedule_team?: number | null
-  theme_day?: "light" | "autumn" | "solarized" | "dark" | "dark_dimmed" | null
-  theme_night?: "light" | "autumn" | "solarized" | "dark" | "dark_dimmed" | null
+  theme_day?: "light" | "dark" | "dark_dimmed" | "autumn" | "solarized" | null
+  theme_night?: "light" | "dark" | "dark_dimmed" | "autumn" | "solarized" | null
   theme_mode?: "single" | "sync_with_system" | null
 }) {
   return http<{

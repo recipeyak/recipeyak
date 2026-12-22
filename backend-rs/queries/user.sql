@@ -199,3 +199,85 @@ ORDER BY 3 DESC
 ) AS activity
 WHERE created_date >= (now() - '3 months'::interval)::date
   AND team_id IN (SELECT team_id FROM shared);
+
+--! update_user (email?, name?, schedule_team_id?, theme_day?, theme_night?, theme_mode?)
+--- Nulls leave the column unchanged.
+UPDATE core_myuser
+SET
+    email = COALESCE(:email::text::citext, email),
+    name = COALESCE(:name, name),
+    schedule_team_id = COALESCE(:schedule_team_id, schedule_team_id),
+    theme = COALESCE(:theme_day, theme),
+    theme_night = COALESCE(:theme_night, theme_night),
+    theme_mode = COALESCE(:theme_mode, theme_mode),
+    last_updated = now()
+WHERE id = :id;
+
+--! delete_user
+--- `user.delete()`. Like `delete_recipes`, this does what Django's collector
+--- does, as the foreign keys don't cascade in the database: delete the rows
+--- that cascade and null the ones that are `SET_NULL`.
+WITH memberships AS (
+    SELECT id FROM core_membership WHERE user_id = :id
+),
+notes AS (
+    SELECT id FROM core_note WHERE created_by_id = :id OR last_modified_by_id = :id
+),
+schedules AS (
+    SELECT id FROM core_scheduledrecipe WHERE created_by_id = :id
+),
+sessions AS (
+    DELETE FROM user_sessions_session WHERE user_id = :id
+),
+invites AS (
+    DELETE FROM core_invite
+    WHERE creator_id = :id OR membership_id IN (SELECT id FROM memberships)
+),
+deleted_memberships AS (
+    DELETE FROM core_membership WHERE id IN (SELECT id FROM memberships)
+),
+reactions AS (
+    DELETE FROM core_reaction WHERE created_by_id = :id OR note_id IN (SELECT id FROM notes)
+),
+note_versions AS (
+    DELETE FROM note_historical WHERE actor_id = :id OR note_id IN (SELECT id FROM notes)
+),
+deleted_notes AS (
+    DELETE FROM core_note WHERE id IN (SELECT id FROM notes)
+),
+schedule_events AS (
+    DELETE FROM schedule_event
+    WHERE actor_id = :id OR scheduled_recipe_id IN (SELECT id FROM schedules)
+),
+scheduled_recipes AS (
+    DELETE FROM core_scheduledrecipe WHERE id IN (SELECT id FROM schedules)
+),
+timeline_events AS (
+    DELETE FROM timeline_event WHERE created_by_id = :id
+),
+views AS (
+    DELETE FROM recipe_view WHERE user_id = :id
+),
+changes AS (
+    DELETE FROM core_recipechange WHERE actor_id = :id
+),
+favorites AS (
+    UPDATE recipe_favorite SET user_id = NULL WHERE user_id = :id
+),
+recipe_versions AS (
+    UPDATE recipe_historical SET actor_id = NULL WHERE actor_id = :id
+),
+-- One update, as an upload can match more than one of these.
+uploads AS (
+    UPDATE core_upload
+    SET
+        created_by_id = NULLIF(created_by_id, :id),
+        scraped_by_id = NULLIF(scraped_by_id, :id),
+        profile_id = NULLIF(profile_id, :id),
+        note_id = CASE WHEN note_id IN (SELECT id FROM notes) THEN NULL ELSE note_id END
+    WHERE created_by_id = :id
+       OR scraped_by_id = :id
+       OR profile_id = :id
+       OR note_id IN (SELECT id FROM notes)
+)
+DELETE FROM core_myuser WHERE id = :id;

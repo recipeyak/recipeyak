@@ -5,7 +5,7 @@
 use axum::extract::State;
 use axum::http::StatusCode;
 use cornucopia::client::Params as _;
-use cornucopia::queries::recipe::{DeleteRecipeParams, delete_recipe};
+use cornucopia::queries::recipe::{DeleteRecipesParams, delete_recipes};
 
 use crate::AppState;
 use crate::db::Db;
@@ -29,11 +29,11 @@ pub async fn delete_view(
 ) -> Result<StatusCode, ApiError> {
     // One statement, so it's atomic without a transaction. No version is
     // saved: the last one already has the recipe as it was.
-    delete_recipe()
+    delete_recipes()
         .params(
             &db,
-            &DeleteRecipeParams {
-                id: recipe_id,
+            &DeleteRecipesParams {
+                ids: [recipe_id].as_slice(),
                 team_id: team.id,
             },
         )

@@ -5,6 +5,7 @@
 use axum::extract::State;
 use cornucopia::queries::user::user_profile;
 use serde::{Deserialize, Serialize};
+use url::Url;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -14,9 +15,9 @@ use crate::extract::Json;
 use crate::extract::user::User;
 use crate::urls::avatar_url;
 
-#[derive(Serialize, Deserialize, ToSchema)]
+#[derive(Clone, Copy, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
-enum Theme {
+pub enum Theme {
     Light,
     Dark,
     DarkDimmed,
@@ -24,11 +25,32 @@ enum Theme {
     Solarized,
 }
 
-#[derive(Serialize, Deserialize, ToSchema)]
+impl Theme {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Theme::Light => "light",
+            Theme::Dark => "dark",
+            Theme::DarkDimmed => "dark_dimmed",
+            Theme::Autumn => "autumn",
+            Theme::Solarized => "solarized",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
-enum ThemeMode {
+pub enum ThemeMode {
     Single,
     SyncWithSystem,
+}
+
+impl ThemeMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ThemeMode::Single => "single",
+            ThemeMode::SyncWithSystem => "sync_with_system",
+        }
+    }
 }
 
 /// `serialize_user`
@@ -46,6 +68,31 @@ pub struct CurrentUser {
     calendar_id: Option<i32>,
 }
 
+impl CurrentUser {
+    pub async fn load(db: &Db, storage_url: &Url, user_id: i32) -> Result<Self, ApiError> {
+        let row = user_profile()
+            .bind(db, &user_id)
+            .opt()
+            .await?
+            .or_not_found()?;
+        Ok(Self {
+            id: row.id,
+            avatar_url: avatar_url(storage_url, &row.email, row.profile_key.as_deref()),
+            // `user.name or user.email`
+            name: row
+                .name
+                .filter(|n| !n.is_empty())
+                .unwrap_or_else(|| row.email.clone()),
+            email: row.email,
+            theme_day: from_db(&row.theme_day)?,
+            theme_night: from_db(&row.theme_night)?,
+            theme_mode: from_db(&row.theme_mode)?,
+            schedule_team: row.schedule_team_id,
+            calendar_id: row.pinned_calendar_id,
+        })
+    }
+}
+
 #[utoipa::path(
     get,
     path = "/api/v1/user/",
@@ -57,28 +104,7 @@ pub async fn retrieve_view(
     user: User,
     db: Db,
 ) -> Result<Json<CurrentUser>, ApiError> {
-    let row = user_profile()
-        .bind(&db, &user.id)
-        .opt()
-        .await?
-        .or_not_found()?;
-    Ok(Json(CurrentUser {
-        id: row.id,
-        avatar_url: avatar_url(
-            &state.config.storage_url,
-            &row.email,
-            row.profile_key.as_deref(),
-        ),
-        // `user.name or user.email`
-        name: row
-            .name
-            .filter(|n| !n.is_empty())
-            .unwrap_or_else(|| row.email.clone()),
-        email: row.email,
-        theme_day: from_db(&row.theme_day)?,
-        theme_night: from_db(&row.theme_night)?,
-        theme_mode: from_db(&row.theme_mode)?,
-        schedule_team: row.schedule_team_id,
-        calendar_id: row.pinned_calendar_id,
-    }))
+    Ok(Json(
+        CurrentUser::load(&db, &state.config.storage_url, user.id).await?,
+    ))
 }

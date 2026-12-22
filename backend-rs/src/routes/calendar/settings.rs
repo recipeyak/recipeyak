@@ -13,8 +13,6 @@ use cornucopia::queries::membership::{
     UpdateCalendarSyncEnabledParams, calendar_settings, update_calendar_secret_key,
     update_calendar_sync_enabled,
 };
-use rand::RngExt;
-use rand::distr::Alphanumeric;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -23,6 +21,7 @@ use crate::error::{ApiError, OrNotFound};
 use crate::extract::Json;
 use crate::extract::team::Team;
 use crate::extract::user::User;
+use crate::random::calendar_secret_key;
 
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -126,17 +125,11 @@ pub async fn generate_link_view(
     team: Team,
     db: Db,
 ) -> Result<Json<CalendarSettingsResponse>, ApiError> {
-    // get_random_ical_id
-    let secret_key: String = rand::rng()
-        .sample_iter(Alphanumeric)
-        .take(48)
-        .map(char::from)
-        .collect();
     let membership = update_calendar_secret_key()
         .params(
             &db,
             &UpdateCalendarSecretKeyParams {
-                secret_key: &secret_key,
+                secret_key: &calendar_secret_key(),
                 team_id: team.id,
                 user_id: user.id,
             },
