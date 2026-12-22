@@ -37,7 +37,8 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(invite_respond::decline_view))
 }
 
-/// `is_team_admin`
+/// `is_team_admin`, for routes without the team in the path. Others take a
+/// `TeamAdmin`.
 async fn is_admin(db: &impl GenericClient, team_id: i32, user_id: i32) -> Result<bool, ApiError> {
     Ok(is_team_admin()
         .params(db, &IsTeamAdminParams { team_id, user_id })

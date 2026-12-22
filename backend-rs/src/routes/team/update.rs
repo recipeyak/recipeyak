@@ -3,15 +3,14 @@
 //! PATCH /api/v1/t/{team_id}/
 
 use cornucopia::client::Params as _;
-use cornucopia::queries::team::{ActiveTeamParams, UpdateTeamParams, active_team, update_team};
+use cornucopia::queries::team::{UpdateTeamParams, update_team};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::is_admin;
 use crate::db::Db;
-use crate::error::{ApiError, OrNotFound};
-use crate::extract::user::User;
-use crate::extract::{Json, Path};
+use crate::error::ApiError;
+use crate::extract::Json;
+use crate::extract::team::TeamAdmin;
 
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
@@ -34,30 +33,12 @@ pub struct TeamUpdateResponse {
     responses((status = 200, description = "Successful response.", body = TeamUpdateResponse)),
 )]
 pub async fn update_view(
-    user: User,
+    TeamAdmin { team_id }: TeamAdmin,
     db: Db,
-    Path(team_id): Path<i32>,
     Json(TeamUpdateParams { name }): Json<TeamUpdateParams>,
 ) -> Result<Json<TeamUpdateResponse>, ApiError> {
-    active_team()
-        .params(
-            &db,
-            &ActiveTeamParams {
-                team_id,
-                user_id: user.id,
-            },
-        )
-        .opt()
-        .await?
-        .or_not_found()?;
-    if !is_admin(&db, team_id, user.id).await? {
-        return Err(ApiError::forbidden(
-            "insufficent_permissions",
-            "Must be a team admin for updates.",
-        ));
-    }
-    // Django also makes the user an active admin, which they have to be to
-    // get here.
+    // Django also makes the user an active admin, which `TeamAdmin`
+    // already requires.
     update_team()
         .params(
             &db,

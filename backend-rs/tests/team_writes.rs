@@ -113,7 +113,7 @@ async fn only_active_admins_can_rename_team() {
     );
     let response = contributor.patch(&url, body.clone()).await;
     assert_eq!(response.status, StatusCode::FORBIDDEN);
-    assert_eq!(response.json()["error"]["code"], "insufficent_permissions");
+    assert_eq!(response.json()["error"]["code"], "insufficient_permissions");
 
     let response = app.patch(&url, body).await;
     assert_eq!(
@@ -194,9 +194,10 @@ async fn cannot_delete_last_team_or_without_being_admin() {
     .await;
     let bob_app = app.with_session(&login(&db, bob.user_id).await);
 
-    for response in [app.delete(&url).await, bob_app.delete(&url).await] {
+    for (app, code) in [(&app, "forbidden"), (&bob_app, "insufficient_permissions")] {
+        let response = app.delete(&url).await;
         assert_eq!(response.status, StatusCode::FORBIDDEN);
-        assert_eq!(response.json()["error"]["code"], "forbidden");
+        assert_eq!(response.json()["error"]["code"], code);
     }
     let other = app.delete(&format!("/api/v1/t/{}/", bob.team_id)).await;
     assert_eq!(other.status, StatusCode::NOT_FOUND);

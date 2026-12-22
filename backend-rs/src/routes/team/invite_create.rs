@@ -6,16 +6,15 @@ use cornucopia::client::Params as _;
 use cornucopia::queries::invite::{
     InsertInviteParams, InsertInvitedUserParams, insert_invite, insert_invited_user,
 };
-use cornucopia::queries::team::{ActiveTeamParams, active_team};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::is_admin;
 use super::members::MemberLevel;
 use crate::db::{Db, Tx};
-use crate::error::{ApiError, OrNotFound};
+use crate::error::ApiError;
+use crate::extract::Json;
+use crate::extract::team::TeamAdmin;
 use crate::extract::user::User;
-use crate::extract::{Json, Path};
 use crate::random::{calendar_secret_key, random_string};
 
 #[derive(Deserialize, ToSchema)]
@@ -40,29 +39,10 @@ pub struct InviteCreateResponse {
 )]
 pub async fn invite_create_view(
     user: User,
+    TeamAdmin { team_id }: TeamAdmin,
     mut db: Db,
-    Path(team_id): Path<i32>,
     Json(params): Json<InviteCreateParams>,
 ) -> Result<Json<InviteCreateResponse>, ApiError> {
-    // get_team_by_id
-    active_team()
-        .params(
-            &db,
-            &ActiveTeamParams {
-                team_id,
-                user_id: user.id,
-            },
-        )
-        .opt()
-        .await?
-        .or_not_found()?;
-    if !is_admin(&db, team_id, user.id).await? {
-        return Err(ApiError::forbidden(
-            "insufficient_permissions",
-            "Must be a team admin to invite members.",
-        ));
-    }
-
     let tx = db.transaction().await?;
     let invite_ids = invite(&tx, team_id, user.id, params.level, &params.emails).await?;
     tx.commit().await?;
