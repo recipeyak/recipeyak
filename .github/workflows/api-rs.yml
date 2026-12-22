@@ -2,6 +2,8 @@ name: API (Rust)
 
 on:
   pull_request:
+  # mbx only saves its build cache on pushes to main. Pull requests restore that
+  # cache but don't save their own, so without this they'd always build cold.
   push:
     branches:
       - main
