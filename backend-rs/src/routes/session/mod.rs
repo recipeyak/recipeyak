@@ -1,9 +1,17 @@
-//! Port of `recipeyak.api.session_list_view`.
+//! Ports of `recipeyak.api.session_list_view`, `session_delete_all_view`, and
+//! `session_delete_view`.
 //!
 //! GET /api/v1/sessions/
+//! DELETE /api/v1/sessions/
+//! DELETE /api/v1/sessions/{session_id}/
 
+use axum::http::StatusCode;
 use chrono::{DateTime, Utc};
-use cornucopia::queries::session::user_sessions;
+use cornucopia::client::Params as _;
+use cornucopia::queries::session::{
+    DeleteOtherSessionsParams, DeleteSessionParams, delete_other_sessions, delete_session,
+    user_sessions,
+};
 use serde::Serialize;
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
@@ -11,13 +19,15 @@ use utoipa_axum::routes;
 
 use crate::AppState;
 use crate::db::Db;
-use crate::error::ApiError;
-use crate::extract::Json;
+use crate::error::{ApiError, OrNotFound};
 use crate::extract::user::User;
+use crate::extract::{Json, Path};
 use crate::user_agent;
 
 pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().routes(routes!(list_view))
+    OpenApiRouter::new()
+        .routes(routes!(list_view, delete_all_view))
+        .routes(routes!(delete_view))
 }
 
 #[derive(Serialize, ToSchema)]
@@ -80,4 +90,50 @@ pub async fn list_view(user: User, db: Db) -> Result<Json<Vec<SessionListItem>>,
         })
         .collect();
     Ok(Json(sessions))
+}
+
+/// Logs the user out everywhere else, keeping the current session.
+#[utoipa::path(
+    delete,
+    path = "/api/v1/sessions/",
+    operation_id = "SessionDeleteAll",
+    responses((status = 204, description = "No content")),
+)]
+pub async fn delete_all_view(user: User, db: Db) -> Result<StatusCode, ApiError> {
+    delete_other_sessions()
+        .params(
+            &db,
+            &DeleteOtherSessionsParams {
+                user_id: user.id,
+                current_key: &user.session_key,
+            },
+        )
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/sessions/{session_id}/",
+    operation_id = "SessionDelete",
+    params(("session_id" = String, Path)),
+    responses((status = 204, description = "No content")),
+)]
+pub async fn delete_view(
+    user: User,
+    db: Db,
+    Path(session_id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    delete_session()
+        .params(
+            &db,
+            &DeleteSessionParams {
+                session_key: &session_id,
+                user_id: user.id,
+            },
+        )
+        .opt()
+        .await?
+        .or_not_found()?;
+    Ok(StatusCode::NO_CONTENT)
 }

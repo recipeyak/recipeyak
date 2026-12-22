@@ -10,6 +10,11 @@ pub struct ActiveTeamParams {
     pub team_id: i32,
     pub user_id: i32,
 }
+#[derive(Debug)]
+pub struct UpdateTeamParams<T1: crate::StringSql> {
+    pub name: T1,
+    pub id: i32,
+}
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserTeams {
     pub id: i32,
@@ -58,7 +63,7 @@ impl<'a> From<ActiveTeamBorrowed<'a>> for ActiveTeam {
     }
 }
 #[derive(Debug, Clone, PartialEq)]
-pub struct TeamMembers {
+pub struct TeamMember {
     pub id: i32,
     pub created: chrono::DateTime<chrono::Utc>,
     pub level: String,
@@ -67,7 +72,7 @@ pub struct TeamMembers {
     pub email: String,
     pub profile_key: Option<String>,
 }
-pub struct TeamMembersBorrowed<'a> {
+pub struct TeamMemberBorrowed<'a> {
     pub id: i32,
     pub created: chrono::DateTime<chrono::Utc>,
     pub level: &'a str,
@@ -76,9 +81,9 @@ pub struct TeamMembersBorrowed<'a> {
     pub email: &'a str,
     pub profile_key: Option<&'a str>,
 }
-impl<'a> From<TeamMembersBorrowed<'a>> for TeamMembers {
+impl<'a> From<TeamMemberBorrowed<'a>> for TeamMember {
     fn from(
-        TeamMembersBorrowed {
+        TeamMemberBorrowed {
             id,
             created,
             level,
@@ -86,7 +91,7 @@ impl<'a> From<TeamMembersBorrowed<'a>> for TeamMembers {
             name,
             email,
             profile_key,
-        }: TeamMembersBorrowed<'a>,
+        }: TeamMemberBorrowed<'a>,
     ) -> Self {
         Self {
             id,
@@ -342,23 +347,23 @@ where
         Ok(mapped)
     }
 }
-pub struct TeamMembersQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+pub struct TeamMemberQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     client: &'c C,
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
     query: &'static str,
     cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<TeamMembersBorrowed, tokio_postgres::Error>,
-    mapper: fn(TeamMembersBorrowed) -> T,
+    extractor: fn(&tokio_postgres::Row) -> Result<TeamMemberBorrowed, tokio_postgres::Error>,
+    mapper: fn(TeamMemberBorrowed) -> T,
 }
-impl<'c, 'a, 's, C, T: 'c, const N: usize> TeamMembersQuery<'c, 'a, 's, C, T, N>
+impl<'c, 'a, 's, C, T: 'c, const N: usize> TeamMemberQuery<'c, 'a, 's, C, T, N>
 where
     C: GenericClient,
 {
     pub fn map<R>(
         self,
-        mapper: fn(TeamMembersBorrowed) -> R,
-    ) -> TeamMembersQuery<'c, 'a, 's, C, R, N> {
-        TeamMembersQuery {
+        mapper: fn(TeamMemberBorrowed) -> R,
+    ) -> TeamMemberQuery<'c, 'a, 's, C, R, N> {
+        TeamMemberQuery {
             client: self.client,
             params: self.params,
             query: self.query,
@@ -707,15 +712,15 @@ impl TeamMembersStmt {
         &'s self,
         client: &'c C,
         team_id: &'a i32,
-    ) -> TeamMembersQuery<'c, 'a, 's, C, TeamMembers, 1> {
-        TeamMembersQuery {
+    ) -> TeamMemberQuery<'c, 'a, 's, C, TeamMember, 1> {
+        TeamMemberQuery {
             client,
             params: [team_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor:
-                |row: &tokio_postgres::Row| -> Result<TeamMembersBorrowed, tokio_postgres::Error> {
-                    Ok(TeamMembersBorrowed {
+                |row: &tokio_postgres::Row| -> Result<TeamMemberBorrowed, tokio_postgres::Error> {
+                    Ok(TeamMemberBorrowed {
                         id: row.try_get(0)?,
                         created: row.try_get(1)?,
                         level: row.try_get(2)?,
@@ -725,7 +730,49 @@ impl TeamMembersStmt {
                         profile_key: row.try_get(6)?,
                     })
                 },
-            mapper: |it| TeamMembers::from(it),
+            mapper: |it| TeamMember::from(it),
+        }
+    }
+}
+pub struct TeamMemberStmt(&'static str, Option<tokio_postgres::Statement>);
+/// One of `team_members`, by its membership's id.
+pub fn team_member() -> TeamMemberStmt {
+    TeamMemberStmt(
+        "SELECT m.id, m.created, m.level, u.id AS user_id, u.name, u.email::text AS email, profile.key AS profile_key FROM core_membership m JOIN core_myuser u ON u.id = m.user_id LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id WHERE m.id = $1",
+        None,
+    )
+}
+impl TeamMemberStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        id: &'a i32,
+    ) -> TeamMemberQuery<'c, 'a, 's, C, TeamMember, 1> {
+        TeamMemberQuery {
+            client,
+            params: [id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<TeamMemberBorrowed, tokio_postgres::Error> {
+                    Ok(TeamMemberBorrowed {
+                        id: row.try_get(0)?,
+                        created: row.try_get(1)?,
+                        level: row.try_get(2)?,
+                        user_id: row.try_get(3)?,
+                        name: row.try_get(4)?,
+                        email: row.try_get(5)?,
+                        profile_key: row.try_get(6)?,
+                    })
+                },
+            mapper: |it| TeamMember::from(it),
         }
     }
 }
@@ -802,5 +849,138 @@ impl ActiveTeamIdsStmt {
             extractor: |row| Ok(row.try_get(0)?),
             mapper: |it| it,
         }
+    }
+}
+pub struct InsertTeamStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_team() -> InsertTeamStmt {
+    InsertTeamStmt(
+        "INSERT INTO core_team (name, created, modified) VALUES ($1, now(), now()) RETURNING id",
+        None,
+    )
+}
+impl InsertTeamStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        name: &'a T1,
+    ) -> I32Query<'c, 'a, 's, C, i32, 1> {
+        I32Query {
+            client,
+            params: [name],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+pub struct UpdateTeamStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn update_team() -> UpdateTeamStmt {
+    UpdateTeamStmt(
+        "UPDATE core_team SET name = $1, modified = now() WHERE id = $2",
+        None,
+    )
+}
+impl UpdateTeamStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        name: &'a T1,
+        id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[name, id]).await
+    }
+}
+impl<'a, C: GenericClient + Send + Sync, T1: crate::StringSql>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        UpdateTeamParams<T1>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for UpdateTeamStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a UpdateTeamParams<T1>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(client, &params.name, &params.id))
+    }
+}
+pub struct TeamRecipeIdsStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn team_recipe_ids() -> TeamRecipeIdsStmt {
+    TeamRecipeIdsStmt("SELECT id FROM core_recipe WHERE team_id = $1", None)
+}
+impl TeamRecipeIdsStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        team_id: &'a i32,
+    ) -> I32Query<'c, 'a, 's, C, i32, 1> {
+        I32Query {
+            client,
+            params: [team_id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+pub struct DeleteTeamStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `team.delete()`, after `delete_recipes` for the team's recipes. Like that
+/// query, this does what Django's collector does as the foreign keys don't
+/// cascade in the database.
+///
+/// Django's collector refuses to delete a team with scheduled recipes, as
+/// `ScheduledRecipe.calendar` is `PROTECT`, and 500s. They belong to the team
+/// like its recipes do, so this deletes them.
+pub fn delete_team() -> DeleteTeamStmt {
+    DeleteTeamStmt(
+        "WITH calendars AS ( SELECT id FROM core_calendar WHERE team_id = $1 ), memberships AS ( SELECT id FROM core_membership WHERE team_id = $1 ), schedules AS ( SELECT id FROM core_scheduledrecipe WHERE team_id = $1 ), versions AS ( SELECT id FROM recipe_historical WHERE team_id = $1 ), invites AS ( DELETE FROM core_invite WHERE membership_id IN (SELECT id FROM memberships) ), deleted_memberships AS ( DELETE FROM core_membership WHERE id IN (SELECT id FROM memberships) ), schedule_events AS ( DELETE FROM schedule_event WHERE scheduled_recipe_id IN (SELECT id FROM schedules) ), scheduled_recipes AS ( DELETE FROM core_scheduledrecipe WHERE id IN (SELECT id FROM schedules) ), ingredient_versions AS ( DELETE FROM ingredient_historical WHERE team_id = $1 OR recipe_historical_id IN (SELECT id FROM versions) ), section_versions AS ( DELETE FROM section_historical WHERE team_id = $1 OR recipe_historical_id IN (SELECT id FROM versions) ), step_versions AS ( DELETE FROM step_historical WHERE team_id = $1 OR recipe_historical_id IN (SELECT id FROM versions) ), recipe_versions AS ( DELETE FROM recipe_historical WHERE id IN (SELECT id FROM versions) ), users AS ( UPDATE core_myuser SET schedule_team_id = CASE WHEN schedule_team_id = $1 THEN NULL ELSE schedule_team_id END, pinned_calendar_id = CASE WHEN pinned_calendar_id IN (SELECT id FROM calendars) THEN NULL ELSE pinned_calendar_id END WHERE schedule_team_id = $1 OR pinned_calendar_id IN (SELECT id FROM calendars) ), deleted_calendars AS ( DELETE FROM core_calendar WHERE id IN (SELECT id FROM calendars) ) DELETE FROM core_team WHERE id = $1",
+        None,
+    )
+}
+impl DeleteTeamStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[id]).await
     }
 }

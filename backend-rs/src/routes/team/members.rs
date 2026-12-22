@@ -5,8 +5,9 @@
 use axum::extract::State;
 use chrono::{DateTime, Utc};
 use cornucopia::client::Params as _;
-use cornucopia::queries::team::{ActiveTeamParams, active_team, team_members};
+use cornucopia::queries::team::{ActiveTeamParams, TeamMember, active_team, team_members};
 use serde::{Deserialize, Serialize};
+use url::Url;
 use utoipa::ToSchema;
 
 use crate::AppState;
@@ -24,11 +25,20 @@ pub struct MemberListItem {
     user: Member,
 }
 
-#[derive(Serialize, Deserialize, ToSchema)]
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-enum MemberLevel {
+pub enum MemberLevel {
     Admin,
     Contributor,
+}
+
+impl MemberLevel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            MemberLevel::Admin => "admin",
+            MemberLevel::Contributor => "contributor",
+        }
+    }
 }
 
 #[derive(Serialize, ToSchema)]
@@ -38,6 +48,22 @@ struct Member {
     name: Option<String>,
     avatar_url: String,
     email: String,
+}
+
+impl MemberListItem {
+    pub fn from_row(storage_url: &Url, row: TeamMember) -> Result<Self, ApiError> {
+        Ok(Self {
+            id: row.id,
+            created: row.created,
+            level: from_db(&row.level)?,
+            user: Member {
+                id: row.user_id,
+                avatar_url: avatar_url(storage_url, &row.email, row.profile_key.as_deref()),
+                name: row.name,
+                email: row.email,
+            },
+        })
+    }
 }
 
 #[utoipa::path(
@@ -70,24 +96,7 @@ pub async fn members_view(
         .all()
         .await?
         .into_iter()
-        .map(|row| {
-            let level: MemberLevel = from_db(&row.level)?;
-            Ok(MemberListItem {
-                id: row.id,
-                created: row.created,
-                level,
-                user: Member {
-                    id: row.user_id,
-                    avatar_url: avatar_url(
-                        &state.config.storage_url,
-                        &row.email,
-                        row.profile_key.as_deref(),
-                    ),
-                    name: row.name,
-                    email: row.email,
-                },
-            })
-        })
+        .map(|row| MemberListItem::from_row(&state.config.storage_url, row))
         .collect::<Result<_, ApiError>>()?;
     Ok(Json(members))
 }

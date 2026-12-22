@@ -7,6 +7,7 @@ pub mod ingredients;
 mod middleware;
 mod ordering;
 pub mod pages;
+mod random;
 mod realtime;
 mod recipe_change;
 mod routes;

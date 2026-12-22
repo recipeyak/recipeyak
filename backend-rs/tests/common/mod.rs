@@ -23,6 +23,7 @@ use recipeyak::AppState;
 use recipeyak::config::Config;
 use recipeyak::db::DbPool;
 use recipeyak::storage::S3;
+use recipeyak::versioning::{save_note_version, save_recipe_version};
 use serde_json::Value;
 use tokio::sync::OnceCell;
 use tokio_postgres::error::SqlState;
@@ -672,4 +673,70 @@ pub fn assert_recipe_published(app: &TestApp, team_id: i32, recipe_id: i32) {
     );
     assert_eq!(published[0].name, "recipe_modified");
     assert_eq!(published[0].data, serde_json::json!({"id": recipe_id}));
+}
+
+/// Adds a row by the account's user to every table that references a recipe,
+/// directly or through its notes, versions or schedule.
+pub async fn fill_recipe(pool: &Pool, account: &Account, recipe_id: i32) {
+    let ingredient_id = insert_ingredient(pool, recipe_id, "1 cup", "flour", "a").await;
+    insert_step(pool, recipe_id, "Mix.", "a").await;
+    insert_section(pool, recipe_id, "Batter", "b").await;
+    let note_id = insert_note(pool, recipe_id, account.user_id, "Yum").await;
+    insert_reaction(pool, note_id, account.user_id, "❤️").await;
+    let note_upload_id = insert_upload(pool, account.user_id, "note.jpg").await;
+    let recipe_upload_id = insert_upload(pool, account.user_id, "recipe.jpg").await;
+    execute(
+        pool,
+        "UPDATE core_upload SET note_id = $2 WHERE id = $1",
+        &[&note_upload_id, &note_id],
+    )
+    .await;
+    execute(
+        pool,
+        "UPDATE core_upload SET recipe_id = $2 WHERE id = $1",
+        &[&recipe_upload_id, &recipe_id],
+    )
+    .await;
+    let scheduled_id = schedule_recipe(pool, account, recipe_id, date("2026-10-05")).await;
+    execute(
+        pool,
+        "INSERT INTO schedule_event (scheduled_recipe_id, actor_id, before_on, after_on, created, modified)
+         VALUES ($1, $2, '2026-10-04', '2026-10-05', now(), now())",
+        &[&scheduled_id, &account.user_id],
+    )
+    .await;
+    for sql in [
+        "INSERT INTO timeline_event (recipe_id, created_by_id, action, created, modified) VALUES ($1, $2, 'created', now(), now())",
+        "INSERT INTO recipe_view (recipe_id, user_id, last_visited_at, count, created, modified) VALUES ($1, $2, now(), 1, now(), now())",
+        "INSERT INTO recipe_favorite (recipe_id, user_id, created, modified) VALUES ($1, $2, now(), now())",
+        "INSERT INTO core_recipechange (recipe_id, actor_id, before, after, change_type, created, modified) VALUES ($1, $2, '', 'x', 'NAME', now(), now())",
+    ] {
+        execute(pool, sql, &[&recipe_id, &account.user_id]).await;
+    }
+    execute(
+        pool,
+        "INSERT INTO recipe_cook_checklist_check (recipe_id, ingredient_id, checked, created, modified)
+         VALUES ($1, $2, true, now(), now())",
+        &[&recipe_id, &ingredient_id],
+    )
+    .await;
+    {
+        let client = pool.get().await.unwrap();
+        save_recipe_version(&**client, recipe_id, Some(account.user_id), None)
+            .await
+            .unwrap();
+        save_note_version(&**client, note_id, account.user_id)
+            .await
+            .unwrap();
+    }
+}
+
+pub async fn membership_id(pool: &Pool, team_id: i32, user_id: i32) -> i32 {
+    query_one(
+        pool,
+        "SELECT id FROM core_membership WHERE team_id = $1 AND user_id = $2",
+        &[&team_id, &user_id],
+    )
+    .await
+    .get(0)
 }

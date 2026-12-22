@@ -15,6 +15,22 @@ pub struct UserActivityParams {
     pub viewer_id: i32,
     pub user_id: i32,
 }
+#[derive(Debug)]
+pub struct UpdateUserParams<
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+    T4: crate::StringSql,
+    T5: crate::StringSql,
+> {
+    pub email: Option<T1>,
+    pub name: Option<T2>,
+    pub schedule_team_id: Option<i32>,
+    pub theme_day: Option<T3>,
+    pub theme_night: Option<T4>,
+    pub theme_mode: Option<T5>,
+    pub id: i32,
+}
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct SessionUser {
     pub id: i32,
@@ -703,5 +719,123 @@ impl<'c, 'a, 's, C: GenericClient>
         params: &'a UserActivityParams,
     ) -> UserActivityQuery<'c, 'a, 's, C, UserActivity, 2> {
         self.bind(client, &params.viewer_id, &params.user_id)
+    }
+}
+pub struct UpdateUserStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Nulls leave the column unchanged.
+pub fn update_user() -> UpdateUserStmt {
+    UpdateUserStmt(
+        "UPDATE core_myuser SET email = COALESCE($1::text::citext, email), name = COALESCE($2, name), schedule_team_id = COALESCE($3, schedule_team_id), theme = COALESCE($4, theme), theme_night = COALESCE($5, theme_night), theme_mode = COALESCE($6, theme_mode), last_updated = now() WHERE id = $7",
+        None,
+    )
+}
+impl UpdateUserStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::StringSql,
+        T3: crate::StringSql,
+        T4: crate::StringSql,
+        T5: crate::StringSql,
+    >(
+        &'s self,
+        client: &'c C,
+        email: &'a Option<T1>,
+        name: &'a Option<T2>,
+        schedule_team_id: &'a Option<i32>,
+        theme_day: &'a Option<T3>,
+        theme_night: &'a Option<T4>,
+        theme_mode: &'a Option<T5>,
+        id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client
+            .execute(
+                self.0,
+                &[
+                    email,
+                    name,
+                    schedule_team_id,
+                    theme_day,
+                    theme_night,
+                    theme_mode,
+                    id,
+                ],
+            )
+            .await
+    }
+}
+impl<
+    'a,
+    C: GenericClient + Send + Sync,
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+    T4: crate::StringSql,
+    T5: crate::StringSql,
+>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        UpdateUserParams<T1, T2, T3, T4, T5>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for UpdateUserStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a UpdateUserParams<T1, T2, T3, T4, T5>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(
+            client,
+            &params.email,
+            &params.name,
+            &params.schedule_team_id,
+            &params.theme_day,
+            &params.theme_night,
+            &params.theme_mode,
+            &params.id,
+        ))
+    }
+}
+pub struct DeleteUserStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `user.delete()`. Like `delete_recipes`, this does what Django's collector
+/// does, as the foreign keys don't cascade in the database: delete the rows
+/// that cascade and null the ones that are `SET_NULL`.
+pub fn delete_user() -> DeleteUserStmt {
+    DeleteUserStmt(
+        "WITH memberships AS ( SELECT id FROM core_membership WHERE user_id = $1 ), notes AS ( SELECT id FROM core_note WHERE created_by_id = $1 OR last_modified_by_id = $1 ), schedules AS ( SELECT id FROM core_scheduledrecipe WHERE created_by_id = $1 ), sessions AS ( DELETE FROM user_sessions_session WHERE user_id = $1 ), invites AS ( DELETE FROM core_invite WHERE creator_id = $1 OR membership_id IN (SELECT id FROM memberships) ), deleted_memberships AS ( DELETE FROM core_membership WHERE id IN (SELECT id FROM memberships) ), reactions AS ( DELETE FROM core_reaction WHERE created_by_id = $1 OR note_id IN (SELECT id FROM notes) ), note_versions AS ( DELETE FROM note_historical WHERE actor_id = $1 OR note_id IN (SELECT id FROM notes) ), deleted_notes AS ( DELETE FROM core_note WHERE id IN (SELECT id FROM notes) ), schedule_events AS ( DELETE FROM schedule_event WHERE actor_id = $1 OR scheduled_recipe_id IN (SELECT id FROM schedules) ), scheduled_recipes AS ( DELETE FROM core_scheduledrecipe WHERE id IN (SELECT id FROM schedules) ), timeline_events AS ( DELETE FROM timeline_event WHERE created_by_id = $1 ), views AS ( DELETE FROM recipe_view WHERE user_id = $1 ), changes AS ( DELETE FROM core_recipechange WHERE actor_id = $1 ), favorites AS ( UPDATE recipe_favorite SET user_id = NULL WHERE user_id = $1 ), recipe_versions AS ( UPDATE recipe_historical SET actor_id = NULL WHERE actor_id = $1 ), uploads AS ( UPDATE core_upload SET created_by_id = NULLIF(created_by_id, $1), scraped_by_id = NULLIF(scraped_by_id, $1), profile_id = NULLIF(profile_id, $1), note_id = CASE WHEN note_id IN (SELECT id FROM notes) THEN NULL ELSE note_id END WHERE created_by_id = $1 OR scraped_by_id = $1 OR profile_id = $1 OR note_id IN (SELECT id FROM notes) ) DELETE FROM core_myuser WHERE id = $1",
+        None,
+    )
+}
+impl DeleteUserStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient>(
+        &'s self,
+        client: &'c C,
+        id: &'a i32,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[id]).await
     }
 }

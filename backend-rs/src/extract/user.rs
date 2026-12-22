@@ -14,7 +14,7 @@ use crate::AppState;
 use crate::db::DbPool;
 use crate::error::ApiError;
 
-const SESSION_COOKIE_NAME: &str = "sessionid";
+pub const SESSION_COOKIE_NAME: &str = "sessionid";
 
 #[derive(Debug, Clone)]
 pub struct User {

@@ -1,6 +1,8 @@
 mod comments;
+mod delete;
 mod retrieve;
 mod retrieve_by_id;
+mod update;
 mod uploads;
 
 use utoipa_axum::router::OpenApiRouter;
@@ -15,7 +17,11 @@ use crate::error::ApiError;
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .routes(routes!(retrieve::retrieve_view))
+        .routes(routes!(
+            retrieve::retrieve_view,
+            update::update_view,
+            delete::delete_view
+        ))
         .routes(routes!(retrieve_by_id::retrieve_by_id_view))
         .routes(routes!(comments::comments_view))
         .routes(routes!(uploads::uploads_view))
