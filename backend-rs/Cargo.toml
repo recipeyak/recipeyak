@@ -46,6 +46,9 @@ aws-credential-types = "1.3.0"
 pluralizer = "0.6.0"
 icalendar = { version = "0.17.17", default-features = false }
 serde_with = "3.25.0"
+aws-lc-rs = "1"
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+time = "0.3"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["sync"] }

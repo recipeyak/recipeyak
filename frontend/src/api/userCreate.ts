@@ -8,6 +8,7 @@ export function userCreate(params: {
   turnstile_token: string
 }) {
   return http<{
+    /** `serialize_user` */
     user: {
       id: number
       name: string

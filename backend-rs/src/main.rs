@@ -6,6 +6,7 @@ use clap::{Parser, Subcommand};
 use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Runtime};
 use recipeyak::config::Config;
 use recipeyak::db::DbPool;
+use recipeyak::email::Mailer;
 use recipeyak::{AppState, app, openapi};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_postgres::NoTls;
@@ -104,6 +105,7 @@ async fn serve() {
         .build()
         .unwrap();
     let addr = format!("0.0.0.0:{}", config.port);
+    let mailer = Mailer::new(config.smtp.as_ref()).expect("invalid EMAIL_HOST");
     let state = AppState {
         pool: DbPool::new(pool),
         config: Arc::new(config),
@@ -111,6 +113,7 @@ async fn serve() {
             .timeout(Duration::from_secs(10))
             .build()
             .unwrap(),
+        mailer,
     };
 
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();

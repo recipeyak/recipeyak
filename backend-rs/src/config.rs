@@ -22,7 +22,28 @@ pub struct Config {
     pub algolia_search_api_key: String,
     /// The image CDN's crop parameters for link preview images.
     pub image_transform: ImageTransform,
+    /// Django's `SECRET_KEY`, which signs sessions and password reset tokens.
+    pub secret_key: String,
+    /// Whether the session cookie is HTTPS only.
+    pub secure_cookies: bool,
+    /// Emails are logged when unset.
+    pub smtp: Option<Smtp>,
+    /// Signing up fails when unset.
+    pub turnstile_secret_key: Option<String>,
+    /// Cloudflare's siteverify API, pointed at a fake in tests.
+    pub turnstile_url: Url,
 }
+
+#[derive(Clone, Debug)]
+pub struct Smtp {
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    pub password: String,
+}
+
+/// Django's `SECRET_KEY` when `DEBUG` is set.
+pub const DEV_SECRET_KEY: &str = "+p(5+wb+(l2$@iv!1*3=5xnrw2gvi+l$kuo9s7=u6*)ri4v6as";
 
 #[derive(Clone, Copy, Debug)]
 pub enum ImageTransform {
@@ -32,6 +53,9 @@ pub enum ImageTransform {
 
 impl Config {
     pub fn from_env() -> Self {
+        // The settings for auth use Django's variables rather than prefixed
+        // copies, as sessions only work in both if they agree.
+        let debug = env::var("DEBUG").as_deref() == Ok("1");
         Self {
             database_url: required("RECIPEYAK_RS_DATABASE_URL"),
             storage_url: env::var("RECIPEYAK_RS_STORAGE_HOSTNAME")
@@ -57,6 +81,24 @@ impl Config {
                 Ok("twicpics") | Err(_) => ImageTransform::Twicpics,
                 Ok(other) => panic!("unexpected RECIPEYAK_RS_IMAGE_TRANSFORM_FORMAT {other:?}"),
             },
+            secret_key: if debug {
+                DEV_SECRET_KEY.into()
+            } else {
+                required("DJANGO_SECRET_KEY")
+            },
+            secure_cookies: !debug,
+            smtp: (!debug).then(|| Smtp {
+                host: required("EMAIL_HOST"),
+                port: env::var("EMAIL_PORT")
+                    .map_or(587, |port| port.parse().expect("invalid EMAIL_PORT")),
+                user: required("EMAIL_HOST_USER"),
+                password: required("EMAIL_HOST_PASSWORD"),
+            }),
+            turnstile_secret_key: env::var("TURNSTILE_SECRET_KEY")
+                .ok()
+                .filter(|key| !key.is_empty()),
+            turnstile_url: Url::parse("https://challenges.cloudflare.com/turnstile/v0/siteverify")
+                .unwrap(),
         }
     }
 }

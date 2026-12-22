@@ -11,10 +11,9 @@ use axum_extra::extract::CookieJar;
 use cornucopia::queries::user::session_user;
 
 use crate::AppState;
+use crate::auth::session::COOKIE_NAME;
 use crate::db::DbPool;
 use crate::error::ApiError;
-
-pub const SESSION_COOKIE_NAME: &str = "sessionid";
 
 #[derive(Debug, Clone)]
 pub struct User {
@@ -38,7 +37,7 @@ impl FromRequestParts<AppState> for User {
             return Ok(user.clone());
         }
         let jar = CookieJar::from_headers(&parts.headers);
-        let session_key = jar.get(SESSION_COOKIE_NAME).map(|c| c.value());
+        let session_key = jar.get(COOKIE_NAME).map(|c| c.value());
         let user = authenticate(&state.pool, session_key)
             .await?
             .ok_or_else(ApiError::not_authenticated)?;

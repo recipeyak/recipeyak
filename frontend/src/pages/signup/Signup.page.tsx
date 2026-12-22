@@ -31,13 +31,15 @@ function formatError(error: unknown) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const data: {
       error?: {
-        message: Array<{
-          msg: string
-        }>
+        // backend-rs sends a string, and Django validation errors are a list
+        message: string | Array<{ msg: string }>
         code: string
       }
     } = err.response?.data
-    return data.error?.message.map((m) => m.msg).join("\n")
+    const message = data.error?.message
+    return typeof message === "string"
+      ? message
+      : message?.map((m) => m.msg).join("\n")
   } else {
     return "Something went wrong with the server."
   }

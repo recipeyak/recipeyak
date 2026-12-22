@@ -17,6 +17,11 @@ Env vars, all prefixed with `RECIPEYAK_RS_`: `DATABASE_URL`, `STORAGE_HOSTNAME`,
 `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` (Sentry is disabled when `SENTRY_DSN` is
 unset).
 
+Auth uses Django's variables, which both servers have to agree on:
+`DJANGO_SECRET_KEY`, `EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
+`EMAIL_HOST_PASSWORD`, and `TURNSTILE_SECRET_KEY`. With `DEBUG=1` it uses
+Django's development key and logs emails instead of sending them.
+
 ## Porting an endpoint
 
 1. Write its SQL in `queries/` and run `./s/generate-queries`.

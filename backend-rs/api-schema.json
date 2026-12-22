@@ -39,6 +39,160 @@
         }
       }
     },
+    "/api/v1/auth/login/": {
+      "post": {
+        "operationId": "UserLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLoginParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout/": {
+      "post": {
+        "operationId": "UserLogout",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLogoutResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/change/": {
+      "post": {
+        "summary": "Logs the user out everywhere else.",
+        "operationId": "UserPasswordUpdate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPasswordUpdateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPasswordUpdateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/reset/": {
+      "post": {
+        "operationId": "UserPasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPasswordResetParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPasswordResetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/reset/confirm/": {
+      "post": {
+        "summary": "Logs the user out everywhere else.",
+        "operationId": "UserPasswordResetConfirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPasswordResetConfirmParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/registration/": {
+      "post": {
+        "operationId": "UserCreate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCreateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/calendar/": {
       "get": {
         "operationId": "CalendarList",
@@ -3880,6 +4034,157 @@
             "items": {
               "$ref": "#/components/schemas/UserComment"
             }
+          }
+        }
+      },
+      "UserCreateParams": {
+        "type": "object",
+        "required": [
+          "email",
+          "password1",
+          "password2",
+          "turnstile_token"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password1": {
+            "type": "string"
+          },
+          "password2": {
+            "type": "string"
+          },
+          "turnstile_token": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserCreateResponse": {
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/CurrentUser"
+          }
+        }
+      },
+      "UserLoginParams": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserLoginResponse": {
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/CurrentUser"
+          }
+        }
+      },
+      "UserLogoutResponse": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "UserPasswordResetConfirmParams": {
+        "type": "object",
+        "required": [
+          "uid",
+          "token",
+          "new_password1",
+          "new_password2"
+        ],
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "new_password1": {
+            "type": "string"
+          },
+          "new_password2": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserPasswordResetParams": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserPasswordResetResponse": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "UserPasswordUpdateParams": {
+        "type": "object",
+        "required": [
+          "old_password",
+          "new_password1",
+          "new_password2"
+        ],
+        "properties": {
+          "old_password": {
+            "type": "string"
+          },
+          "new_password1": {
+            "type": "string"
+          },
+          "new_password2": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserPasswordUpdateResponse": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
           }
         }
       },

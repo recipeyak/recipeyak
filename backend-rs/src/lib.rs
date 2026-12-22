@@ -1,5 +1,7 @@
+mod auth;
 pub mod config;
 pub mod db;
+pub mod email;
 mod error;
 mod extract;
 mod ical;
@@ -14,6 +16,7 @@ mod routes;
 mod serializers;
 mod slug;
 pub mod storage;
+mod turnstile;
 // Public so tests can reach it until the recipe and note writes use it.
 mod urls;
 mod user_agent;
@@ -34,12 +37,14 @@ use tower_http::trace::{DefaultOnFailure, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
 use crate::config::Config;
+use crate::email::Mailer;
 
 #[derive(Clone)]
 pub struct AppState {
     pub pool: DbPool,
     pub config: Arc<Config>,
     pub http: reqwest::Client,
+    pub mailer: Mailer,
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
