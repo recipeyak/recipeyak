@@ -14,6 +14,7 @@ use cornucopia::queries::jobs::{
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageReader, RgbImage};
+use imgref::ImgVec;
 use tokio_postgres::Client;
 use url::Url;
 
@@ -87,7 +88,11 @@ pub fn placeholder(bytes: &[u8]) -> anyhow::Result<String> {
 fn decode(bytes: &[u8]) -> anyhow::Result<DynamicImage> {
     // Goes by the contents, since the content type is whatever the uploader said.
     if bytes.get(4..8) == Some(b"ftyp") {
-        return decode_heic(bytes);
+        return if is_avif(bytes) {
+            decode_avif(bytes)
+        } else {
+            decode_heic(bytes)
+        };
     }
     // Some sites' images are JPEG 2000, which `image` doesn't support itself.
     hayro_jpeg2000::integration::register_decoding_hook();
@@ -98,6 +103,38 @@ fn decode(bytes: &[u8]) -> anyhow::Result<DynamicImage> {
     let mut image = DynamicImage::from_decoder(decoder)?;
     image.apply_orientation(orientation);
     Ok(image)
+}
+
+/// Whether the `ftyp` box, which starts with its length, lists an AVIF brand.
+fn is_avif(bytes: &[u8]) -> bool {
+    let length = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
+    bytes[8..length.clamp(8, bytes.len())]
+        .chunks(4)
+        .any(|brand| brand == b"avif" || brand == b"avis")
+}
+
+fn decode_avif(bytes: &[u8]) -> anyhow::Result<DynamicImage> {
+    use avif_decode::Image;
+    // The high byte is enough for a thumbnail.
+    let high = |value: u16| (value >> 8) as u8;
+    let image = match avif_decode::Decoder::from_avif(bytes)?.to_image()? {
+        Image::Rgb8(image) => to_rgb(&image, |p| [p.r, p.g, p.b]),
+        Image::Rgba8(image) => to_rgb(&image, |p| [p.r, p.g, p.b]),
+        Image::Gray8(image) => to_rgb(&image, |p| [p.value(); 3]),
+        Image::Rgb16(image) => to_rgb(&image, |p| [p.r, p.g, p.b].map(high)),
+        Image::Rgba16(image) => to_rgb(&image, |p| [p.r, p.g, p.b].map(high)),
+        Image::Gray16(image) => to_rgb(&image, |p| [high(p.value()); 3]),
+    };
+    image.context("unexpected avif size")
+}
+
+fn to_rgb<P: Copy>(image: &ImgVec<P>, rgb: impl Fn(P) -> [u8; 3]) -> Option<DynamicImage> {
+    let pixels = image.pixels().flat_map(rgb).collect();
+    let (width, height) = (
+        image.width().try_into().ok()?,
+        image.height().try_into().ok()?,
+    );
+    RgbImage::from_raw(width, height, pixels).map(DynamicImage::from)
 }
 
 /// iPhone photos. The decoder also turns them the right way up.

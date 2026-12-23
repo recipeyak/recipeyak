@@ -164,9 +164,9 @@ async fn backfill_image_placeholders() -> anyhow::Result<()> {
 
 async fn sync_search(all: bool) -> anyhow::Result<()> {
     let config = Config::from_env();
-    // Django's variable. It's not in `Config` as the server doesn't need it.
-    let admin_api_key =
-        env::var("ALGOLIA_ADMIN_API_KEY").context("ALGOLIA_ADMIN_API_KEY must be set")?;
+    // Not in `Config` as the server doesn't need it.
+    let admin_api_key = env::var("RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY")
+        .context("RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY must be set")?;
     let algolia = Algolia::new(&config.algolia_application_id, &admin_api_key)?;
     if all {
         let client = jobs::connect(&config.database_url).await?;

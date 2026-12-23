@@ -45,6 +45,9 @@ jobs:
         with:
           workspaces: backend-rs
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # For the assembly in the AVIF decoder, rav1d.
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install --yes nasm
       - name: Lint
         working-directory: backend-rs
         run: ./s/lint
@@ -79,6 +82,9 @@ jobs:
         with:
           workspaces: backend-rs
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # For the assembly in the AVIF decoder, rav1d.
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install --yes nasm
       - name: Run tests
         working-directory: backend-rs
         run: cargo test --locked

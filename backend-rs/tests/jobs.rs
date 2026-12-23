@@ -246,7 +246,12 @@ fn is_red(image: &RgbImage, x: u32, y: u32) -> bool {
 /// The fixtures are 80x60, red on the left and blue on the right.
 #[test]
 fn makes_placeholders() {
-    let images: [(&str, &[u8]); 4] = [
+    let images: [(&str, &[u8]); 6] = [
+        ("avif", include_bytes!("fixtures/images/photo.avif")),
+        (
+            "10-bit avif",
+            include_bytes!("fixtures/images/photo-10bit.avif"),
+        ),
         ("heic", include_bytes!("fixtures/images/photo.heic")),
         ("jp2", include_bytes!("fixtures/images/photo.jp2")),
         ("webp", include_bytes!("fixtures/images/photo.webp")),

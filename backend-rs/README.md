@@ -3,7 +3,7 @@
 A Rust reimplemention of the API.
 
 Building needs CMake and libclang, for the BoringSSL that `wreq` uses to import
-recipes: `brew install cmake`.
+recipes: `brew install cmake`. On x86, it also needs NASM for the AVIF decoder.
 
 ```sh
 ./s/dev  # loads env vars from ../backend/.env
@@ -37,7 +37,7 @@ They're subcommands of the server's binary, run in production by the services in
 ./s/dev -- sync-search --all  # sends every recipe, then exits
 ```
 
-`sync-search` also needs `ALGOLIA_ADMIN_API_KEY`. The two others report to cron
+`sync-search` also needs `RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY`. The two others report to cron
 monitors in Sentry, whose schedules are in `src/main.rs`.
 
 ## Porting an endpoint

@@ -59,6 +59,8 @@ strsim = "0.11.1"
 image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 heic-decoder = "0.1.1"
 hayro-jpeg2000 = "0.6.0"
+avif-decode = { version = "3.0.0", default-features = false }
+imgref = "1.12.3"
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
