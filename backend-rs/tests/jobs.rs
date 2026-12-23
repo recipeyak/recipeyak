@@ -188,8 +188,7 @@ async fn watch_syncs_queued_recipes_then_changes() {
     execute(
         &db,
         "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
-         WHERE datname = current_database() AND query LIKE '%recipe_index_queue%'
-         AND pid <> pg_backend_pid()",
+         WHERE datname = current_database() AND pid <> pg_backend_pid()",
         &[],
     )
     .await;
