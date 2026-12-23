@@ -52,10 +52,22 @@ main() {
         docker rm django
         docker run --detach --restart unless-stopped --name django --network host --log-driver=journald --env-file=/root/.env-production recipeyak/django:"$SHA"
 
-        step "updating api-rs"
-        docker stop rust || true
-        docker rm rust || true
-        docker run --detach --restart unless-stopped --name rust --network host --log-driver=journald --env-file=/root/.env-production -e RECIPEYAK_RS_PORT=8001 -e RECIPEYAK_RS_SENTRY_RELEASE="$SHA" recipeyak/rust:"$SHA"
+        # The new api-rs starts next to the old one, on the port that's free. The
+        # old one is stopped once nginx is using the new one.
+        step "starting new api-rs"
+        rust_port=8002
+        if [ "$(cat /root/rust-port 2>/dev/null)" = 8002 ]; then
+            rust_port=8001
+        fi
+        # from a deploy that failed
+        docker rm --force "rust-$rust_port"
+        docker run --detach --restart unless-stopped --name "rust-$rust_port" --network host --log-driver=journald --env-file=/root/.env-production -e RECIPEYAK_RS_PORT="$rust_port" -e RECIPEYAK_RS_SENTRY_RELEASE="$SHA" recipeyak/rust:"$SHA"
+        if ! curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$rust_port/healthz"; then
+            docker logs --tail 50 "rust-$rust_port"
+            docker rm --force "rust-$rust_port"
+            error "new api-rs didn't start"
+            exit 1
+        fi
 
         step "updating ui"
         docker run --name react --network host --log-driver=journald --env-file=/root/.env-production recipeyak/react:"$SHA"
@@ -65,7 +77,7 @@ main() {
 
         
         rm -f /etc/nginx/sites-enabled/default
-        cp infra/nginx/recipeyak.conf /etc/nginx/sites-available/recipeyak
+        sed "s/{{RUST_PORT}}/$rust_port/" infra/nginx/recipeyak.conf > /etc/nginx/sites-available/recipeyak
         cp infra/nginx/recipeyak_headers.conf /etc/nginx/snippets/
         cp infra/nginx/cloudflare-origin-pull-ca.pem /etc/nginx/
         ln -sf /etc/nginx/sites-available/recipeyak /etc/nginx/sites-enabled/
@@ -75,6 +87,13 @@ main() {
         
         step "reload nginx"
         systemctl reload nginx
+        echo "$rust_port" > /root/rust-port
+
+        step "stopping old api-rs"
+        # let nginx finish switching over
+        sleep 2
+        # gives requests in progress 30 seconds to finish
+        docker ps --all --format '{{.Names}}' | grep '^rust' | grep -vx "rust-$rust_port" | xargs --no-run-if-empty docker stop --timeout 30
         
         popd
 
