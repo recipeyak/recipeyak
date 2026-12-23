@@ -16,7 +16,7 @@ import {
 import { onRecipeDeletion } from "@/queries/useScheduledRecipeDelete"
 import { onScheduledRecipeUpdateSuccess } from "@/queries/useScheduledRecipeUpdate"
 import { useTeamChannel } from "@/useTeamChannel"
-import { useTeamId } from "@/useTeamId"
+import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
 // NOTE: At a high level we want the UI to be able to subscribe to a range of
 // data, like, all the calendar items with date > X && date < Y. We also want to
@@ -30,6 +30,7 @@ export function useScheduledRecipeList({
   startOfWeekMs: number
 }) {
   const teamId = useTeamId()
+  const isTeamKnown = useIsTeamKnown()
   const queryClient = useQueryClient()
   useChannel(useTeamChannel("calendar"), (message) => {
     switch (message.name) {
@@ -56,6 +57,7 @@ export function useScheduledRecipeList({
     }
   })
   return useQuery({
+    enabled: isTeamKnown,
     queryKey: [teamId, "calendar", startOfWeekMs],
     queryFn: async () => {
       // Fetch for a given week w/ 2 weeks after & 2 weeks before

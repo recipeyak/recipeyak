@@ -2,11 +2,13 @@ import { keepPreviousData, QueryClient, useQuery } from "@tanstack/react-query"
 
 import { calendarSettingsRetrieve } from "@/api/calendarSettingsRetrieve"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
-import { useTeamId } from "@/useTeamId"
+import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
 export function useScheduledRecipeSettingsFetch() {
   const teamId = useTeamId()
+  const isTeamKnown = useIsTeamKnown()
   return useQuery({
+    enabled: isTeamKnown,
     queryKey: [teamId, "calendar-settings"],
     queryFn: calendarSettingsRetrieve,
     // Schedule recipes pop in due the way we overlap/prefetch without this

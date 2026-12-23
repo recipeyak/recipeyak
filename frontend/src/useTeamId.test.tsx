@@ -4,17 +4,19 @@ import * as Ably from "ably"
 import { AblyProvider } from "ably/react"
 import { HttpResponse } from "msw"
 import { HelmetProvider } from "react-helmet-async"
-import { MemoryRouter } from "react-router-dom"
+import { MemoryRouter, Route } from "react-router-dom"
 
 import { HomePage } from "@/pages/index/Index.page"
+import { RecipeDetailPage } from "@/pages/recipe-detail/RecipeDetail.page"
+import { pathHome, pathRecipeDetail } from "@/paths"
 import { setItem } from "@/storage"
 import { http as rest, server } from "@/testUtils"
 
 const CHANNEL = "team:2:calendar:74:scheduled_recipe"
 
-// Render the home page with the user and calendar requests held until
-// `respond` is called, recording the Ably channels that get attached.
-function renderHomePage() {
+// Render a page with the user request held until `respond` is called, recording
+// the requests made and the Ably channels attached.
+function renderPage(path: string) {
   setItem("loggedIn", "1")
   // jsdom doesn't implement matchMedia
   vi.stubGlobal("matchMedia", () => ({
@@ -24,6 +26,7 @@ function renderHomePage() {
     addListener: () => {},
     removeListener: () => {},
   }))
+  const requests: string[] = []
   let respond = () => {}
   const held = new Promise<void>((resolve) => {
     respond = resolve
@@ -43,16 +46,10 @@ function renderHomePage() {
         theme_mode: "single",
       })
     }),
-    rest.get("http://localhost:3000/api/v1/calendar/", async () => {
-      await held
-      return HttpResponse.json({
-        scheduledRecipes: [],
-        settings: { syncEnabled: false, calendarLink: "" },
-      })
+    rest.all("http://localhost:3000/api/v1/*", ({ request }) => {
+      requests.push(new URL(request.url).pathname)
+      return HttpResponse.json({}, { status: 404 })
     }),
-    rest.get("http://localhost:3000/api/v1/*", () =>
-      HttpResponse.json({}, { status: 404 }),
-    ),
   )
   const ably = new Ably.Realtime({ key: "a.b:c", autoConnect: false })
   const attached = new Set<string>()
@@ -73,19 +70,23 @@ function renderHomePage() {
           new QueryClient({ defaultOptions: { queries: { retry: false } } })
         }
       >
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
           <HelmetProvider>
-            <HomePage />
+            <Route exact path={pathHome.pattern} component={HomePage} />
+            <Route
+              path={pathRecipeDetail.pattern}
+              component={RecipeDetailPage}
+            />
           </HelmetProvider>
         </MemoryRouter>
       </QueryClientProvider>
     </AblyProvider>,
   )
-  return { respond, attached }
+  return { respond, attached, requests }
 }
 
 test("home page renders before the user loads without attaching to ably", async () => {
-  const { respond, attached } = renderHomePage()
+  const { respond, attached } = renderPage("/")
 
   expect(screen.getByText("Schedule")).toBeInTheDocument()
   expect([...attached]).toEqual([])
@@ -98,7 +99,7 @@ test("home page renders before the user loads without attaching to ably", async 
 })
 
 test("home page attaches to the team's channel once the user loads", async () => {
-  const { respond, attached } = renderHomePage()
+  const { respond, attached } = renderPage("/")
 
   respond()
 
@@ -106,4 +107,34 @@ test("home page attaches to the team's channel once the user loads", async () =>
     expect([...attached]).toEqual([CHANNEL])
   })
   expect(screen.getAllByText("Schedule")).not.toHaveLength(0)
+})
+
+test("home page holds team requests until the user loads", async () => {
+  const { respond, requests } = renderPage("/")
+
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(requests).toEqual([])
+
+  respond()
+  await waitFor(() => {
+    expect([...requests].sort()).toEqual([
+      "/api/v1/calendar/",
+      "/api/v1/recipes/recently_created",
+      "/api/v1/recipes/recently_viewed",
+      "/api/v1/t/2/",
+    ])
+  })
+})
+
+test("recipe page fetches the recipe once", async () => {
+  const { respond, requests } = renderPage("/recipes/123")
+
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  respond()
+
+  await waitFor(() => {
+    expect(screen.getByText("recipe not found")).toBeInTheDocument()
+  })
+  expect(requests.filter((x) => x === "/api/v1/recipes/123/")).toHaveLength(1)
+  expect(requests).not.toContain("/api/v1/t/-1/")
 })
