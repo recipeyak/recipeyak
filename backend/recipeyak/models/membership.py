@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Literal
 
 from django.db import models
 from django.db.models.manager import Manager
@@ -11,11 +11,9 @@ if TYPE_CHECKING:
     from recipeyak.models.user import User  # noqa: F401
 
 
+# The migrations use this.
 def get_random_ical_id() -> str:
     return get_random_string(length=48)
-
-
-class DemoteLastAdminError(Exception): ...
 
 
 class Membership(CommonInfo):
@@ -55,25 +53,3 @@ class Membership(CommonInfo):
 
     # A user is activated once they accept their invite
     is_active = models.BooleanField(default=False)
-
-    def set_active(self) -> None:
-        self.is_active = True
-        self.save()
-
-    def save(self, *args: Any, **kwargs: Any) -> None:
-        is_new = self.pk is None
-        if not is_new:
-            # NOTE: although we check inside the serializer to prevent demoting the
-            # last admin, this forms a last line of defence
-            current = Membership.objects.get(pk=self.pk)
-            one_admin_left = len(self.team.admins()) == 1
-            demoting_admin = current.level == self.ADMIN and self.level != self.ADMIN
-            if one_admin_left and demoting_admin:
-                raise DemoteLastAdminError("cannot demote self as last admin")
-        super().save(*args, **kwargs)
-
-    def delete(self) -> None:  # type: ignore[override]
-        last_member = self.team.membership_set.count() == 1
-        if last_member:
-            raise DemoteLastAdminError("cannot delete last member of team")
-        super().delete()

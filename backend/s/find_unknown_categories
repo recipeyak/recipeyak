@@ -1,22 +1,17 @@
 #!./.venv/bin/python
 # ruff: noqa: T201
+import os
 import subprocess
 
 from dotenv import load_dotenv
-from pydantic_settings import BaseSettings
 
 load_dotenv()
-
-
-class Config(BaseSettings):
-    DATABASE_URL: str
 
 
 def main() -> None:
     """
     Find unknown categories for shopping list ingredients.
     """
-    config = Config()
     find_unknown_categories = """
 select
   key
@@ -33,7 +28,7 @@ order by 1 desc;
     database_exists = subprocess.run(
         (
             "psql",
-            config.DATABASE_URL,
+            os.environ["DATABASE_URL"],
             "-c",
             find_unknown_categories,
             "--quiet",

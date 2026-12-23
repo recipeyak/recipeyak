@@ -1,7 +1,7 @@
-export function snakeToCamel(str: string) {
-  return str.replace(/_[a-z]/g, (match) => match[1].toUpperCase())
+export function lowerFirst(str: string) {
+  return str.charAt(0).toLowerCase() + str.slice(1)
 }
 
-export function camelToSnake(str: string) {
-  return str.replace(/[A-Z]/g, (match) => "_" + match.toLowerCase())
+export function upperFirst(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1)
 }

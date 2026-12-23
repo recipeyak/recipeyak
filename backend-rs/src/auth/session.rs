@@ -1,8 +1,8 @@
 //! `django.contrib.auth.login` and `logout`, with the session stored by
 //! `user_sessions`.
 //!
-//! Requests here are authenticated by the session row's user id, see
-//! `extract::user`. Django reads the signed `session_data` instead.
+//! Requests are authenticated by the session row's user id, see
+//! `extract::user`, and not by the signed `session_data`.
 
 use std::convert::Infallible;
 use std::net::IpAddr;

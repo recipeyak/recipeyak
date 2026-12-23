@@ -13,15 +13,13 @@ digraph RecipeYak {
 
     "ReactJS App" -> NGINX [label="HTTP"]
 
-    NGINX -> gunicorn [label="HTTP"]
-
-    gunicorn -> "Django (API)" [label=WSGI]
+    NGINX -> "Rust (API)" [label="HTTP"]
 
     Postgres[shape=cylinder]
 
 
-    "Django (API)" -> Postgres [label="SQL"]
-    "Django (API)" -> Mailgun [label="SMTP"]
+    "Rust (API)" -> Postgres [label="SQL"]
+    "Rust (API)" -> Mailgun [label="SMTP"]
 
     Mailgun[shape=doublecircle]
 

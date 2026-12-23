@@ -22,8 +22,7 @@ pub struct Config {
     pub algolia_search_api_key: String,
     /// The image CDN's crop parameters for link preview images.
     pub image_transform: ImageTransform,
-    /// Signs sessions and password reset tokens. Has to match Django's
-    /// `SECRET_KEY` for them to work in both.
+    /// Signs sessions and password reset tokens.
     pub secret_key: String,
     /// Whether the session cookie is HTTPS only.
     pub secure_cookies: bool,
@@ -46,7 +45,7 @@ pub struct Smtp {
     pub password: String,
 }
 
-/// Django's `SECRET_KEY` when `DEBUG` is set.
+/// The secret key when `DEBUG` is set.
 pub const DEV_SECRET_KEY: &str = "+p(5+wb+(l2$@iv!1*3=5xnrw2gvi+l$kuo9s7=u6*)ri4v6as";
 
 #[derive(Clone, Copy, Debug)]
@@ -60,10 +59,12 @@ impl Config {
         let debug = env::var("RECIPEYAK_RS_DEBUG").as_deref() == Ok("1");
         Self {
             database_url: required("RECIPEYAK_RS_DATABASE_URL"),
-            storage_url: env::var("RECIPEYAK_RS_STORAGE_HOSTNAME")
+            storage_url: env::var("RECIPEYAK_RS_STORAGE_URL")
                 .ok()
-                .and_then(|host| Url::parse(&format!("https://{host}")).ok())
-                .expect("RECIPEYAK_RS_STORAGE_HOSTNAME must be set to a valid hostname"),
+                .filter(|url| !url.is_empty())
+                .unwrap_or_else(|| format!("https://{}", required("RECIPEYAK_RS_STORAGE_HOSTNAME")))
+                .parse()
+                .expect("invalid RECIPEYAK_RS_STORAGE_URL or RECIPEYAK_RS_STORAGE_HOSTNAME"),
             s3: S3::new(
                 required("RECIPEYAK_RS_STORAGE_BUCKET_NAME"),
                 &required("RECIPEYAK_RS_AWS_ACCESS_KEY_ID"),
@@ -76,11 +77,12 @@ impl Config {
                 .ok()
                 .and_then(|p| p.parse().ok())
                 .unwrap_or(8001),
-            ably_api_key: env::var("RECIPEYAK_RS_ABLY_API_KEY").ok(),
+            ably_api_key: env::var("RECIPEYAK_RS_ABLY_API_KEY")
+                .ok()
+                .filter(|key| !key.is_empty()),
             ably_url: Url::parse("https://rest.ably.io").unwrap(),
             algolia_application_id: required("RECIPEYAK_RS_ALGOLIA_APPLICATION_ID"),
             algolia_search_api_key: required("RECIPEYAK_RS_ALGOLIA_SEARCH_ONLY_API_KEY"),
-            // Django's IMAGE_TRANSFORM_FORMAT, with the same default
             image_transform: match env::var("RECIPEYAK_RS_IMAGE_TRANSFORM_FORMAT").as_deref() {
                 Ok("imgix") => ImageTransform::Imgix,
                 Ok("twicpics") | Err(_) => ImageTransform::Twicpics,
