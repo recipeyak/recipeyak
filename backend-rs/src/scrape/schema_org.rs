@@ -132,65 +132,9 @@ fn json_ld(html: &Html) -> Vec<Value> {
     html.select(&SCRIPTS)
         .filter_map(|script| {
             let text: String = script.text().collect();
-            serde_json::from_str(&text)
-                .or_else(|_| serde_json::from_str(&repair_json(&text)))
-                .ok()
+            serde_json::from_str(&text).ok()
         })
         .collect()
-}
-
-/// Fixes mistakes that are common in JSON-LD: line breaks in strings, trailing
-/// commas, and comments.
-fn repair_json(text: &str) -> String {
-    let mut output = String::with_capacity(text.len());
-    let mut chars = text.char_indices();
-    let mut in_string = false;
-    // Skips the rest of a comment starting at `i`, which ends with `end`.
-    let skip = |i: usize, end: &str| {
-        text[i..]
-            .find(end)
-            .map_or(text.len(), |n| i + n + end.len())
-    };
-    let mut skip_to = 0;
-    while let Some((i, c)) = chars.next() {
-        if i < skip_to {
-            continue;
-        }
-        if in_string {
-            match c {
-                '\\' => {
-                    output.push(c);
-                    if let Some((_, escaped)) = chars.next() {
-                        output.push(escaped);
-                    }
-                }
-                '\n' => output.push_str("\\n"),
-                c if c.is_control() => output.push(' '),
-                c => {
-                    in_string = c != '"';
-                    output.push(c);
-                }
-            }
-            continue;
-        }
-        let rest = &text[i..];
-        if rest.starts_with("/*") {
-            skip_to = skip(i, "*/");
-        } else if rest.starts_with("//") {
-            skip_to = skip(i, "\n");
-        } else if rest.starts_with("<!--") {
-            skip_to = i + "<!--".len();
-        } else if rest.starts_with("-->") {
-            skip_to = i + "-->".len();
-        } else {
-            if matches!(c, '}' | ']') && output.trim_end().ends_with(',') {
-                output.truncate(output.trim_end().len() - 1);
-            }
-            in_string = c == '"';
-            output.push(c);
-        }
-    }
-    output
 }
 
 /// Top level microdata items, in the same shape as JSON-LD.
@@ -297,16 +241,6 @@ mod tests {
         assert!(find("<p>hello</p>").is_none());
         assert!(
             find(r#"<script type="application/ld+json">{"@type": "Article"}</script>"#).is_none()
-        );
-    }
-
-    #[test]
-    fn repairs_invalid_json() {
-        let text = "<!-- // a comment\n{\"url\": \"https://a.test/*b\", /* c */ \"text\": \"a \\\"b\\\"\nc\", \"list\": [1, 2, ],\n} -->";
-        let value: Value = serde_json::from_str(&repair_json(text)).unwrap();
-        assert_eq!(
-            value,
-            json!({"url": "https://a.test/*b", "text": "a \"b\"\nc", "list": [1, 2]})
         );
     }
 
