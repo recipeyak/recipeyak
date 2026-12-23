@@ -1,15 +1,5 @@
 version: 2
 updates:
-  - package-ecosystem: uv
-    directory: /backend
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 7
-    groups:
-      python:
-        patterns: ["*"]
-
   - package-ecosystem: npm
     directories:
       - /frontend
@@ -25,7 +15,6 @@ updates:
 
   - package-ecosystem: docker
     directories:
-      - /backend
       - /frontend
     schedule:
       interval: monthly

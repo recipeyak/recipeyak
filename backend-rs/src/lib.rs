@@ -8,6 +8,7 @@ mod ical;
 pub mod ingredients;
 pub mod jobs;
 mod middleware;
+pub mod migrations;
 mod ordering;
 pub mod pages;
 mod random;

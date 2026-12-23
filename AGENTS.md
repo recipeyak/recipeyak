@@ -3,8 +3,7 @@
 ## Local setup
 
 Requires docker, [uv](https://docs.astral.sh/uv/), npm, Rust, and CMake. Run
-from the repo root. `backend-rs/` is the API, and `backend/` has the database
-migrations.
+from the repo root.
 
 ```shell
 # fake S3 for image uploads. Add `db` if you don't have postgres on :5432.
@@ -13,8 +12,8 @@ docker compose -f docker-compose-dev.yml up --detach s3
 # only with your own postgres; the compose one creates it
 createdb -U postgres recipeyak
 
-cp backend/.env-example backend/.env
-(cd backend && uv sync && ./.venv/bin/python manage.py migrate)
+cp backend-rs/.env-example backend-rs/.env
+(cd backend-rs && ./s/dev -- migrate)
 (cd frontend && npm install)
 ```
 

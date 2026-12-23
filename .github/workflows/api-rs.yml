@@ -98,3 +98,28 @@ jobs:
           ./s/generate-queries
           git status --porcelain -- cornucopia
           test -z "$(git status --porcelain -- cornucopia)"
+
+  lint_migrations:
+    needs: pre_job
+    if: github.event_name == 'pull_request' && needs.pre_job.outputs.should_skip != 'true'
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # squawk-action comments its results on the PR
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find new migrations
+        id: new
+        run: |
+          files=$(git diff --name-only --diff-filter=d origin/main... -- backend-rs/migrations ':!backend-rs/migrations/0001_baseline.sql' | xargs)
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+      - uses: sbdchd/squawk-action@v2.2.0
+        if: steps.new.outputs.files != ''
+        with:
+          files: ${{ steps.new.outputs.files }}
+          assume-in-transaction: true

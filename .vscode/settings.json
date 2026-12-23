@@ -5,8 +5,6 @@
   "files.insertFinalNewline": true,
   "typescript.preferences.importModuleSpecifier": "non-relative",
   "typescript.updateImportsOnFileMove.enabled": "always",
-  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
-  "python.envFile": "${workspaceFolder}/.env",
   "typescript.tsdk": "frontend/node_modules/typescript/lib",
   "eslint.lintTask.enable": true,
   "eslint.validate": [
@@ -103,11 +101,6 @@
     ".*styles.*",
     ".*css.*",
     ".*cls.*"
-  ],
-  "mypy.dmypyExecutable": "${workspaceFolder}/backend/.venv/bin/dmypy",
-  "mypy-type-checker.importStrategy": "fromEnvironment",
-  "mypy-type-checker.args": [
-    "--config-file=${workspaceFolder}/backend/pyproject.toml"
   ],
   "files.readonlyInclude": {
     "frontend/src/api/*": true

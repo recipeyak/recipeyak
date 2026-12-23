@@ -11,7 +11,7 @@ use recipeyak::db::DbPool;
 use recipeyak::email::Mailer;
 use recipeyak::jobs::algolia::Algolia;
 use recipeyak::jobs::{self, image_placeholders, monitored, search_sync};
-use recipeyak::{AppState, app, openapi};
+use recipeyak::{AppState, app, migrations, openapi};
 use sentry::protocol::{MonitorConfig, MonitorIntervalUnit, MonitorSchedule};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_postgres::NoTls;
@@ -21,6 +21,7 @@ use tracing_subscriber::prelude::*;
 fn main() -> ExitCode {
     match Cli::parse().command.unwrap_or(Command::Serve) {
         Command::Serve => run(serve()),
+        Command::Migrate => return run(job(migrate())),
         Command::RemoveOldChecklists => return run(job(remove_old_checklists())),
         Command::BackfillImagePlaceholders => return run(job(backfill_image_placeholders())),
         Command::SyncSearch { all } => return run(job(sync_search(all))),
@@ -70,6 +71,8 @@ struct Cli {
 enum Command {
     /// Run the HTTP server (default)
     Serve,
+    /// Apply the database migrations that haven't been yet
+    Migrate,
     /// Print the OpenAPI schema used to generate the UI's API client
     Schema,
     /// Panic to check that errors reach Sentry
@@ -145,6 +148,13 @@ fn every(
         failure_issue_threshold: None,
         recovery_threshold: None,
     }
+}
+
+async fn migrate() -> anyhow::Result<()> {
+    // Not from `Config` so it works without the server's other settings.
+    let database_url =
+        env::var("RECIPEYAK_RS_DATABASE_URL").context("RECIPEYAK_RS_DATABASE_URL must be set")?;
+    migrations::run(&database_url).await
 }
 
 async fn remove_old_checklists() -> anyhow::Result<()> {

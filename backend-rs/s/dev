@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -ex
 
-# the migrations use this file too
 set -a
 # shellcheck source=/dev/null
-source ../backend/.env
+source .env
 set +a
 export RECIPEYAK_RS_DATABASE_URL="$DATABASE_URL"
 export RECIPEYAK_RS_STORAGE_HOSTNAME="$STORAGE_HOSTNAME"

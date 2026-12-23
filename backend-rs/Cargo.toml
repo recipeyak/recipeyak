@@ -35,6 +35,8 @@ url = "2.5.8"
 utoipa = { version = "6.0.0", features = ["axum_extras", "chrono", "preserve_order"] }
 utoipa-axum = "0.3.0"
 tower-http = { version = "0.7.1", features = ["timeout", "trace"] }
+# Only for its migrator.
+sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "postgres", "runtime-tokio"] }
 tokio-postgres = { version = "0.7.18", features = ["with-chrono-0_4"] }
 deadpool-postgres = "0.14.2"
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "gzip", "brotli"] }

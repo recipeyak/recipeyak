@@ -81,11 +81,11 @@ To have a centralized location where multiple people can organize a meal plan.
 ## Dev
 
 **Note:** postgres is required. Either run it via `docker-compose -f **docker-compose-dev.yml -d` or via the homebrew cask mac app.
-NPM, Rust and CMake are required for the frontend and API, and [uv](https://docs.astral.sh/uv/) for the database migrations.
+NPM, Rust and CMake are required, and [uv](https://docs.astral.sh/uv/) for generating the API client.
 
 ```shell
 # Note: you may need to update database URIs and related vars.
-cp backend/.env-example backend/.env
+cp backend-rs/.env-example backend-rs/.env
 
 cd frontend
 npm install
@@ -95,21 +95,16 @@ s/lint
 cd -
 
 # start postgres (DBngin.app is nice on Mac)
-cd backend
-uv sync
-./.venv/bin/python manage.py migrate
-s/lint
-cd -
-
 cd backend-rs
+s/dev -- migrate
 s/dev
 s/test
 s/lint
 cd -
 
-# use `npm` and `uv` to add and upgrade dependencies
+# use `npm` and `cargo` to add and upgrade dependencies
 npm add $FOO
-uv add $BAR
+cargo add $BAR
 ```
 
 ### view postgres queries

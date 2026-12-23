@@ -1,12 +1,14 @@
 # backend-rs
 
-The API. Its database migrations are in `../backend`.
+The API and its database migrations.
 
 Building needs CMake and libclang, for the BoringSSL that `wreq` uses to import
 recipes: `brew install cmake`. On x86, it also needs NASM for the AVIF decoder.
 
 ```sh
-./s/dev  # loads env vars from ../backend/.env
+cp .env-example .env
+./s/dev -- migrate
+./s/dev
 curl -b sessionid=... 'localhost:8001/api/v1/calendar/?start=2026-09-06&end=2026-10-24'
 ```
 
@@ -39,6 +41,25 @@ They're subcommands of the server's binary, run in production by the services in
 continuous `sync-search` report to cron monitors in Sentry, whose schedules are
 in `src/main.rs`. A new monitor has to be connected to an alert in Sentry.
 
+## Migrations
+
+SQL files in `migrations/`, applied in order by `recipeyak migrate` using
+[sqlx](https://docs.rs/sqlx/latest/sqlx/macro.migrate.html). Deploys run it
+before starting the new server, so the old one must keep working afterwards.
+
+To add one, create `migrations/<next number>_<name>.sql`, then run:
+
+```sh
+./s/dev -- migrate
+./s/generate-queries
+```
+
+Each file runs in a transaction. For `CREATE INDEX CONCURRENTLY`, which can't,
+make `-- no-transaction` the first line and put nothing else in the file. Don't
+edit a migration once it's deployed: `migrate` fails if an applied one changed.
+
+`./s/db_download_backup` restores the latest production backup locally.
+
 ## Adding an endpoint
 
 1. Write its SQL in `queries/` and run `./s/generate-queries`.
@@ -61,12 +82,12 @@ Response types shared between routes, or with realtime messages, go in
 ## Queries
 
 SQL lives in `queries/`. [Cornucopia](https://github.com/cornucopia-rs/cornucopia)
-type-checks it against `tests/schema/` and generates the `cornucopia/` crate.
+type-checks it against `migrations/` and generates the `cornucopia/` crate.
 Nullable result columns must be marked with `?` in the `--!` annotation.
 Call queries that take more than one parameter with
 `.params(&db, &FooParams { ... })` (import `cornucopia::client::Params as _`)
 rather than `.bind(...)`, so arguments of the same type can't be swapped.
-After changing a query or the schema, regenerate it:
+After changing a query or adding a migration, regenerate it:
 
 ```sh
 cargo install cornucopia --version 1.0.1 --locked
@@ -77,17 +98,9 @@ cargo install cornucopia --version 1.0.1 --locked
 
 Integration tests in `tests/` run the app against a fresh Postgres database
 per test, created on the `RECIPEYAK_RS_DATABASE_URL` server (default
-`postgres://postgres@localhost:5432/postgres`) from a template loaded with
-`tests/schema/`:
+`postgres://postgres@localhost:5432/postgres`) from a template with the
+migrations applied:
 
 ```sh
 ./s/test
-```
-
-`tests/schema/0001_schema.sql` is generated from the Django migrations. After
-adding a migration, regenerate it with a `pg_dump` matching the server version:
-
-```sh
-PG_DUMP=/Applications/Postgres.app/Contents/Versions/16/bin/pg_dump ./s/generate-test-schema
-./s/generate-queries
 ```
