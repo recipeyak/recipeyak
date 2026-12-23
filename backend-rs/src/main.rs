@@ -172,7 +172,8 @@ async fn sync_search(all: bool) -> anyhow::Result<()> {
     if !all {
         return search_sync::watch(&config.database_url, &algolia(&config)?).await;
     }
-    // The timer starts over on boot, so a reboot can delay a run by 12 hours.
+    // Allow runs to be 12 hours late: rebooting restarts the timer's 12-hour
+    // countdown, and that shouldn't alert.
     let schedule = every(12, MonitorIntervalUnit::Hour, 12 * 60, 10);
     monitored("sync-search-all", schedule, async {
         let algolia = algolia(&config)?;
