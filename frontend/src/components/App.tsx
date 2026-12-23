@@ -28,6 +28,7 @@ import { Helmet } from "@/components/Helmet"
 import { queryClient } from "@/components/queryClient"
 import { persister, QUERY_CACHE_VERSION } from "@/components/queryPersister"
 import { RecipeLinkPrefetch } from "@/components/RecipeLinkPrefetch"
+import { RequireUser } from "@/components/RequireUser"
 import { ScrollRestore } from "@/components/ScrollRestore"
 import { NotFoundPage } from "@/pages/404/404.page"
 import { CookDetailPage } from "@/pages/cook-detail/CookDetail.page"
@@ -126,10 +127,10 @@ const PrivateRoute = ({ component: Component, ...rest }: IAuthRouteProps) => {
       {...rest}
       render={(props) => {
         return authenticated ? (
-          <>
+          <RequireUser>
             <ScrollRestore />
             <Component {...props} />
-          </>
+          </RequireUser>
         ) : (
           <Redirect
             to={{
