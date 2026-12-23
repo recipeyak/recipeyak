@@ -65,17 +65,53 @@ pub fn extract_recipe(html: &str, url: &Url) -> Option<ExtractedRecipe> {
 /// Text without markup, entities or repeated whitespace. `None` when there's
 /// nothing left.
 fn clean(text: &str) -> Option<String> {
-    static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new("<[^>]*>").unwrap());
+    tidy(&html_to_text(text))
+}
+
+/// The lines of a block of text, which can be HTML.
+fn lines(text: &str) -> Vec<String> {
+    html_to_text(text).lines().filter_map(tidy).collect()
+}
+
+/// Has a newline wherever a browser would start a new line, so words on either
+/// side of a `<br>` don't run together.
+fn html_to_text(html: &str) -> String {
     // Some sites escape their text more than once.
-    let mut text = text.to_owned();
+    let mut text = html.to_owned();
     for _ in 0..3 {
-        let unescaped = html_escape::decode_html_entities(&text).into_owned();
-        if unescaped == text {
+        let parsed = parse_text(&text);
+        if parsed == text {
             break;
         }
-        text = unescaped;
+        text = parsed;
     }
-    let text = TAG.replace_all(&text, "");
+    text
+}
+
+fn parse_text(html: &str) -> String {
+    let mut text = String::new();
+    for node in Html::parse_fragment(html).root_element().descendants() {
+        let on_new_line = [Some(node), node.prev_sibling()]
+            .into_iter()
+            .flatten()
+            .filter_map(|node| node.value().as_element())
+            .any(|element| {
+                matches!(
+                    element.name(),
+                    "br" | "p" | "div" | "li" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+                )
+            });
+        if on_new_line {
+            text.push('\n');
+        }
+        if let Some(part) = node.value().as_text() {
+            text.push_str(part);
+        }
+    }
+    text
+}
+
+fn tidy(text: &str) -> Option<String> {
     // Postgres can't store NUL.
     let text = text.replace(['\0', '\u{200b}'], "");
     let mut text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -208,18 +244,6 @@ fn add_howto_steps(object: &Object, steps: &mut Vec<String>) {
     if is_section && steps.len() == titled {
         steps.truncate(before);
     }
-}
-
-/// The lines of a block of text, which can be HTML.
-fn lines(text: &str) -> Vec<String> {
-    static BREAK: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"(?i)<br\s*/?>|</(p|li|div|h\d)>").unwrap());
-    let text = html_escape::decode_html_entities(text);
-    BREAK
-        .replace_all(&text, "\n")
-        .lines()
-        .filter_map(clean)
-        .collect()
 }
 
 /// NYT Cooking's tips, as a final step since recipes don't have tips.
@@ -396,4 +420,40 @@ fn similarity(a: &[(char, char)], b: &[(char, char)]) -> f64 {
         .filter(|pair| b.binary_search(pair).is_ok())
         .count();
     2.0 * shared as f64 / (a.len() + b.len()).max(1) as f64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cleans_text() {
+        for (text, expected) in [
+            ("Mix <b>well</b>, th<i>e</i>n bake", "Mix well, then bake"),
+            ("Mix.<br>Bake.<br/>Eat.", "Mix. Bake. Eat."),
+            ("<p>Mix.</p><p>Bake.</p>Eat.", "Mix. Bake. Eat."),
+            ("<ul><li>salt</li><li>oil</li></ul>", "salt oil"),
+            ("1 cup &lt;b&gt;flour&lt;/b&gt;", "1 cup flour"),
+            ("salt &amp;amp; pepper", "salt & pepper"),
+            ("under < 165F or over > 150F", "under < 165F or over > 150F"),
+            (r#"<a title="a > b">link</a> text"#, "link text"),
+            ("  a\u{a0}\n b\0 ", "a b"),
+        ] {
+            assert_eq!(clean(text).as_deref(), Some(expected), "{text}");
+        }
+        assert_eq!(clean("<p> </p>"), None);
+    }
+
+    #[test]
+    fn splits_lines() {
+        for text in [
+            "Mix <b>well</b>.\nBake.",
+            "Mix <b>well</b>.<br>Bake.",
+            "<p>Mix <b>well</b>.</p>\n<p>Bake.</p>",
+            "<div>Mix well.</div>Bake.",
+            "&lt;li&gt;Mix well.&lt;/li&gt;&lt;li&gt;Bake.&lt;/li&gt;",
+        ] {
+            assert_eq!(lines(text), ["Mix well.", "Bake."], "{text}");
+        }
+    }
 }

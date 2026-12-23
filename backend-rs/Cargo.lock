@@ -1770,12 +1770,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "html-escape"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d45ed4d99334da2a2f221504e8ffc8ad09baf2a452b154465a976bfde697b004"
-
-[[package]]
 name = "html5ever"
 version = "0.40.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3217,7 +3211,6 @@ dependencies = [
  "futures-util",
  "hmac 0.12.1",
  "htmd",
- "html-escape",
  "icalendar",
  "indexmap 2.14.2",
  "jiff 1.1.1",
