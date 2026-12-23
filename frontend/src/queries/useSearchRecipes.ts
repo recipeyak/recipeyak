@@ -2,7 +2,7 @@ import { SearchResponse } from "@algolia/client-search"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { useAlgoliaContext } from "@/components/algoliaContext"
-import { useTeamId } from "@/useTeamId"
+import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
 export function useSearchRecipes({
   query,
@@ -17,7 +17,9 @@ export function useSearchRecipes({
 }) {
   const searchClient = useAlgoliaContext()
   const teamId = useTeamId()
+  const isTeamKnown = useIsTeamKnown()
   return useQuery({
+    enabled: isTeamKnown,
     placeholderData: keepPreviousData,
     queryKey: [teamId, "search", indexName, query, facetFilters, limit],
     meta: {
