@@ -24,12 +24,12 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'pull_request' }}
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
       - name: Run linter
-        uses: jbergstroem/hadolint-gh-action@v1.12.0
+        uses: jbergstroem/hadolint-gh-action@v1.15.0
         with:
           dockerfile: "**/*.Dockerfile"
 
@@ -37,10 +37,10 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'pull_request' }}
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
       - name: Install dependencies
         run: |
           sudo apt install shellcheck
@@ -54,21 +54,21 @@ jobs:
       # Dependabot and fork PRs don't get secrets, so build without pushing.
       PUSH: ${{ secrets.DOCKERHUB_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v2.2.0
+        uses: docker/setup-qemu-action@v4.4.0
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2.10.0
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Login to Docker Hub
         if: ${{ env.PUSH == 'true' }}
-        uses: docker/login-action@v2.2.0
+        uses: docker/login-action@v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Build and push
-        uses: docker/build-push-action@v5.4.0
+        uses: docker/build-push-action@v7.4.0
         with:
           context: "{{defaultContext}}:backend"
           push: ${{ env.PUSH == 'true' }}
@@ -108,7 +108,7 @@ jobs:
         uses: docker/setup-buildx-action@v4.4.1
       - name: Login to Docker Hub
         if: ${{ env.PUSH == 'true' }}
-        uses: docker/login-action@v4.6.0
+        uses: docker/login-action@v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -127,20 +127,20 @@ jobs:
       # Dependabot and fork PRs don't get secrets, so build without pushing.
       PUSH: ${{ secrets.DOCKERHUB_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v2.2.0
+        uses: docker/setup-qemu-action@v4.4.0
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2.10.0
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Login to Docker Hub
         if: ${{ env.PUSH == 'true' }}
-        uses: docker/login-action@v2.2.0
+        uses: docker/login-action@v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"
@@ -183,7 +183,7 @@ jobs:
 
       GIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: "SSH to server and deploy"
@@ -203,7 +203,7 @@ jobs:
 
       GIT_SHA: ${{ github.event.inputs.commit_sha }}
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: "SSH to server and deploy"
