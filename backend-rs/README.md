@@ -16,14 +16,12 @@ Env vars, all prefixed with `RECIPEYAK_RS_`: `DATABASE_URL`, `STORAGE_HOSTNAME`,
 `ABLY_API_KEY` (realtime updates are skipped when unset),
 `ALGOLIA_APPLICATION_ID`, `ALGOLIA_SEARCH_ONLY_API_KEY`,
 `IMAGE_TRANSFORM_FORMAT` (`imgix` or `twicpics`, the default), `PORT` (default
-8001), `LOG` (a `tracing` filter, default `info`), and `SENTRY_DSN`,
+8001), `LOG` (a `tracing` filter, default `info`), `SENTRY_DSN`,
 `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` (Sentry is disabled when `SENTRY_DSN` is
-unset).
-
-Auth uses Django's variables, which both servers have to agree on:
-`DJANGO_SECRET_KEY`, `EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
-`EMAIL_HOST_PASSWORD`, and `TURNSTILE_SECRET_KEY`. With `DEBUG=1` it uses
-Django's development key and logs emails instead of sending them.
+unset), `DJANGO_SECRET_KEY` (has to match Django's for sessions to work in both),
+`EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
+`EMAIL_HOST_PASSWORD`, and `TURNSTILE_SECRET_KEY`. With `DEBUG` set to `1` it
+uses Django's development key and logs emails instead of sending them.
 
 ## Background jobs
 

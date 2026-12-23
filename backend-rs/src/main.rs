@@ -202,7 +202,7 @@ async fn serve() {
         .build()
         .unwrap();
     let addr = format!("0.0.0.0:{}", config.port);
-    let mailer = Mailer::new(config.smtp.as_ref()).expect("invalid EMAIL_HOST");
+    let mailer = Mailer::new(config.smtp.as_ref()).expect("invalid RECIPEYAK_RS_EMAIL_HOST");
     let state = AppState {
         pool: DbPool::new(pool),
         config: Arc::new(config),
