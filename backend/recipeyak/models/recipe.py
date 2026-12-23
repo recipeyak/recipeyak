@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
 from typing import TYPE_CHECKING
 
 from django.contrib.postgres.fields import ArrayField
@@ -18,10 +17,9 @@ if TYPE_CHECKING:
 
     from recipeyak.models.note import Note
     from recipeyak.models.scrape import Scrape  # noqa: F401
-    from recipeyak.models.team import Team
+    from recipeyak.models.team import Team  # noqa: F401
     from recipeyak.models.timeline_event import TimelineEvent
     from recipeyak.models.upload import Upload  # noqa: F401
-    from recipeyak.models.user import User
 
 
 class Recipe(CommonInfo):
@@ -58,13 +56,6 @@ class Recipe(CommonInfo):
             # recently created recipes for a team
             models.Index(fields=["team", "-created"], name="recipe_team_created"),
         ]
-
-    def schedule(self, *, on: date, user: User, team: Team) -> ScheduledRecipe:
-        calendar = user.pinned_calendar
-        assert calendar is not None
-        return ScheduledRecipe.objects.create_scheduled(
-            recipe=self, on=on, user=user, team=team, calendar=calendar
-        )
 
     notes: RelatedManager[Note]
     ingredient_set: RelatedManager[Ingredient]

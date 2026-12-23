@@ -1,6 +1,5 @@
-//! What Django's auth stores and signs, in its formats, since both servers
-//! share the database: Django still serves requests with sessions made here,
-//! and is the backup for the endpoints that write them.
+//! Passwords, sessions and reset tokens in Django's formats, which is what
+//! the database already has from when Django served the API.
 
 pub mod password;
 pub mod reset_token;

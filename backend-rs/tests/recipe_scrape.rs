@@ -1,5 +1,5 @@
-//! Extracting recipes from real pages. The fixtures are what Django's scraper
-//! returned for the same pages.
+//! Extracting recipes from real pages. The expected JSON is what Django's
+//! scraper, which this replaced, returned for them.
 
 use std::path::Path;
 
@@ -55,9 +55,7 @@ fn matches_django() {
         ),
     ] {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let html = root.join(format!(
-            "../backend/recipeyak/scraper/test_data/{name}.html"
-        ));
+        let html = root.join(format!("tests/fixtures/scrape/{name}.html"));
         let html = std::fs::read_to_string(html).unwrap();
         let expected = root.join(format!("tests/fixtures/scrape/{name}.json"));
         let expected: Value =

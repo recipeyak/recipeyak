@@ -3,18 +3,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from django.db import models
-from yarl import URL
 
-from recipeyak import config
 from recipeyak.models.base import CommonInfo
 
 if TYPE_CHECKING:
     from recipeyak.models import Note, Recipe, User  # noqa: F401
-
-
-def public_url(key: str) -> str:
-    base = URL(config.STORAGE_URL)
-    return str(base.with_path(base.path.rstrip("/") + "/" + key.lstrip("/")))
 
 
 class Upload(CommonInfo):
@@ -50,6 +43,3 @@ class Upload(CommonInfo):
 
     class Meta:
         db_table = "core_upload"
-
-    def public_url(self) -> str:
-        return public_url(key=self.key)

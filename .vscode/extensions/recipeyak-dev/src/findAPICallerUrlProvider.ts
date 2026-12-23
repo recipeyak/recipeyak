@@ -15,34 +15,22 @@ import {
 
 import { exec } from "./exec"
 
-const PYTHON_URL = /^\s+"(.*)",\s+method="(\S+)",$/m
-
-// route(
-//     "api/v1/members/<int:member_id>/",
-//     method="patch",
-//     view=member_update_view,
-// ),
-
-function pyPathToJsPath(pyPath: string): string {
-  //
-  // api/v1/members/<int:member_id>/
-  // becomes
-  // /api/v1/members/{member_id}/
-  //
-  return "/" + pyPath.replaceAll("<int:", "{").replaceAll(">", "}")
-}
+// #[utoipa::path(
+//     patch,
+//     path = "/api/v1/members/{member_id}/",
+const RUST_URL = /^ +(\w+),\n +path = "(.*)",$/
 
 function rgEscape(text: string) {
   return text.replaceAll("{", String.raw`\{`).replaceAll("}", String.raw`\}`)
 }
 
 async function findJsUrlLocation(
-  pyPath: string,
+  jsPath: string,
   method: string,
   cwd: string,
   signal: AbortSignal,
 ) {
-  const regex = String.raw`url: "${rgEscape(pyPath)}",\s+method: "${method}",`
+  const regex = String.raw`url: "${rgEscape(jsPath)}",\s+method: "${method}",`
   const res = await exec(
     "/opt/homebrew/bin/rg",
     ["--json", "--multiline", regex, cwd],
@@ -84,13 +72,15 @@ export class FindAPICallerUrlProvider implements DefinitionProvider {
     position: Position,
     token: CancellationToken,
   ): ProviderResult<Definition | LocationLink[]> {
-    const line =
-      document.lineAt(position.line).text +
-      document.lineAt(position.line + 1).text
-    const matches = line.match(PYTHON_URL)
+    if (position.line === 0) {
+      return
+    }
+    const line = document.lineAt(position.line).text
+    const previousLine = document.lineAt(position.line - 1).text
+    const matches = `${previousLine}\n${line}`.match(RUST_URL)
     if (matches?.[1] && matches?.[2]) {
-      const jsPath = matches[1]
-      const method = matches[2]
+      const method = matches[1]
+      const jsPath = matches[2]
 
       // If the cursor is on the line, but outside the range of the URL string,
       // we return early.
@@ -104,7 +94,6 @@ export class FindAPICallerUrlProvider implements DefinitionProvider {
         return
       }
 
-      const pyPath = pyPathToJsPath(jsPath)
       const workspaceRoot = workspace.workspaceFolders?.[0]?.uri
       if (workspaceRoot == null) {
         void window.showErrorMessage("Couldn't find workspace root")
@@ -125,7 +114,7 @@ export class FindAPICallerUrlProvider implements DefinitionProvider {
         new Position(position.line, end + 1),
       )
       return findJsUrlLocation(
-        pyPath,
+        jsPath,
         method,
         cwd.fsPath,
         controller.signal,

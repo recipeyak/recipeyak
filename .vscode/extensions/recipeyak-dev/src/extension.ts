@@ -14,7 +14,7 @@ export function activate(context: ExtensionContext) {
       new FindAPIDefinitionUrlProvider(context.subscriptions),
     ),
     languages.registerDefinitionProvider(
-      { language: "python" },
+      { language: "rust" },
       new FindAPICallerUrlProvider(context.subscriptions),
     ),
     languages.registerCodeLensProvider(
@@ -22,7 +22,7 @@ export function activate(context: ExtensionContext) {
       new FindAPICodeLensProvider(),
     ),
     languages.registerCodeLensProvider(
-      { language: "python" },
+      { language: "rust" },
       new FindAPICallerCodeLensProvider(),
     ),
     commands.registerCommand(

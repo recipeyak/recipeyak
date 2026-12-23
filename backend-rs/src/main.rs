@@ -48,7 +48,7 @@ fn run<T>(command: impl Future<Output = T>) -> T {
 /// The guard flushes pending events when dropped, so it must outlive the app.
 fn init_sentry() -> Option<sentry::ClientInitGuard> {
     // Skip init entirely when unset, otherwise the SDK falls back to
-    // SENTRY_DSN, which belongs to the Django backend.
+    // SENTRY_DSN, which is for the server's backups.
     let dsn = env::var("RECIPEYAK_RS_SENTRY_DSN").ok()?;
     let mut options = sentry::ClientOptions::new()
         .send_default_pii(true)

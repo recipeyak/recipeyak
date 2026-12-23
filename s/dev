@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 
-# Run the Django API, Rust API, and frontend dev servers from the Procfile.
+# Run the API and frontend dev servers from the Procfile.
 # Requires mprocs: brew install mprocs
 
 cd "$(dirname "$0")/.."

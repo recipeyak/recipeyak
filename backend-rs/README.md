@@ -1,6 +1,6 @@
 # backend-rs
 
-A Rust reimplemention of the API.
+The API. Its database migrations are in `../backend`.
 
 Building needs CMake and libclang, for the BoringSSL that `wreq` uses to import
 recipes: `brew install cmake`. On x86, it also needs NASM for the AVIF decoder.
@@ -12,16 +12,16 @@ curl -b sessionid=... 'localhost:8001/api/v1/calendar/?start=2026-09-06&end=2026
 
 Env vars, all prefixed with `RECIPEYAK_RS_`: `DATABASE_URL`, `STORAGE_HOSTNAME`,
 `STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
-`AWS_ENDPOINT_URL` (for a fake S3 in development),
+`AWS_ENDPOINT_URL` and `STORAGE_URL` (for a fake S3 in development),
 `ABLY_API_KEY` (realtime updates are skipped when unset),
 `ALGOLIA_APPLICATION_ID`, `ALGOLIA_SEARCH_ONLY_API_KEY`,
 `IMAGE_TRANSFORM_FORMAT` (`imgix` or `twicpics`, the default), `PORT` (default
 8001), `LOG` (a `tracing` filter, default `info`), `SENTRY_DSN`,
 `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` (Sentry is disabled when `SENTRY_DSN` is
-unset), `DJANGO_SECRET_KEY` (has to match Django's for sessions to work in both),
+unset), `DJANGO_SECRET_KEY` (signs password reset tokens),
 `EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
 `EMAIL_HOST_PASSWORD`, and `TURNSTILE_SECRET_KEY`. With `DEBUG` set to `1` it
-uses Django's development key and logs emails instead of sending them.
+uses a development key and logs emails instead of sending them.
 
 ## Background jobs
 
@@ -39,22 +39,19 @@ They're subcommands of the server's binary, run in production by the services in
 continuous `sync-search` report to cron monitors in Sentry, whose schedules are
 in `src/main.rs`. A new monitor has to be connected to an alert in Sentry.
 
-## Porting an endpoint
+## Adding an endpoint
 
 1. Write its SQL in `queries/` and run `./s/generate-queries`.
-2. Add a handler in `src/routes/<area>/<name>.rs` with a `#[utoipa::path]`
-   that matches the Django view's path and `operation_id`. Take `Json`,
+2. Add a handler in `src/routes/<area>/<name>.rs` with a `#[utoipa::path]`.
+   The UI's client function is named after its `operation_id`. Take `Json`,
    `Path` and `Params` from `crate::extract`, and `db: Db` after any `User`,
    `Team` or `Calendar`. Use `db.transaction()` for multi-statement writes.
 3. Register it in `router()` in `src/routes/<area>/mod.rs`. Handlers that
    share a path go in the same `routes!(...)`. A new area also needs a
    `.merge(<area>::router())` in `src/routes/mod.rs`.
-4. Add it to the `$api_upstream` map in `infra/nginx/recipeyak.conf`.
-   `tests/routing.rs` fails until you do.
-5. Run `./s/generate-schema`, then `../backend/s/generate-client` to update
-   the UI's API client. `tests/api_schema.rs` fails until you do. The Vite dev
-   server routes to backend-rs based on this schema.
-6. Add integration tests in `tests/<name>.rs`. Most start with
+4. Run `./s/generate-schema`, then `../frontend/s/generate-client` to update
+   the UI's API client. `tests/api_schema.rs` fails until you do.
+5. Add integration tests in `tests/<name>.rs`. Most start with
    `let Setup { db, account, app } = setup().await;`, which logs `app` in as
    `account`.
 

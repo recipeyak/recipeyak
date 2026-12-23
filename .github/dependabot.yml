@@ -12,7 +12,6 @@ updates:
 
   - package-ecosystem: npm
     directories:
-      - /backend
       - /frontend
       - /e2e
       - /.vscode/extensions/recipeyak-dev

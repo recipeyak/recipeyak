@@ -1,7 +1,8 @@
 import { Selection, TextEditorRevealType, Uri, window, workspace } from "vscode"
 
-import { API_ENDPOINT_DEF, TYPESCRIPT_FUNCTION_DEF } from "./regex"
-import { camelToSnake } from "./textUtils"
+import { exec } from "./exec"
+import { TYPESCRIPT_FUNCTION_DEF } from "./regex"
+import { upperFirst } from "./textUtils"
 
 export const findAPIImplementationCommand = {
   name: "recipeyak-dev.findAPIImplementation",
@@ -15,26 +16,33 @@ export const findAPIImplementationCommand = {
     const match = text.match(TYPESCRIPT_FUNCTION_DEF)
     if (match?.[1]) {
       const functionName = match[1]
-      const endpointModuleName = camelToSnake(functionName) + "_view.py"
-      const relativeFilePath = "backend/recipeyak/api/" + endpointModuleName
       const rootUri = workspace.workspaceFolders?.[0]?.uri
       if (!rootUri) {
         await window.showErrorMessage("No workspace folder found")
         return
       }
-      const absolutePath = Uri.joinPath(rootUri, relativeFilePath)
-      const document = await workspace.openTextDocument(absolutePath)
+      const cwd = Uri.joinPath(rootUri, "backend-rs/src").fsPath
+      const operationId = upperFirst(functionName)
+      const res = await exec(
+        "/opt/homebrew/bin/rg",
+        [
+          "--files-with-matches",
+          "--fixed-strings",
+          `operation_id = "${operationId}"`,
+          cwd,
+        ],
+        { cwd },
+      )
+      const document = await workspace.openTextDocument(res.stdout.trim())
       const implText = document.getText()
-      let offset = implText.search(API_ENDPOINT_DEF)
+      const offset = implText.search(/^pub async fn /m)
       if (offset === -1) {
         await window.showErrorMessage(
           "Couldn't find API endpoint definition in file",
         )
         return
       }
-      const pos = document.positionAt(offset)
-      // next line is the actual function def
-      const line = document.lineAt(pos.line + 1).range
+      const line = document.lineAt(document.positionAt(offset).line).range
       await window.showTextDocument(document)
       if (!window.activeTextEditor) {
         return

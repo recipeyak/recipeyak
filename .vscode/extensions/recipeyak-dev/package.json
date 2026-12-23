@@ -10,7 +10,7 @@
   "type": "module",
   "activationEvents": [
     "onLanguage:typescript",
-    "onLanguage:python"
+    "onLanguage:rust"
   ],
   "volta": {
     "node": "18.7.0",

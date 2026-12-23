@@ -1,5 +1,5 @@
-//! The shopping list's ingredient handling, checked against Django's
-//! outputs in `fixtures/ingredients.json` (see `generate_ingredients.py`).
+//! The shopping list's ingredient handling, checked against the outputs of
+//! the Django API it replaced, in `fixtures/ingredients.json`.
 
 use indexmap::IndexMap;
 use recipeyak::ingredients::category::category;
