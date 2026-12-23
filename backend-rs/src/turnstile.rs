@@ -31,11 +31,10 @@ pub async fn verify_token(
     action: &str,
     remote_ip: Option<IpAddr>,
 ) -> Result<bool, ApiError> {
-    let secret = state
-        .config
-        .turnstile_secret_key
-        .as_ref()
-        .ok_or_else(|| ApiError::internal("TURNSTILE_SECRET_KEY is not configured"))?;
+    let secret =
+        state.config.turnstile_secret_key.as_ref().ok_or_else(|| {
+            ApiError::internal("RECIPEYAK_RS_TURNSTILE_SECRET_KEY is not configured")
+        })?;
     let mut body = json!({"secret": secret, "response": token});
     if let Some(ip) = remote_ip {
         body["remoteip"] = json!(ip);
