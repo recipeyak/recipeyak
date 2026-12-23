@@ -1,56 +1,57 @@
 //! Recipe durations: ISO 8601, like `PT1H30M`, or text like "1 1/2 hours".
 
-use std::sync::LazyLock;
-
 use jiff::{Span, SpanRelativeTo, Unit};
-use regex::Regex;
 
-use crate::ingredients::quantity::unicode_fractions_to_ascii;
+use crate::ingredients::quantity::{fraction_to_decimal, max_quantity, unicode_fractions_to_ascii};
 
 /// `None` when it's zero or isn't a duration. Rounds up.
 pub fn parse_minutes(text: &str) -> Option<u64> {
-    static PART: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(d|h|m|s)[a-z]*").unwrap()
-    });
-    const DAY: f64 = 24.0 * 60.0;
-
-    let text = text.trim();
-    let minutes = if let Ok(minutes) = text.parse::<f64>() {
-        minutes
-    } else if let Ok(span) = text.parse::<Span>() {
-        // fails for years and months, which recipes don't use
-        span.total((Unit::Minute, SpanRelativeTo::days_are_24_hours()))
-            .ok()?
-    } else {
-        // the longest of a range, like "12-15 minutes" or "12 to 15 minutes"
-        let text = unicode_fractions_to_ascii(text);
-        let text = text.split_once('-').map_or(text.as_str(), |(_, max)| max);
-        let text = text.split_once(" to ").map_or(text, |(_, max)| max);
-        PART.captures_iter(text)
-            .filter_map(|part| {
-                let size = match part[2].to_ascii_lowercase().as_str() {
-                    "d" => DAY,
-                    "h" => 60.0,
-                    "m" => 1.0,
-                    _ => 1.0 / 60.0,
-                };
-                Some(size * number(&part[1])?)
-            })
-            .sum()
-    };
+    let text = text.trim().to_lowercase();
+    let minutes = text
+        .parse()
+        .ok()
+        .or_else(|| span_minutes(&text))
+        .or_else(|| amount_minutes(&text))?;
     // Rounded first so 1/60ths don't add up to slightly more than a minute.
     let minutes = ((minutes * 1000.0).round() / 1000.0).ceil();
     (minutes.is_finite() && minutes >= 1.0).then_some(minutes as u64)
 }
 
-/// `2`, `1.5`, `1/2` or `1 1/2`.
-fn number(text: &str) -> Option<f64> {
-    text.split_whitespace()
-        .map(|part| match part.split_once('/') {
-            Some((top, bottom)) => Some(top.parse::<f64>().ok()? / bottom.parse::<f64>().ok()?),
-            None => part.parse().ok(),
-        })
-        .sum()
+/// ISO 8601, or text like "1 hour 15 minutes". `None` for years and months,
+/// which don't have a fixed length.
+fn span_minutes(text: &str) -> Option<f64> {
+    let span: Span = text.parse().ok()?;
+    span.total((Unit::Minute, SpanRelativeTo::days_are_24_hours()))
+        .ok()
+}
+
+/// What `Span` doesn't support: fractions, like "1 1/2 hours", ranges, like
+/// "12-15 minutes", which use the longest time, and wording like "about 40
+/// min." or "1 hour and 15 minutes".
+fn amount_minutes(text: &str) -> Option<f64> {
+    let text = unicode_fractions_to_ascii(text)
+        .replace('–', "-")
+        .replace(" and ", " ")
+        .replace(". ", " ");
+    let text = text[text.find(|c: char| c.is_ascii_digit())?..].trim_end_matches('.');
+    let longest = max_quantity(text).trim();
+    if let Some(minutes) = span_minutes(longest) {
+        return Some(minutes);
+    }
+    let (amount, unit) = longest.split_at(longest.find(char::is_alphabetic)?);
+    if !unit.chars().all(char::is_alphabetic) {
+        return None;
+    }
+    let mut amount = fraction_to_decimal(amount)?;
+    // "1-1/2 hours" is one and a half, not a range
+    if let Some(whole) = text
+        .strip_suffix(longest)
+        .and_then(|start| start.strip_suffix('-')?.parse::<u32>().ok())
+        && amount < 1.0
+    {
+        amount += f64::from(whole);
+    }
+    Some(amount * span_minutes(&format!("1 {unit}"))?)
 }
 
 /// `human_time_duration`: 65 is "1 hour, 5 mins".
@@ -99,6 +100,26 @@ mod tests {
             ("1.5 hrs", Some(90)),
             ("12-15 minutes", Some(15)),
             ("12 to 15 mins", Some(15)),
+            ("12–15 minutes", Some(15)),
+            ("40 Minutes", Some(40)),
+            ("40 min.", Some(40)),
+            ("1 hr. 15 min.", Some(75)),
+            ("about 40 minutes", Some(40)),
+            ("About ½ hour", Some(30)),
+            ("about 12-15 minutes", Some(15)),
+            ("1 hour and 15 minutes", Some(75)),
+            ("1 and 1/2 hours", Some(90)),
+            ("1 hour, 15 minutes", Some(75)),
+            ("1-1/2 hours", Some(90)),
+            ("1/4-1/2 hour", Some(30)),
+            ("1 1/2 - 2 hours", Some(120)),
+            ("45 minutes to 1 hour", Some(60)),
+            ("1 1/2 days", Some(36 * 60)),
+            ("1/0 hours", None),
+            ("1 1/2 hours 15 minutes", None),
+            ("1 month", None),
+            ("2 small batches", None),
+            ("Serves 4 hungry people", None),
             ("overnight", None),
             ("", None),
         ] {

@@ -211,7 +211,7 @@ pub fn unicode_fractions_to_ascii(s: &str) -> String {
 }
 
 /// `_max_quantity`: the 5 of `4-5` or `4 to 5`.
-fn max_quantity(quantity: &str) -> &str {
+pub fn max_quantity(quantity: &str) -> &str {
     if quantity.contains(" to ") {
         quantity.rsplit(" to ").next().unwrap_or_default()
     } else {
@@ -222,7 +222,7 @@ fn max_quantity(quantity: &str) -> &str {
 /// `_fraction_to_decimal`: `1 1/2` is 1.5. Python also raises on `1/0` and
 /// `1/2/3`, which 500s Django's shopping list; here they're unparseable like
 /// any other bad quantity.
-fn fraction_to_decimal(val: &str) -> Option<f64> {
+pub fn fraction_to_decimal(val: &str) -> Option<f64> {
     val.trim()
         .split(' ')
         .map(|part| match part.split_once('/') {
