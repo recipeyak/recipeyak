@@ -1,5 +1,15 @@
 version: 2
 updates:
+  - package-ecosystem: cargo
+    directory: /backend-rs
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      cargo:
+        patterns: ["*"]
+
   - package-ecosystem: npm
     directories:
       - /frontend
@@ -15,6 +25,7 @@ updates:
 
   - package-ecosystem: docker
     directories:
+      - /backend-rs
       - /frontend
     schedule:
       interval: monthly
