@@ -27,7 +27,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_norway = "0.9"
 sha2 = "0.10"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 unicode-normalization = "0.1"
@@ -56,7 +56,13 @@ htmd = "0.8.1"
 futures-util = { version = "0.3", default-features = false }
 jiff = { version = "1.1.1", default-features = false, features = ["std"] }
 strsim = "0.11.1"
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+heic-decoder = "0.1.1"
+hayro-jpeg2000 = "0.6.0"
+avif-decode = { version = "3.0.0", default-features = false }
+imgref = "1.12.3"
+infer = { version = "0.22.0", default-features = false }
 
 [dev-dependencies]
-tokio = { version = "1", features = ["sync"] }
 tower = { version = "0.5", features = ["util"] }
+sentry = { version = "0.49.3", default-features = false, features = ["test"] }

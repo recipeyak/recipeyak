@@ -3,7 +3,7 @@
 A Rust reimplemention of the API.
 
 Building needs CMake and libclang, for the BoringSSL that `wreq` uses to import
-recipes: `brew install cmake`.
+recipes: `brew install cmake`. On x86, it also needs NASM for the AVIF decoder.
 
 ```sh
 ./s/dev  # loads env vars from ../backend/.env
@@ -24,6 +24,21 @@ Auth uses Django's variables, which both servers have to agree on:
 `DJANGO_SECRET_KEY`, `EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
 `EMAIL_HOST_PASSWORD`, and `TURNSTILE_SECRET_KEY`. With `DEBUG=1` it uses
 Django's development key and logs emails instead of sending them.
+
+## Background jobs
+
+They're subcommands of the server's binary, run in production by the services in
+`infra/systemd-services/`:
+
+```sh
+./s/dev -- remove-old-checklists
+./s/dev -- backfill-image-placeholders
+./s/dev -- sync-search  # sends Algolia recipes as they change
+./s/dev -- sync-search --all  # sends every recipe, then exits
+```
+
+`sync-search` also needs `RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY`. The two others report to cron
+monitors in Sentry, whose schedules are in `src/main.rs`.
 
 ## Porting an endpoint
 

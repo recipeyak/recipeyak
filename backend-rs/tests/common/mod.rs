@@ -132,6 +132,7 @@ const EMPTY_TABLES: &str = "
 pub struct TestDb(Arc<Database>);
 
 struct Database {
+    name: String,
     pool: Pool,
     /// Holds an advisory lock on the database. Postgres releases it when the
     /// test disconnects, even if it crashed.
@@ -174,10 +175,18 @@ impl TestDb {
             client.batch_execute(EMPTY_TABLES).await.unwrap();
             let pool = Pool::builder(Manager::new(config, NoTls)).build().unwrap();
             return Self(Arc::new(Database {
+                name,
                 pool,
                 _lock: client,
             }));
         }
+    }
+
+    /// For code that opens its own connection.
+    pub fn url(&self) -> String {
+        let mut url: url::Url = database_url().parse().unwrap();
+        url.set_path(&self.0.name);
+        url.into()
     }
 }
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Runs algolia sync job once
+Description=Sends recipes to algolia as they change
 [Service]
 Restart=always
 ExecStartPre=-/usr/bin/docker rm -f live_search_sync_continuous
@@ -9,8 +9,9 @@ ExecStart=/usr/bin/docker run \
         --log-driver=journald \
         --env-file=/root/.env-production \
         --name live_search_sync_continuous \
-        recipeyak/django:{{GIT_SHA}} \
-        ./.venv/bin/python -m recipeyak.jobs.live_search_sync --no-backfill-all
+        -e RECIPEYAK_RS_SENTRY_RELEASE={{GIT_SHA}} \
+        recipeyak/rust:{{GIT_SHA}} \
+        /usr/local/bin/recipeyak sync-search
 ExecStopPost=-/usr/bin/docker rm -f live_search_sync_continuous
 KillSignal=SIGINT
 TimeoutStopSec=30

@@ -100,6 +100,9 @@ jobs:
         with:
           workspaces: backend-rs
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # For the assembly in the AVIF decoder, rav1d.
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install --yes nasm
       - name: Build
         working-directory: backend-rs
         run: cargo build --release --locked --bin recipeyak

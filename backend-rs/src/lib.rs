@@ -6,6 +6,7 @@ mod error;
 mod extract;
 mod ical;
 pub mod ingredients;
+pub mod jobs;
 mod middleware;
 mod ordering;
 pub mod pages;
