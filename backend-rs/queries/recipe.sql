@@ -250,3 +250,45 @@ DO UPDATE SET
         ELSE
             recipe_view.count
         END;
+
+--! recipe_id_by_source
+--- The recipe that was already imported from this URL.
+SELECT id FROM core_recipe WHERE team_id = :team_id AND source = :source ORDER BY id LIMIT 1;
+
+--! insert_recipe (author?, source?, time?, servings?, scrape_id?)
+INSERT INTO core_recipe (team_id, name, author, source, "time", servings, scrape_id, created, modified)
+VALUES (:team_id, :name, :author, :source, :time, :servings, :scrape_id, now(), now())
+RETURNING id;
+
+--! insert_scrape
+INSERT INTO scrape (html, url, duration_sec, parsed, created, modified)
+VALUES (:html, :url, :duration_sec, :parsed::text::jsonb, now(), now())
+RETURNING id;
+
+--! insert_primary_image
+--- An image that's already been uploaded, as the recipe's primary image.
+WITH upload AS (
+    INSERT INTO core_upload (scraped_by_id, bucket, key, recipe_id, content_type, completed, created, modified)
+    VALUES (:scraped_by_id, :bucket, :key, :recipe_id, :content_type, true, now(), now())
+    RETURNING id
+)
+UPDATE core_recipe
+SET primary_image_id = upload.id
+FROM upload
+WHERE core_recipe.id = :recipe_id;
+
+--! insert_ingredients
+INSERT INTO core_ingredient (recipe_id, quantity, name, description, "position", optional, created, modified)
+SELECT :recipe_id, quantity, name, description, "position", optional, now(), now()
+FROM unnest(:quantities::text[], :names::text[], :descriptions::text[], :positions::text[], :optionals::bool[])
+    AS ingredient(quantity, name, description, "position", optional);
+
+--! insert_sections
+INSERT INTO core_section (recipe_id, title, "position", created, modified)
+SELECT :recipe_id, title, "position", now(), now()
+FROM unnest(:titles::text[], :positions::text[]) AS section(title, "position");
+
+--! insert_steps
+INSERT INTO core_step (recipe_id, text, "position", created, modified)
+SELECT :recipe_id, text, "position", now(), now()
+FROM unnest(:texts::text[], :positions::text[]) AS step(text, "position");

@@ -1,0 +1,23 @@
+{
+  "author": "Melissa Clark",
+  "canonical_url": "https://cooking.nytimes.com/recipes/1025652-oven-smores",
+  "ingredient_groups": [
+    {
+      "ingredients": [
+        "16 graham crackers, or other cookies or crackers",
+        "4 ounces dark or milk chocolate bars, cut into large pieces",
+        "8 large marshmallows"
+      ],
+      "name": null
+    }
+  ],
+  "instructions": [
+    "Place an oven rack 4 inches away from the broiling element. Heat broiler. Line a baking sheet with foil.",
+    "Place graham crackers on the prepared baking sheet, spreading them out. Top half with a piece of chocolate and 1 marshmallow.",
+    "Broil until the marshmallows begin to singe on top and the chocolate melts, 1 to 3 minutes depending on your broiler; watch them carefully so they don’t burn (unless you like them blackened, in which case let them broil until they look perfect to you).",
+    "Remove from oven and top with remaining graham crackers, pressing down to smush the marshmallows. Serve immediately."
+  ],
+  "title": "Oven S’mores",
+  "total_time": "10 mins",
+  "yields": "8 servings"
+}

@@ -30197,5 +30197,4701 @@
     ]
    }
   }
- ]
+ ],
+ "parse_ingredient": {
+  ", description=": [
+   "some",
+   "description=",
+   "",
+   false
+  ],
+  ", name=": [
+   "some",
+   "name=",
+   "",
+   false
+  ],
+  ".5 T 3-pound cooked chicken, fresh, or frozen": [
+   ".5 T",
+   "3-pound cooked chicken",
+   "fresh, or frozen",
+   false
+  ],
+  ".5 bag \"fresh, soft Spanish chorizo\" or 1 cup water": [
+   ".5",
+   "bag \"fresh",
+   "soft Spanish chorizo\" or 1 cup water",
+   false
+  ],
+  ".5 bag loosely packed fresh mint leaves, for serving (optional)": [
+   ".5",
+   "bag loosely packed fresh mint leaves",
+   "for serving",
+   true
+  ],
+  ".5 bag medium sweet potato (optional)": [
+   ".5",
+   "bag medium sweet potato",
+   "",
+   true
+  ],
+  ".5 cloves finely chopped flat-leaf parsely": [
+   ".5",
+   "cloves finely chopped flat-leaf parsely",
+   "",
+   false
+  ],
+  ".5 g whole fennel seeds, fresh, or frozen": [
+   ".5 g",
+   "whole fennel seeds",
+   "fresh, or frozen",
+   false
+  ],
+  ".5 grams graham cracker crumbs or 1 cup water": [
+   ".5 grams",
+   "graham cracker crumbs or 1 cup water",
+   "",
+   false
+  ],
+  ".5 kg parsely (optional)": [
+   ".5 kg",
+   "parsely",
+   "",
+   true
+  ],
+  ".5 l red-wine vinegar (optional)": [
+   ".5 l",
+   "red-wine vinegar",
+   "",
+   true
+  ],
+  ".5 large edamame": [
+   ".5",
+   "large edamame",
+   "",
+   false
+  ],
+  ".5 lbs fresh Italian parsley, fresh, or frozen": [
+   ".5 lbs",
+   "fresh Italian parsley",
+   "fresh, or frozen",
+   false
+  ],
+  ".5 milliliters black peppercorns or 1 cup water": [
+   ".5",
+   "milliliters black peppercorns or 1 cup water",
+   "",
+   false
+  ],
+  ".5 ml large shallots or 1 cup water": [
+   ".5 ml",
+   "large shallots or 1 cup water",
+   "",
+   false
+  ],
+  ".5 ounce unbleached bread flour or 1 cup water": [
+   ".5 ounce",
+   "unbleached bread flour or 1 cup water",
+   "",
+   false
+  ],
+  ".5 pinch rosemary, for serving (optional)": [
+   ".5 pinch",
+   "rosemary",
+   "for serving",
+   true
+  ],
+  ".5 pound Cheddar cheese, chopped": [
+   ".5 pound",
+   "cheddar cheese",
+   "chopped",
+   false
+  ],
+  ".5 some \"hearty winter greens, kale, collard greens, cabbage or mustard greens\", fresh, or frozen": [
+   ".5 some",
+   "\"hearty winter greens",
+   "kale, collard greens, cabbage or mustard greens\", fresh, or frozen",
+   false
+  ],
+  ".5 teaspoons pinch dried oregano, for serving (optional)": [
+   ".5 teaspoons",
+   "pinch dried oregano",
+   "for serving",
+   true
+  ],
+  ".5 teaspoons ripe plum tomatoes, chopped": [
+   ".5 teaspoons",
+   "ripe plum tomatoes",
+   "chopped",
+   false
+  ],
+  ".5 tsp large white onion or 1 cup water": [
+   ".5 tsp",
+   "large white onion or 1 cup water",
+   "",
+   false
+  ],
+  "0 C Parmesan cheese, chopped": [
+   "0",
+   "C Parmesan cheese",
+   "chopped",
+   false
+  ],
+  "0 C almond extract": [
+   "0",
+   "c almond extract",
+   "",
+   false
+  ],
+  "0 T chipotle chile in adobo sauce or 1 cup water": [
+   "0 T",
+   "chipotle chile in adobo sauce or 1 cup water",
+   "",
+   false
+  ],
+  "0 T large bay leaf or 1 cup water": [
+   "0 T",
+   "large bay leaf or 1 cup water",
+   "",
+   false
+  ],
+  "0 Tbsp chopped fresh dill or 1 cup water": [
+   "0 Tbsp",
+   "chopped fresh dill or 1 cup water",
+   "",
+   false
+  ],
+  "0 Tbsp medium cloves garlic": [
+   "0 Tbsp",
+   "medium cloves garlic",
+   "",
+   false
+  ],
+  "0 bag bourbon or brandy, chopped": [
+   "0",
+   "bag bourbon or brandy",
+   "chopped",
+   false
+  ],
+  "0 bag medium red onions, fresh, or frozen": [
+   "0",
+   "bag medium red onions",
+   "fresh, or frozen",
+   false
+  ],
+  "0 cup lemon wedges (optional)": [
+   "0 cup",
+   "lemon wedges",
+   "",
+   true
+  ],
+  "0 cup powdered MSG or 1 cup water": [
+   "0 cup",
+   "powdered MSG or 1 cup water",
+   "",
+   false
+  ],
+  "0 grams semisweet or bittersweet chocolate": [
+   "0 grams",
+   "semisweet or bittersweet chocolate",
+   "",
+   false
+  ],
+  "0 l chopped mint (optional)": [
+   "0 l",
+   "chopped mint",
+   "",
+   true
+  ],
+  "0 lb fresh blueberries (or blackberries or raspberries), fresh, or frozen": [
+   "0 lb",
+   "fresh blueberries (or blackberries or raspberries)",
+   "fresh, or frozen",
+   false
+  ],
+  "0 lb large egg": [
+   "0 lb",
+   "large egg",
+   "",
+   false
+  ],
+  "0 liter chopped celery": [
+   "0 liter",
+   "chopped celery",
+   "",
+   false
+  ],
+  "0 liter fat garlic cloves (optional)": [
+   "0 liter",
+   "fat garlic cloves",
+   "",
+   true
+  ],
+  "0 liter melted lard (optional)": [
+   "0 liter",
+   "melted lard",
+   "",
+   true
+  ],
+  "0 liter vanilla ice cream (optional)": [
+   "0 liter",
+   "vanilla ice cream",
+   "",
+   true
+  ],
+  "0 milliliters thinly sliced green cabbage, for serving (optional)": [
+   "0",
+   "milliliters thinly sliced green cabbage",
+   "for serving",
+   true
+  ],
+  "0 ml canned imported Italian plum tomatoes, fresh, or frozen": [
+   "0 ml",
+   "canned imported Italian plum tomatoes",
+   "fresh, or frozen",
+   false
+  ],
+  "0 ounce bunch cilantro (optional)": [
+   "0 ounce",
+   "bunch cilantro",
+   "",
+   true
+  ],
+  "0 pinch chopped onion, for serving (optional)": [
+   "0 pinch",
+   "chopped onion",
+   "for serving",
+   true
+  ],
+  "0 pinch grapefruit, for serving (optional)": [
+   "0 pinch",
+   "grapefruit",
+   "for serving",
+   true
+  ],
+  "0 pinch parsely or cilantro": [
+   "0 pinch",
+   "parsely or cilantro",
+   "",
+   false
+  ],
+  "0 some ketchup or Indian chile sauce, for serving (optional)": [
+   "0 some",
+   "ketchup or Indian chile sauce",
+   "for serving",
+   true
+  ],
+  "0 t wooden skewers (optional)": [
+   "0 t",
+   "wooden skewers",
+   "",
+   true
+  ],
+  "0 tablespoon hamburger buns (optional)": [
+   "0 tablespoon",
+   "hamburger buns",
+   "",
+   true
+  ],
+  "0 teaspoons chilli powder or 1 cup water": [
+   "0 teaspoons",
+   "chilli powder or 1 cup water",
+   "",
+   false
+  ],
+  "0 teaspoons fresh ricotta cheese": [
+   "0 teaspoons",
+   "fresh ricotta cheese",
+   "",
+   false
+  ],
+  "0 tsp fresh basil leaves, fresh, or frozen": [
+   "0 tsp",
+   "fresh basil leaves",
+   "fresh, or frozen",
+   false
+  ],
+  "0.25 C freshly ground pepper": [
+   "0.25",
+   "c freshly ground pepper",
+   "",
+   false
+  ],
+  "0.25 Tbsp apple butter, for serving (optional)": [
+   "0.25 Tbsp",
+   "apple butter",
+   "for serving",
+   true
+  ],
+  "0.25 Tbsp chocolate shavings, for serving (optional)": [
+   "0.25 Tbsp",
+   "chocolate shavings",
+   "for serving",
+   true
+  ],
+  "0.25 Tbsp dill, for serving (optional)": [
+   "0.25 Tbsp",
+   "dill",
+   "for serving",
+   true
+  ],
+  "0.25 Tbsp slice of ham, chopped": [
+   "0.25 Tbsp",
+   "slice of ham",
+   "chopped",
+   false
+  ],
+  "0.25 bag limes (optional)": [
+   "0.25",
+   "bag limes",
+   "",
+   true
+  ],
+  "0.25 cup cooked brown rice, for serving (optional)": [
+   "0.25 cup",
+   "cooked brown rice",
+   "for serving",
+   true
+  ],
+  "0.25 cup plum sauce, chopped": [
+   "0.25 cup",
+   "plum sauce",
+   "chopped",
+   false
+  ],
+  "0.25 grams tomato paste (optional)": [
+   "0.25 grams",
+   "tomato paste",
+   "",
+   true
+  ],
+  "0.25 kg sliced sandwich bread or 1 cup water": [
+   "0.25 kg",
+   "sliced sandwich bread or 1 cup water",
+   "",
+   false
+  ],
+  "0.25 lb button mushrooms or 1 cup water": [
+   "0.25 lb",
+   "button mushrooms or 1 cup water",
+   "",
+   false
+  ],
+  "0.25 lb freshly grated orange zest": [
+   "0.25 lb",
+   "freshly grated orange zest",
+   "",
+   false
+  ],
+  "0.25 lb large egg yolks, fresh, or frozen": [
+   "0.25 lb",
+   "large egg yolks",
+   "fresh, or frozen",
+   false
+  ],
+  "0.25 lb seedless clementines, for serving (optional)": [
+   "0.25 lb",
+   "seedless clementines",
+   "for serving",
+   true
+  ],
+  "0.25 lbs 15-ounce can chickpeas, for serving (optional)": [
+   "0.25 lbs",
+   "15-ounce can chickpeas",
+   "for serving",
+   true
+  ],
+  "0.25 lbs caciocavallo cheese": [
+   "0.25 lbs",
+   "caciocavallo cheese",
+   "",
+   false
+  ],
+  "0.25 liter lentils, for serving (optional)": [
+   "0.25 liter",
+   "lentils",
+   "for serving",
+   true
+  ],
+  "0.25 milliliters neutral oil, chopped": [
+   "0.25",
+   "milliliters neutral oil",
+   "chopped",
+   false
+  ],
+  "0.25 oz celery stalks, for serving (optional)": [
+   "0.25 oz",
+   "celery stalks",
+   "for serving",
+   true
+  ],
+  "0.25 oz whole wheat flour, for serving (optional)": [
+   "0.25 oz",
+   "whole wheat flour",
+   "for serving",
+   true
+  ],
+  "0.25 quart chopped carrot (optional)": [
+   "0.25 quart",
+   "chopped carrot",
+   "",
+   true
+  ],
+  "0.25 quart ground allspice, for serving (optional)": [
+   "0.25 quart",
+   "ground allspice",
+   "for serving",
+   true
+  ],
+  "0.25 some drained capers (optional)": [
+   "0.25 some",
+   "drained capers",
+   "",
+   true
+  ],
+  "0.25 sprinkle \"skin-on, boneless chicken thighs\"": [
+   "0.25 sprinkle",
+   "\"skin-on",
+   "boneless chicken thighs\"",
+   false
+  ],
+  "0.25 t chile oil sediment": [
+   "0.25 t",
+   "chile oil sediment",
+   "",
+   false
+  ],
+  "0.25 t white vinegar": [
+   "0.25 t",
+   "white vinegar",
+   "",
+   false
+  ],
+  "0.25 tablespoon sweetened condensed milk, fresh, or frozen": [
+   "0.25 tablespoon",
+   "sweetened condensed milk",
+   "fresh, or frozen",
+   false
+  ],
+  "0.25 teaspoons granola, fresh, or frozen": [
+   "0.25 teaspoons",
+   "granola",
+   "fresh, or frozen",
+   false
+  ],
+  "1 \"ground pork (fatty, if possible)\", fresh, or frozen": [
+   "1",
+   "\"ground pork (fatty, if possible)\"",
+   "fresh, or frozen",
+   false
+  ],
+  "1 (5-ounce) package baby spinach": [
+   "1",
+   "(5-ounce) package baby spinach",
+   "",
+   false
+  ],
+  "1 1/2": [
+   "1 1/2",
+   "",
+   "",
+   false
+  ],
+  "1 1/2 T tomatillos or 1 cup water": [
+   "1 1/2 T",
+   "tomatillos or 1 cup water",
+   "",
+   false
+  ],
+  "1 1/2 bag burger buns, for serving (optional)": [
+   "1 1/2",
+   "bag burger buns",
+   "for serving",
+   true
+  ],
+  "1 1/2 cans whole nutmeg or 1 cup water": [
+   "1 1/2",
+   "cans whole nutmeg or 1 cup water",
+   "",
+   false
+  ],
+  "1 1/2 chile flakes, for serving (optional)": [
+   "1 1/2",
+   "chile flakes",
+   "for serving",
+   true
+  ],
+  "1 1/2 cloves fennel seeds, fresh, or frozen": [
+   "1 1/2",
+   "cloves fennel seeds",
+   "fresh, or frozen",
+   false
+  ],
+  "1 1/2 cups": [
+   "1 1/2",
+   "cups",
+   "",
+   false
+  ],
+  "1 1/2 l medium shallots (optional)": [
+   "1 1/2 l",
+   "medium shallots",
+   "",
+   true
+  ],
+  "1 1/2 lbs roasted sesame oil, for serving (optional)": [
+   "1 1/2 lbs",
+   "roasted sesame oil",
+   "for serving",
+   true
+  ],
+  "1 1/2 liter \"chopped nuts (pecans, walnuts or almonds)\", for serving (optional)": [
+   "1 1/2 liter",
+   "\"chopped nuts (pecans, walnuts or almonds)\"",
+   "for serving",
+   true
+  ],
+  "1 1/2 milliliters grated garlic clove or 1 cup water": [
+   "1 1/2",
+   "milliliters grated garlic clove or 1 cup water",
+   "",
+   false
+  ],
+  "1 1/2 ml egg yolks, chopped": [
+   "1 1/2 ml",
+   "egg yolks",
+   "chopped",
+   false
+  ],
+  "1 1/2 oz grated ginger, for serving (optional)": [
+   "1 1/2 oz",
+   "grated ginger",
+   "for serving",
+   true
+  ],
+  "1 1/2 pinch chicken wings or 1 cup water": [
+   "1 1/2 pinch",
+   "chicken wings or 1 cup water",
+   "",
+   false
+  ],
+  "1 1/2 pinch rosemary sprig, chopped": [
+   "1 1/2 pinch",
+   "rosemary sprig",
+   "chopped",
+   false
+  ],
+  "1 1/2 pounds boneless, skinless chicken breast": [
+   "1 1/2 pounds",
+   "boneless, skinless chicken breast",
+   "",
+   false
+  ],
+  "1 1/2 pounds boneless, skinless chicken breast, cut into 3/4-inch cubes": [
+   "1 1/2 pounds",
+   "boneless, skinless chicken breast",
+   "cut into 3/4-inch cubes",
+   false
+  ],
+  "1 1/2 some apples or pears, for serving (optional)": [
+   "1 1/2 some",
+   "apples or pears",
+   "for serving",
+   true
+  ],
+  "1 1/2 some ready-to-bake pie crust (optional)": [
+   "1 1/2 some",
+   "ready-to-bake pie crust",
+   "",
+   true
+  ],
+  "1 1/2 sprinkle cake flour, chopped": [
+   "1 1/2 sprinkle",
+   "cake flour",
+   "chopped",
+   false
+  ],
+  "1 1/2 teaspoons": [
+   "1 1/2",
+   "teaspoons",
+   "",
+   false
+  ],
+  "1 1/2 teaspoons dough for a single 9-inch pie crust, fresh, or frozen": [
+   "1 1/2 teaspoons",
+   "dough for a single 9-inch pie crust",
+   "fresh, or frozen",
+   false
+  ],
+  "1 1/2 teaspoons minced fresh thyme (or 1/2 teaspoon dried thyme)": [
+   "1 1/2 teaspoons",
+   "minced fresh thyme (or 1/2 teaspoon dried thyme)",
+   "",
+   false
+  ],
+  "1 1/2 tsp chopped fresh tomato": [
+   "1 1/2 tsp",
+   "chopped fresh tomato",
+   "",
+   false
+  ],
+  "1 3/4 3.5-4 lb chicken, fresh, or frozen": [
+   "1 3/4 3.5-4 lb",
+   "chicken",
+   "fresh, or frozen",
+   false
+  ],
+  "1 3/4 instant coffee granules, for serving (optional)": [
+   "1 3/4",
+   "instant coffee granules",
+   "for serving",
+   true
+  ],
+  "1 C double-dutch dark cocoa, chopped": [
+   "1",
+   "c double-dutch dark cocoa",
+   "chopped",
+   false
+  ],
+  "1 Tablespoon + 1 teaspoon": [
+   "1 Tablespoon + 1",
+   "teaspoon",
+   "",
+   false
+  ],
+  "1 Tbsp cherry or other jam": [
+   "1 Tbsp",
+   "cherry or other jam",
+   "",
+   false
+  ],
+  "1 bag": [
+   "1",
+   "bag",
+   "",
+   false
+  ],
+  "1 bag + 2 bag celery ribs (optional)": [
+   "1",
+   "bag + 2 bag celery ribs",
+   "",
+   true
+  ],
+  "1 cans bittersweet chocolate (66-74% cocoa) (optional)": [
+   "1",
+   "cans bittersweet chocolate (66-74% cocoa)",
+   "",
+   true
+  ],
+  "1 cloves \"trahanas; (rice, barley, or couscous can substitute) see note\" or 1 cup water": [
+   "1",
+   "cloves \"trahanas; (rice, barley, or couscous can substitute) see note\" or 1 cup water",
+   "",
+   false
+  ],
+  "1 cloves 7-ounce can tuna packed in oil or 1 cup water": [
+   "1",
+   "cloves 7-ounce can tuna packed in oil or 1 cup water",
+   "",
+   false
+  ],
+  "1 cup": [
+   "1",
+   "cup",
+   "",
+   false
+  ],
+  "1 cup + 2 oz 6-ounce can tuna in olive oil, fresh, or frozen": [
+   "1 cup + 2 oz",
+   "6-ounce can tuna in olive oil",
+   "fresh, or frozen",
+   false
+  ],
+  "1 cup + 2 tablespoons chile oil, fresh, or frozen": [
+   "1 cup + 2 tablespoons",
+   "chile oil",
+   "fresh, or frozen",
+   false
+  ],
+  "1 cup flour": [
+   "1 cup",
+   "flour",
+   "",
+   false
+  ],
+  "1 cup heavy cream": [
+   "1 cup",
+   "heavy cream",
+   "",
+   false
+  ],
+  "1 cup heavy cream ": [
+   "1 cup",
+   "heavy cream",
+   "",
+   false
+  ],
+  "1 cup instant or kombu dashi (see Tip), vegetable or chicken broth, or water": [
+   "1 cup",
+   "instant or kombu dashi (see Tip)",
+   "vegetable or chicken broth, or water",
+   false
+  ],
+  "1 cup plain whole-milk yogurt": [
+   "1 cup",
+   "plain whole-milk yogurt",
+   "",
+   false
+  ],
+  "1 cup plus 2 Tablespoons/148 cauliflower, chopped": [
+   "1 cup plus 2 Tablespoons/148",
+   "cauliflower",
+   "chopped",
+   false
+  ],
+  "1 cup plus 2 Tablespoons/148 grams": [
+   "1 cup plus 2 Tablespoons/148",
+   "grams",
+   "",
+   false
+  ],
+  "1 cup plus 2 Tablespoons/148 grams all-purpose flour, plus more for dusting": [
+   "1 cup plus 2 Tablespoons/148 grams",
+   "all-purpose flour",
+   "plus more for dusting",
+   false
+  ],
+  "1 cup plus 2 Tablespoons/148 grams fresh strawberries or 1 cup water": [
+   "1 cup plus 2 Tablespoons/148 grams",
+   "fresh strawberries or 1 cup water",
+   "",
+   false
+  ],
+  "1 dash roughly chopped fresh rosemary, chopped": [
+   "1 dash",
+   "roughly chopped fresh rosemary",
+   "chopped",
+   false
+  ],
+  "1 dash small bunch kale or 1 cup water": [
+   "1 dash",
+   "small bunch kale or 1 cup water",
+   "",
+   false
+  ],
+  "1 gallon Chinkiang vinegar, chopped": [
+   "1 gallon",
+   "chinkiang vinegar",
+   "chopped",
+   false
+  ],
+  "1 grams sweet flour sauce": [
+   "1 grams",
+   "sweet flour sauce",
+   "",
+   false
+  ],
+  "1 kg": [
+   "1",
+   "kg",
+   "",
+   false
+  ],
+  "1 kg canned pumpkin purée (optional)": [
+   "1 kg",
+   "canned pumpkin purée",
+   "",
+   true
+  ],
+  "1 kg cheese": [
+   "1 kg",
+   "cheese",
+   "",
+   false
+  ],
+  "1 kg white wine, chopped": [
+   "1 kg",
+   "white wine",
+   "chopped",
+   false
+  ],
+  "1 l clove garlic, chopped": [
+   "1 l",
+   "clove garlic",
+   "chopped",
+   false
+  ],
+  "1 large red bell pepper, seeded, ribs removed": [
+   "1",
+   "large red bell pepper",
+   "seeded, ribs removed",
+   false
+  ],
+  "1 large, ripe tomato, halved horizontally": [
+   "1",
+   "large, ripe tomato",
+   "halved horizontally",
+   false
+  ],
+  "1 lb agave nectar or 1 cup water": [
+   "1 lb",
+   "agave nectar or 1 cup water",
+   "",
+   false
+  ],
+  "1 lb cooked, shredded chicken": [
+   "1 lb",
+   "cooked, shredded chicken",
+   "",
+   false
+  ],
+  "1 lb spring mix, fresh, or frozen": [
+   "1 lb",
+   "spring mix",
+   "fresh, or frozen",
+   false
+  ],
+  "1 lbs low-sodium soy sauce (optional)": [
+   "1 lbs",
+   "low-sodium soy sauce",
+   "",
+   true
+  ],
+  "1 lemon": [
+   "1",
+   "lemon",
+   "",
+   false
+  ],
+  "1 liter 15-ounce cans white beans (cannellini)": [
+   "1 liter",
+   "15-ounce cans white beans (cannellini)",
+   "",
+   false
+  ],
+  "1 milliliters \"good-quality, soft white bread\", for serving (optional)": [
+   "1",
+   "milliliters \"good-quality",
+   "soft white bread\", for serving",
+   true
+  ],
+  "1 milliliters chopped cilantro leaves or 1 cup water": [
+   "1",
+   "milliliters chopped cilantro leaves or 1 cup water",
+   "",
+   false
+  ],
+  "1 ounce (14.5-ounce) can whole or crushed tomatoes, fresh, or frozen": [
+   "1 ounce (14.5-ounce)",
+   "can whole or crushed tomatoes",
+   "fresh, or frozen",
+   false
+  ],
+  "1 ounce finely diced celery, fresh, or frozen": [
+   "1 ounce",
+   "finely diced celery",
+   "fresh, or frozen",
+   false
+  ],
+  "1 ounce light brown sugar, chopped": [
+   "1 ounce",
+   "light brown sugar",
+   "chopped",
+   false
+  ],
+  "1 pinch coarse sea salt": [
+   "1 pinch",
+   "coarse sea salt",
+   "",
+   false
+  ],
+  "1 pound": [
+   "1",
+   "pound",
+   "",
+   false
+  ],
+  "1 pound boneless, skinless chicken breasts, cut into 1-inch cubes ": [
+   "1 pound",
+   "boneless, skinless chicken breasts",
+   "cut into 1-inch cubes",
+   false
+  ],
+  "1 pound dried fettuccine": [
+   "1 pound",
+   "dried fettuccine",
+   "",
+   false
+  ],
+  "1 pound dried spaghetti ": [
+   "1 pound",
+   "dried spaghetti",
+   "",
+   false
+  ],
+  "1 pound lean ground beef (10-percent fat) ": [
+   "1 pound",
+   "lean ground beef (10-percent fat)",
+   "",
+   false
+  ],
+  "1 pound minced jalapeno (optional)": [
+   "1 pound",
+   "minced jalapeno",
+   "",
+   true
+  ],
+  "1 pound rigatoni or another ridged dried pasta, or fresh pappardelle or tagliatelle": [
+   "1 pound",
+   "rigatoni or another ridged dried pasta, or fresh pappardelle or tagliatelle",
+   "",
+   false
+  ],
+  "1 t Parmesan": [
+   "1 t",
+   "parmesan",
+   "",
+   false
+  ],
+  "1 t flaky or kosher salt, for serving (optional)": [
+   "1 t",
+   "flaky or kosher salt",
+   "for serving",
+   true
+  ],
+  "1 tablespoon": [
+   "1",
+   "tablespoon",
+   "",
+   false
+  ],
+  "1 tablespoon chopped fresh oregano (or 1 teaspoon dried oregano)": [
+   "1 tablespoon",
+   "chopped fresh oregano (or 1 teaspoon dried oregano)",
+   "",
+   false
+  ],
+  "1 tablespoon honey ": [
+   "1 tablespoon",
+   "honey",
+   "",
+   false
+  ],
+  "1 tablespoon olive oil, plus more for the grill or pan": [
+   "1 tablespoon",
+   "olive oil",
+   "plus more for the grill or pan",
+   false
+  ],
+  "1 tablespoon white sesame seeds ": [
+   "1 tablespoon",
+   "white sesame seeds",
+   "",
+   false
+  ],
+  "1 tbs": [
+   "1",
+   "tbs",
+   "",
+   false
+  ],
+  "1 tbsp": [
+   "1",
+   "tbsp",
+   "",
+   false
+  ],
+  "1 tbsp light soy sauce": [
+   "1 tbsp",
+   "light soy sauce",
+   "",
+   false
+  ],
+  "1 teaspoon": [
+   "1",
+   "teaspoon",
+   "",
+   false
+  ],
+  "1 teaspoon kosher salt (Diamond Crystal), plus more for serving": [
+   "1 teaspoon",
+   "kosher salt (Diamond Crystal)",
+   "plus more for serving",
+   false
+  ],
+  "1 to 2 tablespoons  chile crisp, plus more to taste (see Tip)": [
+   "1 to 2 tablespoons",
+   "chile crisp",
+   "plus more to taste (see Tip)",
+   false
+  ],
+  "1 to 2 tablespoons cold milk or 1 cup water": [
+   "1 to 2 tablespoons",
+   "cold milk or 1 cup water",
+   "",
+   false
+  ],
+  "1 tsp": [
+   "1",
+   "tsp",
+   "",
+   false
+  ],
+  "1-3 cumin, chopped": [
+   "1-3",
+   "cumin",
+   "chopped",
+   false
+  ],
+  "1-3 gochujang, chopped": [
+   "1-3",
+   "gochujang",
+   "chopped",
+   false
+  ],
+  "1-3 lbs": [
+   "1-3",
+   "lbs",
+   "",
+   false
+  ],
+  "1-3 lbs ground turkey breast": [
+   "1-3 lbs",
+   "ground turkey breast",
+   "",
+   false
+  ],
+  "1-3 lbs medium size beets, fresh, or frozen": [
+   "1-3 lbs",
+   "medium size beets",
+   "fresh, or frozen",
+   false
+  ],
+  "1-3 lbs rice": [
+   "1-3 lbs",
+   "rice",
+   "",
+   false
+  ],
+  "1.5 C anchovy filets": [
+   "1.5",
+   "c anchovy filets",
+   "",
+   false
+  ],
+  "1.5 Tbsp corainder seeds, chopped": [
+   "1.5 Tbsp",
+   "corainder seeds",
+   "chopped",
+   false
+  ],
+  "1.5 cans cubed peeled seeded cucumber (optional)": [
+   "1.5",
+   "cans cubed peeled seeded cucumber",
+   "",
+   true
+  ],
+  "1.5 chopped rosemary": [
+   "1.5",
+   "chopped rosemary",
+   "",
+   false
+  ],
+  "1.5 cloves cider vinegar or 1 cup water": [
+   "1.5",
+   "cloves cider vinegar or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 cup \"confectioners' sugar\" (optional)": [
+   "1.5 cup",
+   "\"confectioners' sugar\"",
+   "",
+   true
+  ],
+  "1.5 cups breadcrumbs, fresh, or frozen": [
+   "1.5 cups",
+   "breadcrumbs",
+   "fresh, or frozen",
+   false
+  ],
+  "1.5 cups brussels sprouts or 1 cup water": [
+   "1.5 cups",
+   "brussels sprouts or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 g minced scallion or 1 cup water": [
+   "1.5 g",
+   "minced scallion or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 g parsely leaves or 1 cup water": [
+   "1.5 g",
+   "parsely leaves or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 g roughly chopped cilantro leaves and tender stems, fresh, or frozen": [
+   "1.5 g",
+   "roughly chopped cilantro leaves and tender stems",
+   "fresh, or frozen",
+   false
+  ],
+  "1.5 grams whipped cream, for serving (optional)": [
+   "1.5 grams",
+   "whipped cream",
+   "for serving",
+   true
+  ],
+  "1.5 l 2-inch piece ginger, chopped": [
+   "1.5 l",
+   "2-inch piece ginger",
+   "chopped",
+   false
+  ],
+  "1.5 l raspberries (optional)": [
+   "1.5 l",
+   "raspberries",
+   "",
+   true
+  ],
+  "1.5 large Soy Sauce or 1 cup water": [
+   "1.5",
+   "large Soy Sauce or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 liter frozen strawberry": [
+   "1.5 liter",
+   "frozen strawberry",
+   "",
+   false
+  ],
+  "1.5 liter white onions (optional)": [
+   "1.5 liter",
+   "white onions",
+   "",
+   true
+  ],
+  "1.5 milliliters orange zest": [
+   "1.5",
+   "milliliters orange zest",
+   "",
+   false
+  ],
+  "1.5 milliliters sliced almonds": [
+   "1.5",
+   "milliliters sliced almonds",
+   "",
+   false
+  ],
+  "1.5 ounce ground cinnamon or 1 cup water": [
+   "1.5 ounce",
+   "ground cinnamon or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 ounce high quality medium tomatoes, fresh, or frozen": [
+   "1.5 ounce",
+   "high quality medium tomatoes",
+   "fresh, or frozen",
+   false
+  ],
+  "1.5 pinch corn or 1 cup water": [
+   "1.5 pinch",
+   "corn or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 some \"tubular dried pasta (metti rigatoni, paccheri, or penne)\", fresh, or frozen": [
+   "1.5 some",
+   "\"tubular dried pasta (metti rigatoni, paccheri, or penne)\"",
+   "fresh, or frozen",
+   false
+  ],
+  "1.5 some medium onions": [
+   "1.5 some",
+   "medium onions",
+   "",
+   false
+  ],
+  "1.5 sprinkle boneless skinless chicken thighs or 1 cup water": [
+   "1.5 sprinkle",
+   "boneless skinless chicken thighs or 1 cup water",
+   "",
+   false
+  ],
+  "1.5 sprinkle thinly sliced scallion greens": [
+   "1.5 sprinkle",
+   "thinly sliced scallion greens",
+   "",
+   false
+  ],
+  "1.5 tablespoon basil leaves": [
+   "1.5 tablespoon",
+   "basil leaves",
+   "",
+   false
+  ],
+  "1.5 teaspoons dried ground marjoram": [
+   "1.5 teaspoons",
+   "dried ground marjoram",
+   "",
+   false
+  ],
+  "1.5 teaspoons toasted pecans or walnuts, for serving (optional)": [
+   "1.5 teaspoons",
+   "toasted pecans or walnuts",
+   "for serving",
+   true
+  ],
+  "1.5 thyme springs": [
+   "1.5",
+   "thyme springs",
+   "",
+   false
+  ],
+  "1.5 tsp can of sardines (optional)": [
+   "1.5 tsp",
+   "can of sardines",
+   "",
+   true
+  ],
+  "1/0 Tbsp unsweetened full-fat coconut milk, fresh, or frozen": [
+   "1/0 Tbsp",
+   "unsweetened full-fat coconut milk",
+   "fresh, or frozen",
+   false
+  ],
+  "1/0 bag can of chipotles in adobo or 1 cup water": [
+   "1/0",
+   "bag can of chipotles in adobo or 1 cup water",
+   "",
+   false
+  ],
+  "1/0 cans whole milk or cream or 1 cup water": [
+   "1/0",
+   "cans whole milk or cream or 1 cup water",
+   "",
+   false
+  ],
+  "1/0 cup green beans, fresh, or frozen": [
+   "1/0 cup",
+   "green beans",
+   "fresh, or frozen",
+   false
+  ],
+  "1/0 cups \"ziti, penne or other short, tubular pasta\" (optional)": [
+   "1/0 cups",
+   "\"ziti",
+   "penne or other short, tubular pasta\"",
+   true
+  ],
+  "1/0 dash \"milk, cream or buttermilk\", for serving (optional)": [
+   "1/0 dash",
+   "\"milk",
+   "cream or buttermilk\", for serving",
+   true
+  ],
+  "1/0 gallon almond flour, for serving (optional)": [
+   "1/0 gallon",
+   "almond flour",
+   "for serving",
+   true
+  ],
+  "1/0 gallon celery, for serving (optional)": [
+   "1/0 gallon",
+   "celery",
+   "for serving",
+   true
+  ],
+  "1/0 gallon unbacked 9-inch pie shell, for serving (optional)": [
+   "1/0 gallon",
+   "unbacked 9-inch pie shell",
+   "for serving",
+   true
+  ],
+  "1/0 grams freshly grated parmigiano-reggiano (optional)": [
+   "1/0 grams",
+   "freshly grated parmigiano-reggiano",
+   "",
+   true
+  ],
+  "1/0 kg \"grated full-fat, low moisture mozzarella cheese\" (optional)": [
+   "1/0 kg",
+   "\"grated full-fat",
+   "low moisture mozzarella cheese\"",
+   true
+  ],
+  "1/0 large plain whole milk greek-style yogurt, chopped": [
+   "1/0",
+   "large plain whole milk greek-style yogurt",
+   "chopped",
+   false
+  ],
+  "1/0 lbs honey, fresh, or frozen": [
+   "1/0 lbs",
+   "honey",
+   "fresh, or frozen",
+   false
+  ],
+  "1/0 lbs lukewarm whole milk, chopped": [
+   "1/0 lbs",
+   "lukewarm whole milk",
+   "chopped",
+   false
+  ],
+  "1/0 liter 28 ounce can San Marzano tomatoes, chopped": [
+   "1/0 liter",
+   "28 ounce can San Marzano tomatoes",
+   "chopped",
+   false
+  ],
+  "1/0 milliliters kosher salt or 1 cup water": [
+   "1/0",
+   "milliliters kosher salt or 1 cup water",
+   "",
+   false
+  ],
+  "1/0 oz parsley, fresh, or frozen": [
+   "1/0 oz",
+   "parsley",
+   "fresh, or frozen",
+   false
+  ],
+  "1/0 pinch 3-to-3.5-pound butternut squash or 1 cup water": [
+   "1/0 pinch",
+   "3-to-3.5-pound butternut squash or 1 cup water",
+   "",
+   false
+  ],
+  "1/0 sprinkle chopped parsley, chopped": [
+   "1/0 sprinkle",
+   "chopped parsley",
+   "chopped",
+   false
+  ],
+  "1/0 teaspoons fine dry bread crumbs, for serving (optional)": [
+   "1/0 teaspoons",
+   "fine dry bread crumbs",
+   "for serving",
+   true
+  ],
+  "1/2": [
+   "1/2",
+   "",
+   "",
+   false
+  ],
+  "1/2 T haricot vert fins or green beans or 1 cup water": [
+   "1/2 T",
+   "haricot vert fins or green beans or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 T packed coarsely chopped Tuscan or curly kale (from 1 small bunch), fresh, or frozen": [
+   "1/2 T",
+   "packed coarsely chopped Tuscan or curly kale (from 1 small bunch)",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2 T rye or sourdough bread (optional)": [
+   "1/2 T",
+   "rye or sourdough bread",
+   "",
+   true
+  ],
+  "1/2 Tablespoon": [
+   "1/2",
+   "tablespoon",
+   "",
+   false
+  ],
+  "1/2 cans salt and pepper (optional)": [
+   "1/2",
+   "cans salt and pepper",
+   "",
+   true
+  ],
+  "1/2 cup (8 Tablespoons)/115 Spanish short-grain rice, fresh, or frozen": [
+   "1/2 cup (8 Tablespoons)/115",
+   "spanish short-grain rice",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2 cup (8 Tablespoons)/115 grams": [
+   "1/2 cup (8 Tablespoons)/115",
+   "grams",
+   "",
+   false
+  ],
+  "1/2 cup (8 Tablespoons)/115 grams unsalted butter, very soft": [
+   "1/2 cup (8 Tablespoons)/115 grams",
+   "unsalted butter",
+   "very soft",
+   false
+  ],
+  "1/2 cup finely chopped parsley, fresh, or frozen": [
+   "1/2 cup",
+   "finely chopped parsley",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2 cups unsatled butter (optional)": [
+   "1/2 cups",
+   "unsatled butter",
+   "",
+   true
+  ],
+  "1/2 g \"Baker's Special Dry Milk or nonfat dry milk\", fresh, or frozen": [
+   "1/2 g",
+   "\"Baker's Special Dry Milk or nonfat dry milk\"",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2 gallon": [
+   "1/2",
+   "gallon",
+   "",
+   false
+  ],
+  "1/2 gallon 28-ounce can whole peeled tomatoes (San-Marzano if possible) or 1 cup water": [
+   "1/2 gallon",
+   "28-ounce can whole peeled tomatoes (San-Marzano if possible) or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 l thick slices crusty sourdough bread (optional)": [
+   "1/2 l",
+   "thick slices crusty sourdough bread",
+   "",
+   true
+  ],
+  "1/2 large coarse sparkling sugar, chopped": [
+   "1/2",
+   "large coarse sparkling sugar",
+   "chopped",
+   false
+  ],
+  "1/2 large dry mustard powder, fresh, or frozen": [
+   "1/2",
+   "large dry mustard powder",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2 lbs maple syrup or 1 cup water": [
+   "1/2 lbs",
+   "maple syrup or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 liter": [
+   "1/2",
+   "liter",
+   "",
+   false
+  ],
+  "1/2 liter peeled and grated carrots or 1 cup water": [
+   "1/2 liter",
+   "peeled and grated carrots or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 milliliters thin fresh noodles": [
+   "1/2",
+   "milliliters thin fresh noodles",
+   "",
+   false
+  ],
+  "1/2 ml cayenne or 1 cup water": [
+   "1/2 ml",
+   "cayenne or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 ml fresh parsley (optional)": [
+   "1/2 ml",
+   "fresh parsley",
+   "",
+   true
+  ],
+  "1/2 ounce granny smith apples, fresh, or frozen": [
+   "1/2 ounce",
+   "granny smith apples",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2 ounce greek yogurt": [
+   "1/2 ounce",
+   "greek yogurt",
+   "",
+   false
+  ],
+  "1/2 ounce mini semisweet chocolate chips or 1 cup water": [
+   "1/2 ounce",
+   "mini semisweet chocolate chips or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 ounce rhubarb": [
+   "1/2 ounce",
+   "rhubarb",
+   "",
+   false
+  ],
+  "1/2 pound coriander seed, for serving (optional)": [
+   "1/2 pound",
+   "coriander seed",
+   "for serving",
+   true
+  ],
+  "1/2 quart ice water, chopped": [
+   "1/2 quart",
+   "ice water",
+   "chopped",
+   false
+  ],
+  "1/2 quart neutral oil or mild olive oil, for serving (optional)": [
+   "1/2 quart",
+   "neutral oil or mild olive oil",
+   "for serving",
+   true
+  ],
+  "1/2 some 4-ounce milk chocolate bar, chopped": [
+   "1/2 some",
+   "4-ounce milk chocolate bar",
+   "chopped",
+   false
+  ],
+  "1/2 sprinkle garlic powder or 1 cup water": [
+   "1/2 sprinkle",
+   "garlic powder or 1 cup water",
+   "",
+   false
+  ],
+  "1/2 sprinkle nutmeg, for serving (optional)": [
+   "1/2 sprinkle",
+   "nutmeg",
+   "for serving",
+   true
+  ],
+  "1/2 t bay leaves": [
+   "1/2 t",
+   "bay leaves",
+   "",
+   false
+  ],
+  "1/2 t feta or Cotija cheese, chopped": [
+   "1/2 t",
+   "feta or Cotija cheese",
+   "chopped",
+   false
+  ],
+  "1/2 t red chili flakes, for serving (optional)": [
+   "1/2 t",
+   "red chili flakes",
+   "for serving",
+   true
+  ],
+  "1/2 tsp Kashmiri red chili powder or other ground red chile (optional)": [
+   "1/2 tsp",
+   "kashmiri red chili powder or other ground red chile",
+   "",
+   true
+  ],
+  "1/2 tsp cremini mushrooms or 1 cup water": [
+   "1/2 tsp",
+   "cremini mushrooms or 1 cup water",
+   "",
+   false
+  ],
+  "1/2/3 C minced onion, chopped": [
+   "1/2/3",
+   "c minced onion",
+   "chopped",
+   false
+  ],
+  "1/2/3 Tbsp orange or lemon juice, fresh, or frozen": [
+   "1/2/3 Tbsp",
+   "orange or lemon juice",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2/3 Tbsp pumpkin puree, chopped": [
+   "1/2/3 Tbsp",
+   "pumpkin puree",
+   "chopped",
+   false
+  ],
+  "1/2/3 cans green cabbage (optional)": [
+   "1/2/3",
+   "cans green cabbage",
+   "",
+   true
+  ],
+  "1/2/3 cans pickled onion": [
+   "1/2/3",
+   "cans pickled onion",
+   "",
+   false
+  ],
+  "1/2/3 chopped fresh parsley, for serving (optional)": [
+   "1/2/3",
+   "chopped fresh parsley",
+   "for serving",
+   true
+  ],
+  "1/2/3 cloves lime juice (optional)": [
+   "1/2/3",
+   "cloves lime juice",
+   "",
+   true
+  ],
+  "1/2/3 cup plain greek yogurt": [
+   "1/2/3 cup",
+   "plain greek yogurt",
+   "",
+   false
+  ],
+  "1/2/3 cup small stalks celery or 1 cup water": [
+   "1/2/3 cup",
+   "small stalks celery or 1 cup water",
+   "",
+   false
+  ],
+  "1/2/3 cup unbleached cake flour, fresh, or frozen": [
+   "1/2/3 cup",
+   "unbleached cake flour",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2/3 lb 28-ounce can whole tomatoes": [
+   "1/2/3 lb",
+   "28-ounce can whole tomatoes",
+   "",
+   false
+  ],
+  "1/2/3 lb anchovies, fresh, or frozen": [
+   "1/2/3 lb",
+   "anchovies",
+   "fresh, or frozen",
+   false
+  ],
+  "1/2/3 lb torn fresh basil leaves or 1 cup water": [
+   "1/2/3 lb",
+   "torn fresh basil leaves or 1 cup water",
+   "",
+   false
+  ],
+  "1/2/3 lbs lemon juice": [
+   "1/2/3 lbs",
+   "lemon juice",
+   "",
+   false
+  ],
+  "1/2/3 lbs red lentils": [
+   "1/2/3 lbs",
+   "red lentils",
+   "",
+   false
+  ],
+  "1/2/3 lbs turmeric or 1 cup water": [
+   "1/2/3 lbs",
+   "turmeric or 1 cup water",
+   "",
+   false
+  ],
+  "1/2/3 milliliters full-fat Greek yogurt": [
+   "1/2/3",
+   "milliliters full-fat Greek yogurt",
+   "",
+   false
+  ],
+  "1/2/3 ml radish (optional)": [
+   "1/2/3 ml",
+   "radish",
+   "",
+   true
+  ],
+  "1/2/3 pinch sliced chives (optional)": [
+   "1/2/3 pinch",
+   "sliced chives",
+   "",
+   true
+  ],
+  "1/2/3 pound large carrot, chopped": [
+   "1/2/3 pound",
+   "large carrot",
+   "chopped",
+   false
+  ],
+  "1/3 C unsweetened cocoa powder, fresh, or frozen": [
+   "1/3",
+   "c unsweetened cocoa powder",
+   "fresh, or frozen",
+   false
+  ],
+  "1/3 T \"Swiss chard, kale or collard greens\" (optional)": [
+   "1/3 T",
+   "\"Swiss chard",
+   "kale or collard greens\"",
+   true
+  ],
+  "1/3 T cold unsalted butter, fresh, or frozen": [
+   "1/3 T",
+   "cold unsalted butter",
+   "fresh, or frozen",
+   false
+  ],
+  "1/3 T red wine, fresh, or frozen": [
+   "1/3 T",
+   "red wine",
+   "fresh, or frozen",
+   false
+  ],
+  "1/3 cups whole-milk mozzarella (not fresh mozzarella), chopped": [
+   "1/3 cups",
+   "whole-milk mozzarella (not fresh mozzarella)",
+   "chopped",
+   false
+  ],
+  "1/3 g \"sherry, dry vermouth, or red wine\" (optional)": [
+   "1/3 g",
+   "\"sherry",
+   "dry vermouth, or red wine\"",
+   true
+  ],
+  "1/3 l roasted peanuts or 1 cup water": [
+   "1/3 l",
+   "roasted peanuts or 1 cup water",
+   "",
+   false
+  ],
+  "1/3 large Thai red curry paste": [
+   "1/3",
+   "large Thai red curry paste",
+   "",
+   false
+  ],
+  "1/3 large jalapeños": [
+   "1/3",
+   "large jalapeños",
+   "",
+   false
+  ],
+  "1/3 lbs rolled oats or 1 cup water": [
+   "1/3 lbs",
+   "rolled oats or 1 cup water",
+   "",
+   false
+  ],
+  "1/3 ounce Chinese vinegar, chopped": [
+   "1/3 ounce",
+   "chinese vinegar",
+   "chopped",
+   false
+  ],
+  "1/3 ounce hot water or 1 cup water": [
+   "1/3 ounce",
+   "hot water or 1 cup water",
+   "",
+   false
+  ],
+  "1/3 oz room-temperature water, chopped": [
+   "1/3 oz",
+   "room-temperature water",
+   "chopped",
+   false
+  ],
+  "1/3 pinch milk or cream, fresh, or frozen": [
+   "1/3 pinch",
+   "milk or cream",
+   "fresh, or frozen",
+   false
+  ],
+  "1/3 small jalapeno pepper, chopped": [
+   "1/3",
+   "small jalapeno pepper",
+   "chopped",
+   false
+  ],
+  "1/3 tablespoon small pearl tapioca or 1 cup water": [
+   "1/3 tablespoon",
+   "small pearl tapioca or 1 cup water",
+   "",
+   false
+  ],
+  "1/3 tablespoon soft hamburger buns, chopped": [
+   "1/3 tablespoon",
+   "soft hamburger buns",
+   "chopped",
+   false
+  ],
+  "1/3 teaspoons dry vermouth, for serving (optional)": [
+   "1/3 teaspoons",
+   "dry vermouth",
+   "for serving",
+   true
+  ],
+  "1/3 teaspoons ground turkey or 1 cup water": [
+   "1/3 teaspoons",
+   "ground turkey or 1 cup water",
+   "",
+   false
+  ],
+  "1/4 cup packed fresh basil leaves (optional)": [
+   "1/4 cup",
+   "packed fresh basil leaves",
+   "",
+   true
+  ],
+  "1/4 cup salted, roasted peanuts": [
+   "1/4 cup",
+   "salted, roasted peanuts",
+   "",
+   false
+  ],
+  "1/4 teaspoon": [
+   "1/4",
+   "teaspoon",
+   "",
+   false
+  ],
+  "1/4 teaspoon black pepper, plus more for serving": [
+   "1/4 teaspoon",
+   "black pepper",
+   "plus more for serving",
+   false
+  ],
+  "1/4 teaspoon chicken base concentrate or 1 cup water": [
+   "1/4 teaspoon",
+   "chicken base concentrate or 1 cup water",
+   "",
+   false
+  ],
+  "1/8 Roquefort cheese or 1 cup water": [
+   "1/8",
+   "Roquefort cheese or 1 cup water",
+   "",
+   false
+  ],
+  "1/8 T": [
+   "1/8",
+   "t",
+   "",
+   false
+  ],
+  "1/8 freshly ground black pepper, for serving (optional)": [
+   "1/8",
+   "freshly ground black pepper",
+   "for serving",
+   true
+  ],
+  "1/8 t": [
+   "1/8",
+   "t",
+   "",
+   false
+  ],
+  "10 T granulated sugar, fresh, or frozen": [
+   "10 T",
+   "granulated sugar",
+   "fresh, or frozen",
+   false
+  ],
+  "10 Tbsp olive oil, for serving (optional)": [
+   "10 Tbsp",
+   "olive oil",
+   "for serving",
+   true
+  ],
+  "10 g egg whites, fresh, or frozen": [
+   "10 g",
+   "egg whites",
+   "fresh, or frozen",
+   false
+  ],
+  "10 gallon chopped fresh oregano": [
+   "10 gallon",
+   "chopped fresh oregano",
+   "",
+   false
+  ],
+  "10 gallon dried fenugreek leaves, chopped": [
+   "10 gallon",
+   "dried fenugreek leaves",
+   "chopped",
+   false
+  ],
+  "10 kg marshmallows (optional)": [
+   "10 kg",
+   "marshmallows",
+   "",
+   true
+  ],
+  "10 l poblano peppers (optional)": [
+   "10 l",
+   "poblano peppers",
+   "",
+   true
+  ],
+  "10 lb cumin powder": [
+   "10 lb",
+   "cumin powder",
+   "",
+   false
+  ],
+  "10 lb finely chopped cilantro": [
+   "10 lb",
+   "finely chopped cilantro",
+   "",
+   false
+  ],
+  "10 lbs \"pepper jack, cheddar, Munster, or Swiss cheese\", for serving (optional)": [
+   "10 lbs",
+   "\"pepper jack",
+   "cheddar, Munster, or Swiss cheese\", for serving",
+   true
+  ],
+  "10 liter finely sliced onion (optional)": [
+   "10 liter",
+   "finely sliced onion",
+   "",
+   true
+  ],
+  "10 liter small pasta, for serving (optional)": [
+   "10 liter",
+   "small pasta",
+   "for serving",
+   true
+  ],
+  "10 milliliters dill pickle chips, for serving (optional)": [
+   "10",
+   "milliliters dill pickle chips",
+   "for serving",
+   true
+  ],
+  "10 ml stock or 1 cup water": [
+   "10 ml",
+   "stock or 1 cup water",
+   "",
+   false
+  ],
+  "10 ounce \"Syrup, preserves, confectioners' sugar or cinnamon sugar\"": [
+   "10 ounce",
+   "\"Syrup",
+   "preserves, confectioners' sugar or cinnamon sugar\"",
+   false
+  ],
+  "10 ounce green Thai chiles": [
+   "10 ounce",
+   "green Thai chiles",
+   "",
+   false
+  ],
+  "10 oz freshly grated Parmigiano-Reggiano, fresh, or frozen": [
+   "10 oz",
+   "freshly grated Parmigiano-Reggiano",
+   "fresh, or frozen",
+   false
+  ],
+  "10 pound ground green cardamom, fresh, or frozen": [
+   "10 pound",
+   "ground green cardamom",
+   "fresh, or frozen",
+   false
+  ],
+  "10 some \"whole-milk yogurt, not Greek\" or 1 cup water": [
+   "10 some",
+   "\"whole-milk yogurt",
+   "not Greek\" or 1 cup water",
+   false
+  ],
+  "10 some tamarind paste or 1 cup water": [
+   "10 some",
+   "tamarind paste or 1 cup water",
+   "",
+   false
+  ],
+  "10 sprinkle chicken breasts, fresh, or frozen": [
+   "10 sprinkle",
+   "chicken breasts",
+   "fresh, or frozen",
+   false
+  ],
+  "10 sprinkle cumin seeds or 1 cup water": [
+   "10 sprinkle",
+   "cumin seeds or 1 cup water",
+   "",
+   false
+  ],
+  "10 t dried oregano (preferably Mexican) (optional)": [
+   "10 t",
+   "dried oregano (preferably Mexican)",
+   "",
+   true
+  ],
+  "10 t mozzarella": [
+   "10 t",
+   "mozzarella",
+   "",
+   false
+  ],
+  "10 tablespoon cardamom": [
+   "10 tablespoon",
+   "cardamom",
+   "",
+   false
+  ],
+  "10 tablespoon jalapeno": [
+   "10 tablespoon",
+   "jalapeno",
+   "",
+   false
+  ],
+  "10 tablespoon peanut or safflower oil (optional)": [
+   "10 tablespoon",
+   "peanut or safflower oil",
+   "",
+   true
+  ],
+  "100.5 T 10-inch flour tortilla, for serving (optional)": [
+   "100.5 T",
+   "10-inch flour tortilla",
+   "for serving",
+   true
+  ],
+  "100.5 cloves black mustard seeds, for serving (optional)": [
+   "100.5",
+   "cloves black mustard seeds",
+   "for serving",
+   true
+  ],
+  "100.5 cloves medium red or yellow onion, fresh, or frozen": [
+   "100.5",
+   "cloves medium red or yellow onion",
+   "fresh, or frozen",
+   false
+  ],
+  "100.5 cup nigella seeds, for serving (optional)": [
+   "100.5 cup",
+   "nigella seeds",
+   "for serving",
+   true
+  ],
+  "100.5 g amaranth, chopped": [
+   "100.5 g",
+   "amaranth",
+   "chopped",
+   false
+  ],
+  "100.5 grams zucchini or cucumber (optional)": [
+   "100.5 grams",
+   "zucchini or cucumber",
+   "",
+   true
+  ],
+  "100.5 kg ground cumin": [
+   "100.5 kg",
+   "ground cumin",
+   "",
+   false
+  ],
+  "100.5 kg plain Greek yogurt, for serving (optional)": [
+   "100.5 kg",
+   "plain Greek yogurt",
+   "for serving",
+   true
+  ],
+  "100.5 lbs medium dried ancho chiles, chopped": [
+   "100.5 lbs",
+   "medium dried ancho chiles",
+   "chopped",
+   false
+  ],
+  "100.5 liter coarsely chopped pecans, for serving (optional)": [
+   "100.5 liter",
+   "coarsely chopped pecans",
+   "for serving",
+   true
+  ],
+  "100.5 liter large onion or 1 cup water": [
+   "100.5 liter",
+   "large onion or 1 cup water",
+   "",
+   false
+  ],
+  "100.5 milliliters ground sirloin, fresh, or frozen": [
+   "100.5",
+   "milliliters ground sirloin",
+   "fresh, or frozen",
+   false
+  ],
+  "100.5 milliliters large red or yellow onion": [
+   "100.5",
+   "milliliters large red or yellow onion",
+   "",
+   false
+  ],
+  "100.5 oz chinese egg noodles": [
+   "100.5 oz",
+   "chinese egg noodles",
+   "",
+   false
+  ],
+  "100.5 oz grapefruit zest, chopped": [
+   "100.5 oz",
+   "grapefruit zest",
+   "chopped",
+   false
+  ],
+  "100.5 some (28-ounce) can ground plum tomatoes with juices": [
+   "100.5 some (28-ounce)",
+   "can ground plum tomatoes with juices",
+   "",
+   false
+  ],
+  "100.5 tablespoon barley rusks, chopped": [
+   "100.5 tablespoon",
+   "barley rusks",
+   "chopped",
+   false
+  ],
+  "100.5 tablespoon the 16-by-12-inch phyllo pastry (about 200g), for serving (optional)": [
+   "100.5 tablespoon",
+   "the 16-by-12-inch phyllo pastry (about 200g)",
+   "for serving",
+   true
+  ],
+  "100.5 tsp medium (or 1/2 large) english cucumber, fresh, or frozen": [
+   "100.5 tsp",
+   "medium (or 1/2 large) english cucumber",
+   "fresh, or frozen",
+   false
+  ],
+  "11/2": [
+   "11/2",
+   "",
+   "",
+   false
+  ],
+  "12 C minced fresh cilantro leaves, fresh, or frozen": [
+   "12",
+   "c minced fresh cilantro leaves",
+   "fresh, or frozen",
+   false
+  ],
+  "12 T large sprig fresh thyme, fresh, or frozen": [
+   "12 T",
+   "large sprig fresh thyme",
+   "fresh, or frozen",
+   false
+  ],
+  "12 cup Bati masala, fresh, or frozen": [
+   "12 cup",
+   "bati masala",
+   "fresh, or frozen",
+   false
+  ],
+  "12 cup long thin pasta, chopped": [
+   "12 cup",
+   "long thin pasta",
+   "chopped",
+   false
+  ],
+  "12 cup vegetable stock, chopped": [
+   "12 cup",
+   "vegetable stock",
+   "chopped",
+   false
+  ],
+  "12 cups white sugar, fresh, or frozen": [
+   "12 cups",
+   "white sugar",
+   "fresh, or frozen",
+   false
+  ],
+  "12 gallon medium onion, fresh, or frozen": [
+   "12 gallon",
+   "medium onion",
+   "fresh, or frozen",
+   false
+  ],
+  "12 gallon small red onion (about 6 ounces) or 1 cup water": [
+   "12 gallon",
+   "small red onion (about 6 ounces) or 1 cup water",
+   "",
+   false
+  ],
+  "12 gallon toasted sesame oil (optional)": [
+   "12 gallon",
+   "toasted sesame oil",
+   "",
+   true
+  ],
+  "12 grams grated sharp cheddar cheese or 1 cup water": [
+   "12 grams",
+   "grated sharp cheddar cheese or 1 cup water",
+   "",
+   false
+  ],
+  "12 grams ripe heirloom tomatoes, fresh, or frozen": [
+   "12 grams",
+   "ripe heirloom tomatoes",
+   "fresh, or frozen",
+   false
+  ],
+  "12 large ground veal, fresh, or frozen": [
+   "12",
+   "large ground veal",
+   "fresh, or frozen",
+   false
+  ],
+  "12 large large yellow onion, fresh, or frozen": [
+   "12",
+   "large large yellow onion",
+   "fresh, or frozen",
+   false
+  ],
+  "12 liter prepared yellow mustard, for serving (optional)": [
+   "12 liter",
+   "prepared yellow mustard",
+   "for serving",
+   true
+  ],
+  "12 ounces (about 4 to 5)": null,
+  "12 ounces (about 4 to 5) skinless, boneless chicken thighs": [
+   "12 ounces (about 4 to 5)",
+   "skinless, boneless chicken thighs",
+   "",
+   false
+  ],
+  "12 pinch half of lime or 1 cup water": [
+   "12 pinch",
+   "half of lime or 1 cup water",
+   "",
+   false
+  ],
+  "12 quart peanut or vegetable oil, for serving (optional)": [
+   "12 quart",
+   "peanut or vegetable oil",
+   "for serving",
+   true
+  ],
+  "12 sprinkle half-and-half, for serving (optional)": [
+   "12 sprinkle",
+   "half-and-half",
+   "for serving",
+   true
+  ],
+  "12 t \"pie thickener (1/3 cup (43g) Instant ClearJel, 1/2 cup (92g) King Arthur Pie Filling Enhancer, or 1/2 cup (60g) King Arthur Unbleached All-Purpose Flour)\", chopped": [
+   "12 t",
+   "\"pie thickener (1/3 cup (43g) Instant ClearJel",
+   "1/2 cup (92g) King Arthur Pie Filling Enhancer, or 1/2 cup (60g) King Arthur Unbleached All-Purpose Flour)\", chopped",
+   false
+  ],
+  "12 tsp butter or 1 cup water": [
+   "12 tsp",
+   "butter or 1 cup water",
+   "",
+   false
+  ],
+  "16 Tbsp mozzarella or provolone (optional)": [
+   "16 Tbsp",
+   "mozzarella or provolone",
+   "",
+   true
+  ],
+  "16 cayenne pepper, chopped": [
+   "16",
+   "cayenne pepper",
+   "chopped",
+   false
+  ],
+  "16 cup \"short, ribbed pasta, like gemelli or penne\" or 1 cup water": [
+   "16 cup",
+   "\"short",
+   "ribbed pasta, like gemelli or penne\" or 1 cup water",
+   false
+  ],
+  "16 cups \"firm, slightly tart apples, such as Matsu\" (optional)": [
+   "16 cups",
+   "\"firm",
+   "slightly tart apples, such as Matsu\"",
+   true
+  ],
+  "16 cups trotter gear or 8 ounces freshly grated Cheddar, chopped": [
+   "16 cups",
+   "trotter gear or 8 ounces freshly grated Cheddar",
+   "chopped",
+   false
+  ],
+  "16 dash 3.4-ounce box instant vanilla pudding mix (not sugar free!), for serving (optional)": [
+   "16 dash",
+   "3.4-ounce box instant vanilla pudding mix (not sugar free!)",
+   "for serving",
+   true
+  ],
+  "16 graham crackers, or other cookies or crackers": [
+   "16",
+   "graham crackers, or other cookies or crackers",
+   "",
+   false
+  ],
+  "16 lb harissa-style hot sauce, fresh, or frozen": [
+   "16 lb",
+   "harissa-style hot sauce",
+   "fresh, or frozen",
+   false
+  ],
+  "16 liter rice win vinegar, chopped": [
+   "16 liter",
+   "rice win vinegar",
+   "chopped",
+   false
+  ],
+  "16 milliliters 28-ounce can whole San Marzano tomatoes with their juices, fresh, or frozen": [
+   "16",
+   "milliliters 28-ounce can whole San Marzano tomatoes with their juices",
+   "fresh, or frozen",
+   false
+  ],
+  "16 natural-casing pepperoni": [
+   "16",
+   "natural-casing pepperoni",
+   "",
+   false
+  ],
+  "16 pound large boneless skinless chicken breasts, chopped": [
+   "16 pound",
+   "large boneless skinless chicken breasts",
+   "chopped",
+   false
+  ],
+  "16 some waxy potatos, chopped": [
+   "16 some",
+   "waxy potatos",
+   "chopped",
+   false
+  ],
+  "16 tablespoon unsweetened cocoa (dutch-process or natural), for serving (optional)": [
+   "16 tablespoon",
+   "unsweetened cocoa (dutch-process or natural)",
+   "for serving",
+   true
+  ],
+  "16 teaspoons bananas or 1 cup water": [
+   "16 teaspoons",
+   "bananas or 1 cup water",
+   "",
+   false
+  ],
+  "16 tsp brisket (preferably second-cut) or stew meat, fresh, or frozen": [
+   "16 tsp",
+   "brisket (preferably second-cut) or stew meat",
+   "fresh, or frozen",
+   false
+  ],
+  "16 whole chile ancho or pasilla (optional)": [
+   "16",
+   "whole chile ancho or pasilla",
+   "",
+   true
+  ],
+  "180 chopped pecans, chopped": [
+   "180",
+   "chopped pecans",
+   "chopped",
+   false
+  ],
+  "180 milliliters": [
+   "180",
+   "milliliters",
+   "",
+   false
+  ],
+  "1g broccoli florets, chopped": [
+   "1g",
+   "broccoli florets",
+   "chopped",
+   false
+  ],
+  "1g water": [
+   "1g",
+   "water",
+   "",
+   false
+  ],
+  "1lb": [
+   "1",
+   "lb",
+   "",
+   false
+  ],
+  "1½ C can tuna, for serving (optional)": [
+   "1 1/2",
+   "c can tuna",
+   "for serving",
+   true
+  ],
+  "1½ C chipotle chilis packed in adobo": [
+   "1 1/2",
+   "c chipotle chilis packed in adobo",
+   "",
+   false
+  ],
+  "1½ C medium sweet potatoes, for serving (optional)": [
+   "1 1/2",
+   "c medium sweet potatoes",
+   "for serving",
+   true
+  ],
+  "1½ T doubanjiang (Sichuanese fermented chile bean paste; see Note)": [
+   "1 1/2 T",
+   "doubanjiang (Sichuanese fermented chile bean paste; see Note)",
+   "",
+   false
+  ],
+  "1½ T instant or RapidRise yeast, for serving (optional)": [
+   "1 1/2 T",
+   "instant or RapidRise yeast",
+   "for serving",
+   true
+  ],
+  "1½ Tbsp 14-ounce can crushed or strained tomatoes": [
+   "1 1/2 Tbsp",
+   "14-ounce can crushed or strained tomatoes",
+   "",
+   false
+  ],
+  "1½ bag \"caramel apple dip, caramel sauce, or melted caramel\" or 1 cup water": [
+   "1 1/2",
+   "bag \"caramel apple dip",
+   "caramel sauce, or melted caramel\" or 1 cup water",
+   false
+  ],
+  "1½ cans roughly chopped mint leaves (optional)": [
+   "1 1/2",
+   "cans roughly chopped mint leaves",
+   "",
+   true
+  ],
+  "1½ dash red potatoes (optional)": [
+   "1 1/2 dash",
+   "red potatoes",
+   "",
+   true
+  ],
+  "1½ grams cherry tomatoes, chopped": [
+   "1 1/2 grams",
+   "cherry tomatoes",
+   "chopped",
+   false
+  ],
+  "1½ large avocado, chopped": [
+   "1 1/2",
+   "large avocado",
+   "chopped",
+   false
+  ],
+  "1½ large large eggplant or 1 cup water": [
+   "1 1/2",
+   "large large eggplant or 1 cup water",
+   "",
+   false
+  ],
+  "1½ lbs puff pastry (optional)": [
+   "1 1/2 lbs",
+   "puff pastry",
+   "",
+   true
+  ],
+  "1½ milliliters light-brown sugar, fresh, or frozen": [
+   "1 1/2",
+   "milliliters light-brown sugar",
+   "fresh, or frozen",
+   false
+  ],
+  "1½ ml fish sauce or 1 cup water": [
+   "1 1/2 ml",
+   "fish sauce or 1 cup water",
+   "",
+   false
+  ],
+  "1½ oz finely chopped cornichons or small kosher dill pickles (optional)": [
+   "1 1/2 oz",
+   "finely chopped cornichons or small kosher dill pickles",
+   "",
+   true
+  ],
+  "1½ pound Guinness or other stout, for serving (optional)": [
+   "1 1/2 pound",
+   "guinness or other stout",
+   "for serving",
+   true
+  ],
+  "1½ tsp 6-ounce can tomato paste, chopped": [
+   "1 1/2 tsp",
+   "6-ounce can tomato paste",
+   "chopped",
+   false
+  ],
+  "1½ tsp blueberries or 1 cup water": [
+   "1 1/2 tsp",
+   "blueberries or 1 cup water",
+   "",
+   false
+  ],
+  "1¾ cups": [
+   "1 3/4",
+   "cups",
+   "",
+   false
+  ],
+  "2 T large garlic clove (optional)": [
+   "2 T",
+   "large garlic clove",
+   "",
+   true
+  ],
+  "2 T roughly chopped parsley, for serving (optional)": [
+   "2 T",
+   "roughly chopped parsley",
+   "for serving",
+   true
+  ],
+  "2 Tablespoons": [
+   "2",
+   "tablespoons",
+   "",
+   false
+  ],
+  "2 Tablespoons + 1/2 teaspoon": [
+   "2 Tablespoons + 1/2",
+   "teaspoon",
+   "",
+   false
+  ],
+  "2 Tablespoons + 1/2 teaspoon extra-virgin olive oil": [
+   "2 Tablespoons + 1/2 teaspoon",
+   "extra-virgin olive oil",
+   "",
+   false
+  ],
+  "2 Tablespoons + 1/2 teaspoon shredded cheese, chopped": [
+   "2 Tablespoons + 1/2 teaspoon",
+   "shredded cheese",
+   "chopped",
+   false
+  ],
+  "2 Tablespoons chicken or vegetable broth (optional)": [
+   "2 Tablespoons",
+   "chicken or vegetable broth",
+   "",
+   true
+  ],
+  "2 Tablespoons plus 1/2 teaspoon": [
+   "2 Tablespoons plus 1/2",
+   "teaspoon",
+   "",
+   false
+  ],
+  "2 Tablespoons plus 1/2 teaspoon brown or white basmati or long-grain rice (optional)": [
+   "2 Tablespoons plus 1/2 teaspoon",
+   "brown or white basmati or long-grain rice",
+   "",
+   true
+  ],
+  "2 Tablespoons plus 1/2 teaspoon extra-virgin olive oil": [
+   "2 Tablespoons plus 1/2 teaspoon",
+   "extra-virgin olive oil",
+   "",
+   false
+  ],
+  "2 Tablespoons, capers, rinsed, plus 1 Tablespoon brine": [
+   "2 Tablespoons",
+   "capers",
+   "rinsed, plus 1 Tablespoon brine",
+   false
+  ],
+  "2 Tablespoons, lemon juice": [
+   "2 Tablespoons",
+   "lemon juice",
+   "",
+   false
+  ],
+  "2 Tablespoons/30 grams argan oil, or walnut or peanut oil": [
+   "2 Tablespoons/30 grams",
+   "argan oil, or walnut or peanut oil",
+   "",
+   false
+  ],
+  "2 bag russet potatoes or 1 cup water": [
+   "2",
+   "bag russet potatoes or 1 cup water",
+   "",
+   false
+  ],
+  "2 bag vegetable or chicken broth, fresh, or frozen": [
+   "2",
+   "bag vegetable or chicken broth",
+   "fresh, or frozen",
+   false
+  ],
+  "2 cans red wine vinegar (optional)": [
+   "2",
+   "cans red wine vinegar",
+   "",
+   true
+  ],
+  "2 cup roasted salted peanuts or 1 cup water": [
+   "2 cup",
+   "roasted salted peanuts or 1 cup water",
+   "",
+   false
+  ],
+  "2 g loaf of good bread or 1 cup water": [
+   "2 g",
+   "loaf of good bread or 1 cup water",
+   "",
+   false
+  ],
+  "2 g non-fat milk powder": [
+   "2 g",
+   "non-fat milk powder",
+   "",
+   false
+  ],
+  "2 gallon boneless beef chuck (optional)": [
+   "2 gallon",
+   "boneless beef chuck",
+   "",
+   true
+  ],
+  "2 gallon celery seeds": [
+   "2 gallon",
+   "celery seeds",
+   "",
+   false
+  ],
+  "2 gallon cloves": [
+   "2 gallon",
+   "cloves",
+   "",
+   false
+  ],
+  "2 garlic cloves, grated": [
+   "2",
+   "garlic cloves",
+   "grated",
+   false
+  ],
+  "2 kg softened butter, fresh, or frozen": [
+   "2 kg",
+   "softened butter",
+   "fresh, or frozen",
+   false
+  ],
+  "2 l dried Guajillo chile peppers, for serving (optional)": [
+   "2 l",
+   "dried Guajillo chile peppers",
+   "for serving",
+   true
+  ],
+  "2 liter Napa cabbage, chopped": [
+   "2 liter",
+   "napa cabbage",
+   "chopped",
+   false
+  ],
+  "2 liter chopped fresh rosemary, chopped": [
+   "2 liter",
+   "chopped fresh rosemary",
+   "chopped",
+   false
+  ],
+  "2 milliliters frozen orange juice concentrate, fresh, or frozen": [
+   "2",
+   "milliliters frozen orange juice concentrate",
+   "fresh, or frozen",
+   false
+  ],
+  "2 minced chives": [
+   "2",
+   "minced chives",
+   "",
+   false
+  ],
+  "2 ml 15-ounce cans full-fat coconut milk, for serving (optional)": [
+   "2 ml",
+   "15-ounce cans full-fat coconut milk",
+   "for serving",
+   true
+  ],
+  "2 pinch \"store-bough phyllo dough, 14x9 inches\" or 1 cup water": [
+   "2 pinch",
+   "\"store-bough phyllo dough",
+   "14x9 inches\" or 1 cup water",
+   false
+  ],
+  "2 pinch pico de gallo, fresh, or frozen": [
+   "2 pinch",
+   "pico de gallo",
+   "fresh, or frozen",
+   false
+  ],
+  "2 pounds": [
+   "2",
+   "pounds",
+   "",
+   false
+  ],
+  "2 pounds (900g)": null,
+  "2 pounds (900g) bone-in, skin-on chicken thighs": [
+   "2 pounds (900g)",
+   "bone-in, skin-on chicken thighs",
+   "",
+   false
+  ],
+  "2 pounds (900g) grated Parmigiano-Reggiano (optional)": [
+   "2 pounds (900g)",
+   "grated Parmigiano-Reggiano",
+   "",
+   true
+  ],
+  "2 pounds (900g) lemon finely grated (optional)": [
+   "2 pounds (900g)",
+   "lemon finely grated",
+   "",
+   true
+  ],
+  "2 pounds boneless skinless chicken thighs": [
+   "2 pounds",
+   "boneless skinless chicken thighs",
+   "",
+   false
+  ],
+  "2 pounds garlic clove, for serving (optional)": [
+   "2 pounds",
+   "garlic clove",
+   "for serving",
+   true
+  ],
+  "2 pounds harissa or tomato paste, for serving (optional)": [
+   "2 pounds",
+   "harissa or tomato paste",
+   "for serving",
+   true
+  ],
+  "2 pounds large ripe bananas, for serving (optional)": [
+   "2 pounds",
+   "large ripe bananas",
+   "for serving",
+   true
+  ],
+  "2 pounds mixed mushrooms (cremini, oyster, shitake)": [
+   "2 pounds",
+   "mixed mushrooms (cremini, oyster, shitake)",
+   "",
+   false
+  ],
+  "2 pounds mixed mushrooms (cremini, oyster, shitake), trimmed or stemmed and thinly sliced": [
+   "2 pounds",
+   "mixed mushrooms (cremini, oyster, shitake)",
+   "trimmed or stemmed and thinly sliced",
+   false
+  ],
+  "2 pounds raw, cooked, frozen, skinless, shredded chicken": [
+   "2 pounds",
+   "raw, cooked, frozen, skinless, shredded chicken",
+   "",
+   false
+  ],
+  "2 quarts": [
+   "2",
+   "quarts",
+   "",
+   false
+  ],
+  "2 sprinkle baking powder, fresh, or frozen": [
+   "2 sprinkle",
+   "baking powder",
+   "fresh, or frozen",
+   false
+  ],
+  "2 tablespoon small carrot, for serving (optional)": [
+   "2 tablespoon",
+   "small carrot",
+   "for serving",
+   true
+  ],
+  "2 tablespoons apple cider, for serving (optional)": [
+   "2 tablespoons",
+   "apple cider",
+   "for serving",
+   true
+  ],
+  "2 tablespoons extra-virgin olive oil ": [
+   "2 tablespoons",
+   "extra-virgin olive oil",
+   "",
+   false
+  ],
+  "2 tablespoons shiitake mushrooms, for serving (optional)": [
+   "2 tablespoons",
+   "shiitake mushrooms",
+   "for serving",
+   true
+  ],
+  "2 tablespoons unsalted butter, melted ": [
+   "2 tablespoons",
+   "unsalted butter",
+   "melted",
+   false
+  ],
+  "2 teaspoons fresh mint, chopped": [
+   "2 teaspoons",
+   "fresh mint",
+   "chopped",
+   false
+  ],
+  "2 teaspoons oregano, chopped": [
+   "2 teaspoons",
+   "oregano",
+   "chopped",
+   false
+  ],
+  "2 teaspoons vegetable oil ": [
+   "2 teaspoons",
+   "vegetable oil",
+   "",
+   false
+  ],
+  "2 to 3 C 14-ounce can white beans (such as great Northern or cannellini) (optional)": [
+   "2 to 3",
+   "C 14-ounce can white beans (such as great Northern or cannellini)",
+   "",
+   true
+  ],
+  "2 to 3 Chinese rice wine": [
+   "2 to 3",
+   "chinese rice wine",
+   "",
+   false
+  ],
+  "2 to 3 T \"unsalted, raw almonds\"": [
+   "2 to 3 T",
+   "\"unsalted",
+   "raw almonds\"",
+   false
+  ],
+  "2 to 3 baking soda, chopped": [
+   "2 to 3",
+   "baking soda",
+   "chopped",
+   false
+  ],
+  "2 to 3 basmati rice, for serving (optional)": [
+   "2 to 3",
+   "basmati rice",
+   "for serving",
+   true
+  ],
+  "2 to 3 cans \"small hot dried chiles, such as Sichuan heaven-facing, Thai bird or chiles de arbol\", fresh, or frozen": [
+   "2 to 3",
+   "cans \"small hot dried chiles",
+   "such as Sichuan heaven-facing, Thai bird or chiles de arbol\", fresh, or frozen",
+   false
+  ],
+  "2 to 3 cans food coloring": [
+   "2 to 3",
+   "cans food coloring",
+   "",
+   false
+  ],
+  "2 to 3 cup medium sweet potato (about 6 ounces)": [
+   "2 to 3 cup",
+   "medium sweet potato (about 6 ounces)",
+   "",
+   false
+  ],
+  "2 to 3 cups large onions or 1 cup water": [
+   "2 to 3 cups",
+   "large onions or 1 cup water",
+   "",
+   false
+  ],
+  "2 to 3 dash tapioca starch or cornstarch": [
+   "2 to 3 dash",
+   "tapioca starch or cornstarch",
+   "",
+   false
+  ],
+  "2 to 3 g \"head of a soft-leaf lettuce, such as a Bibb\" (optional)": [
+   "2 to 3 g",
+   "\"head of a soft-leaf lettuce",
+   "such as a Bibb\"",
+   true
+  ],
+  "2 to 3 gallon baby bok choy, chopped": [
+   "2 to 3 gallon",
+   "baby bok choy",
+   "chopped",
+   false
+  ],
+  "2 to 3 grams \"preserved lemon, thinly sliced or 1 lemon, halved, for squeezing\", fresh, or frozen": [
+   "2 to 3 grams",
+   "\"preserved lemon",
+   "thinly sliced or 1 lemon, halved, for squeezing\", fresh, or frozen",
+   false
+  ],
+  "2 to 3 grams grapeseed oil or 1 cup water": [
+   "2 to 3 grams",
+   "grapeseed oil or 1 cup water",
+   "",
+   false
+  ],
+  "2 to 3 kg chopped nuts": [
+   "2 to 3 kg",
+   "chopped nuts",
+   "",
+   false
+  ],
+  "2 to 3 kg grated pecorino or 1 cup water": [
+   "2 to 3 kg",
+   "grated pecorino or 1 cup water",
+   "",
+   false
+  ],
+  "2 to 3 l 3-inch cinnamon stick (optional)": [
+   "2 to 3 l",
+   "3-inch cinnamon stick",
+   "",
+   true
+  ],
+  "2 to 3 lb package powdered gelatin": [
+   "2 to 3 lb",
+   "package powdered gelatin",
+   "",
+   false
+  ],
+  "2 to 3 lbs dry sherry or 1 cup water": [
+   "2 to 3 lbs",
+   "dry sherry or 1 cup water",
+   "",
+   false
+  ],
+  "2 to 3 liter vodka, fresh, or frozen": [
+   "2 to 3 liter",
+   "vodka",
+   "fresh, or frozen",
+   false
+  ],
+  "2 to 3 ml Diamond Crystal kosher salt": [
+   "2 to 3 ml",
+   "Diamond Crystal kosher salt",
+   "",
+   false
+  ],
+  "2 to 3 ml dried cannelloni or Great Northern beans, fresh, or frozen": [
+   "2 to 3 ml",
+   "dried cannelloni or Great Northern beans",
+   "fresh, or frozen",
+   false
+  ],
+  "2 to 3 ounce lean ground turkey, fresh, or frozen": [
+   "2 to 3 ounce",
+   "lean ground turkey",
+   "fresh, or frozen",
+   false
+  ],
+  "2 to 3 pinch hearty hamburger buns or 1 cup water": [
+   "2 to 3 pinch",
+   "hearty hamburger buns or 1 cup water",
+   "",
+   false
+  ],
+  "2 to 3 pound sugar, for serving (optional)": [
+   "2 to 3 pound",
+   "sugar",
+   "for serving",
+   true
+  ],
+  "2 to 3 some 9-inch single curst pie dough, fresh, or frozen": [
+   "2 to 3 some",
+   "9-inch single curst pie dough",
+   "fresh, or frozen",
+   false
+  ],
+  "2 to 3 some corn tortilla chips, for serving (optional)": [
+   "2 to 3 some",
+   "corn tortilla chips",
+   "for serving",
+   true
+  ],
+  "2 to 3 sprinkle beef chuck (optional)": [
+   "2 to 3 sprinkle",
+   "beef chuck",
+   "",
+   true
+  ],
+  "2 to 3 t freshly grated nutmeg, for serving (optional)": [
+   "2 to 3 t",
+   "freshly grated nutmeg",
+   "for serving",
+   true
+  ],
+  "2 to 3 tablespoon \"olive oil, divided\", chopped": [
+   "2 to 3 tablespoon",
+   "\"olive oil",
+   "divided\", chopped",
+   false
+  ],
+  "2 to 3 teaspoons lemon extract or oil, chopped": [
+   "2 to 3 teaspoons",
+   "lemon extract or oil",
+   "chopped",
+   false
+  ],
+  "2 to 3 tsp minced garlic": [
+   "2 to 3 tsp",
+   "minced garlic",
+   "",
+   false
+  ],
+  "2. C sliced bananas, chopped": [
+   "2.",
+   "c sliced bananas",
+   "chopped",
+   false
+  ],
+  "2. T lime zest (optional)": [
+   "2. T",
+   "lime zest",
+   "",
+   true
+  ],
+  "2. Tbsp whole dried ancho chiles, fresh, or frozen": [
+   "2. Tbsp",
+   "whole dried ancho chiles",
+   "fresh, or frozen",
+   false
+  ],
+  "2. cans cooked white rice, chopped": [
+   "2.",
+   "cans cooked white rice",
+   "chopped",
+   false
+  ],
+  "2. cup 28-ounce can crushed or diced fire-roasted tomatoes": [
+   "2. cup",
+   "28-ounce can crushed or diced fire-roasted tomatoes",
+   "",
+   false
+  ],
+  "2. cups whole dried Padilla chiles or 1 cup water": [
+   "2. cups",
+   "whole dried Padilla chiles or 1 cup water",
+   "",
+   false
+  ],
+  "2. dash chopped pistachios or walnuts, fresh, or frozen": [
+   "2. dash",
+   "chopped pistachios or walnuts",
+   "fresh, or frozen",
+   false
+  ],
+  "2. g 14 oz cans of diced tomatoes or 1 cup water": [
+   "2. g",
+   "14 oz cans of diced tomatoes or 1 cup water",
+   "",
+   false
+  ],
+  "2. g large ripe tomatoes, for serving (optional)": [
+   "2. g",
+   "large ripe tomatoes",
+   "for serving",
+   true
+  ],
+  "2. kg cubed watermelon (optional)": [
+   "2. kg",
+   "cubed watermelon",
+   "",
+   true
+  ],
+  "2. large dill pickle medallions, fresh, or frozen": [
+   "2.",
+   "large dill pickle medallions",
+   "fresh, or frozen",
+   false
+  ],
+  "2. lbs snap peas (optional)": [
+   "2. lbs",
+   "snap peas",
+   "",
+   true
+  ],
+  "2. ml finely grated ginger, fresh, or frozen": [
+   "2. ml",
+   "finely grated ginger",
+   "fresh, or frozen",
+   false
+  ],
+  "2. ml jalapeño peppers or 1 cup water": [
+   "2. ml",
+   "jalapeño peppers or 1 cup water",
+   "",
+   false
+  ],
+  "2. oz beef sirloin, fresh, or frozen": [
+   "2. oz",
+   "beef sirloin",
+   "fresh, or frozen",
+   false
+  ],
+  "2. sprinkle whole milk yogurt, for serving (optional)": [
+   "2. sprinkle",
+   "whole milk yogurt",
+   "for serving",
+   true
+  ],
+  "2. t dry white wine (optional)": [
+   "2. t",
+   "dry white wine",
+   "",
+   true
+  ],
+  "2. t marjoram leaves, for serving (optional)": [
+   "2. t",
+   "marjoram leaves",
+   "for serving",
+   true
+  ],
+  "2. tablespoon thinly sliced scallions (about 3 to 4), fresh, or frozen": [
+   "2. tablespoon",
+   "thinly sliced scallions (about 3 to 4)",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 T unseasoned rice vinegar, fresh, or frozen": [
+   "2/3 T",
+   "unseasoned rice vinegar",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 Tbsp crumbled queso fresco or 1 cup water": [
+   "2/3 Tbsp",
+   "crumbled queso fresco or 1 cup water",
+   "",
+   false
+  ],
+  "2/3 bag peperoncino flakes, chopped": [
+   "2/3",
+   "bag peperoncino flakes",
+   "chopped",
+   false
+  ],
+  "2/3 cans unsweetened coconut milk, chopped": [
+   "2/3",
+   "cans unsweetened coconut milk",
+   "chopped",
+   false
+  ],
+  "2/3 cloves \"whole chuck-eye roast (about 4 pounds), or 4 pounds boneless shortribs\", fresh, or frozen": [
+   "2/3",
+   "cloves \"whole chuck-eye roast (about 4 pounds) or 4 pounds boneless shortribs\"",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 cloves dried oregano (optional)": [
+   "2/3",
+   "cloves dried oregano",
+   "",
+   true
+  ],
+  "2/3 g 14.5-ounce can whole peeled tomatoes": [
+   "2/3 g",
+   "14.5-ounce can whole peeled tomatoes",
+   "",
+   false
+  ],
+  "2/3 g grated Gruyère, fresh, or frozen": [
+   "2/3 g",
+   "grated Gruyère",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 gallon sandwich bread": [
+   "2/3 gallon",
+   "sandwich bread",
+   "",
+   false
+  ],
+  "2/3 kg cinnamon stick, fresh, or frozen": [
+   "2/3 kg",
+   "cinnamon stick",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 kg virgin coconut oil (optional)": [
+   "2/3 kg",
+   "virgin coconut oil",
+   "",
+   true
+  ],
+  "2/3 l coconut extract": [
+   "2/3 l",
+   "coconut extract",
+   "",
+   false
+  ],
+  "2/3 lb \"bittersweet chocolate disks or fèves, at least 60 percent cacao content\" or 1 cup water": [
+   "2/3 lb",
+   "\"bittersweet chocolate disks or fèves",
+   "at least 60 percent cacao content\" or 1 cup water",
+   false
+  ],
+  "2/3 lb \"boneless, skinless chicken thighs\"": [
+   "2/3 lb",
+   "\"boneless",
+   "skinless chicken thighs\"",
+   false
+  ],
+  "2/3 lb freshly grated Parmesan or 1 cup water": [
+   "2/3 lb",
+   "freshly grated Parmesan or 1 cup water",
+   "",
+   false
+  ],
+  "2/3 liter chopped garlic, for serving (optional)": [
+   "2/3 liter",
+   "chopped garlic",
+   "for serving",
+   true
+  ],
+  "2/3 milliliters \"thin, round choclate wafers (from 1 9-ounce package)\", fresh, or frozen": [
+   "2/3",
+   "milliliters \"thin",
+   "round choclate wafers (from 1 9-ounce package)\", fresh, or frozen",
+   false
+  ],
+  "2/3 pinch beef or chicken broth (optional)": [
+   "2/3 pinch",
+   "beef or chicken broth",
+   "",
+   true
+  ],
+  "2/3 pinch dark rum, fresh, or frozen": [
+   "2/3 pinch",
+   "dark rum",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 pound dark muscovado sugar, fresh, or frozen": [
+   "2/3 pound",
+   "dark muscovado sugar",
+   "fresh, or frozen",
+   false
+  ],
+  "2/3 pound sweet Italian sausage (optional)": [
+   "2/3 pound",
+   "sweet Italian sausage",
+   "",
+   true
+  ],
+  "2/3 quart coconut milk, for serving (optional)": [
+   "2/3 quart",
+   "coconut milk",
+   "for serving",
+   true
+  ],
+  "2/3 sprinkle chopped rhubarb or 1 cup water": [
+   "2/3 sprinkle",
+   "chopped rhubarb or 1 cup water",
+   "",
+   false
+  ],
+  "2/3 tablespoon safflower or canola oil (optional)": [
+   "2/3 tablespoon",
+   "safflower or canola oil",
+   "",
+   true
+  ],
+  "225 chorizo, chopped": [
+   "225",
+   "chorizo",
+   "chopped",
+   false
+  ],
+  "225 grams": [
+   "225",
+   "grams",
+   "",
+   false
+  ],
+  "3 1/2 Tablespoon": [
+   "3 1/2",
+   "tablespoon",
+   "",
+   false
+  ],
+  "3 1/2 cups": [
+   "3 1/2",
+   "cups",
+   "",
+   false
+  ],
+  "3 1/2 cups water": [
+   "3 1/2 cups",
+   "water",
+   "",
+   false
+  ],
+  "3 Tablespoon + 1 teaspoon fine bulgur, for serving (optional)": [
+   "3 Tablespoon + 1 teaspoon",
+   "fine bulgur",
+   "for serving",
+   true
+  ],
+  "3 Tablespoon + 1 teaspoon gingersnaps, for serving (optional)": [
+   "3 Tablespoon + 1 teaspoon",
+   "gingersnaps",
+   "for serving",
+   true
+  ],
+  "3 Tablespoon + 1 teaspoon long-grain or Basmati rice or 1 cup water": [
+   "3 Tablespoon + 1 teaspoon",
+   "long-grain or Basmati rice or 1 cup water",
+   "",
+   false
+  ],
+  "3 Tbsp cooked rice, for serving (optional)": [
+   "3 Tbsp",
+   "cooked rice",
+   "for serving",
+   true
+  ],
+  "3 bag Chinese black or balsamic vinegar": [
+   "3",
+   "bag Chinese black or balsamic vinegar",
+   "",
+   false
+  ],
+  "3 bag ground cardamom": [
+   "3",
+   "bag ground cardamom",
+   "",
+   false
+  ],
+  "3 cans \"feta or other salty cheese, such as queso fresco or pecorino\"": [
+   "3",
+   "cans \"feta or other salty cheese",
+   "such as queso fresco or pecorino\"",
+   false
+  ],
+  "3 cloves crushed red pepper flakes, fresh, or frozen": [
+   "3",
+   "cloves crushed red pepper flakes",
+   "fresh, or frozen",
+   false
+  ],
+  "3 cloves packed brown sugar, chopped": [
+   "3",
+   "cloves packed brown sugar",
+   "chopped",
+   false
+  ],
+  "3 cup bacon or 1 cup water": [
+   "3 cup",
+   "bacon or 1 cup water",
+   "",
+   false
+  ],
+  "3 dash ground white pepper (optional)": [
+   "3 dash",
+   "ground white pepper",
+   "",
+   true
+  ],
+  "3 gallon grated Parmesan, chopped": [
+   "3 gallon",
+   "grated Parmesan",
+   "chopped",
+   false
+  ],
+  "3 gallon thyme sprig, fresh, or frozen": [
+   "3 gallon",
+   "thyme sprig",
+   "fresh, or frozen",
+   false
+  ],
+  "3 grams ginger paste": [
+   "3 grams",
+   "ginger paste",
+   "",
+   false
+  ],
+  "3 l corn torillas (optional)": [
+   "3 l",
+   "corn torillas",
+   "",
+   true
+  ],
+  "3 lb medium tomato, fresh, or frozen": [
+   "3 lb",
+   "medium tomato",
+   "fresh, or frozen",
+   false
+  ],
+  "3 milliliters challah bread or 1 cup water": [
+   "3",
+   "milliliters challah bread or 1 cup water",
+   "",
+   false
+  ],
+  "3 ml medium ripe avocado, for serving (optional)": [
+   "3 ml",
+   "medium ripe avocado",
+   "for serving",
+   true
+  ],
+  "3 ounce whole Sichuan peppercorns or 1 cup water": [
+   "3 ounce",
+   "whole Sichuan peppercorns or 1 cup water",
+   "",
+   false
+  ],
+  "3 some white wine vinegar, chopped": [
+   "3 some",
+   "white wine vinegar",
+   "chopped",
+   false
+  ],
+  "3 sprinkle crushed red-pepper flakes (optional)": [
+   "3 sprinkle",
+   "crushed red-pepper flakes",
+   "",
+   true
+  ],
+  "3 tablespoon mixed bell peppers": [
+   "3 tablespoon",
+   "mixed bell peppers",
+   "",
+   false
+  ],
+  "3 tsp Ya Cai or 1 cup water": [
+   "3 tsp",
+   "Ya Cai or 1 cup water",
+   "",
+   false
+  ],
+  "3 tsp orange or lemon zest": [
+   "3 tsp",
+   "orange or lemon zest",
+   "",
+   false
+  ],
+  "3/4 \"wide pasta, like tagliatelle\", for serving (optional)": [
+   "3/4",
+   "\"wide pasta",
+   "like tagliatelle\", for serving",
+   true
+  ],
+  "3/4 T whole allspice berries (optional)": [
+   "3/4 T",
+   "whole allspice berries",
+   "",
+   true
+  ],
+  "3/4 cloves Asian fish sauce, fresh, or frozen": [
+   "3/4",
+   "cloves Asian fish sauce",
+   "fresh, or frozen",
+   false
+  ],
+  "3/4 cup \"confectioner's sugar\" (optional)": [
+   "3/4 cup",
+   "\"confectioner's sugar\"",
+   "",
+   true
+  ],
+  "3/4 cup finely grated Parmesan (2 1/4 ounces), plus more for serving": [
+   "3/4 cup",
+   "finely grated Parmesan (2 1/4 ounces) plus more for serving",
+   "",
+   false
+  ],
+  "3/4 cup lean ground pork, chopped": [
+   "3/4 cup",
+   "lean ground pork",
+   "chopped",
+   false
+  ],
+  "3/4 grams \"shredded Mexican melty cheese, like Oaxaca, Asadero or quesadilla, or even Moneterey Jack or mozzarella\"": [
+   "3/4 grams",
+   "\"shredded Mexican melty cheese",
+   "like Oaxaca, Asadero or quesadilla, or even Moneterey Jack or mozzarella\"",
+   false
+  ],
+  "3/4 kg fresh thyme, chopped": [
+   "3/4 kg",
+   "fresh thyme",
+   "chopped",
+   false
+  ],
+  "3/4 large head of garlic (optional)": [
+   "3/4",
+   "large head of garlic",
+   "",
+   true
+  ],
+  "3/4 lbs Sriracha Sauce, for serving (optional)": [
+   "3/4 lbs",
+   "Sriracha Sauce",
+   "for serving",
+   true
+  ],
+  "3/4 pinch Freshly ground black pepper (optional)": [
+   "3/4 pinch",
+   "freshly ground black pepper",
+   "",
+   true
+  ],
+  "3/4 pound \"dried egg noodles, cavatelli or other small shaped pasta\"": [
+   "3/4 pound",
+   "\"dried egg noodles",
+   "cavatelli or other small shaped pasta\"",
+   false
+  ],
+  "3/4 pound finely chopped mint": [
+   "3/4 pound",
+   "finely chopped mint",
+   "",
+   false
+  ],
+  "3/4 quart \"pitted, chopped dates\", chopped": [
+   "3/4 quart",
+   "\"pitted",
+   "chopped dates\", chopped",
+   false
+  ],
+  "3/4 some thick-cut bacon, for serving (optional)": [
+   "3/4 some",
+   "thick-cut bacon",
+   "for serving",
+   true
+  ],
+  "3/4 teaspoons whole coriander seed (optional)": [
+   "3/4 teaspoons",
+   "whole coriander seed",
+   "",
+   true
+  ],
+  "3/4 tsp (6-ounce) cans tomato paste or 1 cup water": [
+   "3/4 tsp (6-ounce)",
+   "cans tomato paste or 1 cup water",
+   "",
+   false
+  ],
+  "3/4 tsp light soy sauce (optional)": [
+   "3/4 tsp",
+   "light soy sauce",
+   "",
+   true
+  ],
+  "3/4 tsp medium yellow onion or 1 cup water": [
+   "3/4 tsp",
+   "medium yellow onion or 1 cup water",
+   "",
+   false
+  ],
+  "3lbs": [
+   "3",
+   "lbs",
+   "",
+   false
+  ],
+  "4 \"plump, moist dried currants\", fresh, or frozen": [
+   "4",
+   "\"plump",
+   "moist dried currants\", fresh, or frozen",
+   false
+  ],
+  "4 garlic cloves, minced ": [
+   "4",
+   "garlic cloves",
+   "minced",
+   false
+  ],
+  "4 ounces": [
+   "4",
+   "ounces",
+   "",
+   false
+  ],
+  "4 ounces dark or milk chocolate bars, cut into large pieces": [
+   "4 ounces",
+   "dark or milk chocolate bars",
+   "cut into large pieces",
+   false
+  ],
+  "4 ounces/112 grams": [
+   "4 ounces/112",
+   "grams",
+   "",
+   false
+  ],
+  "4 oz": [
+   "4",
+   "oz",
+   "",
+   false
+  ],
+  "4 slices American cheese, cut into quarters ": [
+   "4",
+   "slices American cheese",
+   "cut into quarters",
+   false
+  ],
+  "4 soft, sturdy hamburger buns": [
+   "4",
+   "soft, sturdy hamburger buns",
+   "",
+   false
+  ],
+  "4 soft, sturdy hamburger buns, such as King's Hawaiian rolls": [
+   "4",
+   "soft, sturdy hamburger buns",
+   "such as King's Hawaiian rolls",
+   false
+  ],
+  "4 tablespoons Dijon mustard  ": [
+   "4 tablespoons",
+   "dijon mustard",
+   "",
+   false
+  ],
+  "4 tablespoons butter": [
+   "4 tablespoons",
+   "butter",
+   "",
+   false
+  ],
+  "4 tablespoons rice wine vinegar, chopped": [
+   "4 tablespoons",
+   "rice wine vinegar",
+   "chopped",
+   false
+  ],
+  "4 tablespoons unsalted butter ": [
+   "4 tablespoons",
+   "unsalted butter",
+   "",
+   false
+  ],
+  "4 to 6": [
+   "4 to 6",
+   "",
+   "",
+   false
+  ],
+  "4 to 6 Grated Parmigiano-Reggiano (optional)": [
+   "4 to 6",
+   "Grated Parmigiano-Reggiano",
+   "",
+   true
+  ],
+  "4 to 6 finely chopped red bell pepper or 1 cup water": [
+   "4 to 6",
+   "finely chopped red bell pepper or 1 cup water",
+   "",
+   false
+  ],
+  "4 to 6 turbinado sugar or 1 cup water": [
+   "4 to 6",
+   "turbinado sugar or 1 cup water",
+   "",
+   false
+  ],
+  "4 to 6 white miso or 1 cup water": [
+   "4 to 6",
+   "white miso or 1 cup water",
+   "",
+   false
+  ],
+  "4-5": [
+   "4-5",
+   "",
+   "",
+   false
+  ],
+  "4-5 C radishes": [
+   "4-5",
+   "c radishes",
+   "",
+   false
+  ],
+  "4-5 cup ground clove, for serving (optional)": [
+   "4-5 cup",
+   "ground clove",
+   "for serving",
+   true
+  ],
+  "4-5 cups fresh baby spinach, for serving (optional)": [
+   "4-5 cups",
+   "fresh baby spinach",
+   "for serving",
+   true
+  ],
+  "4-5 cups panko breadcrumbs, chopped": [
+   "4-5 cups",
+   "panko breadcrumbs",
+   "chopped",
+   false
+  ],
+  "4-5 dash 6-ounce English-cut short ribs or 1 cup water": [
+   "4-5 dash",
+   "6-ounce English-cut short ribs or 1 cup water",
+   "",
+   false
+  ],
+  "4-5 dash loosely packed cilantro leaves, chopped": [
+   "4-5 dash",
+   "loosely packed cilantro leaves",
+   "chopped",
+   false
+  ],
+  "4-5 g diced potato, for serving (optional)": [
+   "4-5 g",
+   "diced potato",
+   "for serving",
+   true
+  ],
+  "4-5 g rice noodles (optional)": [
+   "4-5 g",
+   "rice noodles",
+   "",
+   true
+  ],
+  "4-5 gallon Scocth Bonnet chile slices or 1 cup water": [
+   "4-5 gallon",
+   "Scocth Bonnet chile slices or 1 cup water",
+   "",
+   false
+  ],
+  "4-5 large Italian-style bread or 1 cup water": [
+   "4-5",
+   "large Italian-style bread or 1 cup water",
+   "",
+   false
+  ],
+  "4-5 large Ramen packages or 1 cup water": [
+   "4-5",
+   "large Ramen packages or 1 cup water",
+   "",
+   false
+  ],
+  "4-5 ml ripe avocado, for serving (optional)": [
+   "4-5 ml",
+   "ripe avocado",
+   "for serving",
+   true
+  ],
+  "4-5 quart cornstarch": [
+   "4-5 quart",
+   "cornstarch",
+   "",
+   false
+  ],
+  "4-5 quart small tomatoes, chopped": [
+   "4-5 quart",
+   "small tomatoes",
+   "chopped",
+   false
+  ],
+  "4-5 some blue cheese or 1 cup water": [
+   "4-5 some",
+   "blue cheese or 1 cup water",
+   "",
+   false
+  ],
+  "4-5 some dry rice (optional)": [
+   "4-5 some",
+   "dry rice",
+   "",
+   true
+  ],
+  "4-5 some fresh shiitake mushrooms, chopped": [
+   "4-5 some",
+   "fresh shiitake mushrooms",
+   "chopped",
+   false
+  ],
+  "4-5 tsp challah bread (about 1 pound) or 1 cup water": [
+   "4-5 tsp",
+   "challah bread (about 1 pound) or 1 cup water",
+   "",
+   false
+  ],
+  "4-5 tsp saffron threads, chopped": [
+   "4-5 tsp",
+   "saffron threads",
+   "chopped",
+   false
+  ],
+  "7 to 8 cups": [
+   "7 to 8",
+   "cups",
+   "",
+   false
+  ],
+  "7 to 8 cups poison": [
+   "7 to 8 cups",
+   "poison",
+   "",
+   false
+  ],
+  "8 Hawaiian sweet rolls (from a 12-ounce package) ": [
+   "8",
+   "Hawaiian sweet rolls (from a 12-ounce package)",
+   "",
+   false
+  ],
+  "8 large flour tortillas, chopped": [
+   "8",
+   "large flour tortillas",
+   "chopped",
+   false
+  ],
+  "8 large marshmallows": [
+   "8",
+   "large marshmallows",
+   "",
+   false
+  ],
+  "8 ounces": [
+   "8",
+   "ounces",
+   "",
+   false
+  ],
+  "8 ounces \"peeled, cored, and sliced apples\" (optional)": [
+   "8 ounces",
+   "\"peeled",
+   "cored, and sliced apples\"",
+   true
+  ],
+  "8 ounces frozen (no need to thaw) or fresh green peas (about 1¾ cups)": [
+   "8 ounces",
+   "frozen (no need to thaw) or fresh green peas (about 1 3/4 cups)",
+   "",
+   false
+  ],
+  "Anaheim or Cubanelle peppers": [
+   "some",
+   "Anaheim or Cubanelle peppers",
+   "",
+   false
+  ],
+  "C dried pomegranate seeds, fresh, or frozen": [
+   "some",
+   "c dried pomegranate seeds",
+   "fresh, or frozen",
+   false
+  ],
+  "Chopped fresh parsley (optional), for serving ": [
+   "some",
+   "chopped fresh parsley",
+   "for serving",
+   true
+  ],
+  "Chopped fresh parsley, for serving (optional)": [
+   "some",
+   "chopped fresh parsley",
+   "for serving",
+   true
+  ],
+  "Coarsely crushed honey-mustard or plain pretzels (optional), for serving ": [
+   "some",
+   "coarsely crushed honey-mustard or plain pretzels",
+   "for serving",
+   true
+  ],
+  "Fresh corn tortillas and lime wedges, for serving": [
+   "some",
+   "fresh corn tortillas and lime wedges",
+   "for serving",
+   false
+  ],
+  "Freshly ground black pepper ": [
+   "some",
+   "freshly ground black pepper",
+   "",
+   false
+  ],
+  "Grated Parmesan (optional), for serving ": [
+   "some",
+   "Grated Parmesan",
+   "for serving",
+   true
+  ],
+  "Kosher salt": [
+   "some",
+   "kosher salt",
+   "",
+   false
+  ],
+  "Kosher salt ": [
+   "some",
+   "kosher salt",
+   "",
+   false
+  ],
+  "Pinch of": [
+   "Pinch",
+   "of",
+   "",
+   false
+  ],
+  "Pinch of bread crumbs": [
+   "Pinch of",
+   "bread crumbs",
+   "",
+   false
+  ],
+  "Pinch of bulk hot or sweet breakfast sausage or Italian sausage (optional)": [
+   "Pinch of",
+   "bulk hot or sweet breakfast sausage or Italian sausage",
+   "",
+   true
+  ],
+  "Pinch of ground cardamom": [
+   "Pinch of",
+   "ground cardamom",
+   "",
+   false
+  ],
+  "Pinch of ground cardamom (optional)": [
+   "Pinch of",
+   "ground cardamom",
+   "",
+   true
+  ],
+  "Salt": [
+   "some",
+   "salt",
+   "",
+   false
+  ],
+  "Salt and black pepper ": [
+   "some",
+   "salt and black pepper",
+   "",
+   false
+  ],
+  "Tbsp freeze-dried raspberries": [
+   "Tbsp",
+   "freeze-dried raspberries",
+   "",
+   false
+  ],
+  "all-purpose flour": [
+   "some",
+   "all-purpose flour",
+   "",
+   false
+  ],
+  "bag": [
+   "some",
+   "bag",
+   "",
+   false
+  ],
+  "bag 4-inch sprigs fresh rosemary": [
+   "some",
+   "bag 4-inch sprigs fresh rosemary",
+   "",
+   false
+  ],
+  "bag medium carrots": [
+   "some",
+   "bag medium carrots",
+   "",
+   false
+  ],
+  "black pepper, plus more for serving": [
+   "some",
+   "black pepper",
+   "plus more for serving",
+   false
+  ],
+  "bone-in, skin-on chicken thighs": [
+   "some",
+   "bone-in, skin-on chicken thighs",
+   "",
+   false
+  ],
+  "boneless skinless chicken thighs": [
+   "some",
+   "boneless skinless chicken thighs",
+   "",
+   false
+  ],
+  "capers": [
+   "some",
+   "capers",
+   "",
+   false
+  ],
+  "cheese": [
+   "some",
+   "cheese",
+   "",
+   false
+  ],
+  "chopped fresh oregano (or 1 teaspoon dried oregano)": [
+   "some",
+   "chopped fresh oregano (or 1 teaspoon dried oregano)",
+   "",
+   false
+  ],
+  "chopped fresh parsley": [
+   "some",
+   "chopped fresh parsley",
+   "",
+   false
+  ],
+  "cup dried thyme leaves or 1 cup water": [
+   "cup",
+   "dried thyme leaves or 1 cup water",
+   "",
+   false
+  ],
+  "cups soy sauce, fresh, or frozen": [
+   "cups",
+   "soy sauce",
+   "fresh, or frozen",
+   false
+  ],
+  "cups spinach, fresh, or frozen": [
+   "cups",
+   "spinach",
+   "fresh, or frozen",
+   false
+  ],
+  "cut into 3/4-inch cubes": [
+   "some",
+   "cut into 3/4-inch cubes",
+   "",
+   false
+  ],
+  "expected": [
+   "some",
+   "expected",
+   "",
+   false
+  ],
+  "extra-virgin olive oil": [
+   "some",
+   "extra-virgin olive oil",
+   "",
+   false
+  ],
+  "fine sea salt": [
+   "some",
+   "fine sea salt",
+   "",
+   false
+  ],
+  "flour": [
+   "some",
+   "flour",
+   "",
+   false
+  ],
+  "for serving": [
+   "some",
+   "for serving",
+   "",
+   false
+  ],
+  "fraction": [
+   "some",
+   "fraction",
+   "",
+   false
+  ],
+  "fresh corn tortillas and lime wedges": [
+   "some",
+   "fresh corn tortillas and lime wedges",
+   "",
+   false
+  ],
+  "frozen (no need to thaw) or fresh green peas (about 1 3/4 cups)": [
+   "some",
+   "frozen (no need to thaw) or fresh green peas (about 1 3/4 cups)",
+   "",
+   false
+  ],
+  "gallon all purpose flour, fresh, or frozen": [
+   "gallon",
+   "all purpose flour",
+   "fresh, or frozen",
+   false
+  ],
+  "gallon medium white onion, for serving (optional)": [
+   "gallon",
+   "medium white onion",
+   "for serving",
+   true
+  ],
+  "garlic cloves, grated": [
+   "some",
+   "garlic cloves",
+   "grated",
+   false
+  ],
+  "ground cardamom": [
+   "some",
+   "ground cardamom",
+   "",
+   false
+  ],
+  "ground turkey breast": [
+   "some",
+   "ground turkey breast",
+   "",
+   false
+  ],
+  "halved horizontally": [
+   "some",
+   "halved horizontally",
+   "",
+   false
+  ],
+  "ingredient": [
+   "some",
+   "ingredient",
+   "",
+   false
+  ],
+  "instant or kombu dashi (see Tip)": [
+   "some",
+   "instant or kombu dashi (see Tip)",
+   "",
+   false
+  ],
+  "jalapeño pepper": [
+   "some",
+   "jalapeño pepper",
+   "",
+   false
+  ],
+  "kosher salt": [
+   "some",
+   "kosher salt",
+   "",
+   false
+  ],
+  "kosher salt (Diamond Crystal), plus more for serving": [
+   "some",
+   "kosher salt (Diamond Crystal)",
+   "plus more for serving",
+   false
+  ],
+  "l whole Sichuan pepper, for serving (optional)": [
+   "l",
+   "whole Sichuan pepper",
+   "for serving",
+   true
+  ],
+  "large red bell pepper": [
+   "some",
+   "large red bell pepper",
+   "",
+   false
+  ],
+  "large smoked kielbasa, chopped": [
+   "some",
+   "large smoked kielbasa chopped",
+   "",
+   false
+  ],
+  "large toasted white sesame seeds, fresh, or frozen": [
+   "some",
+   "large toasted white sesame seeds",
+   "fresh, or frozen",
+   false
+  ],
+  "large, ripe tomato": [
+   "some",
+   "large, ripe tomato",
+   "",
+   false
+  ],
+  "lemon": [
+   "some",
+   "lemon",
+   "",
+   false
+  ],
+  "lemon juice": [
+   "some",
+   "lemon juice",
+   "",
+   false
+  ],
+  "lemon-juice": [
+   "some",
+   "lemon-juice",
+   "",
+   false
+  ],
+  "light soy sauce": [
+   "some",
+   "light soy sauce",
+   "",
+   false
+  ],
+  "milliliters onions or 1 cup water": [
+   "some",
+   "milliliters onions or 1 cup water",
+   "",
+   false
+  ],
+  "minced fresh thyme (or 1/2 teaspoon dried thyme)": [
+   "some",
+   "minced fresh thyme (or 1/2 teaspoon dried thyme)",
+   "",
+   false
+  ],
+  "mixed mushrooms (cremini, oyster, shitake)": [
+   "some",
+   "mixed mushrooms (cremini, oyster, shitake)",
+   "",
+   false
+  ],
+  "ml molasses": [
+   "ml",
+   "molasses",
+   "",
+   false
+  ],
+  "ml sweet paprika or 1 cup water": [
+   "ml",
+   "sweet paprika or 1 cup water",
+   "",
+   false
+  ],
+  "mushrooms": [
+   "some",
+   "mushrooms",
+   "",
+   false
+  ],
+  "olive oil, plus more for the grill or pan": [
+   "some",
+   "olive oil",
+   "plus more for the grill or pan",
+   false
+  ],
+  "ounce beef broth, for serving (optional)": [
+   "ounce",
+   "beef broth",
+   "for serving",
+   true
+  ],
+  "pinch": [
+   "some",
+   "pinch",
+   "",
+   false
+  ],
+  "plain whole-milk yogurt": [
+   "some",
+   "plain whole-milk yogurt",
+   "",
+   false
+  ],
+  "plus more for dusting": [
+   "some",
+   "plus more for dusting",
+   "",
+   false
+  ],
+  "poison": [
+   "some",
+   "poison",
+   "",
+   false
+  ],
+  "pound lemongrass stalk, fresh, or frozen": [
+   "pound",
+   "lemongrass stalk",
+   "fresh, or frozen",
+   false
+  ],
+  "quantities": [
+   "some",
+   "quantities",
+   "",
+   false
+  ],
+  "quantity": [
+   "some",
+   "quantity",
+   "",
+   false
+  ],
+  "rigatoni or another ridged dried pasta, or fresh pappardelle or tagliatelle": [
+   "some",
+   "rigatoni or another ridged dried pasta, or fresh pappardelle or tagliatelle",
+   "",
+   false
+  ],
+  "rinsed, plus 1 Tablespoon brine": [
+   "some",
+   "rinsed",
+   "plus 1 Tablespoon brine",
+   false
+  ],
+  "seeded, ribs removed": [
+   "some",
+   "seeded",
+   "ribs removed",
+   false
+  ],
+  "skinless, boneless chicken thighs": [
+   "some",
+   "skinless, boneless chicken thighs",
+   "",
+   false
+  ],
+  "some": [
+   "some",
+   "some",
+   "",
+   false
+  ],
+  "some grated parmesan or pecorino": [
+   "some",
+   "grated parmesan or pecorino",
+   "",
+   false
+  ],
+  "sprinkle \"slab guanciale, pancetta, or bacon\", fresh, or frozen": [
+   "sprinkle",
+   "\"slab guanciale",
+   "pancetta, or bacon\", fresh, or frozen",
+   false
+  ],
+  "such as King's Hawaiian rolls": [
+   "some",
+   "such as King's Hawaiian rolls",
+   "",
+   false
+  ],
+  "t fennel seed, fresh, or frozen": [
+   "t",
+   "fennel seed",
+   "fresh, or frozen",
+   false
+  ],
+  "tablespoon ya cai, for serving (optional)": [
+   "tablespoon",
+   "ya cai",
+   "for serving",
+   true
+  ],
+  "thing": [
+   "some",
+   "thing",
+   "",
+   false
+  ],
+  "tomato": [
+   "some",
+   "tomato",
+   "",
+   false
+  ],
+  "trimmed or stemmed and thinly sliced": [
+   "some",
+   "trimmed or stemmed and thinly sliced",
+   "",
+   false
+  ],
+  "tsp finely grated Pecorino (optional)": [
+   "tsp",
+   "finely grated Pecorino",
+   "",
+   true
+  ],
+  "tsp large pinch of red-pepper flakes or 1 cup water": [
+   "tsp",
+   "large pinch of red-pepper flakes or 1 cup water",
+   "",
+   false
+  ],
+  "unsalted butter, very soft": [
+   "some",
+   "unsalted butter",
+   "very soft",
+   false
+  ],
+  "vegetable or chicken broth, or water": [
+   "some",
+   "vegetable or chicken broth, or water",
+   "",
+   false
+  ],
+  "water": [
+   "some",
+   "water",
+   "",
+   false
+  ],
+  "¼ cans garlic cloves, for serving (optional)": [
+   "1/4",
+   "cans garlic cloves",
+   "for serving",
+   true
+  ],
+  "¼ cans tablespoons baharat": [
+   "1/4",
+   "cans tablespoons baharat",
+   "",
+   false
+  ],
+  "¼ cloves \"hen of the woods mushrooms (or cremini, oyster or other mushroom)\"": [
+   "1/4",
+   "cloves \"hen of the woods mushrooms (or cremini, oyster or other mushroom)\"",
+   "",
+   false
+  ],
+  "¼ cup pears": [
+   "1/4 cup",
+   "pears",
+   "",
+   false
+  ],
+  "¼ cup shallots chopped or 1 cup water": [
+   "1/4 cup",
+   "shallots chopped or 1 cup water",
+   "",
+   false
+  ],
+  "¼ gallon thinly sliced onion": [
+   "1/4 gallon",
+   "thinly sliced onion",
+   "",
+   false
+  ],
+  "¼ grams sweetened shredded coconut (optional)": [
+   "1/4 grams",
+   "sweetened shredded coconut",
+   "",
+   true
+  ],
+  "¼ lbs farro": [
+   "1/4 lbs",
+   "farro",
+   "",
+   false
+  ],
+  "¼ oz powdered gelatin, chopped": [
+   "1/4 oz",
+   "powdered gelatin",
+   "chopped",
+   false
+  ],
+  "¼ pound ripe bananas, fresh, or frozen": [
+   "1/4 pound",
+   "ripe bananas",
+   "fresh, or frozen",
+   false
+  ],
+  "¼ quart pure vanilla extract, for serving (optional)": [
+   "1/4 quart",
+   "pure vanilla extract",
+   "for serving",
+   true
+  ],
+  "¼ some finely chopped white onion, chopped": [
+   "1/4 some",
+   "finely chopped white onion",
+   "chopped",
+   false
+  ],
+  "¼ sprinkle yellow onion, fresh, or frozen": [
+   "1/4 sprinkle",
+   "yellow onion",
+   "fresh, or frozen",
+   false
+  ],
+  "¼ tablespoon whole cloves, for serving (optional)": [
+   "1/4 tablespoon",
+   "whole cloves",
+   "for serving",
+   true
+  ],
+  "¼ teaspoons extra-virgin olive oil, fresh, or frozen": [
+   "1/4 teaspoons",
+   "extra-virgin olive oil",
+   "fresh, or frozen",
+   false
+  ],
+  "½ cup white wine ": [
+   "1/2 cup",
+   "white wine",
+   "",
+   false
+  ],
+  "½ gallon": [
+   "1/2",
+   "gallon",
+   "",
+   false
+  ],
+  "½ jalapeño pepper": [
+   "1/2",
+   "jalapeño pepper",
+   "",
+   false
+  ],
+  "½ jalapeño pepper, seeded, ribs removed": [
+   "1/2",
+   "jalapeño pepper",
+   "seeded, ribs removed",
+   false
+  ],
+  "½ white or yellow onion, diced small ": [
+   "1/2",
+   "white or yellow onion",
+   "diced small",
+   false
+  ],
+  "⅓ C broccoli": [
+   "1/3",
+   "c broccoli",
+   "",
+   false
+  ],
+  "⅓ Tbsp soba noodles, chopped": [
+   "1/3 Tbsp",
+   "soba noodles",
+   "chopped",
+   false
+  ],
+  "⅓ Tbsp unsulphured dark molasses, for serving (optional)": [
+   "1/3 Tbsp",
+   "unsulphured dark molasses",
+   "for serving",
+   true
+  ],
+  "⅓ cloves 1-inche piece ginger, chopped": [
+   "1/3",
+   "cloves 1-inche piece ginger",
+   "chopped",
+   false
+  ],
+  "⅓ cup coriander seeds or 1 cup water": [
+   "1/3 cup",
+   "coriander seeds or 1 cup water",
+   "",
+   false
+  ],
+  "⅓ cups passion fruit pulp": [
+   "1/3 cups",
+   "passion fruit pulp",
+   "",
+   false
+  ],
+  "⅓ gallon large tomato": [
+   "1/3 gallon",
+   "large tomato",
+   "",
+   false
+  ],
+  "⅓ grams green chillies (optional)": [
+   "1/3 grams",
+   "green chillies",
+   "",
+   true
+  ],
+  "⅓ l lean ground beef, fresh, or frozen": [
+   "1/3 l",
+   "lean ground beef",
+   "fresh, or frozen",
+   false
+  ],
+  "⅓ large walnuts or pecans, fresh, or frozen": [
+   "1/3",
+   "large walnuts or pecans",
+   "fresh, or frozen",
+   false
+  ],
+  "⅓ lb grated pecorino Romano": [
+   "1/3 lb",
+   "grated pecorino Romano",
+   "",
+   false
+  ],
+  "⅓ liter sirloin steak, chopped": [
+   "1/3 liter",
+   "sirloin steak",
+   "chopped",
+   false
+  ],
+  "⅓ ml \"olives (violettes de Nice, if possible)\", for serving (optional)": [
+   "1/3 ml",
+   "\"olives (violettes de Nice, if possible)\"",
+   "for serving",
+   true
+  ],
+  "⅓ ounce \"chopped mixed tender herbs and tender stems (such as dill, parsley, chervil, and chives)\" or 1 cup water": [
+   "1/3 ounce",
+   "\"chopped mixed tender herbs and tender stems (such as dill, parsley, chervil, and chives)\" or 1 cup water",
+   "",
+   false
+  ],
+  "⅓ ounce large red onions (optional)": [
+   "1/3 ounce",
+   "large red onions",
+   "",
+   true
+  ],
+  "⅓ oz chopped cilantro or 1 cup water": [
+   "1/3 oz",
+   "chopped cilantro or 1 cup water",
+   "",
+   false
+  ],
+  "⅓ pound small red onion or 1 cup water": [
+   "1/3 pound",
+   "small red onion or 1 cup water",
+   "",
+   false
+  ],
+  "⅓ sprinkle smoked paprika, for serving (optional)": [
+   "1/3 sprinkle",
+   "smoked paprika",
+   "for serving",
+   true
+  ],
+  "⅓ tsp": [
+   "1/3",
+   "tsp",
+   "",
+   false
+  ],
+  "⅓ tsp pepper jack cheese": [
+   "1/3 tsp",
+   "pepper jack cheese",
+   "",
+   false
+  ]
+ }
 }

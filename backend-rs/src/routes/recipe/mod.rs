@@ -1,4 +1,5 @@
 mod cook_checklist;
+mod create;
 mod delete;
 mod recently;
 mod retrieve;
@@ -17,6 +18,7 @@ pub fn router() -> OpenApiRouter<AppState> {
             update::update_view,
             delete::delete_view
         ))
+        .routes(routes!(create::create_view))
         .routes(routes!(view::view_create_view))
         .routes(routes!(recently::recently_viewed_view))
         .routes(routes!(recently::recently_created_view))
