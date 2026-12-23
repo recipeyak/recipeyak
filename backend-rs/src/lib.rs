@@ -13,6 +13,7 @@ mod random;
 mod realtime;
 mod recipe_change;
 mod routes;
+pub mod scrape;
 mod serializers;
 mod slug;
 pub mod storage;

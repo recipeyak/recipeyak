@@ -99,6 +99,87 @@ pub struct RecordRecipeViewParams {
     pub recipe_id: i32,
     pub user_id: i32,
 }
+#[derive(Debug)]
+pub struct RecipeIdBySourceParams<T1: crate::StringSql> {
+    pub team_id: i32,
+    pub source: T1,
+}
+#[derive(Debug)]
+pub struct InsertRecipeParams<
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+    T4: crate::StringSql,
+    T5: crate::StringSql,
+> {
+    pub team_id: i32,
+    pub name: T1,
+    pub author: Option<T2>,
+    pub source: Option<T3>,
+    pub time: Option<T4>,
+    pub servings: Option<T5>,
+    pub scrape_id: Option<i32>,
+}
+#[derive(Debug)]
+pub struct InsertScrapeParams<T1: crate::StringSql, T2: crate::StringSql, T3: crate::StringSql> {
+    pub html: T1,
+    pub url: T2,
+    pub duration_sec: i32,
+    pub parsed: T3,
+}
+#[derive(Debug)]
+pub struct InsertPrimaryImageParams<
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+> {
+    pub scraped_by_id: i32,
+    pub bucket: T1,
+    pub key: T2,
+    pub recipe_id: i32,
+    pub content_type: T3,
+}
+#[derive(Debug)]
+pub struct InsertIngredientsParams<
+    T1: crate::StringSql,
+    T2: crate::ArraySql<Item = T1>,
+    T3: crate::StringSql,
+    T4: crate::ArraySql<Item = T3>,
+    T5: crate::StringSql,
+    T6: crate::ArraySql<Item = T5>,
+    T7: crate::StringSql,
+    T8: crate::ArraySql<Item = T7>,
+    T9: crate::ArraySql<Item = bool>,
+> {
+    pub recipe_id: i32,
+    pub quantities: T2,
+    pub names: T4,
+    pub descriptions: T6,
+    pub positions: T8,
+    pub optionals: T9,
+}
+#[derive(Debug)]
+pub struct InsertSectionsParams<
+    T1: crate::StringSql,
+    T2: crate::ArraySql<Item = T1>,
+    T3: crate::StringSql,
+    T4: crate::ArraySql<Item = T3>,
+> {
+    pub recipe_id: i32,
+    pub titles: T2,
+    pub positions: T4,
+}
+#[derive(Debug)]
+pub struct InsertStepsParams<
+    T1: crate::StringSql,
+    T2: crate::ArraySql<Item = T1>,
+    T3: crate::StringSql,
+    T4: crate::ArraySql<Item = T3>,
+> {
+    pub recipe_id: i32,
+    pub texts: T2,
+    pub positions: T4,
+}
 #[derive(Debug, Clone, PartialEq)]
 pub struct RecipeDetail {
     pub id: i32,
@@ -2143,5 +2224,503 @@ impl<'a, C: GenericClient + Send + Sync>
         Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
     > {
         Box::pin(self.bind(client, &params.recipe_id, &params.user_id))
+    }
+}
+pub struct RecipeIdBySourceStmt(&'static str, Option<tokio_postgres::Statement>);
+/// The recipe that was already imported from this URL.
+pub fn recipe_id_by_source() -> RecipeIdBySourceStmt {
+    RecipeIdBySourceStmt(
+        "SELECT id FROM core_recipe WHERE team_id = $1 AND source = $2 ORDER BY id LIMIT 1",
+        None,
+    )
+}
+impl RecipeIdBySourceStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        team_id: &'a i32,
+        source: &'a T1,
+    ) -> I32Query<'c, 'a, 's, C, i32, 2> {
+        I32Query {
+            client,
+            params: [team_id, source],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        RecipeIdBySourceParams<T1>,
+        I32Query<'c, 'a, 's, C, i32, 2>,
+        C,
+    > for RecipeIdBySourceStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a RecipeIdBySourceParams<T1>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 2> {
+        self.bind(client, &params.team_id, &params.source)
+    }
+}
+pub struct InsertRecipeStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_recipe() -> InsertRecipeStmt {
+    InsertRecipeStmt(
+        "INSERT INTO core_recipe (team_id, name, author, source, \"time\", servings, scrape_id, created, modified) VALUES ($1, $2, $3, $4, $5, $6, $7, now(), now()) RETURNING id",
+        None,
+    )
+}
+impl InsertRecipeStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::StringSql,
+        T3: crate::StringSql,
+        T4: crate::StringSql,
+        T5: crate::StringSql,
+    >(
+        &'s self,
+        client: &'c C,
+        team_id: &'a i32,
+        name: &'a T1,
+        author: &'a Option<T2>,
+        source: &'a Option<T3>,
+        time: &'a Option<T4>,
+        servings: &'a Option<T5>,
+        scrape_id: &'a Option<i32>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 7> {
+        I32Query {
+            client,
+            params: [team_id, name, author, source, time, servings, scrape_id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<
+    'c,
+    'a,
+    's,
+    C: GenericClient,
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+    T4: crate::StringSql,
+    T5: crate::StringSql,
+>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        InsertRecipeParams<T1, T2, T3, T4, T5>,
+        I32Query<'c, 'a, 's, C, i32, 7>,
+        C,
+    > for InsertRecipeStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a InsertRecipeParams<T1, T2, T3, T4, T5>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 7> {
+        self.bind(
+            client,
+            &params.team_id,
+            &params.name,
+            &params.author,
+            &params.source,
+            &params.time,
+            &params.servings,
+            &params.scrape_id,
+        )
+    }
+}
+pub struct InsertScrapeStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_scrape() -> InsertScrapeStmt {
+    InsertScrapeStmt(
+        "INSERT INTO scrape (html, url, duration_sec, parsed, created, modified) VALUES ($1, $2, $3, $4::text::jsonb, now(), now()) RETURNING id",
+        None,
+    )
+}
+impl InsertScrapeStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::StringSql,
+        T3: crate::StringSql,
+    >(
+        &'s self,
+        client: &'c C,
+        html: &'a T1,
+        url: &'a T2,
+        duration_sec: &'a i32,
+        parsed: &'a T3,
+    ) -> I32Query<'c, 'a, 's, C, i32, 4> {
+        I32Query {
+            client,
+            params: [html, url, duration_sec, parsed],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql, T3: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        InsertScrapeParams<T1, T2, T3>,
+        I32Query<'c, 'a, 's, C, i32, 4>,
+        C,
+    > for InsertScrapeStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a InsertScrapeParams<T1, T2, T3>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 4> {
+        self.bind(
+            client,
+            &params.html,
+            &params.url,
+            &params.duration_sec,
+            &params.parsed,
+        )
+    }
+}
+pub struct InsertPrimaryImageStmt(&'static str, Option<tokio_postgres::Statement>);
+/// An image that's already been uploaded, as the recipe's primary image.
+pub fn insert_primary_image() -> InsertPrimaryImageStmt {
+    InsertPrimaryImageStmt(
+        "WITH upload AS ( INSERT INTO core_upload (scraped_by_id, bucket, key, recipe_id, content_type, completed, created, modified) VALUES ($1, $2, $3, $4, $5, true, now(), now()) RETURNING id ) UPDATE core_recipe SET primary_image_id = upload.id FROM upload WHERE core_recipe.id = $4",
+        None,
+    )
+}
+impl InsertPrimaryImageStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::StringSql,
+        T3: crate::StringSql,
+    >(
+        &'s self,
+        client: &'c C,
+        scraped_by_id: &'a i32,
+        bucket: &'a T1,
+        key: &'a T2,
+        recipe_id: &'a i32,
+        content_type: &'a T3,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client
+            .execute(
+                self.0,
+                &[scraped_by_id, bucket, key, recipe_id, content_type],
+            )
+            .await
+    }
+}
+impl<
+    'a,
+    C: GenericClient + Send + Sync,
+    T1: crate::StringSql,
+    T2: crate::StringSql,
+    T3: crate::StringSql,
+>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        InsertPrimaryImageParams<T1, T2, T3>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for InsertPrimaryImageStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a InsertPrimaryImageParams<T1, T2, T3>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(
+            client,
+            &params.scraped_by_id,
+            &params.bucket,
+            &params.key,
+            &params.recipe_id,
+            &params.content_type,
+        ))
+    }
+}
+pub struct InsertIngredientsStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_ingredients() -> InsertIngredientsStmt {
+    InsertIngredientsStmt(
+        "INSERT INTO core_ingredient (recipe_id, quantity, name, description, \"position\", optional, created, modified) SELECT $1, quantity, name, description, \"position\", optional, now(), now() FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::bool[]) AS ingredient(quantity, name, description, \"position\", optional)",
+        None,
+    )
+}
+impl InsertIngredientsStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::ArraySql<Item = T1>,
+        T3: crate::StringSql,
+        T4: crate::ArraySql<Item = T3>,
+        T5: crate::StringSql,
+        T6: crate::ArraySql<Item = T5>,
+        T7: crate::StringSql,
+        T8: crate::ArraySql<Item = T7>,
+        T9: crate::ArraySql<Item = bool>,
+    >(
+        &'s self,
+        client: &'c C,
+        recipe_id: &'a i32,
+        quantities: &'a T2,
+        names: &'a T4,
+        descriptions: &'a T6,
+        positions: &'a T8,
+        optionals: &'a T9,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client
+            .execute(
+                self.0,
+                &[
+                    recipe_id,
+                    quantities,
+                    names,
+                    descriptions,
+                    positions,
+                    optionals,
+                ],
+            )
+            .await
+    }
+}
+impl<
+    'a,
+    C: GenericClient + Send + Sync,
+    T1: crate::StringSql,
+    T2: crate::ArraySql<Item = T1>,
+    T3: crate::StringSql,
+    T4: crate::ArraySql<Item = T3>,
+    T5: crate::StringSql,
+    T6: crate::ArraySql<Item = T5>,
+    T7: crate::StringSql,
+    T8: crate::ArraySql<Item = T7>,
+    T9: crate::ArraySql<Item = bool>,
+>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        InsertIngredientsParams<T1, T2, T3, T4, T5, T6, T7, T8, T9>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for InsertIngredientsStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a InsertIngredientsParams<T1, T2, T3, T4, T5, T6, T7, T8, T9>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(
+            client,
+            &params.recipe_id,
+            &params.quantities,
+            &params.names,
+            &params.descriptions,
+            &params.positions,
+            &params.optionals,
+        ))
+    }
+}
+pub struct InsertSectionsStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_sections() -> InsertSectionsStmt {
+    InsertSectionsStmt(
+        "INSERT INTO core_section (recipe_id, title, \"position\", created, modified) SELECT $1, title, \"position\", now(), now() FROM unnest($2::text[], $3::text[]) AS section(title, \"position\")",
+        None,
+    )
+}
+impl InsertSectionsStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::ArraySql<Item = T1>,
+        T3: crate::StringSql,
+        T4: crate::ArraySql<Item = T3>,
+    >(
+        &'s self,
+        client: &'c C,
+        recipe_id: &'a i32,
+        titles: &'a T2,
+        positions: &'a T4,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client
+            .execute(self.0, &[recipe_id, titles, positions])
+            .await
+    }
+}
+impl<
+    'a,
+    C: GenericClient + Send + Sync,
+    T1: crate::StringSql,
+    T2: crate::ArraySql<Item = T1>,
+    T3: crate::StringSql,
+    T4: crate::ArraySql<Item = T3>,
+>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        InsertSectionsParams<T1, T2, T3, T4>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for InsertSectionsStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a InsertSectionsParams<T1, T2, T3, T4>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(client, &params.recipe_id, &params.titles, &params.positions))
+    }
+}
+pub struct InsertStepsStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn insert_steps() -> InsertStepsStmt {
+    InsertStepsStmt(
+        "INSERT INTO core_step (recipe_id, text, \"position\", created, modified) SELECT $1, text, \"position\", now(), now() FROM unnest($2::text[], $3::text[]) AS step(text, \"position\")",
+        None,
+    )
+}
+impl InsertStepsStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<
+        'c,
+        'a,
+        's,
+        C: GenericClient,
+        T1: crate::StringSql,
+        T2: crate::ArraySql<Item = T1>,
+        T3: crate::StringSql,
+        T4: crate::ArraySql<Item = T3>,
+    >(
+        &'s self,
+        client: &'c C,
+        recipe_id: &'a i32,
+        texts: &'a T2,
+        positions: &'a T4,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[recipe_id, texts, positions]).await
+    }
+}
+impl<
+    'a,
+    C: GenericClient + Send + Sync,
+    T1: crate::StringSql,
+    T2: crate::ArraySql<Item = T1>,
+    T3: crate::StringSql,
+    T4: crate::ArraySql<Item = T3>,
+>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        InsertStepsParams<T1, T2, T3, T4>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for InsertStepsStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a InsertStepsParams<T1, T2, T3, T4>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(client, &params.recipe_id, &params.texts, &params.positions))
     }
 }

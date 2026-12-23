@@ -5,6 +5,7 @@
 pub mod category;
 mod category_data;
 pub mod combine;
+pub mod parse;
 pub mod quantity;
 
 /// "eggs" is "egg", for combining and categorising ingredients. Django uses

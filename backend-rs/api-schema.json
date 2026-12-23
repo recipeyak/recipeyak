@@ -837,6 +837,33 @@
         }
       }
     },
+    "/api/v1/recipes/": {
+      "post": {
+        "operationId": "RecipeCreate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeCreateParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/recipes/recently_created": {
       "get": {
         "operationId": "RecipeRecentlyCreated",
@@ -2920,6 +2947,31 @@
             "description": "The previous versions of the Recipe."
           }
         }
+      },
+      "RecipeCreateParams": {
+        "type": "object",
+        "required": [
+          "team"
+        ],
+        "properties": {
+          "team": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "from_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "RecipeMetadata": {
         "type": "object",

@@ -4,6 +4,7 @@
 use indexmap::IndexMap;
 use recipeyak::ingredients::category::category;
 use recipeyak::ingredients::combine::{Ingredient, combine_ingredients};
+use recipeyak::ingredients::parse::parse_ingredient;
 use recipeyak::ingredients::quantity::{Quantity, fmt_decimal, parse_quantity};
 use recipeyak::ingredients::singularize;
 use serde_json::{Value, json};
@@ -197,4 +198,26 @@ fn combine_matches_django() {
         })
         .collect();
     check("combine", mismatches);
+}
+
+#[test]
+fn parse_ingredient_matches_django() {
+    let mismatches = fixture()["parse_ingredient"]
+        .as_object()
+        .unwrap()
+        .iter()
+        // null where Django raises an IndexError
+        .filter(|(_, expected)| !expected.is_null())
+        .filter_map(|(text, expected)| {
+            let parsed = parse_ingredient(text);
+            let actual = json!([
+                parsed.quantity,
+                parsed.name,
+                parsed.description,
+                parsed.optional
+            ]);
+            (actual != *expected).then(|| format!("{text:?}: {actual} != {expected}"))
+        })
+        .collect();
+    check("parse_ingredient", mismatches);
 }
