@@ -87,12 +87,12 @@ pub fn placeholder(bytes: &[u8]) -> anyhow::Result<String> {
 /// The image, the right way up.
 fn decode(bytes: &[u8]) -> anyhow::Result<DynamicImage> {
     // Goes by the contents, since the content type is whatever the uploader said.
+    if infer::image::is_avif(bytes) {
+        return decode_avif(bytes);
+    }
+    // `infer::image::is_heif` misses some kinds of HEIC.
     if bytes.get(4..8) == Some(b"ftyp") {
-        return if is_avif(bytes) {
-            decode_avif(bytes)
-        } else {
-            decode_heic(bytes)
-        };
+        return decode_heic(bytes);
     }
     // Some sites' images are JPEG 2000, which `image` doesn't support itself.
     hayro_jpeg2000::integration::register_decoding_hook();
@@ -103,14 +103,6 @@ fn decode(bytes: &[u8]) -> anyhow::Result<DynamicImage> {
     let mut image = DynamicImage::from_decoder(decoder)?;
     image.apply_orientation(orientation);
     Ok(image)
-}
-
-/// Whether the `ftyp` box, which starts with its length, lists an AVIF brand.
-fn is_avif(bytes: &[u8]) -> bool {
-    let length = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
-    bytes[8..length.clamp(8, bytes.len())]
-        .chunks(4)
-        .any(|brand| brand == b"avif" || brand == b"avis")
 }
 
 fn decode_avif(bytes: &[u8]) -> anyhow::Result<DynamicImage> {
