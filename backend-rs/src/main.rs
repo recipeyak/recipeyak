@@ -131,9 +131,14 @@ async fn job(job: impl Future<Output = anyhow::Result<()>>) -> ExitCode {
 }
 
 /// How often the timers in `infra/systemd-services/` run a job, for Sentry.
-fn every(unit: MonitorIntervalUnit, checkin_margin: u64, max_runtime: u64) -> MonitorConfig {
+fn every(
+    value: u64,
+    unit: MonitorIntervalUnit,
+    checkin_margin: u64,
+    max_runtime: u64,
+) -> MonitorConfig {
     MonitorConfig {
-        schedule: MonitorSchedule::Interval { value: 1, unit },
+        schedule: MonitorSchedule::Interval { value, unit },
         checkin_margin: Some(checkin_margin),
         max_runtime: Some(max_runtime),
         timezone: None,
@@ -144,7 +149,7 @@ fn every(unit: MonitorIntervalUnit, checkin_margin: u64, max_runtime: u64) -> Mo
 
 async fn remove_old_checklists() -> anyhow::Result<()> {
     let config = Config::from_env();
-    let schedule = every(MonitorIntervalUnit::Hour, 60, 10);
+    let schedule = every(1, MonitorIntervalUnit::Hour, 60, 10);
     monitored("remove-old-cook-checklists", schedule, async {
         let client = jobs::connect(&config.database_url).await?;
         jobs::remove_old_checklists(&client).await
@@ -154,7 +159,7 @@ async fn remove_old_checklists() -> anyhow::Result<()> {
 
 async fn backfill_image_placeholders() -> anyhow::Result<()> {
     let config = Config::from_env();
-    let schedule = every(MonitorIntervalUnit::Minute, 5, 10);
+    let schedule = every(1, MonitorIntervalUnit::Minute, 5, 10);
     monitored("backfill-image-placeholders", schedule, async {
         let client = jobs::connect(&config.database_url).await?;
         image_placeholders::backfill(&client, &config.storage_url).await
@@ -164,16 +169,24 @@ async fn backfill_image_placeholders() -> anyhow::Result<()> {
 
 async fn sync_search(all: bool) -> anyhow::Result<()> {
     let config = Config::from_env();
+    if !all {
+        return search_sync::watch(&config.database_url, &algolia(&config)?).await;
+    }
+    // The timer starts over on boot, so a reboot can delay a run by 12 hours.
+    let schedule = every(12, MonitorIntervalUnit::Hour, 12 * 60, 10);
+    monitored("sync-search-all", schedule, async {
+        let algolia = algolia(&config)?;
+        let client = jobs::connect(&config.database_url).await?;
+        search_sync::sync(&client, &algolia, true).await
+    })
+    .await
+}
+
+fn algolia(config: &Config) -> anyhow::Result<Algolia> {
     // Not in `Config` as the server doesn't need it.
     let admin_api_key = env::var("RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY")
         .context("RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY must be set")?;
-    let algolia = Algolia::new(&config.algolia_application_id, &admin_api_key)?;
-    if all {
-        let client = jobs::connect(&config.database_url).await?;
-        search_sync::sync(&client, &algolia, true).await
-    } else {
-        search_sync::watch(&config.database_url, &algolia).await
-    }
+    Algolia::new(&config.algolia_application_id, &admin_api_key)
 }
 
 async fn serve() {

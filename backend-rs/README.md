@@ -35,8 +35,9 @@ They're subcommands of the server's binary, run in production by the services in
 ./s/dev -- sync-search --all  # sends every recipe, then exits
 ```
 
-`sync-search` also needs `RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY`. The two others report to cron
-monitors in Sentry, whose schedules are in `src/main.rs`.
+`sync-search` also needs `RECIPEYAK_RS_ALGOLIA_ADMIN_API_KEY`. All but the
+continuous `sync-search` report to cron monitors in Sentry, whose schedules are
+in `src/main.rs`. A new monitor has to be connected to an alert in Sentry.
 
 ## Porting an endpoint
 
