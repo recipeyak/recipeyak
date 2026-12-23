@@ -257,7 +257,7 @@ fn tips(html: &Html) -> Option<String> {
     let tips: Vec<String> = tips
         .iter()
         .filter_map(|tip| htmd::convert(tip.as_str()?).ok())
-        .map(|tip| tip.trim().replace('\0', ""))
+        .map(|tip| tip.trim().to_owned())
         .filter(|tip| !tip.is_empty())
         .collect();
     (!tips.is_empty()).then(|| format!("**Tips**\n{}", tips.join("\n\n")))
