@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { useAlgoliaContext } from "@/components/algoliaContext"
-import { useTeamId } from "@/useTeamId"
+import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
 export function useSearchRecipeFacets({
   facetName,
@@ -15,8 +15,10 @@ export function useSearchRecipeFacets({
   const searchClient = useAlgoliaContext()
 
   const teamId = useTeamId()
+  const isTeamKnown = useIsTeamKnown()
 
   return useQuery({
+    enabled: isTeamKnown,
     placeholderData: keepPreviousData,
     queryKey: [teamId, "search-facets", indexName, facetName, facetQuery],
     queryFn: () =>

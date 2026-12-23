@@ -5,6 +5,8 @@ import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 
 export function useTeam({ teamId }: { teamId: number }) {
   return useQuery({
+    // `-1` is the placeholder for when there isn't a team
+    enabled: teamId !== -1,
     queryKey: getQueryKey({ teamId }),
     queryFn: () => teamRetrieve({ team_id: teamId }),
   })

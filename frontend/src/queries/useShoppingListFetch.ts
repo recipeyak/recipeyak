@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { shoppinglistRetrieve } from "@/api/shoppinglistRetrieve"
 import { toISODateString } from "@/date"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
-import { useTeamId } from "@/useTeamId"
+import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
 export type IQuantity = IIngredientItem["quantities"][number]
 
@@ -21,7 +21,9 @@ export function useShoppingListFetch({
   endDay: Date
 }) {
   const teamId = useTeamId()
+  const isTeamKnown = useIsTeamKnown()
   return useQuery({
+    enabled: isTeamKnown,
     queryKey: [teamId, "shopping-list", startDay, endDay],
     queryFn: () =>
       shoppinglistRetrieve({

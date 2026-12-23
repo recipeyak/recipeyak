@@ -1,9 +1,9 @@
-import { ChannelProvider } from "ably/react"
 import { RouteComponentProps } from "react-router"
 
 import { Loader } from "@/components/Loader"
 import { Meta } from "@/components/Meta"
 import { NavPage } from "@/components/Page"
+import { TeamChannelProvider } from "@/components/TeamChannelProvider"
 import { CookingFullscreen } from "@/pages/cook-detail/CookingFullscreen"
 import { pathCookDetail } from "@/paths"
 import { useCookChecklistFetch } from "@/queries/useCookChecklistFetch"
@@ -15,7 +15,6 @@ import {
 import { useRecipeViewCreate } from "@/queries/useRecipeViewCreate"
 import { formatImgOpenGraph } from "@/url"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
-import { useTeamId } from "@/useTeamId"
 
 type TimelineItem = Recipe["timelineItems"][number]
 type Note = PickVariant<TimelineItem, "note">
@@ -81,16 +80,13 @@ function CookDetailPageInner(props: RouteComponentProps<{ recipeId: string }>) {
 export function CookDetailPage(
   props: RouteComponentProps<{ recipeId: string }>,
 ) {
-  const teamId = useTeamId()
   const recipeId = parseInt(props.match.params.recipeId, 10)
 
   return (
-    <ChannelProvider channelName={`team:${teamId}:recipe:${recipeId}`}>
-      <ChannelProvider
-        channelName={`team:${teamId}:cook_checklist:${recipeId}`}
-      >
+    <TeamChannelProvider kind="recipe" id={recipeId}>
+      <TeamChannelProvider kind="cookChecklist" id={recipeId}>
         <CookDetailPageInner {...props} />
-      </ChannelProvider>
-    </ChannelProvider>
+      </TeamChannelProvider>
+    </TeamChannelProvider>
   )
 }
