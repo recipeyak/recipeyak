@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
 from typing import TYPE_CHECKING
 
 from django.db import models
@@ -8,22 +7,10 @@ from django.db import models
 from recipeyak.models.base import CommonInfo
 
 if TYPE_CHECKING:
-    from recipeyak.models.calendar import Calendar
-    from recipeyak.models.recipe import Recipe
-    from recipeyak.models.team import Team
-    from recipeyak.models.user import User
-
-
-class ScheduledRecipeManager(models.Manager["ScheduledRecipe"]):
-    def create_scheduled(
-        self, recipe: Recipe, on: date, team: Team, user: User, calendar: Calendar
-    ) -> ScheduledRecipe:
-        """
-        add to existing scheduled recipe count for dupes
-        """
-        return ScheduledRecipe.objects.create(
-            recipe=recipe, on=on, team=team, created_by=user, calendar=calendar
-        )
+    from recipeyak.models.calendar import Calendar  # noqa: F401
+    from recipeyak.models.recipe import Recipe  # noqa: F401
+    from recipeyak.models.team import Team  # noqa: F401
+    from recipeyak.models.user import User  # noqa: F401
 
 
 class ScheduledRecipe(CommonInfo):
@@ -45,8 +32,6 @@ class ScheduledRecipe(CommonInfo):
         "Calendar", on_delete=models.PROTECT, blank=True, null=True
     )
     calendar_id: int | None
-
-    objects = ScheduledRecipeManager()
 
     class Meta:
         db_table = "core_scheduledrecipe"

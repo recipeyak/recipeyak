@@ -1,5 +1,5 @@
-//! `api-schema.json` is what the UI's API client is generated from, and what
-//! the dev server and nginx route on, so it has to match the registered routes.
+//! `api-schema.json` is what the UI's API client is generated from, so it has to
+//! match the registered routes.
 
 use std::path::Path;
 

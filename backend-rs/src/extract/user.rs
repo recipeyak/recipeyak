@@ -1,9 +1,9 @@
 //! Authenticate requests using the Django session cookie.
 //!
 //! `user_sessions` stores the logged in user's id on the session row, so we
-//! read it from there instead of decoding Django's signed `session_data`.
-//! Django checks the session's auth hash to drop sessions after a password
-//! change; we skip that because the password views delete those sessions.
+//! read it from there instead of decoding the signed `session_data`. We don't
+//! check the auth hash in it, which is for dropping sessions after a password
+//! change, because the password views delete those sessions.
 
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;

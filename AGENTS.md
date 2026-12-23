@@ -2,8 +2,9 @@
 
 ## Local setup
 
-Requires docker, [uv](https://docs.astral.sh/uv/), and npm. Run from the repo
-root. You can skip the Rust API (`backend-rs/`).
+Requires docker, [uv](https://docs.astral.sh/uv/), npm, Rust, and CMake. Run
+from the repo root. `backend-rs/` is the API, and `backend/` has the database
+migrations.
 
 ```shell
 # fake S3 for image uploads. Add `db` if you don't have postgres on :5432.
@@ -20,7 +21,7 @@ cp backend/.env-example backend/.env
 Start each server in its own terminal (or in the background):
 
 ```shell
-(cd backend && ./s/dev)
+(cd backend-rs && ./s/dev)
 (cd frontend && BROWSER=none ./s/dev)
 ```
 
@@ -31,6 +32,6 @@ https://cooking.nytimes.com/recipes/1025009-lasagna-soup.
 ## Tests
 
 ```shell
-(cd backend && ./s/test)
+(cd backend-rs && ./s/test)
 (cd frontend && ./s/test)
 ```

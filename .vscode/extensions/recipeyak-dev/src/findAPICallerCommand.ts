@@ -1,4 +1,3 @@
-import path from "path"
 import {
   Range,
   Selection,
@@ -8,8 +7,8 @@ import {
   workspace,
 } from "vscode"
 
-import { TYPESCRIPT_FUNCTION_DEF } from "./regex"
-import { snakeToCamel } from "./textUtils"
+import { API_OPERATION_ID, TYPESCRIPT_FUNCTION_DEF } from "./regex"
+import { lowerFirst } from "./textUtils"
 
 export const findAPICallerCommand = {
   name: "recipeyak-dev.findAPICaller",
@@ -19,11 +18,13 @@ export const findAPICallerCommand = {
       await window.showErrorMessage("No editor found")
       return
     }
-    // member_update_view.py
-    const fileName = path.basename(editor.document.fileName)
-    // memberUpdate.ts
-    const relativeFilePath =
-      "frontend/src/api/" + snakeToCamel(fileName.replace("_view.py", ".ts"))
+    const operationId = editor.document.getText().match(API_OPERATION_ID)?.[1]
+    if (!operationId) {
+      await window.showErrorMessage("Couldn't find operation_id in file")
+      return
+    }
+    // MemberUpdate => memberUpdate.ts
+    const relativeFilePath = `frontend/src/api/${lowerFirst(operationId)}.ts`
     const rootUri = workspace.workspaceFolders?.[0]?.uri
     if (!rootUri) {
       await window.showErrorMessage("No workspace folder found")

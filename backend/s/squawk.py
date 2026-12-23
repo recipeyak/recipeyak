@@ -36,8 +36,6 @@ def main() -> None:
     ]
     log.info("found migrations: %s", changed_migrations_ids)
 
-    # get sqlmigrate to behave
-    os.environ.setdefault("DEBUG", "1")
     os.environ.setdefault(
         "DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5432/postgres"
     )

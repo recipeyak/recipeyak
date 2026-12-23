@@ -1,9 +1,8 @@
 /// <reference types="vitest" />
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import { createHash } from "crypto"
 import fs from "fs"
-import http from "http"
 import path from "path"
 import { faviconsPlugin } from "@darkobits/vite-plugin-favicons"
 import { visualizer } from "rollup-plugin-visualizer"
@@ -27,82 +26,6 @@ const logoSrc = {
   source: "./src/static/images/logo/recipeyak-logo.svg",
 }
 
-// Mirrors infra/nginx/recipeyak.conf: backend-rs serves these routes and
-// Django is the backup, so they still work if backend-rs isn't running. Vite's
-// proxy can't route on method, so this runs ahead of it. Read from
-// backend-rs's OpenAPI schema, which a backend-rs test checks against nginx.
-function backendRsRoutes(): Array<{ method: string; path: RegExp }> {
-  const schema = JSON.parse(
-    fs.readFileSync(
-      path.resolve(import.meta.dirname, "../backend-rs/api-schema.json"),
-      "utf8",
-    ),
-  ) as { paths: Record<string, Record<string, unknown>> }
-  return Object.entries(schema.paths).flatMap(([route, operations]) => {
-    const pattern = route
-      .split(/\{[^}]+\}/)
-      .map((part) => part.replace(/[.*+?^$()|[\]\\]/g, "\\$&"))
-      .join("[^/]+")
-    return Object.keys(operations).map((method) => ({
-      method: method.toUpperCase(),
-      path: new RegExp(`^${pattern}$`),
-    }))
-  })
-}
-
-function forward(
-  target: string,
-  req: http.IncomingMessage,
-  res: http.ServerResponse,
-  body: Buffer,
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const proxyReq = http.request(
-      `${target}${req.url}`,
-      { method: req.method, headers: req.headers },
-      (proxyRes) => {
-        res.writeHead(proxyRes.statusCode ?? 502, proxyRes.headers)
-        proxyRes.pipe(res)
-        resolve()
-      },
-    )
-    proxyReq.on("error", reject)
-    proxyReq.end(body)
-  })
-}
-
-function backendRsProxy(): Plugin {
-  return {
-    name: "backend-rs-proxy",
-    configureServer(server) {
-      const routes = backendRsRoutes()
-      server.middlewares.use(async (req, res, next) => {
-        const path = req.url?.split("?")[0] ?? ""
-        if (
-          !routes.some(
-            (route) => route.method === req.method && route.path.test(path),
-          )
-        ) {
-          next()
-          return
-        }
-        // buffer the body so it can be replayed to Django
-        const chunks: Buffer[] = []
-        for await (const chunk of req) {
-          chunks.push(chunk as Buffer)
-        }
-        const body = Buffer.concat(chunks)
-        try {
-          await forward("http://127.0.0.1:8001", req, res, body)
-        } catch {
-          // backend-rs isn't running
-          await forward("http://127.0.0.1:8000", req, res, body).catch(next)
-        }
-      })
-    },
-  }
-}
-
 // Hash of the generated API types, used to bust the persisted query cache only
 // when a response shape changes.
 function apiSchemaHash(): string {
@@ -119,7 +42,6 @@ function apiSchemaHash(): string {
 export default defineConfig({
   plugins: [
     react({}),
-    backendRsProxy(),
     faviconsPlugin({
       icons: {
         favicons: logoSrc,
@@ -148,7 +70,9 @@ export default defineConfig({
       "Content-Security-Policy": productionCsp(),
     },
     proxy: {
-      "/api": "http://127.0.0.1:8000/",
+      // not the string shorthand, which changes the Host header that calendar
+      // links are made from
+      "/api": { target: "http://127.0.0.1:8001" },
       "/avatar": "https://www.gravatar.com",
     },
   },
