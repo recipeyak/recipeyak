@@ -129,7 +129,7 @@ impl Quantity {
 }
 
 /// `_get_unit`
-fn get_unit(val: &str) -> Unit {
+pub(super) fn get_unit(val: &str) -> Unit {
     let cased = val.trim();
     let val = cased.to_lowercase();
     let val = val.as_str();

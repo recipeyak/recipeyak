@@ -299,12 +299,22 @@ impl TestResponse {
 
 impl TestApp {
     pub fn new(db: &TestDb) -> Self {
+        Self::build(db, None, false)
+    }
+
+    /// An app that can import recipes from sites on localhost, and uploads
+    /// their images to the S3 at `s3_url`.
+    pub fn for_import(db: &TestDb, s3_url: &str) -> Self {
+        Self::build(db, Some(s3_url.to_owned()), true)
+    }
+
+    fn build(db: &TestDb, s3_url: Option<String>, scrape_private_addresses: bool) -> Self {
         let ably = FakeAbly::start();
         let mail = AsyncStubTransport::new_ok();
         let config = Config {
             database_url: String::new(),
             storage_url: "https://images.test".parse().unwrap(),
-            s3: S3::new("test-bucket".into(), "AKIDEXAMPLE", "secret"),
+            s3: S3::new("test-bucket".into(), "AKIDEXAMPLE", "secret", s3_url),
             port: 0,
             ably_api_key: Some(ABLY_API_KEY.into()),
             ably_url: ably.url.parse().unwrap(),
@@ -316,6 +326,7 @@ impl TestApp {
             smtp: None,
             turnstile_secret_key: Some("turnstile-secret".into()),
             turnstile_url: start_fake_turnstile().parse().unwrap(),
+            scrape_private_addresses,
         };
         let state = AppState {
             pool: DbPool::new((**db).clone()),

@@ -1,4 +1,4 @@
-//! S3 presigned URLs, matching `recipeyak.storage.s3`.
+//! S3 uploads and presigned URLs, matching `recipeyak.storage.s3`.
 //!
 //! boto3 isn't configured with a region, so it signs for us-east-1, which is
 //! where the bucket lives.
@@ -21,8 +21,16 @@ pub struct S3 {
 }
 
 impl S3 {
-    pub fn new(bucket: String, access_key_id: &str, secret_access_key: &str) -> Self {
-        let config = aws_sdk_s3::Config::builder()
+    /// `endpoint_url` is for a fake S3, in development and tests.
+    pub fn new(
+        bucket: String,
+        access_key_id: &str,
+        secret_access_key: &str,
+        endpoint_url: Option<String>,
+    ) -> Self {
+        // A fake doesn't have a hostname per bucket.
+        let force_path_style = endpoint_url.is_some();
+        let mut config = aws_sdk_s3::Config::builder()
             .behavior_version_latest()
             .region(Region::new("us-east-1"))
             .credentials_provider(Credentials::new(
@@ -32,10 +40,11 @@ impl S3 {
                 None,
                 "recipeyak",
             ))
-            .build();
+            .force_path_style(force_path_style);
+        config.set_endpoint_url(endpoint_url);
         Self {
             bucket,
-            client: aws_sdk_s3::Client::from_conf(config),
+            client: aws_sdk_s3::Client::from_conf(config.build()),
         }
     }
 
@@ -60,5 +69,29 @@ impl S3 {
             .presigned(presigning)
             .await?;
         Ok(request.uri().to_string())
+    }
+
+    pub async fn put_object(
+        &self,
+        http: &reqwest::Client,
+        key: &str,
+        content_type: &str,
+        body: Vec<u8>,
+    ) -> anyhow::Result<()> {
+        let request = self
+            .client
+            .put_object()
+            .bucket(&self.bucket)
+            .key(key)
+            .content_type(content_type)
+            .presigned(PresigningConfig::expires_in(EXPIRES_IN)?)
+            .await?;
+        http.put(request.uri())
+            .header("content-type", content_type)
+            .body(body)
+            .send()
+            .await?
+            .error_for_status()?;
+        Ok(())
     }
 }

@@ -32,6 +32,9 @@ pub struct Config {
     pub turnstile_secret_key: Option<String>,
     /// Cloudflare's siteverify API, pointed at a fake in tests.
     pub turnstile_url: Url,
+    /// Lets recipes be imported from private addresses. Only for tests, as it
+    /// lets users reach our internal services.
+    pub scrape_private_addresses: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -66,6 +69,9 @@ impl Config {
                 required("RECIPEYAK_RS_STORAGE_BUCKET_NAME"),
                 &required("RECIPEYAK_RS_AWS_ACCESS_KEY_ID"),
                 &required("RECIPEYAK_RS_AWS_SECRET_ACCESS_KEY"),
+                env::var("RECIPEYAK_RS_AWS_ENDPOINT_URL")
+                    .ok()
+                    .filter(|url| !url.is_empty()),
             ),
             port: env::var("RECIPEYAK_RS_PORT")
                 .ok()
@@ -99,6 +105,7 @@ impl Config {
                 .filter(|key| !key.is_empty()),
             turnstile_url: Url::parse("https://challenges.cloudflare.com/turnstile/v0/siteverify")
                 .unwrap(),
+            scrape_private_addresses: false,
         }
     }
 }

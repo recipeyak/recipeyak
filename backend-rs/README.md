@@ -2,6 +2,8 @@
 
 A Rust reimplemention of the API.
 
+Building needs CMake and libclang, for the BoringSSL that `wreq` uses to import
+recipes: `brew install cmake`.
 
 ```sh
 ./s/dev  # loads env vars from ../backend/.env
@@ -10,6 +12,7 @@ curl -b sessionid=... 'localhost:8001/api/v1/calendar/?start=2026-09-06&end=2026
 
 Env vars, all prefixed with `RECIPEYAK_RS_`: `DATABASE_URL`, `STORAGE_HOSTNAME`,
 `STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_ENDPOINT_URL` (for a fake S3 in development),
 `ABLY_API_KEY` (realtime updates are skipped when unset),
 `ALGOLIA_APPLICATION_ID`, `ALGOLIA_SEARCH_ONLY_API_KEY`,
 `IMAGE_TRANSFORM_FORMAT` (`imgix` or `twicpics`, the default), `PORT` (default

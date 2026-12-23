@@ -1,6 +1,6 @@
 """
-Writes ingredients.json: Django's outputs for category,
-parse_quantity and combine_ingredients, which tests/ingredients.rs checks
+Writes ingredients.json: Django's outputs for category, parse_quantity,
+combine_ingredients and parse_ingredient, which tests/ingredients.rs checks
 the Rust port against.
 
 Run from backend/ with its virtualenv:
@@ -84,6 +84,22 @@ for _ in range(400):
         out = f"error: {type(e).__name__}"
     combos.append({"ingredients": group, "result": out})
 
+csv = (backend.parent / "ingredients.csv").read_text().splitlines()[1:]
+suffixes = ["", ", chopped", " (optional)", ", for serving (optional)", " or 1 cup water", ", fresh, or frozen"]
+ingredient_lines = lines | {
+    f"{random.choice(quantities + generated)} {name}{random.choice(suffixes)}".strip()
+    for name in random.sample(csv, 600)
+}
+
+
+def split(text):
+    try:
+        p = parse_ingredient(text)
+        return [p.quantity, p.name, p.description, p.optional]
+    except IndexError:  # its bug with a trailing "(...)"
+        return None
+
+
 fixture = {
     "category": {n: category.category(n) for n in sorted(set(names) | set(words))},
     "parse_quantity": {q: parse(q) for q in all_quantities},
@@ -92,6 +108,7 @@ fixture = {
         for d in ["10.0001", "100.0004", "2.9999", "1.0005", "1.0015", "0.3333333", "0.5", "1", "12", "1.25", "20.0003", "0.142857142857", "1.00049999", "2.5", "3.5", "0.1", "0.0001", "999.9995", "123.456789", "1.0025", "2.0045", "3.0015", "1.000000005", "1.0000000150"]
     },
     "combine": combos,
+    "parse_ingredient": {line: split(line) for line in sorted(ingredient_lines)},
 }
 out = Path(__file__).with_name("ingredients.json")
 out.write_text(json.dumps(fixture, ensure_ascii=False, indent=1, sort_keys=False) + "\n")
