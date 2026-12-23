@@ -393,33 +393,15 @@ fn ingredient_groups(html: &Html, ingredients: Vec<String>) -> Vec<IngredientGro
 }
 
 fn take_most_similar(ingredients: &mut Vec<String>, text: &str) -> Option<String> {
-    let target = bigrams(text);
+    let target = unicode_fractions_to_ascii(text);
     let mut best: Option<(usize, f64)> = None;
     for (i, ingredient) in ingredients.iter().enumerate() {
-        let score = similarity(&target, &bigrams(ingredient));
+        let score = strsim::sorensen_dice(&target, &unicode_fractions_to_ascii(ingredient));
         if best.is_none_or(|(_, best)| score > best) {
             best = Some((i, score));
         }
     }
     best.map(|(i, _)| ingredients.remove(i))
-}
-
-fn bigrams(text: &str) -> Vec<(char, char)> {
-    let text = unicode_fractions_to_ascii(text);
-    let mut bigrams: Vec<_> = text.chars().zip(text.chars().skip(1)).collect();
-    bigrams.sort_unstable();
-    bigrams.dedup();
-    bigrams
-}
-
-/// The Dice coefficient: 1 when they have the same pairs of characters, 0 when
-/// they have none in common.
-fn similarity(a: &[(char, char)], b: &[(char, char)]) -> f64 {
-    let shared = a
-        .iter()
-        .filter(|pair| b.binary_search(pair).is_ok())
-        .count();
-    2.0 * shared as f64 / (a.len() + b.len()).max(1) as f64
 }
 
 #[cfg(test)]
