@@ -112,8 +112,7 @@ fn parse_text(html: &str) -> String {
 }
 
 fn tidy(text: &str) -> Option<String> {
-    // Postgres can't store NUL.
-    let text = text.replace(['\0', '\u{200b}'], "");
+    let text = text.replace('\u{200b}', "");
     let mut text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.contains("((") && text.contains("))") {
         text = text.replace("((", "(").replace("))", ")");
