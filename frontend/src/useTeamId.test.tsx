@@ -132,7 +132,9 @@ test("recipe page fetches the recipe once", async () => {
   await new Promise((resolve) => setTimeout(resolve, 50))
   respond()
 
+  // requests for the loaded team have gone out and settled
   await waitFor(() => {
+    expect(requests).toContain("/api/v1/t/2/")
     expect(screen.getByText("recipe not found")).toBeInTheDocument()
   })
   expect(requests.filter((x) => x === "/api/v1/recipes/123/")).toHaveLength(1)
