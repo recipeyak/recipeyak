@@ -1,5 +1,5 @@
 frontend/src/api/* linguist-generated=true
 backend-rs/tests/fixtures/scrape/* linguist-generated=true
 backend-rs/api-schema.json linguist-generated=true
-backend-rs/tests/schema/0001_schema.sql linguist-generated=true
+backend-rs/migrations/0001_baseline.sql linguist-generated=true
 backend-rs/cornucopia/** linguist-generated=true

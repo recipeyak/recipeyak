@@ -7,18 +7,12 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
         - 'fkirc/skip-duplicate-actions@v5.3.2'
+        - 'sbdchd/squawk-action@v2.2.0'
         - 'swatinem/rust-cache@v2.9.3'
-    '.github/workflows/api.yml':
-        - 'actions/checkout@v3.6.0'
-        - 'actions/setup-python@v7.0.0'
-        - 'astral-sh/setup-uv@v10.0.1'
-        - 'fkirc/skip-duplicate-actions@v4.0.0'
-        - 'sbdchd/squawk-action@v1.0.2'
     '.github/workflows/infrastructure.yml':
         - 'actions/checkout@v3.6.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v3.9.1'
-        - 'docker/build-push-action@v5.4.0'
         - 'docker/build-push-action@v7.4.0'
         - 'docker/login-action@v2.2.0'
         - 'docker/login-action@v4.6.0'
@@ -55,9 +49,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-node@v3':
-        ref: 'v3'
-        commit: 'sha1-3235b876344d2a9aa001b8d1453c930bba69e610'
+    'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020':
+        ref: 'v7.0.0'
+        commit: 'sha1-820762786026740c76f36085b0efc47a31fe5020'
         owner_id: 44036562
         repo_id: 189476904
     'actions/setup-node@v3.9.1':
@@ -70,31 +64,16 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'actions/setup-python@v7.0.0':
-        ref: 'v7.0.0'
-        commit: 'sha1-5fda3b95a4ea91299a34e894583c3862153e4b97'
-        owner_id: 44036562
-        repo_id: 192625525
     'actions/upload-artifact@v4.6.2':
         ref: 'v4.6.2'
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
-    'astral-sh/setup-uv@v10.0.1':
-        ref: 'v10.0.1'
-        commit: 'sha1-20cfd1bf945f4377ade1205e4dbc17946fc9a30d'
-        owner_id: 115962839
-        repo_id: 846733598
     'astral-sh/setup-uv@v10.4.2':
         ref: 'v10.4.2'
         commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
         repo_id: 846733598
-    'docker/build-push-action@v5.4.0':
-        ref: 'v5.4.0'
-        commit: 'sha1-ca052bb54ab0790a636c9b5f226502c73d547a25'
-        owner_id: 5429470
-        repo_id: 241092383
     'docker/build-push-action@v7.4.0':
         ref: 'v7.4.0'
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
@@ -155,13 +134,13 @@ dependencies:
         commit: 'sha1-eae0cfeb286e66ffb5155f1a79b90583a127a68b'
         owner_id: 21320719
         repo_id: 262289747
-    'sbdchd/squawk-action@v1.0.2':
-        ref: 'v1.0.2'
-        commit: 'sha1-71f5b5999c05d89aab9a96107d693073113015d8'
+    'sbdchd/squawk-action@v2.2.0':
+        ref: 'v2.2.0'
+        commit: 'sha1-f972c01c35289cf7611464dae9a214bb84cce5e4'
         owner_id: 7340772
         repo_id: 518175053
         uses:
-            - 'actions/setup-node@v3'
+            - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
     'swatinem/rust-cache@v2.9.3':
         ref: 'v2.9.3'
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'

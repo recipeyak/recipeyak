@@ -19,7 +19,6 @@ main() {
     	echo "$SHA" > "deploy:in-progress"
 
 	step "pulling latest container images"
-	docker pull recipeyak/django:"$SHA"
 	docker pull recipeyak/react:"$SHA"
 	docker pull recipeyak/rust:"$SHA"
 
@@ -45,7 +44,7 @@ main() {
 
         # migrations
         step "running migrations"
-        docker run --network host --name migrations --log-driver=journald --env-file=/root/.env-production recipeyak/django:"$SHA" /var/app/.venv/bin/python ./manage.py migrate
+        docker run --rm --network host --name migrations --log-driver=journald --env-file=/root/.env-production recipeyak/rust:"$SHA" /usr/local/bin/recipeyak migrate
 
         # The new api-rs starts next to the old one, on the port that's free. The
         # old one is stopped once nginx is using the new one.
