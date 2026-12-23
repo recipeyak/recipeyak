@@ -1,0 +1,95 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.14"
+# dependencies = []
+# ///
+"""
+Comment on a pull request when the bundle size changes noticeably.
+
+Takes the output of `size-limit --json` for the base and the pull request.
+"""
+
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+HEADING = "## size-limit report 📦"
+MIN_CHANGE_PERCENT = 0.5
+
+
+def read_sizes(path: Path) -> dict[str, int]:
+    return {result["name"]: result["size"] for result in json.loads(path.read_text())}
+
+
+def percent_change(base: int, current: int) -> float:
+    if base == current:
+        return 0
+    if base == 0:
+        return 100
+    return (current - base) / base * 100
+
+
+def build_report(base: dict[str, int], current: dict[str, int]) -> str | None:
+    """Return the comment, or None when every change is too small to mention."""
+    changes = {
+        name: percent_change(base.get(name, 0), current.get(name, 0))
+        for name in base | current
+    }
+    if all(abs(change) < MIN_CHANGE_PERCENT for change in changes.values()):
+        return None
+    rows = [
+        f"| {name} | {current.get(name, 0) / 1024:.2f} KB ({change:+.2f}%) |"
+        for name, change in changes.items()
+    ]
+    return "\n".join([HEADING, "", "| Path | Size |", "| --- | --- |", *rows])
+
+
+def gh_api(*args: str) -> str:
+    return subprocess.run(
+        ["gh", "api", *args], check=True, stdout=subprocess.PIPE, text=True
+    ).stdout
+
+
+def sync_comment(repo: str, pr: int, report: str | None) -> None:
+    comments = f"repos/{repo}/issues/{pr}/comments"
+    existing = gh_api(
+        "--paginate",
+        comments,
+        "--jq",
+        '.[] | select(.user.login == "github-actions[bot]")'
+        f' | select(.body | startswith("{HEADING}")) | .id',
+    ).split()
+
+    if report is None:
+        # An earlier push may have had a bigger change.
+        for comment_id in existing:
+            gh_api("-X", "DELETE", f"repos/{repo}/issues/comments/{comment_id}")
+    elif existing:
+        gh_api(
+            "-X",
+            "PATCH",
+            f"repos/{repo}/issues/comments/{existing[0]}",
+            "-f",
+            f"body={report}",
+        )
+    else:
+        gh_api(comments, "-f", f"body={report}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    parser.add_argument("current", type=Path)
+    parser.add_argument("--repo", help="comment on this repo, like owner/name")
+    parser.add_argument("--pr", type=int, help="comment on this pull request")
+    args = parser.parse_args()
+
+    report = build_report(read_sizes(args.base), read_sizes(args.current))
+    print(report or f"No size changed by {MIN_CHANGE_PERCENT}% or more.")
+    if args.repo and args.pr:
+        sync_comment(args.repo, args.pr, report)
+
+
+if __name__ == "__main__":
+    main()

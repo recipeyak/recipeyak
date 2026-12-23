@@ -155,18 +155,39 @@ jobs:
 
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+          # the merge commit and its parents, the first of which is the base
+          fetch-depth: 2
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"
           cache: "npm"
-      - uses: andresz1/size-limit-action@v1.8.0
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          directory: frontend/
-          package_manager: npm
+          version: "0.12.5"
+      - name: Measure pull request
+        working-directory: "frontend"
+        run: |
+          npm ci
+          ./s/build
+          npx size-limit --json > "$RUNNER_TEMP/current.json"
+      - name: Measure base
+        run: |
+          git worktree add "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base/frontend"
+          npm ci
+          ./s/build
+          npx size-limit --json > "$RUNNER_TEMP/base.json"
+      - name: Report size
+        working-directory: "frontend"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: ./s/report-size "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/current.json" --repo "$GITHUB_REPOSITORY" --pr "$PR"
