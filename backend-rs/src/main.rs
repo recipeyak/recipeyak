@@ -1,36 +1,48 @@
 use std::env;
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
+use anyhow::Context;
 use clap::{Parser, Subcommand};
 use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Runtime};
 use recipeyak::config::Config;
 use recipeyak::db::DbPool;
 use recipeyak::email::Mailer;
+use recipeyak::jobs::algolia::Algolia;
+use recipeyak::jobs::{self, image_placeholders, monitored, search_sync};
 use recipeyak::{AppState, app, openapi};
+use sentry::protocol::{MonitorConfig, MonitorIntervalUnit, MonitorSchedule};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_postgres::NoTls;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::prelude::*;
 
-fn main() {
+fn main() -> ExitCode {
     match Cli::parse().command.unwrap_or(Command::Serve) {
-        Command::Serve => {
-            let _guard = init_sentry();
-            // Sentry has to be initialized before the runtime starts so its
-            // threads inherit the hub, which rules out `#[tokio::main]`.
-            tokio::runtime::Builder::new_multi_thread()
-                .enable_all()
-                .build()
-                .unwrap()
-                .block_on(serve());
-        }
+        Command::Serve => run(serve()),
+        Command::RemoveOldChecklists => return run(job(remove_old_checklists())),
+        Command::BackfillImagePlaceholders => return run(job(backfill_image_placeholders())),
+        Command::SyncSearch { all } => return run(job(sync_search(all))),
         Command::Schema => println!("{}", openapi().to_pretty_json().unwrap()),
         Command::SentryTest => {
             let _guard = init_sentry().expect("RECIPEYAK_RS_SENTRY_DSN must be set");
             panic!("Everything is on fire!");
         }
     }
+    ExitCode::SUCCESS
+}
+
+fn run<T>(command: impl Future<Output = T>) -> T {
+    let _guard = init_sentry();
+    init_tracing();
+    // Sentry has to be initialized before the runtime starts so its
+    // threads inherit the hub, which rules out `#[tokio::main]`.
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(command)
 }
 
 /// The guard flushes pending events when dropped, so it must outlive the app.
@@ -62,9 +74,19 @@ enum Command {
     Schema,
     /// Panic to check that errors reach Sentry
     SentryTest,
+    /// Delete cook checklists nobody has touched for a day
+    RemoveOldChecklists,
+    /// Make the blurred previews shown while images load
+    BackfillImagePlaceholders,
+    /// Send Algolia recipes as they change
+    SyncSearch {
+        /// Send every recipe once, then exit
+        #[arg(long)]
+        all: bool,
+    },
 }
 
-async fn serve() {
+fn init_tracing() {
     tracing_subscriber::registry()
         .with(EnvFilter::try_from_env("RECIPEYAK_RS_LOG").unwrap_or_else(|_| "info".into()))
         .with(tracing_subscriber::fmt::layer())
@@ -79,7 +101,82 @@ async fn serve() {
             }),
         )
         .init();
+}
 
+/// `docker stop` sends SIGTERM and systemd sends SIGINT. PID 1 ignores both
+/// unless they're handled, so without this we'd be killed after a timeout.
+async fn shutdown_signal() {
+    let mut sigterm = signal(SignalKind::terminate()).unwrap();
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        _ = sigterm.recv() => {}
+    }
+}
+
+async fn job(job: impl Future<Output = anyhow::Result<()>>) -> ExitCode {
+    let result = tokio::select! {
+        result = job => result,
+        () = shutdown_signal() => {
+            tracing::info!("interrupted");
+            Ok(())
+        }
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            tracing::error!(error = format!("{err:#}"), "job failed");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// How often the timers in `infra/systemd-services/` run a job, for Sentry.
+fn every(unit: MonitorIntervalUnit, checkin_margin: u64, max_runtime: u64) -> MonitorConfig {
+    MonitorConfig {
+        schedule: MonitorSchedule::Interval { value: 1, unit },
+        checkin_margin: Some(checkin_margin),
+        max_runtime: Some(max_runtime),
+        timezone: None,
+        failure_issue_threshold: None,
+        recovery_threshold: None,
+    }
+}
+
+async fn remove_old_checklists() -> anyhow::Result<()> {
+    let config = Config::from_env();
+    let schedule = every(MonitorIntervalUnit::Hour, 60, 10);
+    monitored("remove-old-cook-checklists", schedule, async {
+        let client = jobs::connect(&config.database_url).await?;
+        jobs::remove_old_checklists(&client).await
+    })
+    .await
+}
+
+async fn backfill_image_placeholders() -> anyhow::Result<()> {
+    let config = Config::from_env();
+    let schedule = every(MonitorIntervalUnit::Minute, 5, 10);
+    monitored("backfill-image-placeholders", schedule, async {
+        let client = jobs::connect(&config.database_url).await?;
+        image_placeholders::backfill(&client, &config.storage_url).await
+    })
+    .await
+}
+
+async fn sync_search(all: bool) -> anyhow::Result<()> {
+    let config = Config::from_env();
+    // Django's variable. It's not in `Config` as the server doesn't need it.
+    let admin_api_key =
+        env::var("ALGOLIA_ADMIN_API_KEY").context("ALGOLIA_ADMIN_API_KEY must be set")?;
+    let algolia = Algolia::new(&config.algolia_application_id, &admin_api_key)?;
+    if all {
+        let client = jobs::connect(&config.database_url).await?;
+        search_sync::sync(&client, &algolia, true).await
+    } else {
+        search_sync::watch(&config.database_url, &algolia).await
+    }
+}
+
+async fn serve() {
     let config = Config::from_env();
     let pg_config = config
         .database_url
@@ -118,16 +215,8 @@ async fn serve() {
 
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     tracing::info!("listening on {addr}");
-    // `docker stop` sends SIGTERM, which PID 1 ignores unless it's handled, so
-    // without this docker waits 10s and SIGKILLs us mid-request.
-    let mut sigterm = signal(SignalKind::terminate()).unwrap();
     axum::serve(listener, app(state))
-        .with_graceful_shutdown(async move {
-            tokio::select! {
-                _ = tokio::signal::ctrl_c() => {}
-                _ = sigterm.recv() => {}
-            }
-        })
+        .with_graceful_shutdown(shutdown_signal())
         .await
         .unwrap();
 }

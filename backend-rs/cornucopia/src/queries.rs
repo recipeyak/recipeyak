@@ -7,6 +7,7 @@ pub mod export;
 pub mod ical;
 pub mod ingredient;
 pub mod invite;
+pub mod jobs;
 pub mod membership;
 pub mod note;
 pub mod recently;
