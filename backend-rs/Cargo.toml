@@ -55,6 +55,7 @@ scraper = "0.29.0"
 htmd = "0.8.1"
 html-escape = "0.3.1"
 futures-util = { version = "0.3", default-features = false }
+jiff = { version = "1.1.1", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["sync"] }

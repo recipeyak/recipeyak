@@ -3220,6 +3220,7 @@ dependencies = [
  "html-escape",
  "icalendar",
  "indexmap 2.14.2",
+ "jiff 1.1.1",
  "lettre",
  "md-5 0.10.6",
  "pluralizer",

@@ -2,19 +2,13 @@
 
 use std::sync::LazyLock;
 
+use jiff::{Span, SpanRelativeTo, Unit};
 use regex::Regex;
 
 use crate::ingredients::quantity::unicode_fractions_to_ascii;
 
 /// `None` when it's zero or isn't a duration. Rounds up.
 pub fn parse_minutes(text: &str) -> Option<u64> {
-    static ISO: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(
-            r"(?ix)^P (?:([\d.]+)Y)? (?:([\d.]+)M)? (?:([\d.]+)W)? (?:([\d.]+)D)?
-              (?:T (?:([\d.]+)H)? (?:([\d.]+)M)? (?:([\d.]+)S)?)?$",
-        )
-        .unwrap()
-    });
     static PART: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(d|h|m|s)[a-z]*").unwrap()
     });
@@ -23,21 +17,10 @@ pub fn parse_minutes(text: &str) -> Option<u64> {
     let text = text.trim();
     let minutes = if let Ok(minutes) = text.parse::<f64>() {
         minutes
-    } else if let Some(parts) = ISO.captures(text) {
-        // years, months, weeks, days, hours, minutes, seconds
-        [
-            365.0 * DAY,
-            30.0 * DAY,
-            7.0 * DAY,
-            DAY,
-            60.0,
-            1.0,
-            1.0 / 60.0,
-        ]
-        .iter()
-        .zip(parts.iter().skip(1))
-        .filter_map(|(size, part)| Some(size * part?.as_str().parse::<f64>().ok()?))
-        .sum()
+    } else if let Ok(span) = text.parse::<Span>() {
+        // fails for years and months, which recipes don't use
+        span.total((Unit::Minute, SpanRelativeTo::days_are_24_hours()))
+            .ok()?
     } else {
         // the longest of a range, like "12-15 minutes" or "12 to 15 minutes"
         let text = unicode_fractions_to_ascii(text);
@@ -102,6 +85,10 @@ mod tests {
             ("P0Y0M0DT0H35M0.000S", Some(35)),
             ("P1DT2H", Some(26 * 60)),
             ("P2D", Some(2 * 24 * 60)),
+            ("P1W2D", Some(9 * 24 * 60)),
+            ("pt45m", Some(45)),
+            ("PT1.5H", Some(90)),
+            ("P1Y", None),
             ("PT1200S", Some(20)),
             ("PT61S", Some(2)),
             ("PT0M", None),
