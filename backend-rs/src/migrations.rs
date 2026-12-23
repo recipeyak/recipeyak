@@ -11,7 +11,7 @@ pub fn migrator() -> Migrator {
     migrator
 }
 
-/// The schema as Django's last migration left it.
+/// Production's schema when these replaced Django's migrations.
 const BASELINE: i64 = 1;
 
 pub async fn run(database_url: &str) -> anyhow::Result<()> {
