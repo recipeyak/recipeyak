@@ -34,7 +34,6 @@ workflows:
         - 'actions/setup-node@v3.9.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v4.6.2'
-        - 'andresz1/size-limit-action@v1.8.0'
         - 'astral-sh/setup-uv@v10.4.2'
         - 'fkirc/skip-duplicate-actions@v4.0.0'
     '.github/workflows/verify-lockfile.yml':
@@ -81,11 +80,6 @@ dependencies:
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
-    'andresz1/size-limit-action@v1.8.0':
-        ref: 'v1.8.0'
-        commit: 'sha1-94bc357df29c36c8f8d50ea497c3e225c3c95d1d'
-        owner_id: 6877967
-        repo_id: 246416439
     'astral-sh/setup-uv@v10.0.1':
         ref: 'v10.0.1'
         commit: 'sha1-20cfd1bf945f4377ade1205e4dbc17946fc9a30d'
