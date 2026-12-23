@@ -15,8 +15,8 @@ import {
 } from "@/queries/useScheduledRecipeCreate"
 import { onRecipeDeletion } from "@/queries/useScheduledRecipeDelete"
 import { onScheduledRecipeUpdateSuccess } from "@/queries/useScheduledRecipeUpdate"
+import { useTeamChannel } from "@/useTeamChannel"
 import { useTeamId } from "@/useTeamId"
-import { useUser } from "@/useUser"
 
 // NOTE: At a high level we want the UI to be able to subscribe to a range of
 // data, like, all the calendar items with date > X && date < Y. We also want to
@@ -30,36 +30,31 @@ export function useScheduledRecipeList({
   startOfWeekMs: number
 }) {
   const teamId = useTeamId()
-  const user = useUser()
-  const calendarId = user.calendarID
   const queryClient = useQueryClient()
-  useChannel(
-    `team:${teamId}:calendar:${calendarId}:scheduled_recipe`,
-    (message) => {
-      switch (message.name) {
-        case "scheduled_recipe_updated": {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-          const apiRes: ScheduledRecipe = JSON.parse(message.data)
-          onScheduledRecipeUpdateSuccess({
-            queryClient,
-            scheduledRecipeId: apiRes.id,
-            teamId,
-            updatedCalRecipe: apiRes,
-          })
-          break
-        }
-        case "scheduled_recipe_delete": {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-          const apiRes: { recipeId: number } = JSON.parse(message.data)
-          onRecipeDeletion(queryClient, {
-            teamId,
-            scheduledRecipeId: apiRes.recipeId,
-          })
-          break
-        }
+  useChannel(useTeamChannel("calendar"), (message) => {
+    switch (message.name) {
+      case "scheduled_recipe_updated": {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+        const apiRes: ScheduledRecipe = JSON.parse(message.data)
+        onScheduledRecipeUpdateSuccess({
+          queryClient,
+          scheduledRecipeId: apiRes.id,
+          teamId,
+          updatedCalRecipe: apiRes,
+        })
+        break
       }
-    },
-  )
+      case "scheduled_recipe_delete": {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+        const apiRes: { recipeId: number } = JSON.parse(message.data)
+        onRecipeDeletion(queryClient, {
+          teamId,
+          scheduledRecipeId: apiRes.recipeId,
+        })
+        break
+      }
+    }
+  })
   return useQuery({
     queryKey: [teamId, "calendar", startOfWeekMs],
     queryFn: async () => {

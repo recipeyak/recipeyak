@@ -12,7 +12,7 @@ import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { notEmpty } from "@/text"
 import { recipeURL } from "@/urls"
-import { useTeamId } from "@/useTeamId"
+import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
 
 type Ingredient = Recipe["ingredients"][number]
@@ -203,17 +203,14 @@ export function CookingFullscreen({
   readonly notes: readonly Note[]
   readonly checkedIngredients: Readonly<Record<number, boolean>>
 }) {
-  const teamId = useTeamId()
+  const channel = useTeamChannel("cookChecklist")
   const user = useUser()
   const avatarUrl = user.avatarURL
   usePresence<{
     avatarUrl: string
 
     active?: boolean
-  }>(
-    { channelName: `team:${teamId}:cook_checklist:${recipeId}` },
-    { avatarUrl, active: true },
-  )
+  }>(channel, { avatarUrl, active: true })
   return (
     <div className="fixed inset-x-0 bottom-[3.5rem] top-0 z-20 items-center justify-center bg-[--color-background] sm:bottom-0">
       <div

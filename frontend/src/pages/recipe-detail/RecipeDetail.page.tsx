@@ -1,4 +1,4 @@
-import { ChannelProvider, usePresence, usePresenceListener } from "ably/react"
+import { usePresence, usePresenceListener } from "ably/react"
 import { flatten, last, sortBy, uniqBy } from "lodash-es"
 import { Heart } from "lucide-react"
 import React, { useEffect, useMemo, useState } from "react"
@@ -13,6 +13,7 @@ import { Loader } from "@/components/Loader"
 import { Meta } from "@/components/Meta"
 import { NavPage } from "@/components/Page"
 import { Tag } from "@/components/Tag"
+import { TeamChannelProvider } from "@/components/TeamChannelProvider"
 import { TextInput } from "@/components/TextInput"
 import { formatHumanDate } from "@/date"
 import {
@@ -51,7 +52,7 @@ import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
 import { useGlobalEvent } from "@/useGlobalEvent"
-import { useTeamId } from "@/useTeamId"
+import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
 
 type Ingredient = Recipe["ingredients"]
@@ -602,23 +603,17 @@ type PresenceEventData = {
 }
 
 function RecipePresence({
-  recipeId,
   user,
 }: {
-  recipeId: number
   user: { avatar_url: string; id: number }
 }) {
-  const teamId = useTeamId()
+  const channel = useTeamChannel("recipe")
   const avatarUrl = user.avatar_url
-  const { presenceData } = usePresenceListener<PresenceEventData>({
-    channelName: `team:${teamId}:recipe:${recipeId}`,
+  const { presenceData } = usePresenceListener<PresenceEventData>(channel)
+  const { updateStatus } = usePresence<PresenceEventData>(channel, {
+    avatarUrl,
+    active: true,
   })
-  const { updateStatus } = usePresence<PresenceEventData>(
-    {
-      channelName: `team:${teamId}:recipe:${recipeId}`,
-    },
-    { avatarUrl, active: true },
-  )
   const peers = uniqPresense(
     presenceData.filter((msg) => msg.clientId !== user.id.toString()),
   ).map((msg, index) => (
@@ -630,6 +625,9 @@ function RecipePresence({
   ))
 
   useEffect(() => {
+    if (channel.skip) {
+      return
+    }
     const listener = () => {
       if (document.visibilityState === "visible") {
         void updateStatus({ avatarUrl, active: true })
@@ -641,7 +639,7 @@ function RecipePresence({
     return () => {
       document.removeEventListener("visibilitychange", listener)
     }
-  }, [avatarUrl, updateStatus])
+  }, [avatarUrl, channel.skip, updateStatus])
   return <div className="flex flex-wrap gap-2">{peers}</div>
 }
 
@@ -700,9 +698,7 @@ function RecipeInfo(props: {
               )}
             </Button>
           </div>
-          {user.data && (
-            <RecipePresence recipeId={props.recipe.id} user={user.data} />
-          )}
+          {user.data && <RecipePresence user={user.data} />}
         </div>
         {showEditor ? (
           <RecipeEditor
@@ -826,13 +822,11 @@ function RecipeInfo(props: {
   )
 }
 
-function useCookModeUsers(recipeId: number) {
-  const teamId = useTeamId()
+function useCookModeUsers() {
+  const channel = useTeamChannel("cookChecklist")
   const user = useUser()
 
-  const { presenceData } = usePresenceListener<PresenceEventData>({
-    channelName: `team:${teamId}:cook_checklist:${recipeId}`,
-  })
+  const { presenceData } = usePresenceListener<PresenceEventData>(channel)
   const usersInCookMode = presenceData.filter(
     (x) => x.clientId !== user.id?.toString(),
   )
@@ -848,7 +842,7 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
   const parsed = new URLSearchParams(props.location.search)
   const editingEnabled = parsed.get("edit") === "1"
 
-  const cookModeUsers = useCookModeUsers(recipeId)
+  const cookModeUsers = useCookModeUsers()
 
   useAddSlugToUrl(
     pathRecipeDetail({ recipeId: recipeId.toString() }),
@@ -995,16 +989,13 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
 }
 
 export function RecipeDetailPage(props: IRecipeProps) {
-  const teamId = useTeamId()
   const recipeId = parseInt(props.match.params.recipeId, 10)
 
   return (
-    <ChannelProvider channelName={`team:${teamId}:recipe:${recipeId}`}>
-      <ChannelProvider
-        channelName={`team:${teamId}:cook_checklist:${recipeId}`}
-      >
+    <TeamChannelProvider kind="recipe" id={recipeId}>
+      <TeamChannelProvider kind="cookChecklist" id={recipeId}>
         <RecipeDetailPageInner {...props} />
-      </ChannelProvider>
-    </ChannelProvider>
+      </TeamChannelProvider>
+    </TeamChannelProvider>
   )
 }

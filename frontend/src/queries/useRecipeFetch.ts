@@ -3,12 +3,13 @@ import { useChannel } from "ably/react"
 
 import { recipeRetrieve } from "@/api/recipeRetrieve"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
+import { useTeamChannel } from "@/useTeamChannel"
 import { useTeamId } from "@/useTeamId"
 
 export function useRecipeFetch({ recipeId }: { recipeId: number }) {
   const teamId = useTeamId()
   const res = useQuery(recipeQueryOptions({ teamId, recipeId }))
-  useChannel(`team:${teamId}:recipe:${recipeId}`, (message) => {
+  useChannel(useTeamChannel("recipe"), (message) => {
     switch (message.name) {
       case "recipe_modified": {
         void res.refetch()

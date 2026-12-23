@@ -1,4 +1,3 @@
-import { ChannelProvider } from "ably/react"
 import {
   addDays,
   eachDayOfInterval,
@@ -14,13 +13,13 @@ import { clx } from "@/classnames"
 import { Image } from "@/components/Image"
 import { Loader } from "@/components/Loader"
 import { NavPage } from "@/components/Page"
+import { TeamChannelProvider } from "@/components/TeamChannelProvider"
 import { pathSchedule } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useRecentlyCreatedRecipesList } from "@/queries/useRecentlyCreatedRecipesList"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { recipeURL } from "@/urls"
-import { useTeamId } from "@/useTeamId"
 import { useUser } from "@/useUser"
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -250,13 +249,9 @@ function RecentlyCreated() {
 }
 
 export const UserHome = () => {
-  const teamId = useTeamId()
   const user = useUser()
-  const calendarId = user.calendarID
   return (
-    <ChannelProvider
-      channelName={`team:${teamId}:calendar:${calendarId}:scheduled_recipe`}
-    >
+    <TeamChannelProvider kind="calendar" id={user.calendarID}>
       <NavPage title="Home">
         <div className="mt-2 flex flex-wrap items-start justify-center gap-4">
           <SchedulePreview />
@@ -265,6 +260,6 @@ export const UserHome = () => {
           <RecentlyCreated />
         </div>
       </NavPage>
-    </ChannelProvider>
+    </TeamChannelProvider>
   )
 }
