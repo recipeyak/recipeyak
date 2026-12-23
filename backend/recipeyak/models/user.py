@@ -1,29 +1,20 @@
 from __future__ import annotations
 
-import hashlib
-import logging
 from typing import TYPE_CHECKING
 
-from django.contrib.auth.models import (
-    AbstractBaseUser,
-    BaseUserManager,
-)
-from django.db import models, transaction
+from django.contrib.auth.models import AbstractBaseUser
+from django.db import models
 
 from recipeyak.models.membership import Membership
-from recipeyak.models.upload import public_url
 
 if TYPE_CHECKING:
     from django.db.backends.base.base import BaseDatabaseWrapper
     from django.db.models.manager import RelatedManager
-    from user_sessions.models import Session
 
     from recipeyak.models.calendar import Calendar  # noqa: F401
     from recipeyak.models.scheduled_recipe import ScheduledRecipe
-    from recipeyak.models.team import Team
+    from recipeyak.models.team import Team  # noqa: F401
     from recipeyak.models.upload import Upload  # noqa: F401
-
-logger = logging.getLogger(__name__)
 
 
 class CIEmailField(models.EmailField[str]):
@@ -35,31 +26,6 @@ class CIEmailField(models.EmailField[str]):
 
     def db_type(self, connection: BaseDatabaseWrapper) -> str:
         return "citext"
-
-
-class UserManager(BaseUserManager["User"]):
-    def create_user(self, email: str, password: str | None = None) -> User:
-        """
-        Creates and saves a user with given email and password.
-        """
-        if not email:
-            raise ValueError("User must have an email address")
-        with transaction.atomic():
-            user = self.model(email=self.normalize_email(email))
-            user.set_password(password)
-            user.save(using=self._db)
-            logger.info("Created new user: %s", user)
-            return user
-
-
-def get_avatar_url(*, email: str, profile_upload_key: str | None) -> str:
-    if profile_upload_key is not None:
-        return public_url(profile_upload_key)
-    md5_email = hashlib.md5(email.encode("utf-8")).hexdigest()
-    # indenticons by default `d=identicon`
-    # Avatars with ratings of G only `r=g`
-    # https://secure.gravatar.com/site/implement/images/
-    return f"/avatar/{md5_email}?d=identicon&r=g"
 
 
 class User(AbstractBaseUser):
@@ -102,24 +68,8 @@ class User(AbstractBaseUser):
     # required by django.contrib.auth
     USERNAME_FIELD = "email"
 
-    objects = UserManager()
-
     class Meta:
         db_table = "core_myuser"
 
-    def get_display_name(self) -> str:
-        return self.name or self.email
-
-    def has_invite(self, team: Team) -> bool:
-        """
-        Return if user has invite to team.
-        """
-        return (
-            Membership.objects.filter(team=team, user=self)
-            .exclude(invite=None)
-            .exists()
-        )
-
     scheduled_recipes: RelatedManager[ScheduledRecipe]
     membership_set: RelatedManager[Membership]
-    session_set: RelatedManager[Session]

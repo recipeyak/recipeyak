@@ -1,13 +1,10 @@
 from datetime import UTC, datetime
 
 from recipeyak.models.ingredient_historical import IngredientHistorical
-from recipeyak.models.note import Note
-from recipeyak.models.note_historical import NoteHistorical
 from recipeyak.models.recipe import Recipe
 from recipeyak.models.recipe_historical import RecipeHistorical
 from recipeyak.models.section_historical import SectionHistorical
 from recipeyak.models.step_historical import StepHistorical
-from recipeyak.models.upload import Upload
 from recipeyak.models.user import User
 
 
@@ -15,7 +12,7 @@ def save_recipe_version(
     *, recipe_id: int, actor: User | None, created: datetime | None = None
 ) -> None:
     """
-    Called after writing recipe changes to the database.
+    Only for a migration.
     """
     recipe = Recipe.objects.get(id=recipe_id)
     recipe_historical = RecipeHistorical.objects.create(
@@ -71,13 +68,3 @@ def save_recipe_version(
             )
         )
     StepHistorical.objects.bulk_create(steps)
-
-
-def save_note_version(note: Note, *, actor: User) -> None:
-    # record the current note state
-    NoteHistorical.objects.create(
-        note=note,
-        actor=actor,
-        text=note.text,
-        upload_ids=list(Upload.objects.filter(note=note).values_list("id", flat=True)),
-    )

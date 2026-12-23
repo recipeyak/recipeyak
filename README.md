@@ -81,12 +81,11 @@ To have a centralized location where multiple people can organize a meal plan.
 ## Dev
 
 **Note:** postgres is required. Either run it via `docker-compose -f **docker-compose-dev.yml -d` or via the homebrew cask mac app.
-NPM and [uv](https://docs.astral.sh/uv/) are required for frontend and backend installation.
+NPM, Rust and CMake are required for the frontend and API, and [uv](https://docs.astral.sh/uv/) for the database migrations.
 
 ```shell
-# create a .env with `DEBUG=1`. Note: you may need to update database URIs and related vars.
-cp .env-example .env
-echo "DEBUG=1" >> .env
+# Note: you may need to update database URIs and related vars.
+cp backend/.env-example backend/.env
 
 cd frontend
 npm install
@@ -95,13 +94,18 @@ s/test
 s/lint
 cd -
 
-cd backend
-brew install postgres # necessary for binary pyscopg2
-uv sync
 # start postgres (DBngin.app is nice on Mac)
+cd backend
+uv sync
+./.venv/bin/python manage.py migrate
+s/lint
+cd -
+
+cd backend-rs
 s/dev
 s/test
 s/lint
+cd -
 
 # use `npm` and `uv` to add and upgrade dependencies
 npm add $FOO
@@ -176,11 +180,11 @@ ansible-playbook ./infrastructure/playbooks/maintenance_mode.yml
 
 Environment variables are used for configuration. Unless otherwise stated, a value is required.
 
-- [`DJANGO_SECRET_KEY`][django-secret] — long, randomized string required for django
+- `DJANGO_SECRET_KEY` — long, randomized string for signing password reset tokens
   - ex: `284urfljkdflsdf`
-- `DATABASE_URL` — URL for Django's database
+- `DATABASE_URL` — URL for the database
   - ex: `postgres://postgres@postgres:5432/postgres`
-- `EMAIL_HOST` — SMTP hostname for sending email from Django
+- `EMAIL_HOST` — SMTP hostname for sending email
   - ex:`smtp.mailgun.org`
 - `EMAIL_HOST_USER` — SMTP email for logging into server
   - ex: `server@example.com`
@@ -217,5 +221,4 @@ Environment variables are used for configuration. Unless otherwise stated, a val
 2. Create an IAM policy to give your AWS ID access to `get_object` and `put_object` for your bucket.
 3. Configure imgix to pull from the bucket.
 
-[django-secret]: https://docs.djangoproject.com/en/dev/ref/settings/#std:setting-SECRET_KEY
 [sentry-dsn]: https://docs.sentry.io/quickstart/#about-the-dsn

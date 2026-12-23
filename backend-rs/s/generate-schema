@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regenerate api-schema.json from the registered routes. Run
-# ../backend/s/generate-client afterwards to update the UI's API client.
+# ../frontend/s/generate-client afterwards to update the UI's API client.
 set -euo pipefail
 
 main() {

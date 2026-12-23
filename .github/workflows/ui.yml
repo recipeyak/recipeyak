@@ -19,7 +19,7 @@ jobs:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v4.0.0
         with:
-          paths: '["frontend/**", ".github/workflows/**"]'
+          paths: '["frontend/**", "backend-rs/api-schema.json", ".github/workflows/**"]'
   test:
     needs: pre_job
     if: needs.pre_job.outputs.should_skip != 'true'
@@ -105,6 +105,30 @@ jobs:
       - name: Check types
         working-directory: "frontend"
         run: ./s/typecheck
+  check_missing_codegen_changes:
+    needs: pre_job
+    if: needs.pre_job.outputs.should_skip != 'true'
+
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: "frontend/package.json"
+          cache-dependency-path: "frontend/package-lock.json"
+          cache: "npm"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.12.5"
+      - name: Install dependencies
+        working-directory: "frontend"
+        run: npm ci
+      - name: Check the API client is up to date
+        working-directory: "frontend"
+        run: ./s/generate-client --check
   build:
     needs: pre_job
     if: needs.pre_job.outputs.should_skip != 'true'

@@ -17,33 +17,21 @@ import { exec } from "./exec"
 
 const JS_URL = /^ +url: "(.*)",\s+method: "(\S+)",$/m
 
-// route(
-//     "api/v1/auth/login/",
-//     method="post",
-//     view=user_login_view,
-// ),
+// #[utoipa::path(
+//     post,
+//     path = "/api/v1/auth/login/",
 
-function jsPathToPyPath(jsUrl: string): string {
-  // /api/v1/auth/login/
-  // becomes
-  // api/v1/auth/login/
-  //
-  // /api/v1/members/{member_id}/
-  // becomes
-  // api/v1/members/<int:member_id>/
-  //
-  // but for rip grep, we can just do:
-  // api/v1/members/<.*:member_id>/
-  return jsUrl.slice(1).replaceAll("{", "<.*:").replaceAll("}", ">")
+function rgEscape(text: string) {
+  return text.replaceAll("{", String.raw`\{`).replaceAll("}", String.raw`\}`)
 }
 
-async function findPythonUrlLocation(
-  pyPath: string,
+async function findRustUrlLocation(
+  jsPath: string,
   method: string,
   cwd: string,
   signal: AbortSignal,
 ) {
-  const regex = String.raw`"${pyPath}",\s+method="${method}",`
+  const regex = String.raw`^ +${method},\n +path = "${rgEscape(jsPath)}",`
   const res = await exec(
     "/opt/homebrew/bin/rg",
     ["--json", "--multiline", regex, cwd],
@@ -59,20 +47,17 @@ async function findPythonUrlLocation(
             data: {
               path: { text: string }
               line_number: number
-              submatches: { start: number }[]
               lines: { text: string }
             }
           }
         | { type: "summary" | "context" } = JSON.parse(line)
       if (parsedLine.type === "match") {
         const fileUri = parsedLine.data.path.text
-        const lineNumber = Math.max(parsedLine.data.line_number - 1, 0)
-        const offset =
-          parsedLine.data.submatches.length === 0
-            ? undefined
-            : parsedLine.data.submatches[0].start
+        // 1-indexed, and the path is on the line after the method
+        const lineNumber = parsedLine.data.line_number
         const uri = Uri.file(fileUri)
-        return { uri, lineNumber, offset, line: parsedLine.data.lines.text }
+        const line = parsedLine.data.lines.text.split("\n")[1]
+        return { uri, lineNumber, line }
       }
     }
   }
@@ -105,13 +90,12 @@ export class FindAPIDefinitionUrlProvider implements DefinitionProvider {
         return null
       }
 
-      const pyPath = jsPathToPyPath(jsPath)
       const workspaceRoot = workspace.workspaceFolders?.[0]?.uri
       if (workspaceRoot == null) {
         void window.showErrorMessage("Couldn't find workspace root")
         return
       }
-      const cwd = Uri.joinPath(workspaceRoot, "backend")
+      const cwd = Uri.joinPath(workspaceRoot, "backend-rs/src")
       const controller = new AbortController()
       this.disposables.push(
         token.onCancellationRequested(() => {
@@ -125,8 +109,8 @@ export class FindAPIDefinitionUrlProvider implements DefinitionProvider {
         new Position(position.line, start - 1),
         new Position(position.line, end + 1),
       )
-      return findPythonUrlLocation(
-        pyPath,
+      return findRustUrlLocation(
+        jsPath,
         method,
         cwd.fsPath,
         controller.signal,
@@ -134,16 +118,15 @@ export class FindAPIDefinitionUrlProvider implements DefinitionProvider {
         if (res == null) {
           return null
         }
-        const actualPyPath = res.line.split(",")[0].trim()
-        const start = res.line.indexOf(actualPyPath)
-        const end = start + actualPyPath.length
+        const start = res.line.indexOf(`"${jsPath}"`)
+        const end = start + jsPath.length + 2
         return [
           {
             originSelectionRange,
             targetUri: res.uri,
             targetRange: new Range(
-              new Position(res.lineNumber, res.offset ?? 0),
-              new Position(res.lineNumber, res.offset ?? 0),
+              new Position(res.lineNumber, 0),
+              new Position(res.lineNumber, 0),
             ),
             targetSelectionRange: new Range(
               new Position(res.lineNumber, start),

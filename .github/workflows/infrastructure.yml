@@ -76,8 +76,6 @@ jobs:
           tags: recipeyak/django:${{ github.event.pull_request.head.sha || github.sha }}
           cache-from: type=gha,scope=django
           cache-to: type=gha,scope=django,mode=max
-          build-args: |
-            GIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}
 
   build_api_rs_container:
     # The binary is built on the runner, so its glibc (2.39) must not be newer
@@ -156,7 +154,7 @@ jobs:
         working-directory: "frontend"
         run: |
           # TODO: could get fancier and determine if there have been any backwards incompatible changes
-          export FRONTEND_API_GIT_TREE_SHA=$(shasum --algorithm 256 ../backend/api-schema.json)
+          export FRONTEND_API_GIT_TREE_SHA=$(shasum --algorithm 256 ../backend-rs/api-schema.json)
           s/build
       - name: Build and push
         working-directory: "./frontend"
