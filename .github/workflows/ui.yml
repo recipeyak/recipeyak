@@ -17,7 +17,7 @@ jobs:
       paths_result: ${{ steps.skip_check.outputs.paths_result }}
     steps:
       - id: skip_check
-        uses: fkirc/skip-duplicate-actions@v4.0.0
+        uses: fkirc/skip-duplicate-actions@v5.3.3
         with:
           paths: '["frontend/**", "backend-rs/api-schema.json", ".github/workflows/**"]'
   test:
@@ -26,10 +26,10 @@ jobs:
 
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"
@@ -41,7 +41,7 @@ jobs:
         working-directory: "frontend"
         run: ./s/test --no-watch --reporter junit --outputFile ~/test-results/frontend_tests.xml
       - name: Archive code coverage results
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: test-results
           path: ~/test-results
@@ -51,10 +51,10 @@ jobs:
 
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"
@@ -71,10 +71,10 @@ jobs:
 
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"
@@ -91,10 +91,10 @@ jobs:
 
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"
@@ -135,10 +135,10 @@ jobs:
 
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "frontend/package.json"
           cache-dependency-path: "frontend/package-lock.json"

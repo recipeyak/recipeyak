@@ -6,45 +6,34 @@ workflows:
     '.github/workflows/api-rs.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'fkirc/skip-duplicate-actions@v5.3.2'
+        - 'fkirc/skip-duplicate-actions@v5.3.3'
         - 'sbdchd/squawk-action@v2.2.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/infrastructure.yml':
-        - 'actions/checkout@v3.6.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v3.9.1'
+        - 'actions/setup-node@v7.2.0'
         - 'docker/build-push-action@v7.4.0'
-        - 'docker/login-action@v2.2.0'
-        - 'docker/login-action@v4.6.0'
-        - 'docker/setup-buildx-action@v2.10.0'
+        - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'docker/setup-qemu-action@v2.2.0'
+        - 'docker/setup-qemu-action@v4.4.0'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jbergstroem/hadolint-gh-action@v1.12.0'
+        - 'jbergstroem/hadolint-gh-action@v1.15.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/ui.yml':
-        - 'actions/checkout@v3.6.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v3.9.1'
         - 'actions/setup-node@v7.2.0'
-        - 'actions/upload-artifact@v4.6.2'
         - 'actions/upload-artifact@v7.0.2'
         - 'astral-sh/setup-uv@v10.4.2'
-        - 'fkirc/skip-duplicate-actions@v4.0.0'
+        - 'fkirc/skip-duplicate-actions@v5.3.3'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
     '.github/workflows/vscode-extension.yml':
-        - 'actions/checkout@v3.6.0'
-        - 'actions/setup-node@v3.9.1'
-        - 'fkirc/skip-duplicate-actions@v4.0.0'
-        - 'pnpm/action-setup@v2.4.1'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+        - 'fkirc/skip-duplicate-actions@v5.3.3'
+        - 'pnpm/action-setup@v6.1.1'
 dependencies:
-    'actions/checkout@v3.6.0':
-        ref: 'v3.6.0'
-        commit: 'sha1-f43a0e5ff2bd294095638e18286ca9a3d1956744'
-        owner_id: 44036562
-        repo_id: 197814629
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -55,21 +44,11 @@ dependencies:
         commit: 'sha1-820762786026740c76f36085b0efc47a31fe5020'
         owner_id: 44036562
         repo_id: 189476904
-    'actions/setup-node@v3.9.1':
-        ref: 'v3.9.1'
-        commit: 'sha1-3235b876344d2a9aa001b8d1453c930bba69e610'
-        owner_id: 44036562
-        repo_id: 189476904
     'actions/setup-node@v7.2.0':
         ref: 'v7.2.0'
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'actions/upload-artifact@v4.6.2':
-        ref: 'v4.6.2'
-        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
-        owner_id: 44036562
-        repo_id: 192625955
     'actions/upload-artifact@v7.0.2':
         ref: 'v7.0.2'
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
@@ -85,29 +64,19 @@ dependencies:
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
         owner_id: 5429470
         repo_id: 241092383
-    'docker/login-action@v2.2.0':
-        ref: 'v2.2.0'
-        commit: 'sha1-465a07811f14bebb1938fbed4728c6a1ff8901fc'
+    'docker/login-action@v4.8.0':
+        ref: 'v4.8.0'
+        commit: 'sha1-8aa5831fb8d48d8f76594c7ddde61ae58019f550'
         owner_id: 5429470
         repo_id: 287743349
-    'docker/login-action@v4.6.0':
-        ref: 'v4.6.0'
-        commit: 'sha1-dbcb813823bdd20940b903addbd779551569679f'
-        owner_id: 5429470
-        repo_id: 287743349
-    'docker/setup-buildx-action@v2.10.0':
-        ref: 'v2.10.0'
-        commit: 'sha1-885d1462b80bc1c1c7f0b00334ad271f09369c55'
-        owner_id: 5429470
-        repo_id: 288485773
     'docker/setup-buildx-action@v4.4.1':
         ref: 'v4.4.1'
         commit: 'sha1-f87e5991a6d7451dcb8d9637bfbc97413f497069'
         owner_id: 5429470
         repo_id: 288485773
-    'docker/setup-qemu-action@v2.2.0':
-        ref: 'v2.2.0'
-        commit: 'sha1-2b82ce82d56a2a04d2637cd93a637ae1b359c0a7'
+    'docker/setup-qemu-action@v4.4.0':
+        ref: 'v4.4.0'
+        commit: 'sha1-99012661954931238ded8c8b007157a8430204e1'
         owner_id: 5429470
         repo_id: 288487894
     'dtolnay/rust-toolchain@v1':
@@ -115,29 +84,31 @@ dependencies:
         commit: 'sha1-d915a31d3cb64096b97269d1c7dd6373c82e7d31'
         owner_id: 1940490
         repo_id: 260749683
-    'fkirc/skip-duplicate-actions@v4.0.0':
-        ref: 'v4.0.0'
-        commit: 'sha1-9d116fa7e55f295019cfab7e3ab72b478bcf7fdd'
+    'fkirc/skip-duplicate-actions@v5.3.3':
+        ref: 'v5.3.3'
+        commit: 'sha1-68d9818f695f5790eaca026a4c1531c4985ccc4b'
         owner_id: 17876666
         repo_id: 296902892
-    'fkirc/skip-duplicate-actions@v5.3.2':
-        ref: 'v5.3.2'
-        commit: 'sha1-b974a9395958c231af965b70070979a577efa578'
-        owner_id: 17876666
-        repo_id: 296902892
+    'github/codeql-action@cdefb33c0f6224e58673d9004f47f7cb3e328b89':
+        ref: 'v4.31.10'
+        commit: 'sha1-cdefb33c0f6224e58673d9004f47f7cb3e328b89'
+        owner_id: 9919
+        repo_id: 259445878
     'github/gh-actions-lock@verify/v0.5.1':
         ref: 'verify/v0.5.1'
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'jbergstroem/hadolint-gh-action@v1.12.0':
-        ref: 'v1.12.0'
-        commit: 'sha1-b403573a010c19a87416d7b414a15d0ab91f26d0'
+    'jbergstroem/hadolint-gh-action@v1.15.0':
+        ref: 'v1.15.0'
+        commit: 'sha1-d2f58da7f4f242dc0b6c5ef882ad4f8e871ba96b'
         owner_id: 176984
         repo_id: 347645338
-    'pnpm/action-setup@v2.4.1':
-        ref: 'v2.4.1'
-        commit: 'sha1-eae0cfeb286e66ffb5155f1a79b90583a127a68b'
+        uses:
+            - 'github/codeql-action@cdefb33c0f6224e58673d9004f47f7cb3e328b89'
+    'pnpm/action-setup@v6.1.1':
+        ref: 'v6.1.1'
+        commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
         owner_id: 21320719
         repo_id: 262289747
     'sbdchd/squawk-action@v2.2.0':
