@@ -175,8 +175,6 @@ ansible-playbook ./infrastructure/playbooks/maintenance_mode.yml
 
 Environment variables are used for configuration. Unless otherwise stated, a value is required.
 
-- `DJANGO_SECRET_KEY` — long, randomized string for signing password reset tokens
-  - ex: `284urfljkdflsdf`
 - `DATABASE_URL` — URL for the database
   - ex: `postgres://postgres@postgres:5432/postgres`
 - `EMAIL_HOST` — SMTP hostname for sending email

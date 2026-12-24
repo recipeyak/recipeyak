@@ -117,9 +117,7 @@ pub async fn create_view(
             },
         )
         .await?;
-    let jar = client
-        .log_in(&tx, &state.config, user_id, &password)
-        .await?;
+    let jar = client.log_in(&tx, &state.config, user_id).await?;
     tx.commit().await?;
 
     let user = CurrentUser::load(&db, &state.config.storage_url, user_id).await?;

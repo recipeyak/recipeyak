@@ -7,6 +7,18 @@ pub struct UpdatePasswordParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub current: T2,
 }
 #[derive(Debug)]
+pub struct InsertResetTokenParams<T1: crate::StringSql, T2: crate::StringSql> {
+    pub token: T1,
+    pub user_id: i32,
+    pub email: T2,
+}
+#[derive(Debug)]
+pub struct IsResetTokenValidParams<T1: crate::StringSql, T2: crate::StringSql> {
+    pub token: T1,
+    pub user_id: i32,
+    pub email: T2,
+}
+#[derive(Debug)]
 pub struct InsertUserParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub email: T1,
     pub password: T2,
@@ -18,13 +30,11 @@ pub struct UserCredentials {
     pub id: i32,
     pub email: String,
     pub password: String,
-    pub last_login: Option<chrono::DateTime<chrono::Utc>>,
 }
 pub struct UserCredentialsBorrowed<'a> {
     pub id: i32,
     pub email: &'a str,
     pub password: &'a str,
-    pub last_login: Option<chrono::DateTime<chrono::Utc>>,
 }
 impl<'a> From<UserCredentialsBorrowed<'a>> for UserCredentials {
     fn from(
@@ -32,14 +42,12 @@ impl<'a> From<UserCredentialsBorrowed<'a>> for UserCredentials {
             id,
             email,
             password,
-            last_login,
         }: UserCredentialsBorrowed<'a>,
     ) -> Self {
         Self {
             id,
             email: email.into(),
             password: password.into(),
-            last_login,
         }
     }
 }
@@ -176,11 +184,75 @@ where
         Ok(mapped)
     }
 }
+pub struct BoolQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+    client: &'c C,
+    params: [&'a (dyn postgres_types::ToSql + Sync); N],
+    query: &'static str,
+    cached: Option<&'s tokio_postgres::Statement>,
+    extractor: fn(&tokio_postgres::Row) -> Result<bool, tokio_postgres::Error>,
+    mapper: fn(bool) -> T,
+}
+impl<'c, 'a, 's, C, T: 'c, const N: usize> BoolQuery<'c, 'a, 's, C, T, N>
+where
+    C: GenericClient,
+{
+    pub fn map<R>(self, mapper: fn(bool) -> R) -> BoolQuery<'c, 'a, 's, C, R, N> {
+        BoolQuery {
+            client: self.client,
+            params: self.params,
+            query: self.query,
+            cached: self.cached,
+            extractor: self.extractor,
+            mapper,
+        }
+    }
+    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
+        let row =
+            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
+        Ok((self.mapper)((self.extractor)(&row)?))
+    }
+    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
+        self.iter().await?.try_collect().await
+    }
+    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
+        let opt_row =
+            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
+        Ok(opt_row
+            .map(|row| {
+                let extracted = (self.extractor)(&row)?;
+                Ok((self.mapper)(extracted))
+            })
+            .transpose()?)
+    }
+    pub async fn iter(
+        self,
+    ) -> Result<
+        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
+        tokio_postgres::Error,
+    > {
+        let stream = crate::client::async_::raw(
+            self.client,
+            self.query,
+            crate::slice_iter(&self.params),
+            self.cached,
+        )
+        .await?;
+        let mapped = stream
+            .map(move |res| {
+                res.and_then(|row| {
+                    let extracted = (self.extractor)(&row)?;
+                    Ok((self.mapper)(extracted))
+                })
+            })
+            .into_stream();
+        Ok(mapped)
+    }
+}
 pub struct CredentialsByEmailStmt(&'static str, Option<tokio_postgres::Statement>);
 /// The email column is citext, so this ignores case.
 pub fn credentials_by_email() -> CredentialsByEmailStmt {
     CredentialsByEmailStmt(
-        "SELECT id, email::text AS email, password, last_login FROM core_myuser WHERE email = $1::text::citext",
+        "SELECT id, email::text AS email, password FROM core_myuser WHERE email = $1::text::citext",
         None,
     )
 }
@@ -209,7 +281,6 @@ impl CredentialsByEmailStmt {
                     id: row.try_get(0)?,
                     email: row.try_get(1)?,
                     password: row.try_get(2)?,
-                    last_login: row.try_get(3)?,
                 })
             },
             mapper: |it| UserCredentials::from(it),
@@ -219,7 +290,7 @@ impl CredentialsByEmailStmt {
 pub struct CredentialsByIdStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn credentials_by_id() -> CredentialsByIdStmt {
     CredentialsByIdStmt(
-        "SELECT id, email::text AS email, password, last_login FROM core_myuser WHERE id = $1",
+        "SELECT id, email::text AS email, password FROM core_myuser WHERE id = $1",
         None,
     )
 }
@@ -248,7 +319,6 @@ impl CredentialsByIdStmt {
                     id: row.try_get(0)?,
                     email: row.try_get(1)?,
                     password: row.try_get(2)?,
-                    last_login: row.try_get(3)?,
                 })
             },
             mapper: |it| UserCredentials::from(it),
@@ -307,14 +377,111 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
         self.bind(client, &params.new, &params.id, &params.current)
     }
 }
-pub struct UpdateLastLoginStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn update_last_login() -> UpdateLastLoginStmt {
-    UpdateLastLoginStmt(
-        "UPDATE core_myuser SET last_login = now() WHERE id = $1",
+pub struct InsertResetTokenStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Also deletes everyone's expired tokens.
+pub fn insert_reset_token() -> InsertResetTokenStmt {
+    InsertResetTokenStmt(
+        "WITH expired AS ( DELETE FROM password_reset_token WHERE expires <= now() ) INSERT INTO password_reset_token (token_hash, user_id, email, expires) VALUES ( sha256(convert_to($1, 'UTF8')), $2, $3::text::citext, now() + interval '3 days' )",
         None,
     )
 }
-impl UpdateLastLoginStmt {
+impl InsertResetTokenStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        token: &'a T1,
+        user_id: &'a i32,
+        email: &'a T2,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[token, user_id, email]).await
+    }
+}
+impl<'a, C: GenericClient + Send + Sync, T1: crate::StringSql, T2: crate::StringSql>
+    crate::client::async_::Params<
+        'a,
+        'a,
+        'a,
+        InsertResetTokenParams<T1, T2>,
+        std::pin::Pin<
+            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+        >,
+        C,
+    > for InsertResetTokenStmt
+{
+    fn params(
+        &'a self,
+        client: &'a C,
+        params: &'a InsertResetTokenParams<T1, T2>,
+    ) -> std::pin::Pin<
+        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
+    > {
+        Box::pin(self.bind(client, &params.token, &params.user_id, &params.email))
+    }
+}
+pub struct IsResetTokenValidStmt(&'static str, Option<tokio_postgres::Statement>);
+/// The email is the user's current one, as changing it should stop links sent
+/// to the old one from working.
+pub fn is_reset_token_valid() -> IsResetTokenValidStmt {
+    IsResetTokenValidStmt(
+        "SELECT EXISTS ( SELECT FROM password_reset_token WHERE token_hash = sha256(convert_to($1, 'UTF8')) AND user_id = $2 AND email = $3::text::citext AND expires > now() )",
+        None,
+    )
+}
+impl IsResetTokenValidStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        token: &'a T1,
+        user_id: &'a i32,
+        email: &'a T2,
+    ) -> BoolQuery<'c, 'a, 's, C, bool, 3> {
+        BoolQuery {
+            client,
+            params: [token, user_id, email],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        IsResetTokenValidParams<T1, T2>,
+        BoolQuery<'c, 'a, 's, C, bool, 3>,
+        C,
+    > for IsResetTokenValidStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a IsResetTokenValidParams<T1, T2>,
+    ) -> BoolQuery<'c, 'a, 's, C, bool, 3> {
+        self.bind(client, &params.token, &params.user_id, &params.email)
+    }
+}
+pub struct DeleteResetTokensStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn delete_reset_tokens() -> DeleteResetTokensStmt {
+    DeleteResetTokensStmt("DELETE FROM password_reset_token WHERE user_id = $1", None)
+}
+impl DeleteResetTokensStmt {
     pub async fn prepare<'a, C: GenericClient>(
         mut self,
         client: &'a C,
@@ -325,16 +492,16 @@ impl UpdateLastLoginStmt {
     pub async fn bind<'c, 'a, 's, C: GenericClient>(
         &'s self,
         client: &'c C,
-        id: &'a i32,
+        user_id: &'a i32,
     ) -> Result<u64, tokio_postgres::Error> {
-        client.execute(self.0, &[id]).await
+        client.execute(self.0, &[user_id]).await
     }
 }
 pub struct InsertUserStmt(&'static str, Option<tokio_postgres::Statement>);
 /// Returns the id, or no row when there's already a user with the email.
 pub fn insert_user() -> InsertUserStmt {
     InsertUserStmt(
-        "INSERT INTO core_myuser ( email, password, theme, theme_night, theme_mode, schedule_team_id, pinned_calendar_id, last_login, created, last_updated ) VALUES ( $1::text::citext, $2, 'light', 'dark', 'single', $3, $4, now(), now(), now() ) ON CONFLICT (email) DO NOTHING RETURNING id",
+        "INSERT INTO core_myuser ( email, password, theme, theme_night, theme_mode, schedule_team_id, pinned_calendar_id, created, last_updated ) VALUES ( $1::text::citext, $2, 'light', 'dark', 'single', $3, $4, now(), now() ) ON CONFLICT (email) DO NOTHING RETURNING id",
         None,
     )
 }

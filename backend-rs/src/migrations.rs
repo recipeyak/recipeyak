@@ -29,7 +29,8 @@ pub async fn run(database_url: &str) -> anyhow::Result<()> {
 }
 
 /// Record the baseline as applied, without running it, on databases that
-/// Django's migrations created. Can be deleted once production has done this.
+/// Django's migrations created. Production has done this, but people's local
+/// databases may not have.
 async fn adopt_django_database(conn: &mut PgConnection) -> anyhow::Result<()> {
     let has_django: bool =
         sqlx::query_scalar("SELECT to_regclass('django_migrations') IS NOT NULL")

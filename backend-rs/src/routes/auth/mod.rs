@@ -8,7 +8,7 @@ mod registration;
 use axum_extra::extract::CookieJar;
 use cornucopia::client::Params as _;
 use cornucopia::queries::auth::{
-    UpdatePasswordParams, UserCredentials, update_last_login, update_password,
+    UpdatePasswordParams, UserCredentials, delete_reset_tokens, update_password,
 };
 use cornucopia::queries::session::delete_user_sessions;
 use utoipa_axum::router::OpenApiRouter;
@@ -36,7 +36,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 /// `user` was read.
 ///
 /// The other sessions have to be deleted, as requests are authenticated by the
-/// session's user id alone, without Django's check of its password hash.
+/// session's user id alone.
 async fn set_password(
     state: &AppState,
     client: Client,
@@ -61,9 +61,9 @@ async fn set_password(
     if updated.is_none() {
         return Ok(None);
     }
-    update_last_login().bind(&tx, &user.id).await?;
+    delete_reset_tokens().bind(&tx, &user.id).await?;
     delete_user_sessions().bind(&tx, &user.id).await?;
-    let jar = client.log_in(&tx, &state.config, user.id, &new).await?;
+    let jar = client.log_in(&tx, &state.config, user.id).await?;
     tx.commit().await?;
     Ok(Some(jar))
 }

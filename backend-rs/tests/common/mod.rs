@@ -238,8 +238,6 @@ pub async fn insert(pool: &Pool, sql: &str, params: &[&(dyn ToSql + Sync)]) -> i
 
 pub const HOST: &str = "recipeyak.test";
 
-pub const SECRET_KEY: &str = "test-secret-key";
-
 /// The captcha token `start_fake_turnstile` accepts.
 pub const TURNSTILE_TOKEN: &str = "solved";
 
@@ -330,7 +328,6 @@ impl TestApp {
             algolia_application_id: "APPID".into(),
             algolia_search_api_key: "searchkey".into(),
             image_transform: recipeyak::config::ImageTransform::Twicpics,
-            secret_key: SECRET_KEY.into(),
             secure_cookies: true,
             smtp: None,
             turnstile_secret_key: Some("turnstile-secret".into()),

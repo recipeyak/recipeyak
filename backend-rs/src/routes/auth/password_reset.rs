@@ -8,18 +8,21 @@ use axum::extract::State;
 use axum_extra::extract::CookieJar;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::Utc;
-use cornucopia::queries::auth::{credentials_by_email, credentials_by_id};
+use cornucopia::client::Params as _;
+use cornucopia::queries::auth::{
+    InsertResetTokenParams, IsResetTokenValidParams, credentials_by_email, credentials_by_id,
+    insert_reset_token, is_reset_token_valid,
+};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use super::set_password;
 use crate::AppState;
 use crate::auth::password;
-use crate::auth::reset_token::{check_token, make_token};
 use crate::auth::session::Client;
 use crate::error::ApiError;
 use crate::extract::Json;
+use crate::random::random_string;
 use crate::routes::user::CurrentUser;
 
 #[derive(Deserialize, ToSchema)]
@@ -53,14 +56,27 @@ pub async fn reset_view(
     State(state): State<AppState>,
     Json(UserPasswordResetParams { email }): Json<UserPasswordResetParams>,
 ) -> Result<Json<UserPasswordResetResponse>, ApiError> {
+    let token = random_string(32);
     let user = {
         let db = state.pool.get().await?;
-        credentials_by_email().bind(&db, &email).opt().await?
-    }
-    .ok_or_else(|| ApiError::bad_request("email_not_found", "email not found"))?;
-
+        let user = credentials_by_email()
+            .bind(&db, &email)
+            .opt()
+            .await?
+            .ok_or_else(|| ApiError::bad_request("email_not_found", "email not found"))?;
+        insert_reset_token()
+            .params(
+                &db,
+                &InsertResetTokenParams {
+                    token: &token,
+                    user_id: user.id,
+                    email: &user.email,
+                },
+            )
+            .await?;
+        user
+    };
     let uid = URL_SAFE_NO_PAD.encode(user.id.to_string());
-    let token = make_token(&user, &state.config.secret_key, Utc::now());
     let body = format!(
         "\
 You're receiving this email because you requested a password reset for your user account at https://recipeyak.com.
@@ -102,7 +118,21 @@ pub async fn confirm_view(
     }
     .ok_or_else(|| ApiError::bad_request("invalid_token", "Invalid token. Could not find user."))?;
     let expired = || ApiError::bad_request("invalid_or_expired_token", "Invalid or expired token.");
-    if !check_token(&user, &state.config.secret_key, &params.token, Utc::now()) {
+    let is_valid = {
+        let db = state.pool.get().await?;
+        is_reset_token_valid()
+            .params(
+                &db,
+                &IsResetTokenValidParams {
+                    token: &params.token,
+                    user_id: user.id,
+                    email: &user.email,
+                },
+            )
+            .one()
+            .await?
+    };
+    if !is_valid {
         return Err(expired());
     }
     if params.new_password1 != params.new_password2 {

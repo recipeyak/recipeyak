@@ -1,4 +1,4 @@
-//! `django.contrib.auth.hashers`
+//! Password hashes, in the format Django stored them in.
 
 use std::num::NonZeroU32;
 
@@ -9,17 +9,14 @@ use base64::engine::general_purpose::STANDARD;
 use md5::{Digest, Md5};
 use tokio::sync::Semaphore;
 
-use super::hex;
 use crate::error::ApiError;
 use crate::random::random_string;
 
-/// `PBKDF2PasswordHasher.iterations`. Django raises it every release, and
-/// hashes with fewer are upgraded on login.
+/// Hashes with fewer are upgraded on login.
 const ITERATIONS: NonZeroU32 = NonZeroU32::new(1_500_000).unwrap();
-/// `BasePasswordHasher.salt`, 128 bits of entropy.
+/// 128 bits of entropy.
 const SALT_LENGTH: usize = 22;
 
-/// `MinimumLengthValidator`
 pub const TOO_SHORT: &str = "This password is too short. It must contain at least 8 characters.";
 
 /// Hashing takes a good part of a second of CPU, so limit how much of it
@@ -38,17 +35,14 @@ pub fn is_too_short(password: &str) -> bool {
     password.chars().count() < 8
 }
 
-/// `make_password`
 pub async fn hash(password: &str) -> Result<String, ApiError> {
     let password = password.to_owned();
     run(move || encode(&password, &random_string(SALT_LENGTH), ITERATIONS)).await
 }
 
-/// `verify_password`. Pass `None` when there's no such user, to take as long
-/// as when there is.
+/// Pass `None` when there's no such user, to take as long as when there is.
 pub async fn verify(password: &str, encoded: Option<&str>) -> Result<Verified, ApiError> {
-    // `is_password_usable`. Users who were invited but haven't signed up have
-    // an unusable one.
+    // Users who were invited but haven't signed up have an unusable one.
     let Some(encoded) = encoded.filter(|encoded| !encoded.starts_with('!')) else {
         hash(password).await?;
         return Ok(Verified::Incorrect);
@@ -75,14 +69,15 @@ fn check(password: &str, encoded: &str) -> Result<Verified, ApiError> {
                 iterations < ITERATIONS || salt.len() < SALT_LENGTH,
             )
         }
-        // Django hashes with this when `DEBUG` is set, so local users have it.
+        // Django hashed with this when `DEBUG` was set, so local users have it.
         "md5" => {
             let (salt, _) = rest.split_once('$').ok_or_else(unexpected)?;
             let hash = Md5::new()
                 .chain_update(salt)
                 .chain_update(password)
                 .finalize();
-            (format!("md5${salt}${}", hex(&hash)), true)
+            let hash: String = hash.iter().map(|b| format!("{b:02x}")).collect();
+            (format!("md5${salt}${hash}"), true)
         }
         _ => return Err(unexpected()),
     };
@@ -95,7 +90,6 @@ fn check(password: &str, encoded: &str) -> Result<Verified, ApiError> {
     )
 }
 
-/// `PBKDF2PasswordHasher.encode`
 fn encode(password: &str, salt: &str, iterations: NonZeroU32) -> String {
     let mut hash = [0; 32];
     pbkdf2::derive(

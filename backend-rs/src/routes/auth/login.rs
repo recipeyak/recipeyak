@@ -7,7 +7,7 @@ use axum::extract::State;
 use axum_extra::extract::CookieJar;
 use cornucopia::client::Params as _;
 use cornucopia::queries::auth::{
-    UpdatePasswordParams, credentials_by_email, update_last_login, update_password,
+    UpdatePasswordParams, credentials_by_email, delete_reset_tokens, update_password,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -84,9 +84,8 @@ pub async fn login_view(
             .await?
             .ok_or_else(invalid_credentials)?;
     }
-    update_last_login().bind(&tx, &user.id).await?;
-    let password = new_password.as_ref().unwrap_or(&user.password);
-    let jar = client.log_in(&tx, &state.config, user.id, password).await?;
+    delete_reset_tokens().bind(&tx, &user.id).await?;
+    let jar = client.log_in(&tx, &state.config, user.id).await?;
     tx.commit().await?;
 
     let user = CurrentUser::load(&db, &state.config.storage_url, user.id).await?;
