@@ -36,6 +36,7 @@ pub struct SessionUser {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
+    pub is_stale: bool,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserProfile {
@@ -469,7 +470,7 @@ where
 pub struct SessionUserStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn session_user() -> SessionUserStmt {
     SessionUserStmt(
-        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE s.session_key = $1 AND s.expire_date > now()",
+        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE s.session_key = $1 AND s.expire_date > now()",
         None,
     )
 }
@@ -496,6 +497,7 @@ impl SessionUserStmt {
                     id: row.try_get(0)?,
                     schedule_team_id: row.try_get(1)?,
                     pinned_calendar_id: row.try_get(2)?,
+                    is_stale: row.try_get(3)?,
                 })
             },
             mapper: |it| SessionUser::from(it),
