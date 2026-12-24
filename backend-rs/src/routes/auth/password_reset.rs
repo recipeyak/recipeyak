@@ -15,6 +15,7 @@ use utoipa::ToSchema;
 
 use super::set_password;
 use crate::AppState;
+use crate::auth::password;
 use crate::auth::reset_token::{check_token, make_token};
 use crate::auth::session::Client;
 use crate::error::ApiError;
@@ -108,6 +109,12 @@ pub async fn confirm_view(
         return Err(ApiError::bad_request(
             "passwords_mismatch",
             "Passwords don't match",
+        ));
+    }
+    if password::is_too_short(&params.new_password1) {
+        return Err(ApiError::bad_request(
+            "password_too_short",
+            password::TOO_SHORT,
         ));
     }
 

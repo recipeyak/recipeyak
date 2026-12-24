@@ -136,3 +136,28 @@ test("login failure", async () => {
     expect(screen.getByText("invalid email")).toBeInTheDocument()
   })
 })
+
+test("login rate limited", async () => {
+  server.use(
+    // Cloudflare blocks these before they reach the API.
+    rest.post("http://localhost:3000/api/v1/auth/login", () =>
+      HttpResponse.text("error code: 1015", { status: 429 }),
+    ),
+  )
+  const user = userEvent.setup()
+  render(
+    <QueryClientProvider client={queryClientPersistent}>
+      <BrowserRouter>
+        <HelmetProvider>
+          <Login />
+        </HelmetProvider>
+      </BrowserRouter>
+    </QueryClientProvider>,
+  )
+
+  await user.type(screen.getByLabelText("email"), "foo@example.com")
+  await user.type(screen.getByLabelText("password"), "password123")
+  await user.click(screen.getByText("Sign In"))
+
+  expect(await screen.findByText(/too many attempts/i)).toBeInTheDocument()
+})

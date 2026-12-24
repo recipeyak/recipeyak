@@ -323,6 +323,12 @@ async fn resets_password_with_emailed_link() {
         "invalid_or_expired_token",
     );
     assert_error(&confirm(uid, token, "other").await, "passwords_mismatch");
+    let short =
+        json!({"uid": uid, "token": token, "new_password1": "short", "new_password2": "short"});
+    let response = app
+        .post("/api/v1/auth/password/reset/confirm/", short)
+        .await;
+    assert_error(&response, "password_too_short");
 
     let response = confirm(uid, token, "new password").await;
 
@@ -351,4 +357,34 @@ async fn reset_for_unknown_email_sends_nothing() {
 
     assert_error(&response, "email_not_found");
     assert!(app.emails().await.is_empty());
+}
+
+#[tokio::test]
+async fn other_sites_cannot_log_users_in() {
+    let Setup { db, app, .. } = setup_password().await;
+
+    for (name, value) in [
+        ("sec-fetch-site", "cross-site"),
+        ("sec-fetch-site", "same-site"),
+        // Browsers without Sec-Fetch-Site.
+        ("origin", "https://evil.example"),
+        ("origin", "null"),
+    ] {
+        let response = log_in(&app.with_header(name, value), PASSWORD).await;
+        assert_eq!(response.status, StatusCode::FORBIDDEN, "{name}: {value}");
+        assert_eq!(response.json()["error"]["code"], "cross_origin_request");
+        assert!(!response.headers.contains_key(header::SET_COOKIE));
+    }
+    assert_eq!(sessions(&db).await, 0);
+
+    for (name, value) in [
+        ("sec-fetch-site", "same-origin"),
+        ("origin", "https://recipeyak.test"),
+    ] {
+        let response = log_in(&app.with_header(name, value), PASSWORD).await;
+        assert_eq!(response.status, StatusCode::OK, "{name}: {value}");
+    }
+    // Links from other sites still work.
+    let app = app.with_header("sec-fetch-site", "cross-site");
+    assert_eq!(app.get("/healthz").await.status, StatusCode::OK);
 }

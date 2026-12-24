@@ -1,7 +1,13 @@
 --! user_sessions : (user_agent?, ip?)
+--- `id` is a hash, as the key is all that's needed to log in as the user.
 --- The user's unexpired sessions, most recently active first. `host()` gives
 --- the address without the /32 a text cast adds, as Django gets it.
-SELECT session_key, user_agent, last_activity, host(ip) AS ip
+SELECT
+    encode(sha256(convert_to(session_key, 'UTF8')), 'hex') AS id,
+    session_key = :current_key AS current,
+    user_agent,
+    last_activity,
+    host(ip) AS ip
 FROM user_sessions_session
 WHERE user_id = :user_id AND expire_date > now()
 ORDER BY last_activity DESC;
@@ -10,10 +16,11 @@ ORDER BY last_activity DESC;
 DELETE FROM user_sessions_session WHERE user_id = :user_id AND session_key <> :current_key;
 
 --! delete_session
---- Returns the key, or no row when the session isn't the user's.
+--- Takes the id from `user_sessions`. Returns no row when the session isn't
+--- the user's.
 DELETE FROM user_sessions_session
-WHERE session_key = :session_key AND user_id = :user_id
-RETURNING session_key;
+WHERE encode(sha256(convert_to(session_key, 'UTF8')), 'hex') = :id AND user_id = :user_id
+RETURNING user_id;
 
 --! insert_session (user_agent?, ip?)
 INSERT INTO user_sessions_session (

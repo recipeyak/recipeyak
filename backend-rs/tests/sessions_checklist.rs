@@ -22,7 +22,11 @@ async fn lists_unexpired_sessions_newest_first() {
 
     let sessions = body.as_array().unwrap();
     assert_eq!(sessions.len(), 2);
-    assert_eq!(sessions[0]["id"], "phone");
+    // The session key would let anyone who has it log in.
+    assert_eq!(
+        sessions[0]["id"],
+        "45569da57f4b7bf472d7a864ef4781451cae6383fee9fb0ae40c59aa1ce475b7"
+    );
     assert_eq!(
         sessions[0]["device"],
         json!({"kind": "mobile", "os": "iPhone", "browser": "Safari"})

@@ -72,6 +72,7 @@ import {
   pathTeamList,
   pathTeamSettings,
 } from "@/paths"
+import { removeRequestBodies } from "@/sentry"
 import {
   API_GIT_TREE_SHA,
   API_SCHEMA_HASH,
@@ -101,6 +102,7 @@ Sentry.init({
     }),
   ],
   tracesSampleRate: 1.0,
+  beforeSend: removeRequestBodies,
 })
 // eslint-disable-next-line no-console
 console.log(

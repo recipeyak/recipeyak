@@ -1,13 +1,18 @@
 // This file was generated with `cornucopia`. Do not modify.
 
 #[derive(Debug)]
+pub struct UserSessionsParams<T1: crate::StringSql> {
+    pub current_key: T1,
+    pub user_id: i32,
+}
+#[derive(Debug)]
 pub struct DeleteOtherSessionsParams<T1: crate::StringSql> {
     pub user_id: i32,
     pub current_key: T1,
 }
 #[derive(Debug)]
 pub struct DeleteSessionParams<T1: crate::StringSql> {
-    pub session_key: T1,
+    pub id: T1,
     pub user_id: i32,
 }
 #[derive(Debug)]
@@ -26,13 +31,15 @@ pub struct InsertSessionParams<
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserSessions {
-    pub session_key: String,
+    pub id: String,
+    pub current: bool,
     pub user_agent: Option<String>,
     pub last_activity: chrono::DateTime<chrono::Utc>,
     pub ip: Option<String>,
 }
 pub struct UserSessionsBorrowed<'a> {
-    pub session_key: &'a str,
+    pub id: &'a str,
+    pub current: bool,
     pub user_agent: Option<&'a str>,
     pub last_activity: chrono::DateTime<chrono::Utc>,
     pub ip: Option<&'a str>,
@@ -40,14 +47,16 @@ pub struct UserSessionsBorrowed<'a> {
 impl<'a> From<UserSessionsBorrowed<'a>> for UserSessions {
     fn from(
         UserSessionsBorrowed {
-            session_key,
+            id,
+            current,
             user_agent,
             last_activity,
             ip,
         }: UserSessionsBorrowed<'a>,
     ) -> Self {
         Self {
-            session_key: session_key.into(),
+            id: id.into(),
+            current,
             user_agent: user_agent.map(|v| v.into()),
             last_activity,
             ip: ip.map(|v| v.into()),
@@ -123,20 +132,20 @@ where
         Ok(mapped)
     }
 }
-pub struct StringQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
+pub struct I32Query<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     client: &'c C,
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
     query: &'static str,
     cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<&str, tokio_postgres::Error>,
-    mapper: fn(&str) -> T,
+    extractor: fn(&tokio_postgres::Row) -> Result<i32, tokio_postgres::Error>,
+    mapper: fn(i32) -> T,
 }
-impl<'c, 'a, 's, C, T: 'c, const N: usize> StringQuery<'c, 'a, 's, C, T, N>
+impl<'c, 'a, 's, C, T: 'c, const N: usize> I32Query<'c, 'a, 's, C, T, N>
 where
     C: GenericClient,
 {
-    pub fn map<R>(self, mapper: fn(&str) -> R) -> StringQuery<'c, 'a, 's, C, R, N> {
-        StringQuery {
+    pub fn map<R>(self, mapper: fn(i32) -> R) -> I32Query<'c, 'a, 's, C, R, N> {
+        I32Query {
             client: self.client,
             params: self.params,
             query: self.query,
@@ -188,11 +197,12 @@ where
     }
 }
 pub struct UserSessionsStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `id` is a hash, as the key is all that's needed to log in as the user.
 /// The user's unexpired sessions, most recently active first. `host()` gives
 /// the address without the /32 a text cast adds, as Django gets it.
 pub fn user_sessions() -> UserSessionsStmt {
     UserSessionsStmt(
-        "SELECT session_key, user_agent, last_activity, host(ip) AS ip FROM user_sessions_session WHERE user_id = $1 AND expire_date > now() ORDER BY last_activity DESC",
+        "SELECT encode(sha256(convert_to(session_key, 'UTF8')), 'hex') AS id, session_key = $1 AS current, user_agent, last_activity, host(ip) AS ip FROM user_sessions_session WHERE user_id = $2 AND expire_date > now() ORDER BY last_activity DESC",
         None,
     )
 }
@@ -204,27 +214,47 @@ impl UserSessionsStmt {
         self.1 = Some(client.prepare(self.0).await?);
         Ok(self)
     }
-    pub fn bind<'c, 'a, 's, C: GenericClient>(
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
         &'s self,
         client: &'c C,
+        current_key: &'a T1,
         user_id: &'a i32,
-    ) -> UserSessionsQuery<'c, 'a, 's, C, UserSessions, 1> {
+    ) -> UserSessionsQuery<'c, 'a, 's, C, UserSessions, 2> {
         UserSessionsQuery {
             client,
-            params: [user_id],
+            params: [current_key, user_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor:
                 |row: &tokio_postgres::Row| -> Result<UserSessionsBorrowed, tokio_postgres::Error> {
                     Ok(UserSessionsBorrowed {
-                        session_key: row.try_get(0)?,
-                        user_agent: row.try_get(1)?,
-                        last_activity: row.try_get(2)?,
-                        ip: row.try_get(3)?,
+                        id: row.try_get(0)?,
+                        current: row.try_get(1)?,
+                        user_agent: row.try_get(2)?,
+                        last_activity: row.try_get(3)?,
+                        ip: row.try_get(4)?,
                     })
                 },
             mapper: |it| UserSessions::from(it),
         }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        UserSessionsParams<T1>,
+        UserSessionsQuery<'c, 'a, 's, C, UserSessions, 2>,
+        C,
+    > for UserSessionsStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a UserSessionsParams<T1>,
+    ) -> UserSessionsQuery<'c, 'a, 's, C, UserSessions, 2> {
+        self.bind(client, &params.current_key, &params.user_id)
     }
 }
 pub struct DeleteOtherSessionsStmt(&'static str, Option<tokio_postgres::Statement>);
@@ -274,10 +304,11 @@ impl<'a, C: GenericClient + Send + Sync, T1: crate::StringSql>
     }
 }
 pub struct DeleteSessionStmt(&'static str, Option<tokio_postgres::Statement>);
-/// Returns the key, or no row when the session isn't the user's.
+/// Takes the id from `user_sessions`. Returns no row when the session isn't
+/// the user's.
 pub fn delete_session() -> DeleteSessionStmt {
     DeleteSessionStmt(
-        "DELETE FROM user_sessions_session WHERE session_key = $1 AND user_id = $2 RETURNING session_key",
+        "DELETE FROM user_sessions_session WHERE encode(sha256(convert_to(session_key, 'UTF8')), 'hex') = $1 AND user_id = $2 RETURNING user_id",
         None,
     )
 }
@@ -292,16 +323,16 @@ impl DeleteSessionStmt {
     pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
         &'s self,
         client: &'c C,
-        session_key: &'a T1,
+        id: &'a T1,
         user_id: &'a i32,
-    ) -> StringQuery<'c, 'a, 's, C, String, 2> {
-        StringQuery {
+    ) -> I32Query<'c, 'a, 's, C, i32, 2> {
+        I32Query {
             client,
-            params: [session_key, user_id],
+            params: [id, user_id],
             query: self.0,
             cached: self.1.as_ref(),
             extractor: |row| Ok(row.try_get(0)?),
-            mapper: |it| it.into(),
+            mapper: |it| it,
         }
     }
 }
@@ -311,7 +342,7 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
         'a,
         's,
         DeleteSessionParams<T1>,
-        StringQuery<'c, 'a, 's, C, String, 2>,
+        I32Query<'c, 'a, 's, C, i32, 2>,
         C,
     > for DeleteSessionStmt
 {
@@ -319,8 +350,8 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
         &'s self,
         client: &'c C,
         params: &'a DeleteSessionParams<T1>,
-    ) -> StringQuery<'c, 'a, 's, C, String, 2> {
-        self.bind(client, &params.session_key, &params.user_id)
+    ) -> I32Query<'c, 'a, 's, C, i32, 2> {
+        self.bind(client, &params.id, &params.user_id)
     }
 }
 pub struct InsertSessionStmt(&'static str, Option<tokio_postgres::Statement>);

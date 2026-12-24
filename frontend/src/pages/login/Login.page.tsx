@@ -12,6 +12,7 @@ import { AuthPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { Tab, Tabs } from "@/components/Tabs"
 import { TextInput } from "@/components/TextInput"
+import { TOO_MANY_ATTEMPTS } from "@/http"
 import { pathLogin, pathPasswordReset, pathSignup } from "@/paths"
 import { useAuthLogin } from "@/queries/useAuthLogin"
 
@@ -33,6 +34,8 @@ function formatError(error: unknown) {
       password: data.password1,
       nonFieldErrors: data.non_field_errors,
     }
+  } else if (err.response?.status === 429) {
+    return { nonFieldErrors: [TOO_MANY_ATTEMPTS] }
   } else {
     return {
       nonFieldErrors: ["Something went wrong with the server."],
