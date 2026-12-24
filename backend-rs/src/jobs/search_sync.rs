@@ -73,7 +73,11 @@ pub async fn watch(database_url: &str, algolia: &Algolia) -> anyhow::Result<()> 
                     let _ = changed.send(());
                 }
                 Ok(_) => {}
-                Err(err) => tracing::warn!(error = %err, "postgres connection failed"),
+                Err(err) => {
+                    tracing::warn!(error = %err, "postgres connection failed");
+                    // Polling again can hang forever if a query was running.
+                    break;
+                }
             }
         }
         // Dropping `changed` ends the loop below.
