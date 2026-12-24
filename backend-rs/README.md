@@ -20,10 +20,9 @@ Env vars, all prefixed with `RECIPEYAK_RS_`: `DATABASE_URL`, `STORAGE_HOSTNAME`,
 `IMAGE_TRANSFORM_FORMAT` (`imgix` or `twicpics`, the default), `PORT` (default
 8001), `LOG` (a `tracing` filter, default `info`), `SENTRY_DSN`,
 `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` (Sentry is disabled when `SENTRY_DSN` is
-unset), `DJANGO_SECRET_KEY` (signs password reset tokens),
-`EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
+unset), `EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`,
 `EMAIL_HOST_PASSWORD`, and `TURNSTILE_SECRET_KEY`. With `DEBUG` set to `1` it
-uses a development key and logs emails instead of sending them.
+logs emails instead of sending them.
 
 ## Background jobs
 

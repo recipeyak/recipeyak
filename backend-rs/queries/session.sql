@@ -23,12 +23,13 @@ WHERE encode(sha256(convert_to(session_key, 'UTF8')), 'hex') = :id AND user_id =
 RETURNING user_id;
 
 --! insert_session (user_agent?, ip?)
+--- `session_data` is unused, but not nullable.
 INSERT INTO user_sessions_session (
     session_key, session_data, expire_date, user_agent, last_activity, ip, user_id
 )
 VALUES (
     :session_key,
-    :session_data,
+    '',
     now() + make_interval(days => :age_days),
     :user_agent,
     now(),

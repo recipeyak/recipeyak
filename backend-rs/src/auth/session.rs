@@ -1,8 +1,5 @@
-//! `django.contrib.auth.login` and `logout`, with the session stored by
-//! `user_sessions`.
-//!
-//! Requests are authenticated by the session row's user id, see
-//! `extract::user`, and not by the signed `session_data`.
+//! Logging in and out. Requests are authenticated by the session row's user
+//! id, see `extract::user`.
 
 use std::convert::Infallible;
 use std::net::IpAddr;
@@ -12,20 +9,14 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, header};
 use axum_extra::extract::CookieJar;
 use axum_extra::extract::cookie::{Cookie, SameSite};
-use base64::Engine;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::Utc;
 use cornucopia::client::{GenericClient, Params as _};
 use cornucopia::queries::session::{InsertSessionParams, delete_session_by_key, insert_session};
-use rand::RngExt;
-use serde::Serialize;
 
-use super::{hex, salted_hmac};
 use crate::config::Config;
 use crate::error::ApiError;
+use crate::random::random_string;
 
 pub const COOKIE_NAME: &str = "sessionid";
-/// `SESSION_COOKIE_AGE`
 const AGE_DAYS: i32 = 365;
 
 /// The session and device a request came from.
@@ -69,28 +60,19 @@ impl Client {
 
     /// Replaces the request's session, if it has one, with a new one for the
     /// user. Returns the cookie to respond with, once `db` is committed.
-    ///
-    /// Django keeps the session when the user is already logged in to it.
     pub async fn log_in(
         self,
         db: &impl GenericClient,
         config: &Config,
         user_id: i32,
-        password_hash: &str,
     ) -> Result<CookieJar, ApiError> {
         self.delete_session(db).await?;
-        let session_key = new_session_key();
+        let session_key = random_string(32);
         insert_session()
             .params(
                 db,
                 &InsertSessionParams {
                     session_key: &session_key,
-                    session_data: session_data(
-                        &config.secret_key,
-                        user_id,
-                        password_hash,
-                        Utc::now().timestamp(),
-                    ),
                     age_days: AGE_DAYS,
                     user_agent: self.user_agent,
                     ip: self.ip.map(|ip| ip.to_string()),
@@ -122,79 +104,5 @@ impl Client {
             delete_session_by_key().bind(db, &cookie.value()).await?;
         }
         Ok(())
-    }
-}
-
-/// `SessionBase._get_new_session_key`
-fn new_session_key() -> String {
-    const CHARS: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
-    let mut rng = rand::rng();
-    (0..32)
-        .map(|_| char::from(CHARS[rng.random_range(0..CHARS.len())]))
-        .collect()
-}
-
-#[derive(Serialize)]
-struct SessionData {
-    #[serde(rename = "_auth_user_id")]
-    user_id: String,
-    #[serde(rename = "_auth_user_backend")]
-    backend: &'static str,
-    #[serde(rename = "_auth_user_hash")]
-    auth_hash: String,
-}
-
-/// `SessionBase.encode`, which is `signing.dumps`. Django compresses the JSON
-/// when that's shorter, but reads it either way.
-fn session_data(secret_key: &str, user_id: i32, password_hash: &str, timestamp: i64) -> String {
-    let auth_hash = hex(&salted_hmac(
-        "django.contrib.auth.models.AbstractBaseUser.get_session_auth_hash",
-        password_hash,
-        secret_key,
-    ));
-    let session = SessionData {
-        user_id: user_id.to_string(),
-        backend: "django.contrib.auth.backends.ModelBackend",
-        auth_hash,
-    };
-    let session = serde_json::to_string(&session).expect("strings serialize");
-    let value = format!("{}:{}", URL_SAFE_NO_PAD.encode(session), base62(timestamp));
-    let signature = salted_hmac(
-        "django.contrib.sessions.SessionStoresigner",
-        &value,
-        secret_key,
-    );
-    format!("{value}:{}", URL_SAFE_NO_PAD.encode(signature))
-}
-
-/// `django.core.signing.b62_encode`
-fn base62(mut value: i64) -> String {
-    const DIGITS: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    let mut digits = Vec::new();
-    while value > 0 {
-        let digit = usize::try_from(value % 62).expect("a remainder is in range");
-        digits.push(char::from(DIGITS[digit]));
-        value /= 62;
-    }
-    digits.into_iter().rev().collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn signs_session_data_like_django() {
-        // `signing.dumps` for the user in `reset_token`'s tests.
-        let expected = "eyJfYXV0aF91c2VyX2lkIjoiNDIiLCJfYXV0aF91c2VyX2JhY2tlbmQiOiJkamFuZ28uY29udHJpYi5hdXRoLmJhY2tlbmRzLk1vZGVsQmFja2VuZCIsIl9hdXRoX3VzZXJfaGFzaCI6IjdkNDhlMzI4ZDE4NWRkMDI2ZmFmODJiMzgyOWZlMDNhZmFhMGJkNTIxMmNiOTQzMzIwNWU3MGE0OGU1YTBkYTQifQ:1xocE4:ImjfH1xD38sEEZZyR81LXmAhFsG0LCyTdjFFGbHk9iE";
-
-        let actual = session_data(
-            crate::config::DEV_SECRET_KEY,
-            42,
-            "pbkdf2_sha256$1$salt$hash",
-            1_800_000_000,
-        );
-
-        assert_eq!(actual, expected);
     }
 }

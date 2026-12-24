@@ -96,6 +96,11 @@ async fn deletes_user_and_what_cascades_from_them() {
         json!({"emails": ["carol@example.com"], "level": "admin"}),
     )
     .await;
+    app.post(
+        "/api/v1/auth/password/reset/",
+        json!({"email": "alice@example.com"}),
+    )
+    .await;
 
     let response = app.delete("/api/v1/user/").await;
 
@@ -110,6 +115,7 @@ async fn deletes_user_and_what_cascades_from_them() {
         ("core_membership", 2),
         // Bob's session and note.
         ("user_sessions_session", 1),
+        ("password_reset_token", 0),
         ("core_note", 1),
         ("core_invite", 0),
         ("core_reaction", 0),

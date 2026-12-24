@@ -4,8 +4,6 @@ use common::{admin, connect, url};
 use recipeyak::migrations;
 use tokio_postgres::Client;
 
-const BASELINE: &str = include_str!("../migrations/0001_baseline.sql");
-
 /// An empty database, deleted once the test passes.
 struct EmptyDb {
     name: String,
@@ -21,20 +19,6 @@ impl EmptyDb {
         }
         let client = connect(&url(&name).parse().unwrap()).await;
         Self { name, client }
-    }
-
-    /// One that Django's migrations created, up to `latest`.
-    async fn from_django(test: &str, latest: &str) -> Self {
-        let db = Self::new(test).await;
-        db.client.batch_execute(BASELINE).await.unwrap();
-        db.client
-            .execute(
-                "INSERT INTO django_migrations (app, name, applied) VALUES ('recipeyak', $1, now())",
-                &[&latest],
-            )
-            .await
-            .unwrap();
-        db
     }
 
     async fn migrate(&self) -> anyhow::Result<()> {
@@ -78,28 +62,6 @@ async fn creates_the_schema_once() {
         .query("SELECT id FROM core_recipe", &[])
         .await
         .unwrap();
-    db.drop().await;
-}
-
-#[tokio::test]
-async fn adopts_a_database_django_created() {
-    let db = EmptyDb::from_django("django", "0142_remove_read_membership_level").await;
-
-    // Running the baseline here would fail, as its tables already exist.
-    db.migrate().await.unwrap();
-    db.migrate().await.unwrap();
-
-    assert_eq!(db.applied().await, all_versions());
-    db.drop().await;
-}
-
-#[tokio::test]
-async fn refuses_a_database_missing_django_migrations() {
-    let db = EmptyDb::from_django("outdated", "0141_something_older").await;
-
-    let err = db.migrate().await.unwrap_err();
-
-    assert!(err.to_string().contains("missing some of Django's"));
     db.drop().await;
 }
 

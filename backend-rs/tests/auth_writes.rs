@@ -4,8 +4,11 @@
 mod common;
 
 use axum::http::{StatusCode, header};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use common::{
-    Setup, TURNSTILE_TOKEN, TestApp, TestDb, TestResponse, count, execute, login, query_one, setup,
+    Setup, TURNSTILE_TOKEN, TestApp, TestDb, TestResponse, count, create_user, execute, login,
+    query_one, setup,
 };
 use serde_json::{Value, json};
 
@@ -128,13 +131,9 @@ async fn login_upgrades_old_hash_and_replaces_session() {
     let Setup { db, app, .. } = setup_password().await;
     let first = app.with_session_from(&log_in(&app, PASSWORD).await);
 
-    let row = query_one(&db, "SELECT password, last_login FROM core_myuser", &[]).await;
+    let row = query_one(&db, "SELECT password FROM core_myuser", &[]).await;
     let upgraded: String = row.get(0);
     assert!(upgraded.starts_with("pbkdf2_sha256$1500000$"), "{upgraded}");
-    assert!(
-        row.get::<_, Option<chrono::DateTime<chrono::Utc>>>(1)
-            .is_some()
-    );
 
     // Logging in again with the cookie doesn't leave the old session behind.
     let second = first.with_session_from(&log_in(&first, PASSWORD).await);
@@ -342,6 +341,78 @@ async fn resets_password_with_emailed_link() {
         &confirm(uid, token, "new password").await,
         "invalid_or_expired_token",
     );
+}
+
+/// Requests a reset and returns the emailed link's uid and token.
+async fn request_reset(app: &TestApp) -> (String, String) {
+    app.post(
+        "/api/v1/auth/password/reset/",
+        json!({"email": "alice@example.com"}),
+    )
+    .await;
+    let email = app.emails().await.pop().unwrap().replace("=\r\n", "");
+    let (_, path) = email.split_once("/password-reset/confirm/").unwrap();
+    let link = path.split_whitespace().next().unwrap();
+    let (uid, token) = link.split_once('/').unwrap();
+    (uid.into(), token.into())
+}
+
+async fn confirm_reset(app: &TestApp, (uid, token): &(String, String)) -> TestResponse {
+    app.post(
+        "/api/v1/auth/password/reset/confirm/",
+        json!({
+            "uid": uid,
+            "token": token,
+            "new_password1": "new password",
+            "new_password2": "new password",
+        }),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn reset_links_stop_working() {
+    for sql in [
+        "UPDATE password_reset_token SET expires = now()",
+        "UPDATE core_myuser SET email = 'new@example.com'",
+    ] {
+        let Setup { db, app, .. } = setup_password().await;
+        let link = request_reset(&app).await;
+        execute(&db, sql, &[]).await;
+        let response = confirm_reset(&app, &link).await;
+        assert_error(&response, "invalid_or_expired_token");
+    }
+
+    let Setup { app, .. } = setup_password().await;
+    let link = request_reset(&app).await;
+    assert_eq!(log_in(&app, PASSWORD).await.status, StatusCode::OK);
+    let response = confirm_reset(&app, &link).await;
+    assert_error(&response, "invalid_or_expired_token");
+}
+
+#[tokio::test]
+async fn reset_link_only_works_for_its_user() {
+    let Setup { db, app, .. } = setup_password().await;
+    let (_, token) = request_reset(&app).await;
+    let bob_id = create_user(&db, "bob@example.com").await;
+    let uid = URL_SAFE_NO_PAD.encode(bob_id.to_string());
+
+    let response = confirm_reset(&app, &(uid, token)).await;
+
+    assert_error(&response, "invalid_or_expired_token");
+}
+
+#[tokio::test]
+async fn requesting_a_reset_deletes_expired_tokens() {
+    let Setup { db, app, .. } = setup_password().await;
+    request_reset(&app).await;
+    execute(&db, "UPDATE password_reset_token SET expires = now()", &[]).await;
+
+    let link = request_reset(&app).await;
+
+    let tokens = count(&db, "SELECT count(*) FROM password_reset_token", &[]).await;
+    assert_eq!(tokens, 1);
+    assert_eq!(confirm_reset(&app, &link).await.status, StatusCode::OK);
 }
 
 #[tokio::test]

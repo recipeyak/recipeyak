@@ -16,17 +16,11 @@ pub struct DeleteSessionParams<T1: crate::StringSql> {
     pub user_id: i32,
 }
 #[derive(Debug)]
-pub struct InsertSessionParams<
-    T1: crate::StringSql,
-    T2: crate::StringSql,
-    T3: crate::StringSql,
-    T4: crate::StringSql,
-> {
+pub struct InsertSessionParams<T1: crate::StringSql, T2: crate::StringSql, T3: crate::StringSql> {
     pub session_key: T1,
-    pub session_data: T2,
     pub age_days: i32,
-    pub user_agent: Option<T3>,
-    pub ip: Option<T4>,
+    pub user_agent: Option<T2>,
+    pub ip: Option<T3>,
     pub user_id: i32,
 }
 #[derive(Debug, Clone, PartialEq)]
@@ -355,9 +349,10 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
     }
 }
 pub struct InsertSessionStmt(&'static str, Option<tokio_postgres::Statement>);
+/// `session_data` is unused, but not nullable.
 pub fn insert_session() -> InsertSessionStmt {
     InsertSessionStmt(
-        "INSERT INTO user_sessions_session ( session_key, session_data, expire_date, user_agent, last_activity, ip, user_id ) VALUES ( $1, $2, now() + make_interval(days => $3), $4, now(), $5::text::inet, $6 )",
+        "INSERT INTO user_sessions_session ( session_key, session_data, expire_date, user_agent, last_activity, ip, user_id ) VALUES ( $1, '', now() + make_interval(days => $2), $3, now(), $4::text::inet, $5 )",
         None,
     )
 }
@@ -377,22 +372,17 @@ impl InsertSessionStmt {
         T1: crate::StringSql,
         T2: crate::StringSql,
         T3: crate::StringSql,
-        T4: crate::StringSql,
     >(
         &'s self,
         client: &'c C,
         session_key: &'a T1,
-        session_data: &'a T2,
         age_days: &'a i32,
-        user_agent: &'a Option<T3>,
-        ip: &'a Option<T4>,
+        user_agent: &'a Option<T2>,
+        ip: &'a Option<T3>,
         user_id: &'a i32,
     ) -> Result<u64, tokio_postgres::Error> {
         client
-            .execute(
-                self.0,
-                &[session_key, session_data, age_days, user_agent, ip, user_id],
-            )
+            .execute(self.0, &[session_key, age_days, user_agent, ip, user_id])
             .await
     }
 }
@@ -402,13 +392,12 @@ impl<
     T1: crate::StringSql,
     T2: crate::StringSql,
     T3: crate::StringSql,
-    T4: crate::StringSql,
 >
     crate::client::async_::Params<
         'a,
         'a,
         'a,
-        InsertSessionParams<T1, T2, T3, T4>,
+        InsertSessionParams<T1, T2, T3>,
         std::pin::Pin<
             Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
         >,
@@ -418,14 +407,13 @@ impl<
     fn params(
         &'a self,
         client: &'a C,
-        params: &'a InsertSessionParams<T1, T2, T3, T4>,
+        params: &'a InsertSessionParams<T1, T2, T3>,
     ) -> std::pin::Pin<
         Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
     > {
         Box::pin(self.bind(
             client,
             &params.session_key,
-            &params.session_data,
             &params.age_days,
             &params.user_agent,
             &params.ip,
