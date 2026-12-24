@@ -17,7 +17,7 @@ jobs:
       paths_result: ${{ steps.skip_check.outputs.paths_result }}
     steps:
       - id: skip_check
-        uses: fkirc/skip-duplicate-actions@v4.0.0
+        uses: fkirc/skip-duplicate-actions@v5.3.3
         with:
           paths: '[".vscode/extensions/recipeyak-dev/**", ".github/workflows/**"]'
   format:
@@ -25,13 +25,13 @@ jobs:
     if: needs.pre_job.outputs.should_skip != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v2.4.1
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: 8
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".vscode/extensions/recipeyak-dev/package.json"
           cache-dependency-path: ".vscode/extensions/recipeyak-dev/pnpm-lock.yaml"
@@ -47,13 +47,13 @@ jobs:
     if: needs.pre_job.outputs.should_skip != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v2.4.1
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: 8
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".vscode/extensions/recipeyak-dev/package.json"
           cache-dependency-path: ".vscode/extensions/recipeyak-dev/pnpm-lock.yaml"
@@ -69,13 +69,13 @@ jobs:
     if: needs.pre_job.outputs.should_skip != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v2.4.1
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: 8
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".vscode/extensions/recipeyak-dev/package.json"
           cache-dependency-path: ".vscode/extensions/recipeyak-dev/pnpm-lock.yaml"
@@ -91,13 +91,13 @@ jobs:
     if: needs.pre_job.outputs.should_skip != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.6.0
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v2.4.1
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: 8
-      - uses: actions/setup-node@v3.9.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".vscode/extensions/recipeyak-dev/package.json"
           cache-dependency-path: ".vscode/extensions/recipeyak-dev/pnpm-lock.yaml"
