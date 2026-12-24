@@ -421,6 +421,30 @@ impl<
         ))
     }
 }
+pub struct TouchSessionStmt(&'static str, Option<tokio_postgres::Statement>);
+/// Checks the time again so that only one of a page's requests writes.
+pub fn touch_session() -> TouchSessionStmt {
+    TouchSessionStmt(
+        "UPDATE user_sessions_session SET last_activity = now() WHERE session_key = $1 AND last_activity < now() - interval '1 hour'",
+        None,
+    )
+}
+impl TouchSessionStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        session_key: &'a T1,
+    ) -> Result<u64, tokio_postgres::Error> {
+        client.execute(self.0, &[session_key]).await
+    }
+}
 pub struct DeleteSessionByKeyStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn delete_session_by_key() -> DeleteSessionByKeyStmt {
     DeleteSessionByKeyStmt(
