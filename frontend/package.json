@@ -7,9 +7,7 @@
     "build": "vite build"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.20",
     "@darkobits/vite-plugin-favicons": "^0.3.0",
-    "@rolldown/plugin-babel": "^0.3.2",
     "@sanity/diff-match-patch": "^3.1.1",
     "@size-limit/file": "14.0.0",
     "@testing-library/dom": "^10.4.2",
@@ -21,10 +19,10 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.4.16",
-    "babel-plugin-react-compiler": "^1.0.0",
     "eslint-plugin-tailwindcss": "3.13.0",
     "jsdom": "^20.0.0",
     "msw": "^2.3.1",
+    "oxc-transform-react": "0.156.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.0.2009",
