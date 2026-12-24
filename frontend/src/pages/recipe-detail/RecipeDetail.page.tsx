@@ -52,6 +52,7 @@ import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
 import { useGlobalEvent } from "@/useGlobalEvent"
+import { useLatestState } from "@/useLatestState"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
 
@@ -74,18 +75,23 @@ function RecipeDetails({
   const [addIngredient, setAddIngredient] = React.useState(editingEnabled)
   // default to open when in edit mode
   const [addStep, setAddStep] = React.useState(editingEnabled)
-  const [sectionsAndIngredients, setSectionsAndIngredients] =
-    React.useState<SectionsAndIngredients>(() => getInitialIngredients(recipe))
+  const [
+    sectionsAndIngredients,
+    updateSectionsAndIngredients,
+    getLatestSectionsAndIngredients,
+  ] = useLatestState<SectionsAndIngredients>(() =>
+    getInitialIngredients(recipe),
+  )
   const updateIngredient = useIngredientUpdate()
   const updateSection = useSectionUpdate()
   React.useEffect(() => {
-    setSectionsAndIngredients(
+    updateSectionsAndIngredients(() =>
       getInitialIngredients({
         sections: recipe.sections,
         ingredients: recipe.ingredients,
       }),
     )
-  }, [recipe.ingredients, recipe.sections])
+  }, [recipe.ingredients, recipe.sections, updateSectionsAndIngredients])
 
   const handleMove = ({
     from,
@@ -94,7 +100,7 @@ function RecipeDetails({
     readonly from: number
     readonly to: number
   }) => {
-    setSectionsAndIngredients((prev) => {
+    updateSectionsAndIngredients((prev) => {
       const newIngredients = [...prev]
       const item = newIngredients[from]
       newIngredients.splice(from, 1)
@@ -106,16 +112,19 @@ function RecipeDetails({
   const handleCompleteMove = (args: {
     readonly kind: "section" | "ingredient"
     readonly id: number
-    readonly to: number
   }) => {
-    const newPosition = getNewPosIngredients(sectionsAndIngredients, args.to)
+    // sections and ingredients can share an id
+    const isMoved = (x: SectionsAndIngredients[number]) =>
+      x.kind === args.kind && x.item.id === args.id
+    const latest = getLatestSectionsAndIngredients()
+    const newPosition = getNewPosIngredients(latest, latest.findIndex(isMoved))
     if (newPosition == null) {
       return
     }
-    setSectionsAndIngredients((prev) => {
+    updateSectionsAndIngredients((prev) => {
       const out: Mutable<SectionsAndIngredients> = []
       for (const item of prev) {
-        if (item.item.id === args.id) {
+        if (isMoved(item)) {
           // NOTE(sbdchd): we do this weird `if` to make typescript happy
           if (item.kind === "ingredient") {
             out.push({

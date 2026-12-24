@@ -81,7 +81,7 @@ interface IStepProps {
   readonly recipeID: number
   readonly text: string
   readonly move: (_: { from: number; to: number }) => void
-  readonly completeMove: (_: { id: number; to: number }) => void
+  readonly completeMove: (_: { id: number }) => void
   readonly isEditing: boolean
 }
 
@@ -119,8 +119,8 @@ export function Step({
     canDrag() {
       return isEditing
     },
-    end: (draggedItem) => {
-      completeMove({ id: stepId, to: draggedItem.index })
+    end: () => {
+      completeMove({ id: stepId })
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),

@@ -30,13 +30,14 @@
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import { sortBy } from "lodash-es"
-import React, { useEffect } from "react"
+import { useEffect } from "react"
 
 import { positionAfter, positionBefore, positionBetween } from "@/ordering"
 import { Step } from "@/pages/recipe-detail/Step"
 import { getNewPos } from "@/position"
 import { RecipeFetchResponse } from "@/queries/useRecipeFetch"
 import { useStepUpdate } from "@/queries/useStepUpdate"
+import { useLatestState } from "@/useLatestState"
 
 interface IStepContainerProps {
   readonly steps: RecipeFetchResponse["steps"]
@@ -45,13 +46,13 @@ interface IStepContainerProps {
 }
 
 function StepContainer(props: IStepContainerProps) {
-  const [steps, setSteps] = React.useState(props.steps)
+  const [steps, updateSteps, getLatestSteps] = useLatestState(() => props.steps)
 
   const updateStep = useStepUpdate()
 
   useEffect(() => {
-    setSteps(sortBy(props.steps, "position"))
-  }, [props.steps])
+    updateSteps(() => sortBy(props.steps, "position"))
+  }, [props.steps, updateSteps])
 
   const move = ({
     from,
@@ -60,7 +61,7 @@ function StepContainer(props: IStepContainerProps) {
     readonly to: number
     readonly from: number
   }) => {
-    setSteps((prev) => {
+    updateSteps((prev) => {
       const newSteps = [...prev]
       const item = newSteps[from]
       newSteps.splice(from, 1)
@@ -69,12 +70,16 @@ function StepContainer(props: IStepContainerProps) {
     })
   }
 
-  const completeMove = ({ to, id: stepID }: { id: number; to: number }) => {
-    const newPosition = getNewPos(steps, to)
+  const completeMove = ({ id: stepID }: { id: number }) => {
+    const latest = getLatestSteps()
+    const newPosition = getNewPos(
+      latest,
+      latest.findIndex((s) => s.id === stepID),
+    )
     if (newPosition == null) {
       return
     }
-    setSteps((prevSteps) =>
+    updateSteps((prevSteps) =>
       prevSteps.map((c) => {
         if (c.id === stepID) {
           return {
