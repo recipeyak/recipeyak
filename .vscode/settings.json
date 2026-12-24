@@ -5,7 +5,6 @@
   "files.insertFinalNewline": true,
   "typescript.preferences.importModuleSpecifier": "non-relative",
   "typescript.updateImportsOnFileMove.enabled": "always",
-  "typescript.tsdk": "frontend/node_modules/typescript/lib",
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit",
     "source.removeUnusedImports": "explicit"
