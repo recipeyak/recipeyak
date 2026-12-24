@@ -49,6 +49,7 @@ pub struct UserProfile {
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
     pub created: chrono::NaiveDate,
+    pub has_password: bool,
     pub profile_key: Option<String>,
 }
 pub struct UserProfileBorrowed<'a> {
@@ -61,6 +62,7 @@ pub struct UserProfileBorrowed<'a> {
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
     pub created: chrono::NaiveDate,
+    pub has_password: bool,
     pub profile_key: Option<&'a str>,
 }
 impl<'a> From<UserProfileBorrowed<'a>> for UserProfile {
@@ -75,6 +77,7 @@ impl<'a> From<UserProfileBorrowed<'a>> for UserProfile {
             schedule_team_id,
             pinned_calendar_id,
             created,
+            has_password,
             profile_key,
         }: UserProfileBorrowed<'a>,
     ) -> Self {
@@ -88,6 +91,7 @@ impl<'a> From<UserProfileBorrowed<'a>> for UserProfile {
             schedule_team_id,
             pinned_calendar_id,
             created,
+            has_password,
             profile_key: profile_key.map(|v| v.into()),
         }
     }
@@ -508,7 +512,7 @@ pub struct UserProfileStmt(&'static str, Option<tokio_postgres::Statement>);
 /// The user with what `serialize_user` and `get_avatar_url` need.
 pub fn user_profile() -> UserProfileStmt {
     UserProfileStmt(
-        "SELECT u.id, u.name, u.email::text AS email, u.theme AS theme_day, u.theme_night, u.theme_mode, u.schedule_team_id, u.pinned_calendar_id, u.created, profile.key AS profile_key FROM core_myuser u LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id WHERE u.id = $1",
+        "SELECT u.id, u.name, u.email::text AS email, u.theme AS theme_day, u.theme_night, u.theme_mode, u.schedule_team_id, u.pinned_calendar_id, u.created, u.password NOT LIKE '!%' AS has_password, profile.key AS profile_key FROM core_myuser u LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id WHERE u.id = $1",
         None,
     )
 }
@@ -542,7 +546,8 @@ impl UserProfileStmt {
                         schedule_team_id: row.try_get(6)?,
                         pinned_calendar_id: row.try_get(7)?,
                         created: row.try_get(8)?,
-                        profile_key: row.try_get(9)?,
+                        has_password: row.try_get(9)?,
+                        profile_key: row.try_get(10)?,
                     })
                 },
             mapper: |it| UserProfile::from(it),

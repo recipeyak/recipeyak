@@ -20,6 +20,7 @@ SELECT
     u.schedule_team_id,
     u.pinned_calendar_id,
     u.created,
+    u.password NOT LIKE '!%' AS has_password,
     profile.key AS profile_key
 FROM core_myuser u
 LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id

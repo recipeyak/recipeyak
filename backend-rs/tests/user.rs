@@ -27,6 +27,7 @@ async fn returns_current_user() {
             "email": "alice@example.com",
             "theme_day": "dark_dimmed",
             "theme_night": "dark",
+            "has_password": true,
             "theme_mode": "sync_with_system",
             "schedule_team": account.team_id,
             "calendar_id": account.calendar_id,

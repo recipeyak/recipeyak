@@ -32,6 +32,7 @@ type User = {
   readonly theme_mode: ThemeMode
   readonly schedule_team: number | null
   readonly calendar_id: number | null
+  readonly has_password: boolean
 }
 
 // Ably tokens are scoped to the user's teams, so call this whenever the

@@ -38,6 +38,7 @@ const USER = {
   id: 123,
   schedule_team: null,
   calendar_id: null,
+  has_password: false,
   theme_day: "light",
   theme_night: "dark",
   theme_mode: "single",

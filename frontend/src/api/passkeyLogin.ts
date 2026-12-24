@@ -17,6 +17,7 @@ export function passkeyLogin(params: {
       theme_mode: "single" | "sync_with_system"
       schedule_team: number | null
       calendar_id: number | null
+      has_password: boolean
     }
   }>({
     url: "/api/v1/auth/passkey/login/",

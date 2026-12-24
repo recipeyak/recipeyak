@@ -352,3 +352,47 @@ async fn resetting_password_removes_passkeys() {
     let row = query_one(&db, "SELECT count(*) FROM passkey", &[]).await;
     assert_eq!(row.get::<_, i64>(0), 0);
 }
+
+#[tokio::test]
+async fn sets_first_password_and_keeps_passkeys() {
+    let db = TestDb::new().await;
+    let app = TestApp::new(&db);
+    let mut authenticator = Authenticator::new();
+    let start = start_signup(&app, "new@example.com").await.json();
+    let signup = finish_signup(&app, authenticator.create(&start)).await;
+    assert_eq!(signup.json()["user"]["has_password"], false);
+    let other_device = app.with_session_from(&log_in(&app, &mut authenticator).await);
+    let app = app.with_session_from(&signup);
+    let url = "/api/v1/auth/password/set/";
+    let body = |first: &str, second: &str| json!({"new_password1": first, "new_password2": second});
+    let long = "a".repeat(129);
+
+    for (first, second, code) in [
+        ("new password", "other password", "mismatched_passwords"),
+        ("short", "short", "password_too_short"),
+        (&long, &long, "validation_error"),
+    ] {
+        assert_error(&app.post(url, body(first, second)).await, code);
+    }
+    let anonymous = TestApp::new(&db);
+    let response = anonymous
+        .post(url, body("new password", "new password"))
+        .await;
+    assert_eq!(response.status, StatusCode::FORBIDDEN);
+
+    let response = app.post(url, body("new password", "new password")).await;
+    assert_eq!(response.status, StatusCode::OK);
+    let app = app.with_session_from(&response);
+    let user = app.get("/api/v1/user/").await.json();
+    assert_eq!(user["has_password"], true);
+    let response = other_device.get("/api/v1/user/").await;
+    assert_eq!(response.status, StatusCode::FORBIDDEN);
+
+    let response = app.post(url, body("hijacked it", "hijacked it")).await;
+    assert_error(&response, "password_already_set");
+    let password = json!({"email": "new@example.com", "password": "new password"});
+    let response = anonymous.post("/api/v1/auth/login/", password).await;
+    assert_eq!(response.status, StatusCode::OK);
+    let response = log_in(&anonymous, &mut authenticator).await;
+    assert_eq!(response.status, StatusCode::OK);
+}

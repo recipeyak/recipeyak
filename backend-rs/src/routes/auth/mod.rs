@@ -33,6 +33,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(passkey::signup_view))
         .routes(routes!(registration::create_view))
         .routes(routes!(password_change::update_view))
+        .routes(routes!(password_change::set_view))
         .routes(routes!(password_reset::reset_view))
         .routes(routes!(password_reset::confirm_view))
 }

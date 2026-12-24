@@ -31,6 +31,10 @@ pub enum Verified {
     Outdated,
 }
 
+pub fn is_usable(encoded: &str) -> bool {
+    !encoded.starts_with('!')
+}
+
 pub fn is_too_short(password: &str) -> bool {
     password.chars().count() < 8
 }
@@ -43,7 +47,7 @@ pub async fn hash(password: &str) -> Result<String, ApiError> {
 /// Pass `None` when there's no such user, to take as long as when there is.
 pub async fn verify(password: &str, encoded: Option<&str>) -> Result<Verified, ApiError> {
     // Users who were invited but haven't signed up have an unusable one.
-    let Some(encoded) = encoded.filter(|encoded| !encoded.starts_with('!')) else {
+    let Some(encoded) = encoded.filter(|encoded| is_usable(encoded)) else {
         hash(password).await?;
         return Ok(Verified::Incorrect);
     };

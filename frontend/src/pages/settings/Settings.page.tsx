@@ -91,7 +91,7 @@ export function SettingsPage() {
             <ChangeEmail email={userInfo.data.email} />
             <ChangeName initialValue={userInfo.data.name} />
             <ChangeTeam />
-            <ChangePassword />
+            <ChangePassword hasPassword={userInfo.data.has_password} />
           </div>
         </div>
         <ThemePicker />

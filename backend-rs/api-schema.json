@@ -264,6 +264,33 @@
         }
       }
     },
+    "/api/v1/auth/password/set/": {
+      "post": {
+        "operationId": "UserPasswordSet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPasswordSetParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPasswordUpdateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/registration/": {
       "post": {
         "operationId": "UserCreate",
@@ -2165,7 +2192,8 @@
           "theme_day",
           "theme_night",
           "theme_mode",
-          "schedule_team"
+          "schedule_team",
+          "has_password"
         ],
         "properties": {
           "id": {
@@ -2203,6 +2231,9 @@
               "null"
             ],
             "format": "int32"
+          },
+          "has_password": {
+            "type": "boolean"
           }
         }
       },
@@ -4489,6 +4520,22 @@
             "type": "string"
           }
         }
+      },
+      "UserPasswordSetParams": {
+        "type": "object",
+        "required": [
+          "new_password1",
+          "new_password2"
+        ],
+        "properties": {
+          "new_password1": {
+            "type": "string"
+          },
+          "new_password2": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "UserPasswordUpdateParams": {
         "type": "object",

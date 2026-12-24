@@ -66,6 +66,7 @@ pub struct CurrentUser {
     #[schema(required)]
     schedule_team: Option<i32>,
     calendar_id: Option<i32>,
+    has_password: bool,
 }
 
 impl CurrentUser {
@@ -89,6 +90,7 @@ impl CurrentUser {
             theme_mode: from_db(&row.theme_mode)?,
             schedule_team: row.schedule_team_id,
             calendar_id: row.pinned_calendar_id,
+            has_password: row.has_password,
         })
     }
 }

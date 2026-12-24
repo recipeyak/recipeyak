@@ -56,6 +56,7 @@ test("login success", async () => {
             id: 123,
             schedule_team: null,
             calendar_id: null,
+            has_password: true,
             theme_day: "light",
             theme_night: "dark",
             theme_mode: "single",
