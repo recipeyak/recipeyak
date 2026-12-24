@@ -1,13 +1,12 @@
-//! Authenticate requests using the Django session cookie.
+//! Authenticate requests using the session cookie.
 //!
-//! `user_sessions` stores the logged in user's id on the session row, so we
-//! read it from there instead of decoding the signed `session_data`. We don't
-//! check the auth hash in it, which is for dropping sessions after a password
-//! change, because the password views delete those sessions.
+//! Changing the password doesn't invalidate the user's sessions by itself, so
+//! the password views delete them.
 
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 use axum_extra::extract::CookieJar;
+use cornucopia::queries::session::touch_session;
 use cornucopia::queries::user::session_user;
 
 use crate::AppState;
@@ -53,15 +52,17 @@ async fn authenticate(pool: &DbPool, session_key: Option<&str>) -> Result<Option
         return Ok(None);
     };
     let client = pool.get().await?;
-    let user = session_user()
-        .bind(&client, &session_key)
-        .opt()
-        .await?
-        .map(|row| User {
-            id: row.id,
-            schedule_team_id: row.schedule_team_id,
-            pinned_calendar_id: row.pinned_calendar_id,
-            session_key: session_key.to_owned(),
-        });
-    Ok(user)
+    let Some(row) = session_user().bind(&client, &session_key).opt().await? else {
+        return Ok(None);
+    };
+    // Not on every request, to save a write.
+    if row.is_stale {
+        touch_session().bind(&client, &session_key).await?;
+    }
+    Ok(Some(User {
+        id: row.id,
+        schedule_team_id: row.schedule_team_id,
+        pinned_calendar_id: row.pinned_calendar_id,
+        session_key: session_key.to_owned(),
+    }))
 }

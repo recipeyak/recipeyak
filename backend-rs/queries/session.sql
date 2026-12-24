@@ -37,6 +37,12 @@ VALUES (
     :user_id
 );
 
+--! touch_session
+--- Checks the time again so that only one of a page's requests writes.
+UPDATE user_sessions_session
+SET last_activity = now()
+WHERE session_key = :session_key AND last_activity < now() - interval '1 hour';
+
 --! delete_session_by_key
 DELETE FROM user_sessions_session WHERE session_key = :session_key;
 
