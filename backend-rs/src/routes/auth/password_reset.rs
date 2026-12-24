@@ -148,7 +148,7 @@ pub async fn confirm_view(
         ));
     }
 
-    let jar = set_password(&state, client, &user, &params.new_password1)
+    let jar = set_password(&state, client, &user, &params.new_password1, true)
         .await?
         // Another request used the token since we checked.
         .ok_or_else(expired)?;

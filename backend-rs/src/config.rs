@@ -1,6 +1,7 @@
 use std::env;
 
 use url::Url;
+use webauthn_rs::prelude::{Webauthn, WebauthnBuilder};
 
 use crate::storage::S3;
 
@@ -24,6 +25,7 @@ pub struct Config {
     pub image_transform: ImageTransform,
     /// Whether the session cookie is HTTPS only.
     pub secure_cookies: bool,
+    pub webauthn: Webauthn,
     /// Emails are logged when unset.
     pub smtp: Option<Smtp>,
     /// Signing up fails when unset.
@@ -84,6 +86,11 @@ impl Config {
                 Ok(other) => panic!("unexpected RECIPEYAK_RS_IMAGE_TRANSFORM_FORMAT {other:?}"),
             },
             secure_cookies: !debug,
+            webauthn: if debug {
+                local_webauthn()
+            } else {
+                production_webauthn()
+            },
             smtp: (!debug).then(|| Smtp {
                 host: required("RECIPEYAK_RS_EMAIL_HOST"),
                 port: env::var("RECIPEYAK_RS_EMAIL_PORT").map_or(587, |port| {
@@ -100,6 +107,26 @@ impl Config {
             scrape_private_addresses: false,
         }
     }
+}
+
+pub fn production_webauthn() -> Webauthn {
+    let origin = Url::parse("https://recipeyak.com").unwrap();
+    WebauthnBuilder::new("recipeyak.com", &origin)
+        .unwrap()
+        .append_allowed_origin(&Url::parse("https://www.recipeyak.com").unwrap())
+        .rp_name("RecipeYak")
+        .build()
+        .unwrap()
+}
+
+fn local_webauthn() -> Webauthn {
+    let origin = Url::parse("http://localhost:5173").unwrap();
+    WebauthnBuilder::new("localhost", &origin)
+        .unwrap()
+        .allow_any_port(true)
+        .rp_name("RecipeYak")
+        .build()
+        .unwrap()
 }
 
 fn required(name: &str) -> String {

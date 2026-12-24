@@ -329,6 +329,7 @@ impl TestApp {
             algolia_search_api_key: "searchkey".into(),
             image_transform: recipeyak::config::ImageTransform::Twicpics,
             secure_cookies: true,
+            webauthn: recipeyak::config::production_webauthn(),
             smtp: None,
             turnstile_secret_key: Some("turnstile-secret".into()),
             turnstile_url: start_fake_turnstile().parse().unwrap(),

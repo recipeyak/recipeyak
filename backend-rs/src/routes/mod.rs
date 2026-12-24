@@ -5,6 +5,7 @@ pub mod auth;
 pub mod calendar;
 pub mod ingredient;
 pub mod note;
+pub mod passkey;
 pub mod reaction;
 pub mod recipe;
 pub mod section;
@@ -25,6 +26,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(calendar::router())
         .merge(ingredient::router())
         .merge(note::router())
+        .merge(passkey::router())
         .merge(reaction::router())
         .merge(recipe::router())
         .merge(section::router())

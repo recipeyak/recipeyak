@@ -30,7 +30,7 @@ pub struct UserLoginParams {
 
 #[derive(Serialize, ToSchema)]
 pub struct UserLoginResponse {
-    user: CurrentUser,
+    pub user: CurrentUser,
 }
 
 #[derive(Serialize, ToSchema)]

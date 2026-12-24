@@ -41,13 +41,27 @@ pub struct SessionListItem {
 }
 
 #[derive(Serialize, ToSchema)]
-struct SessionDevice {
+pub struct SessionDevice {
     #[schema(required)]
     kind: Option<DeviceKind>,
     #[schema(required)]
     os: Option<&'static str>,
     #[schema(required)]
     browser: Option<&'static str>,
+}
+
+impl SessionDevice {
+    pub fn from_user_agent(user_agent: Option<&str>) -> Self {
+        let device = user_agent::parse(user_agent.unwrap_or_default());
+        Self {
+            kind: device.kind.map(|kind| match kind {
+                "mobile" => DeviceKind::Mobile,
+                _ => DeviceKind::Desktop,
+            }),
+            os: device.os,
+            browser: device.browser,
+        }
+    }
 }
 
 #[derive(Serialize, ToSchema)]
@@ -75,24 +89,14 @@ pub async fn list_view(user: User, db: Db) -> Result<Json<Vec<SessionListItem>>,
         .all()
         .await?
         .into_iter()
-        .map(|session| {
+        .map(|session| SessionListItem {
+            current: session.current,
+            id: session.id,
             // Django asserts every session has a user agent and 500s; this
             // shows the device as unknown instead.
-            let device = user_agent::parse(session.user_agent.as_deref().unwrap_or_default());
-            SessionListItem {
-                current: session.current,
-                id: session.id,
-                device: SessionDevice {
-                    kind: device.kind.map(|kind| match kind {
-                        "mobile" => DeviceKind::Mobile,
-                        _ => DeviceKind::Desktop,
-                    }),
-                    os: device.os,
-                    browser: device.browser,
-                },
-                last_activity: session.last_activity,
-                ip: session.ip,
-            }
+            device: SessionDevice::from_user_agent(session.user_agent.as_deref()),
+            last_activity: session.last_activity,
+            ip: session.ip,
         })
         .collect();
     Ok(Json(sessions))

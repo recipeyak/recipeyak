@@ -9,12 +9,20 @@ import { Button } from "@/components/Buttons"
 import { FormErrorHandler } from "@/components/FormErrorHandler"
 import { Label } from "@/components/Label"
 import { AuthPage } from "@/components/Page"
+import { PasskeyButton } from "@/components/PasskeyButton"
 import { PasswordInput } from "@/components/PasswordInput"
 import { Tab, Tabs } from "@/components/Tabs"
 import { TextInput } from "@/components/TextInput"
 import { TOO_MANY_ATTEMPTS } from "@/http"
+import {
+  formatPasskeyError,
+  PasskeyAssertion,
+  supportsPasskeys,
+} from "@/passkey"
 import { pathLogin, pathPasswordReset, pathSignup } from "@/paths"
 import { useAuthLogin } from "@/queries/useAuthLogin"
+import { usePasskeyAutofill, usePasskeyLogin } from "@/queries/usePasskeyLogin"
+import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 
 function formatError(error: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions
@@ -51,16 +59,37 @@ export function LoginPage() {
   const authLogin = useAuthLogin()
   const queryClient = useQueryClient()
 
+  const passkeyLogin = usePasskeyLogin()
+
+  const handleSuccess = (res: ResponseFromUse<typeof useAuthLogin>) => {
+    void login(res.user, queryClient).then(() => {
+      history.push(location.state?.from ?? {})
+    })
+  }
+
+  const handlePasskey = (assertion: PasskeyAssertion | null) => {
+    authLogin.reset()
+    passkeyLogin.mutate(assertion, {
+      onSuccess: (res) => {
+        if (res != null) {
+          handleSuccess(res)
+        }
+      },
+    })
+  }
+
+  usePasskeyAutofill({
+    enabled: !passkeyLogin.isPending && !passkeyLogin.isSuccess,
+    onPasskey: handlePasskey,
+  })
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    passkeyLogin.reset()
     authLogin.mutate(
       { email, password },
       {
-        onSuccess: (res) => {
-          void login(res.user, queryClient).then(() => {
-            history.push(location.state?.from ?? {})
-          })
-        },
+        onSuccess: handleSuccess,
       },
     )
   }
@@ -95,6 +124,7 @@ export function LoginPage() {
               autoFocus
               aria-label="email"
               name="email"
+              autoComplete="username webauthn"
             />
             <FormErrorHandler error={errors?.email} />
           </div>
@@ -109,6 +139,7 @@ export function LoginPage() {
               error={errors?.password != null}
               aria-label="password"
               name="password"
+              autoComplete="current-password webauthn"
             />
             <FormErrorHandler error={errors?.password} />
             <FormErrorHandler error={errors?.nonFieldErrors} />
@@ -124,6 +155,18 @@ export function LoginPage() {
             </Button>
             <Link to={pathPasswordReset({})}>Forgot Password?</Link>
           </div>
+
+          {supportsPasskeys() && (
+            <PasskeyButton
+              loading={passkeyLogin.isPending}
+              onClick={() => {
+                handlePasskey(null)
+              }}
+            >
+              Sign In with Passkey
+            </PasskeyButton>
+          )}
+          <FormErrorHandler error={formatPasskeyError(passkeyLogin.error)} />
         </form>
       </div>
     </AuthPage>

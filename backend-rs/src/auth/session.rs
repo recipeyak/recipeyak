@@ -58,6 +58,10 @@ impl Client {
         self.ip
     }
 
+    pub fn user_agent(&self) -> Option<&str> {
+        self.user_agent.as_deref()
+    }
+
     /// Replaces the request's session, if it has one, with a new one for the
     /// user. Returns the cookie to respond with, once `db` is committed.
     pub async fn log_in(

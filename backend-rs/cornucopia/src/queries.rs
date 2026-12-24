@@ -10,6 +10,7 @@ pub mod invite;
 pub mod jobs;
 pub mod membership;
 pub mod note;
+pub mod passkey;
 pub mod recently;
 pub mod recipe;
 pub mod scheduled_recipe;

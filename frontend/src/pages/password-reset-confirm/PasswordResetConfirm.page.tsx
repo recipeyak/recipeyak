@@ -90,6 +90,8 @@ export function PasswordResetConfirmPage(props: RouteProps) {
         <form onSubmit={handleReset}>
           <h1 className="text-xl">Password Reset Confirmation</h1>
 
+          <div>This also removes any passkeys from your account.</div>
+
           <FormErrorHandler error={errors.nonFieldErrors} />
 
           <div>

@@ -83,6 +83,104 @@
         }
       }
     },
+    "/api/v1/auth/passkey/login/": {
+      "post": {
+        "operationId": "PasskeyLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyLoginParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkey/login/start/": {
+      "post": {
+        "operationId": "PasskeyLoginStart",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyLoginStartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkey/registration/": {
+      "post": {
+        "operationId": "PasskeySignup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRegistrationParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkey/registration/start/": {
+      "post": {
+        "operationId": "PasskeySignupStart",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySignupStartParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyRegistrationStartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/password/change/": {
       "post": {
         "summary": "Logs the user out everywhere else.",
@@ -813,6 +911,82 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys/": {
+      "get": {
+        "operationId": "PasskeyList",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PasskeyListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PasskeyCreate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRegistrationParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys/start/": {
+      "post": {
+        "operationId": "PasskeyCreateStart",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyRegistrationStartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys/{passkey_id}/": {
+      "delete": {
+        "operationId": "PasskeyDelete",
+        "parameters": [
+          {
+            "name": "passkey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           }
         }
       }
@@ -2546,6 +2720,113 @@
               "type": "string"
             },
             "description": "Replaces the note's attachments with these of the user's uploads."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasskeyListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "created",
+          "last_used"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SessionDevice"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PasskeyLoginParams": {
+        "type": "object",
+        "required": [
+          "ceremony_id",
+          "credential"
+        ],
+        "properties": {
+          "ceremony_id": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasskeyLoginStartResponse": {
+        "type": "object",
+        "required": [
+          "ceremony_id",
+          "options"
+        ],
+        "properties": {
+          "ceremony_id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object"
+          }
+        }
+      },
+      "PasskeyRegistrationParams": {
+        "type": "object",
+        "required": [
+          "ceremony_id",
+          "credential"
+        ],
+        "properties": {
+          "ceremony_id": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasskeyRegistrationStartResponse": {
+        "type": "object",
+        "required": [
+          "ceremony_id",
+          "options"
+        ],
+        "properties": {
+          "ceremony_id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object"
+          }
+        }
+      },
+      "PasskeySignupStartParams": {
+        "type": "object",
+        "required": [
+          "email",
+          "turnstile_token"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "turnstile_token": {
+            "type": "string"
           }
         },
         "additionalProperties": false

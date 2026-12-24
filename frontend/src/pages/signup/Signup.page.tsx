@@ -9,10 +9,12 @@ import { EmailInput } from "@/components/EmailInput"
 import { FormErrorHandler } from "@/components/FormErrorHandler"
 import { Label } from "@/components/Label"
 import { AuthPage } from "@/components/Page"
+import { PasskeyButton } from "@/components/PasskeyButton"
 import { PasswordInput } from "@/components/PasswordInput"
 import { Tab, Tabs } from "@/components/Tabs"
 import { Turnstile, TurnstileHandle } from "@/components/Turnstile"
 import { TOO_MANY_ATTEMPTS } from "@/http"
+import { formatPasskeyError, supportsPasskeys } from "@/passkey"
 import {
   pathLogin,
   pathPasswordReset,
@@ -20,6 +22,8 @@ import {
   pathSignup,
 } from "@/paths"
 import { useAuthSignup } from "@/queries/useAuthSignup"
+import { usePasskeySignup } from "@/queries/usePasskeySignup"
+import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 
 function formatError(error: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions
@@ -54,16 +58,39 @@ export function SignupPage() {
   const [password2, setPassword2] = useState("")
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const turnstile = useRef<TurnstileHandle>(null)
+  const emailInput = useRef<HTMLInputElement>(null)
 
   const signup = useAuthSignup()
+  const passkeySignup = usePasskeySignup()
   const history = useHistory()
   const queryClient = useQueryClient()
+
+  const callbacks = {
+    onError: () => {
+      // tokens are single use
+      turnstile.current?.reset()
+    },
+    onSuccess: (res: ResponseFromUse<typeof useAuthSignup>) => {
+      void login(res.user, queryClient).then(() => {
+        history.push(pathRecipeAdd({}))
+      })
+    },
+  }
+
+  const handlePasskeySignup = () => {
+    if (turnstileToken == null || !emailInput.current?.reportValidity()) {
+      return
+    }
+    signup.reset()
+    passkeySignup.mutate({ email, turnstile_token: turnstileToken }, callbacks)
+  }
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault()
     if (turnstileToken == null) {
       return
     }
+    passkeySignup.reset()
     signup.mutate(
       {
         email,
@@ -71,17 +98,7 @@ export function SignupPage() {
         password2,
         turnstile_token: turnstileToken,
       },
-      {
-        onError: () => {
-          // tokens are single use
-          turnstile.current?.reset()
-        },
-        onSuccess: (res) => {
-          void login(res.user, queryClient).then(() => {
-            history.push(pathRecipeAdd({}))
-          })
-        },
-      },
+      callbacks,
     )
   }
 
@@ -107,6 +124,8 @@ export function SignupPage() {
           <div>
             <Label>Email</Label>
             <EmailInput
+              ref={emailInput}
+              required
               onChange={(e) => {
                 setEmail(e.target.value)
               }}
@@ -123,6 +142,7 @@ export function SignupPage() {
                 setPassword1(e.target.value)
               }}
               name="password1"
+              autoComplete="new-password"
               id="password1"
               placeholder="Super secret password."
             />
@@ -135,6 +155,7 @@ export function SignupPage() {
                 setPassword2(e.target.value)
               }}
               name="password2"
+              autoComplete="new-password"
               id="password2"
               placeholder="Enter your password again."
             />
@@ -153,13 +174,24 @@ export function SignupPage() {
               variant="primary"
               type="submit"
               loading={signup.isPending}
-              disabled={turnstileToken == null}
+              disabled={turnstileToken == null || passkeySignup.isPending}
             >
               Create Account
             </Button>
 
             <Link to={pathPasswordReset({})}>Forgot Password?</Link>
           </div>
+
+          {supportsPasskeys() && (
+            <PasskeyButton
+              loading={passkeySignup.isPending}
+              disabled={turnstileToken == null || signup.isPending}
+              onClick={handlePasskeySignup}
+            >
+              Sign Up with Passkey
+            </PasskeyButton>
+          )}
+          <FormErrorHandler error={formatPasskeyError(passkeySignup.error)} />
         </form>
       </div>
     </AuthPage>

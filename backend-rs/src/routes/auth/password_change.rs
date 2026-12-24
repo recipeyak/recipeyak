@@ -83,7 +83,7 @@ pub async fn update_view(
         ));
     }
 
-    let jar = set_password(&state, client, &credentials, &params.new_password1)
+    let jar = set_password(&state, client, &credentials, &params.new_password1, false)
         .await?
         .ok_or_else(incorrect)?;
     Ok((

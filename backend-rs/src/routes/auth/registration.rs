@@ -4,7 +4,7 @@
 
 use axum::extract::State;
 use axum_extra::extract::CookieJar;
-use cornucopia::client::Params as _;
+use cornucopia::client::{GenericClient, Params as _};
 use cornucopia::queries::auth::{InsertUserParams, credentials_by_email, insert_user};
 use cornucopia::queries::calendar::{InsertCalendarParams, insert_calendar};
 use cornucopia::queries::membership::{InsertAdminParams, insert_admin};
@@ -47,12 +47,6 @@ pub async fn create_view(
     client: Client,
     Json(params): Json<UserCreateParams>,
 ) -> Result<(CookieJar, Json<UserCreateResponse>), ApiError> {
-    let email_taken = || {
-        ApiError::validation(format!(
-            "An email/password account is already associated with {}.",
-            params.email
-        ))
-    };
     // Checked out only around queries, as the rest is slow.
     let existing = {
         let db = state.pool.get().await?;
@@ -62,7 +56,7 @@ pub async fn create_view(
             .await?
     };
     if existing.is_some() {
-        return Err(email_taken());
+        return Err(email_taken(&params.email));
     }
     if password::is_too_short(&params.password1) {
         return Err(ApiError::validation(password::TOO_SHORT));
@@ -72,20 +66,48 @@ pub async fn create_view(
             "The two password fields didn't match.",
         ));
     }
-    if !verify_token(&state, &params.turnstile_token, "signup", client.ip()).await? {
+    verify_captcha(&state, &client, &params.turnstile_token).await?;
+    let password = password::hash(&params.password1).await?;
+
+    let mut db = state.pool.get().await?;
+    let tx = db.transaction().await?;
+    let user_id = create_account(&tx, &params.email, &password).await?;
+    let jar = client.log_in(&tx, &state.config, user_id).await?;
+    tx.commit().await?;
+
+    let user = CurrentUser::load(&db, &state.config.storage_url, user_id).await?;
+    Ok((jar, Json(UserCreateResponse { user })))
+}
+
+pub fn email_taken(email: &str) -> ApiError {
+    ApiError::validation(format!(
+        "An email/password account is already associated with {email}."
+    ))
+}
+
+pub async fn verify_captcha(
+    state: &AppState,
+    client: &Client,
+    token: &str,
+) -> Result<(), ApiError> {
+    if !verify_token(state, token, "signup", client.ip()).await? {
         return Err(ApiError::bad_request(
             "captcha_failed",
             "Captcha verification failed. Please try again.",
         ));
     }
-    let password = password::hash(&params.password1).await?;
+    Ok(())
+}
 
-    let mut db = state.pool.get().await?;
-    let tx = db.transaction().await?;
-    let team_id = insert_team().bind(&tx, &"Personal").one().await?;
+pub async fn create_account(
+    db: &impl GenericClient,
+    email: &str,
+    password: &str,
+) -> Result<i32, ApiError> {
+    let team_id = insert_team().bind(db, &"Personal").one().await?;
     let calendar_id = insert_calendar()
         .params(
-            &tx,
+            db,
             &InsertCalendarParams {
                 name: "Default",
                 team_id,
@@ -95,10 +117,10 @@ pub async fn create_view(
         .await?;
     let user_id = insert_user()
         .params(
-            &tx,
+            db,
             &InsertUserParams {
-                email: &params.email,
-                password: &password,
+                email,
+                password,
                 schedule_team_id: team_id,
                 pinned_calendar_id: calendar_id,
             },
@@ -106,10 +128,10 @@ pub async fn create_view(
         .opt()
         .await?
         // Another request signed up with it since we checked.
-        .ok_or_else(email_taken)?;
+        .ok_or_else(|| email_taken(email))?;
     insert_admin()
         .params(
-            &tx,
+            db,
             &InsertAdminParams {
                 team_id,
                 user_id,
@@ -117,9 +139,5 @@ pub async fn create_view(
             },
         )
         .await?;
-    let jar = client.log_in(&tx, &state.config, user_id).await?;
-    tx.commit().await?;
-
-    let user = CurrentUser::load(&db, &state.config.storage_url, user_id).await?;
-    Ok((jar, Json(UserCreateResponse { user })))
+    Ok(user_id)
 }

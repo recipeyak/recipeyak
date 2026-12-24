@@ -12,6 +12,7 @@ import { ChangePassword } from "@/pages/settings/ChangePassword"
 import { ChangeTeam } from "@/pages/settings/ChangeTeam"
 import { DangerZone } from "@/pages/settings/DangerZone"
 import { Export } from "@/pages/settings/Export"
+import { Passkeys } from "@/pages/settings/Passkeys"
 import Sessions from "@/pages/settings/Sessions"
 import { ThemePicker } from "@/pages/settings/ThemePicker"
 import { useUploadCreate } from "@/queries/useUploadCreate"
@@ -96,6 +97,7 @@ export function SettingsPage() {
         <ThemePicker />
 
         <Export />
+        <Passkeys />
         <Sessions />
         <DangerZone />
       </div>
