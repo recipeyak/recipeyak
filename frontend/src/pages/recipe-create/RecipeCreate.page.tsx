@@ -51,7 +51,7 @@ function CreateFromURLForm() {
         <div className="mb-1 text-left text-[--color-danger]">
           Error:{" "}
           {
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-member-access
+            // oxlint-disable-next-line typescript/consistent-type-assertions, typescript/no-unsafe-member-access
             (recipeCreate.error as AxiosError).response?.data.message ??
               "something went wrong."
           }
@@ -98,7 +98,7 @@ function CreateManuallyForm() {
           <div className="mb-1 text-left text-[--color-danger]">
             Error:
             {
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+              // oxlint-disable-next-line typescript/consistent-type-assertions
               (recipeCreate.error as Error).message ?? "something went wrong."
             }
           </div>

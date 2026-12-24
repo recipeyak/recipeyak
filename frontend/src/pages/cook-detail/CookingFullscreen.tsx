@@ -57,11 +57,11 @@ function Ingredients({
           <label
             key={`ingredient-${i.id}`}
             htmlFor={`ingredient-${i.id}`}
-            // eslint-disable-next-line no-restricted-syntax
+            // oxlint-disable-next-line local/no-restricted-syntax
             style={{ fontSize: "18px" }}
             className="flex min-h-[44px] w-full cursor-pointer items-start gap-2 py-1"
           >
-            {/* eslint-disable-next-line react/forbid-elements */}
+            {/* oxlint-disable-next-line react/forbid-elements */}
             <input
               id={`ingredient-${i.id}`}
               type="checkbox"
@@ -106,7 +106,7 @@ function Steps({ steps }: { steps: readonly Step[] }) {
             onClick={() => {
               setSelectedStep(i.id)
             }}
-            // eslint-disable-next-line no-restricted-syntax
+            // oxlint-disable-next-line local/no-restricted-syntax
             style={{
               fontSize: "18px",
               gap: "0.125rem",
@@ -116,7 +116,7 @@ function Steps({ steps }: { steps: readonly Step[] }) {
             className="flex flex-col"
           >
             <div
-              // eslint-disable-next-line no-restricted-syntax
+              // oxlint-disable-next-line local/no-restricted-syntax
               style={{
                 fontSize: "14px",
                 fontWeight: isSelected ? "font-bold" : "500",
@@ -141,7 +141,6 @@ function Notes({
   recipeId: number
 }) {
   if (notes.length === 0) {
-    // eslint-disable-next-line no-restricted-syntax
     return <div id="notes">no notes</div>
   }
   return (
@@ -167,7 +166,7 @@ function TabAnchor({
 }) {
   return (
     <a
-      // eslint-disable-next-line no-restricted-syntax
+      // oxlint-disable-next-line local/no-restricted-syntax
       style={{
         textUnderlineOffset: "0.25rem",
         fontWeight: "500",
@@ -215,7 +214,7 @@ export function CookingFullscreen({
     <div className="fixed inset-x-0 bottom-[3.5rem] top-0 z-20 items-center justify-center bg-[--color-background] sm:bottom-0">
       <div
         className="px-5"
-        // eslint-disable-next-line no-restricted-syntax
+        // oxlint-disable-next-line local/no-restricted-syntax
         style={{
           overflow: "auto",
           height: "100%",
@@ -231,7 +230,7 @@ export function CookingFullscreen({
           <div
             id="ingredients"
             className="cursor-auto select-text"
-            // eslint-disable-next-line no-restricted-syntax
+            // oxlint-disable-next-line local/no-restricted-syntax
             style={{
               fontSize: "2rem",
               lineHeight: "1em",
@@ -241,7 +240,7 @@ export function CookingFullscreen({
             {recipeName}
           </div>
 
-          <div className="grid grid-cols-1 gap-2 md:[grid-template-columns:minmax(350px,3fr)_5fr] ">
+          <div className="grid grid-cols-1 gap-2 md:[grid-template-columns:minmax(350px,3fr)_5fr]">
             <Ingredients
               ingredients={ingredients}
               sections={sections}
@@ -254,13 +253,13 @@ export function CookingFullscreen({
             <Notes notes={notes} recipeId={recipeId} />
           </div>
           {notEmpty(recipeSource) && (
-            // eslint-disable-next-line no-restricted-syntax
+            // oxlint-disable-next-line local/no-restricted-syntax
             <div style={{ fontSize: "14px", display: "flex", gap: "0.25rem" }}>
               <div>from</div>
               <RecipeSource source={recipeSource} />
             </div>
           )}
-          <div className="sticky  inset-x-0 bottom-0 z-20 flex justify-around ">
+          <div className="sticky inset-x-0 bottom-0 z-20 flex justify-around">
             <div className="flex items-center gap-4 rounded border-[thin] border-solid border-[--color-border] bg-[--color-background] px-4 py-1">
               <TabAnchor href="#ingredients">ingredients</TabAnchor>
               <TabAnchor href="#steps">steps</TabAnchor>

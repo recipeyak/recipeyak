@@ -95,7 +95,7 @@ export function ThemePicker() {
           <Select
             id="theme_mode"
             onChange={(e) => {
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+              // oxlint-disable-next-line typescript/consistent-type-assertions
               const mode = e.target.value as ThemeMode
               updateTheme({ day: formState.day, night: formState.night, mode })
             }}

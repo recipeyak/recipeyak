@@ -30,6 +30,6 @@ export function cacheUpsertTeam(
     ) => TeamFetchResponse | undefined
   },
 ) {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line local/no-restricted-syntax
   client.setQueryData<TeamFetchResponse>(getQueryKey({ teamId }), updater)
 }

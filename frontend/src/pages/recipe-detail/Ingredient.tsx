@@ -167,7 +167,7 @@ export function Ingredient(props: {
               setName(e.target.value)
             }}
             value={name}
-            className=" !w-2/3"
+            className="!w-2/3"
             placeholder="tomato"
           />
         </div>

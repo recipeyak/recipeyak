@@ -11,13 +11,13 @@ import { useAuthPasswordChange } from "@/queries/useAuthPasswordChange"
 import { toast } from "@/toast"
 
 function formatError(error: unknown) {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   const err = error as AxiosError | undefined
   if (err == null) {
     return
   }
   if (err.response?.status === 400) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    // oxlint-disable-next-line typescript/no-unsafe-assignment
     const data: {
       error?: {
         code?: "invalid_password" | "mismatched_passwords"
@@ -57,7 +57,7 @@ export function PasswordChangePage() {
 
   return (
     <NavPage title="Password Change">
-      <form onSubmit={handleSubmit} className="mx-auto my-0 max-w-[400px] ">
+      <form onSubmit={handleSubmit} className="mx-auto my-0 max-w-[400px]">
         <h2 className="text-xl">Password Change</h2>
         <div className="flex flex-col gap-4">
           <div>

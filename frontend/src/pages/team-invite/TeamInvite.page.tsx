@@ -35,7 +35,7 @@ export function TeamInvitePage(props: ITeamInviteProps) {
           </h1>
         </Link>
 
-        {/* eslint-disable-next-line react/forbid-elements */}
+        {/* oxlint-disable-next-line react/forbid-elements */}
         <section className="mb-2 flex items-center justify-between">
           <h2 className="text-2xl">Invite Team Members</h2>
         </section>
@@ -74,22 +74,22 @@ export function TeamInvitePage(props: ITeamInviteProps) {
                 checked={level === role.value}
                 value={role.value}
                 onChange={(e) => {
-                  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+                  // oxlint-disable-next-line typescript/consistent-type-assertions
                   setLevel(e.target.value as "admin" | "contributor")
                 }}
               />
               <div>
                 <h4 className="text-base font-medium">{role.name}</h4>
 
-                {/* eslint-disable-next-line react/forbid-elements */}
+                {/* oxlint-disable-next-line react/forbid-elements */}
                 <p className="text-[--color-text-muted]">{role.description}</p>
               </div>
             </label>
           ))}
 
-          {/* eslint-disable-next-line react/forbid-elements */}
+          {/* oxlint-disable-next-line react/forbid-elements */}
           <p className="mb-2">
-            {/* eslint-disable-next-line react/forbid-elements */}
+            {/* oxlint-disable-next-line react/forbid-elements */}
             <b>Note:</b> Users without an account will be sent an email asking
             to create one.
           </p>

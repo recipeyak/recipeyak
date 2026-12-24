@@ -343,10 +343,7 @@ function ArchiveMessage({ children }: { children: React.ReactNode }) {
 
 function RecipeBanner({ children }: { readonly children: React.ReactNode }) {
   return (
-    <div
-      className="sticky top-[2px] z-[900] -mx-3 flex items-center justify-center
-      sm:mx-0"
-    >
+    <div className="sticky top-[2px] z-[900] -mx-3 flex items-center justify-center sm:mx-0">
       <ArchiveMessage>{children}</ArchiveMessage>
     </div>
   )

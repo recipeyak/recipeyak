@@ -64,7 +64,7 @@ export function Image({
     <div
       ref={ref}
       onClick={onClick}
-      // eslint-disable-next-line no-restricted-syntax
+      // oxlint-disable-next-line local/no-restricted-syntax
       style={{
         // TODO: could use css variables and a tailwind class
         ...(width != null
@@ -106,9 +106,9 @@ export function Image({
           <div
             // set key to forcefull replace DOM node.
             key={sources.backgroundUrl ?? ""}
-            // eslint-disable-next-line no-restricted-syntax
+            // oxlint-disable-next-line local/no-restricted-syntax
             style={{
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+              // oxlint-disable-next-line typescript/consistent-type-assertions
               ["--backgroundImage" as string]: sources.backgroundUrl
                 ? `url(${sources.backgroundUrl})`
                 : undefined,

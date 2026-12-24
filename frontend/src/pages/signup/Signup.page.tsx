@@ -22,14 +22,14 @@ import {
 import { useAuthSignup } from "@/queries/useAuthSignup"
 
 function formatError(error: unknown) {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   const err = error as AxiosError | undefined
   if (err == null) {
     return null
   }
   if (err.response?.status === 400) {
     // TODO: this is sketchy, we should have a helper for dealing with errors
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    // oxlint-disable-next-line typescript/no-unsafe-assignment
     const data: {
       error?: {
         // backend-rs sends a string, and Django validation errors are a list

@@ -1,6 +1,6 @@
 import { DropTargetMonitor } from "react-dnd"
 
-// eslint-disable-next-line no-restricted-syntax
+// oxlint-disable-next-line local/no-restricted-syntax
 export const enum DragDrop {
   CAL_RECIPE = "CAL_RECIPE",
   STEP = "STEP",

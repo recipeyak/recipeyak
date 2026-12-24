@@ -294,15 +294,11 @@ def main() -> None:
     print("formatting...")
     subprocess.run(
         (
-            "./node_modules/.bin/prettier",
+            "./node_modules/.bin/oxfmt",
             "--config",
-            ".prettierrc.js",
-            "-w",
-            "--log-level",
-            "warn",
+            ".oxfmtrc.json",
             tmpdir,
         ),
-        # prettier finds its plugins from here
         cwd=FRONTEND,
         check=True,
     )

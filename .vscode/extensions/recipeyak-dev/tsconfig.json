@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "allowSyntheticDefaultImports": true,
     "target": "ES2022",
     "lib": ["ES2022"],
+    "types": ["node", "vscode"],
     "sourceMap": true,
     "rootDir": "src",
     "skipLibCheck": true,

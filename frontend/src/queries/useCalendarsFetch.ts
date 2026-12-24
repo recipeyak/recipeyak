@@ -24,6 +24,6 @@ export function cacheUpsertCalendars(
     updater: (prev: Response | undefined) => Response | undefined
   },
 ) {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line local/no-restricted-syntax
   client.setQueryData<Response>(getQueryKey(), updater)
 }

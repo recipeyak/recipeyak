@@ -20,9 +20,9 @@ const THROTTLE_MS = 1000
 
 function reportError(error: unknown) {
   Sentry.captureException(error)
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error("problem persisting")
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error(error)
 }
 
@@ -84,7 +84,7 @@ function createIdbPersister(): Persister {
 
 function cleanupLegacyCache() {
   try {
-    // eslint-disable-next-line no-restricted-globals
+    // oxlint-disable-next-line no-restricted-globals
     localStorage.removeItem(CACHE_KEY)
   } catch {
     // ignore
@@ -96,7 +96,7 @@ function createPersister(): Persister {
   // case we fall back to localStorage.
   if (typeof indexedDB === "undefined") {
     return createSyncStoragePersister({
-      // eslint-disable-next-line no-restricted-globals
+      // oxlint-disable-next-line no-restricted-globals
       storage: localStorage,
       key: CACHE_KEY,
       retry: ({ error }) => {

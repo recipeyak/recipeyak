@@ -28,14 +28,14 @@ function captureHttpError(error: AxiosError, level: "error" | "info") {
 
 const handleResponseError = (error: AxiosError) => {
   // 503 means we are in maintenance mode. Reload to show maintenance page.
-  const maintenanceMode = error.response && error.response.status === 503
+  const maintenanceMode = error.response?.status === 503
   // Report all 500 errors
   const serverError =
     !maintenanceMode && error.response && error.response.status >= 500
   // Report request timeouts
   const requestTimeout = error.code === "ECONNABORTED"
   const unAuthenticated =
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    // oxlint-disable-next-line typescript/no-unsafe-member-access
     error.response?.data?.error?.code === "not_authenticated"
   if (maintenanceMode) {
     location.reload()
@@ -55,13 +55,13 @@ const handleResponseError = (error: AxiosError) => {
 baseHttp.interceptors.response.use(
   (response) => response,
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  // oxlint-disable-next-line typescript/no-unsafe-argument
   (error) => handleResponseError(error),
 )
 
 baseHttp.interceptors.request.use(
   (cfg) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    // oxlint-disable-next-line typescript/no-unsafe-member-access
     cfg.headers["X-Request-ID"] = uuid4()
 
     return cfg

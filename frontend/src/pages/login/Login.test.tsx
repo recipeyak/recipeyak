@@ -22,7 +22,7 @@ const queryClientPersistent = new QueryClient({
 const localStoragePersister = createSyncStoragePersister({
   storage: window.localStorage,
 })
-persistQueryClient({
+void persistQueryClient({
   queryClient: queryClientPersistent,
   persister: localStoragePersister,
   maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days

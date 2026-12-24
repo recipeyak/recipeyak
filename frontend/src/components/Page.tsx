@@ -69,7 +69,7 @@ const Container = ({ children }: { children: React.ReactNode }) => (
     <div className="order-2 w-full px-3 pb-3 pt-0 print:!text-black">
       <ErrorBoundary>{children}</ErrorBoundary>
     </div>
-    <Footer className="order-3 " />
+    <Footer className="order-3" />
   </>
 )
 

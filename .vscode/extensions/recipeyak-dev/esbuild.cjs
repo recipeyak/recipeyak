@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 const esbuild = require("esbuild")
 
 const production = process.argv.includes("--production")

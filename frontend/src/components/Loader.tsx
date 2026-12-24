@@ -2,7 +2,7 @@ import { clx } from "@/classnames"
 
 export function Loader({ align = "center" }: { align?: "center" | "left" }) {
   return (
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <p
       className={clx(
         "text-sm text-[--color-text-muted]",

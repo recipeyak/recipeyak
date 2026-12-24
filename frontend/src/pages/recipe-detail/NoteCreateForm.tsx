@@ -38,7 +38,7 @@ export function NoteCreateForm({
         uploadIds: uploadedImages.map((x) => x.id),
       })
       cancelEditingNote()
-    } catch (e) {
+    } catch {
       toast.error("Problem adding note to recipe")
     }
     // ensure we clear out the local state of images

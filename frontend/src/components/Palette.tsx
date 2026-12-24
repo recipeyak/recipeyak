@@ -38,7 +38,7 @@ export const Palette = forwardRef(
         <div className="pointer-events-auto flex w-full flex-col gap-2 rounded-xl border border-solid border-[--color-border] bg-[--color-background-card] px-2 pb-1 pt-3 sm:inset-x-[unset] sm:max-w-[600px]">
           <div
             className={clx(
-              "z-[1] flex w-full items-center justify-start gap-1 rounded-md  bg-[--color-background-card] pl-1",
+              "z-[1] flex w-full items-center justify-start gap-1 rounded-md bg-[--color-background-card] pl-1",
             )}
             onClick={(e) => {
               // Allow clicking on the input -- it shouldn't close the modal

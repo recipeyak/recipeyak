@@ -400,7 +400,7 @@ function MaybeLink({
   children: React.ReactNode
 }) {
   if (to == null) {
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     return <b>{children}</b>
   }
   return (

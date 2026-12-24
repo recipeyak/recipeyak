@@ -1,13 +1,12 @@
 {
   // https://code.visualstudio.com/docs/editor/extension-gallery#_workspace-recommended-extensions
   "recommendations": [
-    "esbenp.prettier-vscode",
+    "oxc.oxc-vscode",
     "ms-python.python",
     "ms-vsliveshare.vsliveshare",
     "wmaurer.change-case",
     "chdsbd.githubinator",
     "charliermarsh.ruff",
-    "dbaeumer.vscode-eslint",
     "redhat.vscode-yaml",
     "bradlc.vscode-tailwindcss",
     "matangover.mypy"

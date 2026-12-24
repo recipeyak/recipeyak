@@ -1,6 +1,6 @@
 import Tippy from "@tippyjs/react"
-import groupBy from "lodash/groupBy"
 import orderBy from "lodash-es/orderBy"
+import groupBy from "lodash/groupBy"
 import { Smile } from "lucide-react"
 import { useState } from "react"
 
@@ -64,7 +64,7 @@ export function ReactionPopover(props: {
       animation={false}
       interactive
       content={
-        <div className="flex rounded-[3px] border border-solid  border-[--color-border] bg-[--color-background-card] px-2 py-1 shadow">
+        <div className="flex rounded-[3px] border border-solid border-[--color-border] bg-[--color-background-card] px-2 py-1 shadow">
           {REACTION_EMOJIS.map((emoji, index) => {
             return (
               <div
@@ -114,7 +114,7 @@ export function ReactionsFooter(props: {
   const reactionsGroup = groupBy(props.reactions, (x) => x.type)
   const groupedReactions: { emoji: ReactionType; reactions: Reaction[] }[] =
     orderBy(
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       (Object.entries(reactionsGroup) as [ReactionType, Reaction[]][]).map(
         ([emoji, reactions]) => ({ emoji, reactions }),
       ),
@@ -133,10 +133,10 @@ export function ReactionsFooter(props: {
             props.onClick(emoji)
           }}
           className={clx(
-            "mr-2 inline-flex rounded-[15px]  bg-[--color-background-card] px-[0.3rem] py-0 pr-2 text-center text-[--color-text-muted]",
+            "mr-2 inline-flex rounded-[15px] bg-[--color-background-card] px-[0.3rem] py-0 pr-2 text-center text-[--color-text-muted]",
             reactions.find((reaction) => reaction.user.id === props.userId) !=
               null
-              ? "border border-solid border-[--color-border] "
+              ? "border border-solid border-[--color-border]"
               : "m-[1px]",
             !props.readonly && "cursor-pointer",
           )}

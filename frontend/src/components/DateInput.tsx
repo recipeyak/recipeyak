@@ -11,7 +11,7 @@ export const DateInput = forwardRef(
     ref: ForwardedRef<HTMLInputElement>,
   ) => {
     return (
-      // eslint-disable-next-line react/forbid-elements
+      // oxlint-disable-next-line react/forbid-elements
       <input
         type="date"
         className={inputStyles(props)}

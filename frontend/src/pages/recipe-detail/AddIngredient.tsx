@@ -97,7 +97,7 @@ function AddIngredientForm({
             placeholder="diced at 3cm"
           />
           {createIngredient.isError ? (
-            // eslint-disable-next-line react/forbid-elements
+            // oxlint-disable-next-line react/forbid-elements
             <p className="text-base text-[--color-danger]">
               A recipe needs at least one ingredient
             </p>

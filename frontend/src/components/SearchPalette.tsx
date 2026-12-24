@@ -66,10 +66,10 @@ function useSearchResults(query: string) {
 
   const hitCount = !query
     ? recentlyViewedRecipeHits.length
-    : results.data?.result.nbHits ?? 0
+    : (results.data?.result.nbHits ?? 0)
 
   // Show recently viewed recipes when there's no search query.
-  const hits = !query ? recentlyViewedRecipeHits : results.data?.hits ?? []
+  const hits = !query ? recentlyViewedRecipeHits : (results.data?.hits ?? [])
 
   return [hits, hitCount] as const
 }

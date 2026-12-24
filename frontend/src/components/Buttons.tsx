@@ -2,7 +2,7 @@ import { LocationDescriptor } from "history"
 import * as React from "react"
 import { ForwardedRef, forwardRef, useRef } from "react"
 import { useButton, useFocusVisible, useHover } from "react-aria"
-// eslint-disable-next-line no-restricted-imports
+// oxlint-disable-next-line no-restricted-imports
 import { Button as AriaButton, PressEvent } from "react-aria-components"
 import { Link } from "react-router-dom"
 

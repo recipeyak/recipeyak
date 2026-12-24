@@ -20,7 +20,7 @@ export function useTeamUpdate() {
       cacheUpsertTeam(queryClient, { teamId: vars.teamId, updater: () => res })
     },
     onError: (res) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const err = res as AxiosError | undefined
       if (err == null) {
         return

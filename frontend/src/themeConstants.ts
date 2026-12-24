@@ -40,5 +40,5 @@ export const THEME_META = {
   { displayName: string; cssClass: string; bgFill: string; fgFill: string }
 >
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+// oxlint-disable-next-line typescript/consistent-type-assertions
 export const THEME_IDS = Object.keys(THEME_META) as Theme[]

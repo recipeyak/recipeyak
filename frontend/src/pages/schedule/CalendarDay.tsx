@@ -75,14 +75,14 @@ export function CalendarDay({
   const ref = useRef<HTMLDivElement>(null)
   const { dropProps, isDropTarget: isOver } = useDrop({
     ref,
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    // oxlint-disable-next-line typescript/no-misused-promises
     async onDrop(e) {
       const dropItem = e.items[0]
       const data =
         dropItem.kind === "text"
           ? await dropItem.getText("recipeyak/scheduled-recipe")
           : ""
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const item = JSON.parse(data) as ICalendarDragItem
       if (item.type === DragDrop.CAL_RECIPE) {
         if (isDroppable) {
@@ -116,7 +116,7 @@ export function CalendarDay({
       const recipe = e.dataTransfer.getData("recipeyak/recipe")
       if (recipe) {
         // Shape matches the search hit set in SearchPalette's onDragStart.
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line typescript/no-unsafe-assignment
         const parsedRecipe: {
           id: number
           name: string

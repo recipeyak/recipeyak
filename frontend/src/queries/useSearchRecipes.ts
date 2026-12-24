@@ -91,7 +91,7 @@ export function useSearchRecipes({
       const archivedFacetData = result.results[1]
       if ("hits" in hitResults && "hits" in archivedFacetData) {
         return {
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+          // oxlint-disable-next-line typescript/consistent-type-assertions
           result: hitResults as SearchResponse,
           hits: hitResults.hits,
           archivedFacetData,

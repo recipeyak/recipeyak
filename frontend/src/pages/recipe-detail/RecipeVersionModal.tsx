@@ -58,9 +58,9 @@ function ArchivedAtDiff({
 
   let diffs: Diff[]
   if (action === "changed") {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line typescript/no-non-null-assertion
     let formattedBefore = formatHumanDate(new Date(diff.fromValue!))
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line typescript/no-non-null-assertion
     let formattedAfter = formatHumanDate(new Date(diff.toValue!))
     if (formattedBefore === formattedAfter) {
       diffs = createDiff(diff.fromValue, diff.toValue)

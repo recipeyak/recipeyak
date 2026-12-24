@@ -28,6 +28,6 @@ export function cacheUpsertTeamMemberList(
     ) => TeamMemberListResponse | undefined
   },
 ) {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line local/no-restricted-syntax
   client.setQueryData<TeamMemberListResponse>(getQueryKey({ teamId }), updater)
 }

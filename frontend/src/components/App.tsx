@@ -34,8 +34,8 @@ import { CookDetailPage } from "@/pages/cook-detail/CookDetail.page"
 import { HomePage } from "@/pages/index/Index.page"
 import { LoginPage } from "@/pages/login/Login.page"
 import { PasswordChangePage } from "@/pages/password-change/PasswordChange.page"
-import { PasswordResetPage } from "@/pages/password-reset/PasswordReset.page"
 import { PasswordResetConfirmPage } from "@/pages/password-reset-confirm/PasswordResetConfirm.page"
+import { PasswordResetPage } from "@/pages/password-reset/PasswordReset.page"
 import { ProfilePage } from "@/pages/profile/Profile.page"
 import { RecipeCreatePage } from "@/pages/recipe-create/RecipeCreate.page"
 import { RecipeDetailPage } from "@/pages/recipe-detail/RecipeDetail.page"
@@ -101,7 +101,7 @@ Sentry.init({
   ],
   tracesSampleRate: 1.0,
 })
-// eslint-disable-next-line no-console
+// oxlint-disable-next-line no-console
 console.log(
   "version:",
   GIT_SHA,
@@ -112,9 +112,9 @@ console.log(
 )
 
 interface IAuthRouteProps extends Pick<RouteProps, "exact" | "path"> {
-  readonly component: // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  | React.ComponentType<RouteComponentProps<any>>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  readonly component: // oxlint-disable-next-line typescript/no-explicit-any
+    | React.ComponentType<RouteComponentProps<any>>
+    // oxlint-disable-next-line typescript/no-explicit-any
     | React.ComponentType<any>
 }
 

@@ -37,7 +37,7 @@ function HomeContainer({
 
 function FeaturesContainer({ children }: { children: JSX.Element[] }) {
   return (
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <section className="bg-[--color-primary] p-4 text-white">
       <HomeContainer>
         <h2 className={styles.subtitle}>Features</h2>
@@ -69,7 +69,7 @@ function FeatureGrid({
 }
 
 function Feature({ text, imageURL, index }: IFeatureProps) {
-  // eslint-disable-next-line react/forbid-elements
+  // oxlint-disable-next-line react/forbid-elements
   const description = <p className={`self-center md:w-1/2`}>{text}</p>
   const image = (
     <div className="self-center md:w-1/2">
@@ -100,7 +100,7 @@ interface IHowItWorksContainerProps {
 }
 function HowItWorksContainer({ children }: IHowItWorksContainerProps) {
   return (
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <section className="px-4 pt-4">
       <HomeContainer className="grid">
         <h2 className={styles.subtitle}>How it works</h2>
@@ -118,9 +118,9 @@ interface IHowToProps {
 function HowTo({ content, index, imageURL }: IHowToProps) {
   return (
     <FeatureGrid key={imageURL} className={"flex-wrap md:flex-nowrap"}>
-      {/* eslint-disable-next-line react/forbid-elements */}
+      {/* oxlint-disable-next-line react/forbid-elements */}
       <p className="self-center md:w-1/2">
-        {/* eslint-disable-next-line react/forbid-elements */}
+        {/* oxlint-disable-next-line react/forbid-elements */}
         <b>
           {index + 1}
           {". "}
@@ -128,7 +128,7 @@ function HowTo({ content, index, imageURL }: IHowToProps) {
         {content}
       </p>
       <div className="md:w-1/2">
-        <img className="shadow " src={imageURL} alt="" />
+        <img className="shadow" src={imageURL} alt="" />
       </div>
     </FeatureGrid>
   )
@@ -204,7 +204,7 @@ export const LandingPage = () => {
       </nav>
       <ErrorBoundary>
         <HomeContainer className="grid gap-4 px-4 pb-4">
-          {/* eslint-disable-next-line react/forbid-elements */}
+          {/* oxlint-disable-next-line react/forbid-elements */}
           <section className="mb-2 flex justify-center">
             <h1 className="max-w-[900px] text-center text-[4rem] leading-[4rem]">
               A place to store, share, and create recipes
@@ -220,7 +220,7 @@ export const LandingPage = () => {
           </Button>
         </HomeContainer>
 
-        {/* eslint-disable-next-line react/forbid-elements */}
+        {/* oxlint-disable-next-line react/forbid-elements */}
         <section className="bg-gradient-to-b from-[--color-background] from-50% to-[--color-primary] to-50% px-4 pt-4">
           <HomeContainer>
             <img className="shadow" src={landingImg} alt="" />

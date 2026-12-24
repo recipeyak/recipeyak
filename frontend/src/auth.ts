@@ -40,7 +40,7 @@ export async function authorizeAbly() {
   try {
     await ablyClient.auth.authorize()
   } catch {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.error("Failed to initialize ably")
   }
 }

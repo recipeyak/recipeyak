@@ -156,7 +156,7 @@ function MembersList({
                             updateTeamMember.mutate({
                               teamId,
                               memberId: member.id,
-                              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+                              // oxlint-disable-next-line typescript/consistent-type-assertions
                               level: e.target.value as "admin" | "contributor",
                             })
                           }}

@@ -1,11 +1,12 @@
 /// <reference types="vitest" />
-import { defineConfig } from "vite"
+
+import { faviconsPlugin } from "@darkobits/vite-plugin-favicons"
 import react from "@vitejs/plugin-react"
 import { createHash } from "crypto"
 import fs from "fs"
 import path from "path"
-import { faviconsPlugin } from "@darkobits/vite-plugin-favicons"
 import { visualizer } from "rollup-plugin-visualizer"
+import { defineConfig } from "vite"
 
 // Serve the production CSP in dev so CSP breakage shows up locally.
 function productionCsp(): string {

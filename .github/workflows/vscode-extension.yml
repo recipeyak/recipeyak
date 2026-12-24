@@ -61,9 +61,9 @@ jobs:
       - name: Install dependencies
         working-directory: ".vscode/extensions/recipeyak-dev"
         run: pnpm install
-      - name: Run Eslint
+      - name: Run oxlint
         working-directory: ".vscode/extensions/recipeyak-dev"
-        run: ./s/eslint
+        run: ./s/oxlint
   typecheck:
     needs: pre_job
     if: needs.pre_job.outputs.should_skip != 'true'

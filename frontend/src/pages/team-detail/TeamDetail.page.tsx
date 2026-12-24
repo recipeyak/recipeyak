@@ -72,7 +72,7 @@ function TeamSettings({ id, name: initialName }: { id: number; name: string }) {
 }
 
 const is404 = (err: unknown) =>
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   (err as AxiosError | undefined)?.response?.status === 404
 
 export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {

@@ -144,7 +144,9 @@ export function CalendarItem({
   )
 }
 
-export interface ICalendarDragItem
-  extends Pick<ICalendarItemProps, "recipeID" | "scheduledId" | "date"> {
+export interface ICalendarDragItem extends Pick<
+  ICalendarItemProps,
+  "recipeID" | "scheduledId" | "date"
+> {
   readonly type: DragDrop.CAL_RECIPE
 }
