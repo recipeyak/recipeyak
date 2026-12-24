@@ -6,6 +6,7 @@ use aws_lc_rs::constant_time::verify_slices_are_equal;
 use aws_lc_rs::pbkdf2;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use md5::{Digest, Md5};
 use tokio::sync::Semaphore;
 
 use crate::error::ApiError;
@@ -57,14 +58,29 @@ async fn run<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Re
 
 fn check(password: &str, encoded: &str) -> Result<Verified, ApiError> {
     let unexpected = || ApiError::internal("unexpected password hash format");
-    let rest = encoded
-        .strip_prefix("pbkdf2_sha256$")
-        .ok_or_else(unexpected)?;
-    let (iterations, rest) = rest.split_once('$').ok_or_else(unexpected)?;
-    let (salt, _) = rest.split_once('$').ok_or_else(unexpected)?;
-    let iterations = iterations.parse().map_err(|_| unexpected())?;
-    let expected = encode(password, salt, iterations);
-    let outdated = iterations < ITERATIONS || salt.len() < SALT_LENGTH;
+    let (algorithm, rest) = encoded.split_once('$').ok_or_else(unexpected)?;
+    let (expected, outdated) = match algorithm {
+        "pbkdf2_sha256" => {
+            let (iterations, rest) = rest.split_once('$').ok_or_else(unexpected)?;
+            let (salt, _) = rest.split_once('$').ok_or_else(unexpected)?;
+            let iterations = iterations.parse().map_err(|_| unexpected())?;
+            (
+                encode(password, salt, iterations),
+                iterations < ITERATIONS || salt.len() < SALT_LENGTH,
+            )
+        }
+        // Django hashed with this when `DEBUG` was set, so local users have it.
+        "md5" => {
+            let (salt, _) = rest.split_once('$').ok_or_else(unexpected)?;
+            let hash = Md5::new()
+                .chain_update(salt)
+                .chain_update(password)
+                .finalize();
+            let hash: String = hash.iter().map(|b| format!("{b:02x}")).collect();
+            (format!("md5${salt}${hash}"), true)
+        }
+        _ => return Err(unexpected()),
+    };
     Ok(
         match verify_slices_are_equal(expected.as_bytes(), encoded.as_bytes()) {
             Err(_) => Verified::Incorrect,
@@ -93,9 +109,10 @@ fn encode(password: &str, salt: &str, iterations: NonZeroU32) -> String {
 mod tests {
     use super::*;
 
-    // From Django's hasher.
+    // Both from Django's hashers.
     const PBKDF2: &str =
         "pbkdf2_sha256$1000$abcdefghijklmnopqrstuv$wloEWyqIQEM306HbKUkSN5F0B1oL6EjEqDMG/nkmdRE=";
+    const MD5: &str = "md5$salt$5ab3a21114c70538c5574336e91b9dcd";
 
     #[test]
     fn encodes_like_django() {
@@ -111,6 +128,8 @@ mod tests {
         for (password, encoded, expected) in [
             ("pässword123", PBKDF2, Verified::Outdated),
             ("password123", PBKDF2, Verified::Incorrect),
+            ("password123", MD5, Verified::Outdated),
+            ("password124", MD5, Verified::Incorrect),
         ] {
             assert_eq!(check(password, encoded).unwrap(), expected, "{encoded}");
         }
