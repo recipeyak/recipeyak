@@ -178,6 +178,18 @@ jobs:
           npm ci
           ./s/build
           npx size-limit --json > "$RUNNER_TEMP/current.json"
+      - name: Upload bundle report
+        id: bundle_report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: frontend/stats.html
+          # upload the bare HTML file, so it doesn't need unzipping
+          archive: false
+          if-no-files-found: error
+      - name: Link bundle report
+        env:
+          REPORT_URL: ${{ steps.bundle_report.outputs.artifact-url }}
+        run: echo "[Bundle report]($REPORT_URL)" >> "$GITHUB_STEP_SUMMARY"
       - name: Measure base
         run: |
           git worktree add "$RUNNER_TEMP/base" HEAD^1
@@ -190,4 +202,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-        run: ./s/report-size "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/current.json" --repo "$GITHUB_REPOSITORY" --pr "$PR"
+          REPORT_URL: ${{ steps.bundle_report.outputs.artifact-url }}
+        run: ./s/report-size "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/current.json" --repo "$GITHUB_REPOSITORY" --pr "$PR" --bundle-report-url "$REPORT_URL"
