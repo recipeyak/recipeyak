@@ -197,6 +197,34 @@ async fn watch_syncs_queued_recipes_then_changes() {
 }
 
 #[tokio::test]
+async fn watch_exits_when_the_connection_dies_during_a_query() {
+    let db = TestDb::new().await;
+    let algolia = FakeAlgolia::start().await;
+    let client = algolia.client();
+    let url = db.url();
+    let locker = db.get().await.unwrap();
+    locker
+        .batch_execute("BEGIN; LOCK TABLE recipe_index_queue IN ACCESS EXCLUSIVE MODE")
+        .await
+        .unwrap();
+    let watching = tokio::spawn(async move { watch(&url, &client).await });
+
+    // Not on `locker`, since a transaction keeps seeing the same pg_stat_activity.
+    let terminate = "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event_type = 'Lock'";
+    timeout(Duration::from_secs(10), async {
+        while count(&db, terminate, &[]).await == 0 {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("never queried the queue");
+
+    let result = timeout(Duration::from_secs(10), watching).await;
+    assert!(result.expect("still running").unwrap().is_err());
+}
+
+#[tokio::test]
 async fn deletes_only_old_checklists() {
     let db = TestDb::new().await;
     let Account { team_id, .. } = create_account(&db, "j@example.com").await;
