@@ -14,7 +14,7 @@ export const handleDndHover =
     index,
     move,
   }: {
-    readonly ref: React.RefObject<HTMLElement>
+    readonly ref: React.RefObject<HTMLElement | null>
     readonly index: number
     readonly move?: ({
       from,

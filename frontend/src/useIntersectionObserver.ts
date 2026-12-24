@@ -7,7 +7,7 @@ type Entry = Pick<IntersectionObserverEntry, "isIntersecting">
 
 // from: https://usehooks-ts.com/react-hook/use-intersection-observer
 export function useIntersectionObserver(
-  elementRef: RefObject<Element>,
+  elementRef: RefObject<Element | null>,
   elementId: string | undefined,
   {
     threshold = 0,

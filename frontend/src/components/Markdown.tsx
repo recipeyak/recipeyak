@@ -1,10 +1,11 @@
 import { omit } from "lodash-es"
+import { Root } from "mdast"
 import { findAndReplace } from "mdast-util-find-and-replace"
 import React from "react"
-import ReactMarkdown, { Components } from "react-markdown"
+import ReactMarkdown from "react-markdown"
 import { Link } from "react-router-dom"
 import remarkBreaks from "remark-breaks"
-import remarkGfm, { Root } from "remark-gfm"
+import remarkGfm from "remark-gfm"
 import smartypants from "remark-smartypants"
 
 import { clx } from "@/classnames"
@@ -15,7 +16,7 @@ import {
   THEME_CSS_BAKING_SODA,
 } from "@/themeConstants"
 
-const ALLOWED_MARKDOWN_TYPES: (keyof Components)[] = [
+const ALLOWED_MARKDOWN_TYPES = [
   "text",
   "s",
   "br",
@@ -33,13 +34,7 @@ const ALLOWED_MARKDOWN_TYPES: (keyof Components)[] = [
 
 // Want to support all the styling related tags, but not ones that result in
 // layout changing
-const ALLOWED_INLINE_MARKDOWN_TYPES: (keyof Components)[] = [
-  "text",
-  "a",
-  "em",
-  "strong",
-  "s",
-]
+const ALLOWED_INLINE_MARKDOWN_TYPES = ["text", "a", "em", "strong", "s"]
 
 function renderA({
   href,
@@ -53,8 +48,7 @@ function renderA({
     // If someone has pasted a raw RecipeYak link, simplify it, otherwise use
     // the actual children which is the `name` in markdown, i.e., [name](url)
     const to = new URL(href).pathname
-    const isRecipeYakRecipeLink =
-      Array.isArray(props.children) && props.children[0] === href
+    const isRecipeYakRecipeLink = props.children === href
     const children = isRecipeYakRecipeLink ? to.substring(1) : props.children
     return (
       <Link

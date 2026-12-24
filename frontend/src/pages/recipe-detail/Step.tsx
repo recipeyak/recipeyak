@@ -39,7 +39,7 @@ import {
   Pencil,
   Trash,
 } from "lucide-react"
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { useFocusVisible } from "react-aria"
 import { Menu, MenuTrigger, PressEvent, Separator } from "react-aria-components"
 import { useDrag, useDrop } from "react-dnd"
@@ -128,6 +128,12 @@ export function Step({
   })
 
   preview(drop(ref))
+  const dragRef = useCallback(
+    (el: HTMLLabelElement | null) => {
+      drag(el)
+    },
+    [drag],
+  )
 
   return (
     <div
@@ -140,7 +146,7 @@ export function Step({
             <GripVertical size={18} className="-ml-1 cursor-move pr-1" />
           )}
           <BetterLabel
-            ref={isEditing ? drag : undefined}
+            ref={isEditing ? dragRef : undefined}
             cursor={isEditing ? "move" : undefined}
           >
             Step {index + 1}

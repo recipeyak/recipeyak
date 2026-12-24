@@ -2,7 +2,6 @@ import { clamp } from "lodash-es"
 import { useRef } from "react"
 import { useFocusVisible } from "react-aria"
 import { Link, useHistory } from "react-router-dom"
-import useOnClickOutside from "use-onclickoutside"
 
 import { isMobile } from "@/browser"
 import { clx } from "@/classnames"
@@ -14,6 +13,7 @@ import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
 import { recipeURL } from "@/urls"
+import { useOnClickOutside } from "@/useOnClickOutside"
 
 const stylesSuggestion =
   "px-1 py-[0.125rem] overflow-x-hidden whitespace-nowrap text-ellipsis"
@@ -87,7 +87,7 @@ export function SearchPalette({
   selectedIndex: number
   onClose: () => void
   setSelectedIndex: (_: (_: number) => number) => void
-  triggerRef: React.RefObject<HTMLButtonElement>
+  triggerRef: React.RefObject<HTMLButtonElement | null>
 }) {
   const [hits, hitCount] = useSearchResults(query)
 
@@ -95,16 +95,10 @@ export function SearchPalette({
   const { isFocusVisible } = useFocusVisible({
     autoFocus: true,
   })
-  const paletteRef = useRef(null)
-  useOnClickOutside(paletteRef, (event) => {
+  const paletteRef = useRef<HTMLDivElement>(null)
+  useOnClickOutside(paletteRef, (target) => {
     // Avoid immediately closing search palette on open.
-    //
-    // https://github.com/Andarist/use-onclickoutside/issues/9#issuecomment-549612836
-    if (
-      event.target &&
-      // @ts-expect-error ts(2345): Argument of type 'EventTarget' is not assignable to parameter of type 'Node'.
-      !triggerRef.current?.contains(event.target)
-    ) {
+    if (!triggerRef.current?.contains(target)) {
       onClose()
     }
   })

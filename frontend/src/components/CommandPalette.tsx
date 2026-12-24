@@ -4,7 +4,6 @@ import { clamp } from "lodash-es"
 import { ArrowRight, ChevronRight, PlusIcon, Search } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useHistory, useLocation } from "react-router"
-import useOnClickOutside from "use-onclickoutside"
 
 import { isMobile } from "@/browser"
 import { clx } from "@/classnames"
@@ -15,6 +14,7 @@ import { Kbd } from "@/pages/schedule/Kbd"
 import { pathHome, pathRecipeAdd, pathRecipesList, pathSchedule } from "@/paths"
 import { addQueryParams } from "@/querystring"
 import { useGlobalEvent } from "@/useGlobalEvent"
+import { useOnClickOutside } from "@/useOnClickOutside"
 
 let currentId = 0
 function id() {
@@ -278,7 +278,7 @@ export function CommandPalette({
     },
   })
 
-  const palleteRef = useRef(null)
+  const palleteRef = useRef<HTMLDivElement>(null)
   useOnClickOutside(palleteRef, () => {
     resetForm()
   })
