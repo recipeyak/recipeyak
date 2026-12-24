@@ -8,7 +8,7 @@ import { uuid4 } from "@/uuid"
 // Cloudflare limits how often each IP can use the auth endpoints. It blocks
 // for 10 seconds, with a response that isn't one of our API's errors.
 export const TOO_MANY_ATTEMPTS =
-  "Too many attempts. Please try again in a few seconds."
+  "Too many attempts. Try again in a few seconds."
 
 export const baseHttp = axios.create()
 
