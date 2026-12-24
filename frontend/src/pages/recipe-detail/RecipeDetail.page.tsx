@@ -51,7 +51,6 @@ import { notEmpty } from "@/text"
 import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
-import { useGlobalEvent } from "@/useGlobalEvent"
 import { useLatestState } from "@/useLatestState"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
@@ -538,17 +537,17 @@ function useGallery(
     setGalleryImage({ id: imageId })
   }, [])
 
-  const hasPrevious = imagePosition > 0
-  const hasNext = imagePosition < uploads.length - 1
-
   const updateRecipe = useRecipeUpdate()
 
-  const onPrevious = React.useCallback(() => {
-    setGalleryImage({ id: uploads[imagePosition - 1].id })
-  }, [imagePosition, uploads])
-  const onNext = React.useCallback(() => {
-    setGalleryImage({ id: uploads[imagePosition + 1].id })
-  }, [imagePosition, uploads])
+  const onNavigate = React.useCallback(
+    (index: number) => {
+      const upload = uploads.at(index)
+      if (index >= 0 && upload != null) {
+        setGalleryImage({ id: upload.id })
+      }
+    },
+    [uploads],
+  )
   const onClose = React.useCallback(() => {
     setGalleryImage(null)
   }, [])
@@ -570,33 +569,14 @@ function useGallery(
     }
   }, [primaryImage?.id, openImage])
 
-  useGlobalEvent({
-    keyDown: (e) => {
-      if (showGalleryImage == null) {
-        return
-      }
-      if (e.key === "Escape") {
-        onClose()
-      }
-      if (e.key === "ArrowLeft") {
-        onPrevious()
-      }
-      if (e.key === "ArrowRight") {
-        onNext()
-      }
-    },
-  })
-
   return {
     openImage,
-    onPrevious,
-    onNext,
-    hasPrevious,
-    hasNext,
+    onNavigate,
     onClose,
     onStar,
     openPrimaryImage,
-    image,
+    images: uploads,
+    imagePosition,
   }
 }
 function isNote(x: TimelineItem): x is Note {
@@ -861,13 +841,11 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
 
   const {
     openImage,
-    hasNext,
-    hasPrevious,
     onStar,
     onClose,
-    onNext,
-    onPrevious,
-    image,
+    onNavigate,
+    images,
+    imagePosition,
     openPrimaryImage,
   } = useGallery(uploads, myRecipe?.id ?? null, myRecipe?.primaryImage ?? null)
 
@@ -948,15 +926,11 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
       ) : archivedAt != null ? (
         <RecipeBanner>Archived {archivedAt}</RecipeBanner>
       ) : null}
-      {image != null && (
+      {imagePosition >= 0 && (
         <Gallery
-          imageUrl={image.url}
-          isPrimary={image.isPrimary}
-          contentType={image.contentType}
-          hasPrevious={hasPrevious}
-          hasNext={hasNext}
-          onPrevious={onPrevious}
-          onNext={onNext}
+          images={images}
+          index={imagePosition}
+          onNavigate={onNavigate}
           onStar={onStar}
           onClose={onClose}
         />
