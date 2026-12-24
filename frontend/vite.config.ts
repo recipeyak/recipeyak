@@ -42,7 +42,7 @@ function apiSchemaHash(): string {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    react({}),
+    react({ compiler: true }),
     faviconsPlugin({
       icons: {
         favicons: logoSrc,

@@ -39,7 +39,7 @@ import {
   Pencil,
   Trash,
 } from "lucide-react"
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { useFocusVisible } from "react-aria"
 import { Menu, MenuTrigger, PressEvent, Separator } from "react-aria-components"
 import { useDrag, useDrop } from "react-dnd"
@@ -81,7 +81,7 @@ interface IStepProps {
   readonly recipeID: number
   readonly text: string
   readonly move: (_: { from: number; to: number }) => void
-  readonly completeMove: (_: { id: number; to: number }) => void
+  readonly completeMove: (_: { id: number }) => void
   readonly isEditing: boolean
 }
 
@@ -119,8 +119,8 @@ export function Step({
     canDrag() {
       return isEditing
     },
-    end: (draggedItem) => {
-      completeMove({ id: stepId, to: draggedItem.index })
+    end: () => {
+      completeMove({ id: stepId })
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -128,6 +128,12 @@ export function Step({
   })
 
   preview(drop(ref))
+  const dragRef = useCallback(
+    (el: HTMLLabelElement | null) => {
+      drag(el)
+    },
+    [drag],
+  )
 
   return (
     <div
@@ -140,7 +146,7 @@ export function Step({
             <GripVertical size={18} className="-ml-1 cursor-move pr-1" />
           )}
           <BetterLabel
-            ref={isEditing ? drag : undefined}
+            ref={isEditing ? dragRef : undefined}
             cursor={isEditing ? "move" : undefined}
           >
             Step {index + 1}

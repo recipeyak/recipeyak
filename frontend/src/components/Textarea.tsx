@@ -30,7 +30,7 @@ export function Textarea({
   isError?: boolean
   minimized?: boolean
   bottomFlat?: boolean
-  inputRef?: React.RefObject<HTMLTextAreaElement>
+  inputRef?: React.RefObject<HTMLTextAreaElement | null>
   value?: string
   defaultValue?: string
 }) {

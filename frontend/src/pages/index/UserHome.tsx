@@ -3,7 +3,7 @@ import {
   eachDayOfInterval,
   format,
   parseISO,
-  startOfToday,
+  startOfDay,
   startOfWeek,
 } from "date-fns"
 import React from "react"
@@ -20,6 +20,7 @@ import { useRecentlyCreatedRecipesList } from "@/queries/useRecentlyCreatedRecip
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { recipeURL } from "@/urls"
+import { useCurrentDay } from "@/useCurrentDay"
 import { useUser } from "@/useUser"
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -106,7 +107,7 @@ function buildSchedule(
 }
 
 function useSchedulePreview() {
-  const start = startOfToday()
+  const start = startOfDay(useCurrentDay())
   const end = addDays(start, 6)
   const startOfWeekMs = startOfWeek(start).getTime()
   const res = useScheduledRecipeList({

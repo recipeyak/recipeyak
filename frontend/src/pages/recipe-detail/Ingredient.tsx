@@ -52,11 +52,9 @@ export function Ingredient(props: {
   readonly completeMove: ({
     kind,
     id,
-    to,
   }: {
     readonly kind: "ingredient"
     readonly id: number
-    readonly to: number
   }) => void
   position: string
   getAfterNextPosition: () => string
@@ -128,11 +126,10 @@ export function Ingredient(props: {
     canDrag() {
       return props.isEditing
     },
-    end: (draggedItem) => {
+    end: () => {
       props.completeMove({
         kind: "ingredient",
         id: props.ingredientId,
-        to: draggedItem.index,
       })
     },
     collect: (monitor) => ({

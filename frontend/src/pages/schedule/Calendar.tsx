@@ -24,6 +24,7 @@ import { useCalendars } from "@/queries/useCalendarsFetch"
 import { ScheduledRecipe } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { removeQueryParams, setQueryParams } from "@/querystring"
+import { useCurrentDay } from "@/useCurrentDay"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
 function CalTitle({ dayTs }: { readonly dayTs: number }) {
@@ -328,21 +329,22 @@ function HelpPrompt() {
 }
 
 // pull the week from the URL otherwise default to the current time.
-function getToday(search: string): Date {
+function getToday(search: string, currentDay: Date): Date {
   const week = new URLSearchParams(search).get("week")
   if (week == null || Array.isArray(week)) {
-    return new Date()
+    return currentDay
   }
   const parsedDate = parseISO(week)
   if (isValid(parsedDate)) {
     return parsedDate
   }
-  return new Date()
+  return currentDay
 }
 
 export function Calendar() {
   const location = useLocation()
-  const today = getToday(location.search)
+  const currentDay = useCurrentDay()
+  const today = getToday(location.search, currentDay)
   const weekStartDate = startOfWeek(today)
   const startOfWeekMs = startOfWeek(weekStartDate).getTime()
   const startDate = startOfWeek(subWeeks(startOfWeekMs, 1))
