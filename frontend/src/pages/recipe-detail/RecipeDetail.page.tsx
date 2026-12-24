@@ -51,7 +51,6 @@ import { notEmpty } from "@/text"
 import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
-import { useGlobalEvent } from "@/useGlobalEvent"
 import { useLatestState } from "@/useLatestState"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
@@ -569,23 +568,6 @@ function useGallery(
       openImage(primaryImage.id)
     }
   }, [primaryImage?.id, openImage])
-
-  useGlobalEvent({
-    keyDown: (e) => {
-      if (showGalleryImage == null) {
-        return
-      }
-      if (e.key === "Escape") {
-        onClose()
-      }
-      if (e.key === "ArrowLeft") {
-        onNavigate(imagePosition - 1)
-      }
-      if (e.key === "ArrowRight") {
-        onNavigate(imagePosition + 1)
-      }
-    },
-  })
 
   return {
     openImage,

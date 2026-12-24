@@ -1,12 +1,15 @@
+import "yet-another-react-lightbox/styles.css"
+
 import { ChevronLeft, ChevronRight, Share, Star, X } from "lucide-react"
 import React from "react"
+import Lightbox, {
+  ControllerRef,
+  GenericSlide,
+  Slide,
+} from "yet-another-react-lightbox"
+import Zoom from "yet-another-react-lightbox/plugins/zoom"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
-import {
-  PHOTO_GAP_PX,
-  useGallerySwipe,
-} from "@/pages/recipe-detail/useGallerySwipe"
 import { buildGallerySrcSetUrls, formatImg } from "@/url"
 
 function GalleryButton({
@@ -31,6 +34,19 @@ type GalleryImage = {
   readonly contentType: string
   readonly isPrimary: boolean
 }
+
+interface PhotoSlide extends GenericSlide {
+  type: "photo"
+  image: GalleryImage
+}
+
+declare module "yet-another-react-lightbox" {
+  interface SlideTypes {
+    photo: PhotoSlide
+  }
+}
+
+const TAP_DISTANCE_PX = 10
 
 function Photo({
   url,
@@ -101,106 +117,137 @@ export const Gallery = ({
   onClose: () => void
   onStar: () => void
 }) => {
+  const controller = React.useRef<ControllerRef>(null)
+  const pointerStart = React.useRef({ x: 0, y: 0 })
+  const slides = React.useMemo(
+    () => images.map((image): PhotoSlide => ({ type: "photo", image })),
+    [images],
+  )
+
   const current = images[index]
   const hasPrevious = index > 0
   const hasNext = index < images.length - 1
 
-  const { trackRef, photoRef, backdropRef, controlsRef, isZoomed, handlers } =
-    useGallerySwipe({ index, count: images.length, onNavigate, onClose })
-
   // navigate forward and back depending on horizontal click position.
   const onClick = (e: React.MouseEvent) => {
-    const isRight = e.screenX / window.screen.width > 0.5
-    if (hasNext && isRight) {
-      onNavigate(index + 1)
+    const distance = Math.hypot(
+      e.clientX - pointerStart.current.x,
+      e.clientY - pointerStart.current.y,
+    )
+    if (distance > TAP_DISTANCE_PX) {
+      return
     }
-    if (hasPrevious && !isRight) {
-      onNavigate(index - 1)
+    if (e.clientX / window.innerWidth > 0.5) {
+      controller.current?.next()
+    } else {
+      controller.current?.prev()
     }
   }
 
   const starColor = current.isPrimary ? "#ffbf00" : undefined
   return (
-    // This needs to be above the RecipeBanner's z-index
-    <div className="fixed left-0 top-0 z-[950] h-full w-full overflow-hidden !opacity-100">
-      <div
-        ref={backdropRef}
-        className="left-0 top-0 h-full w-full bg-[#000] opacity-[0.8]"
-      />
-      <div className="absolute left-0 top-0 h-full w-full">
-        <div
-          className={clx(
-            "h-full",
-            isZoomed ? "touch-auto" : "touch-pinch-zoom",
-          )}
-          onClick={onClick}
-          aria-label="view other image"
-          {...handlers}
-        >
-          <div ref={trackRef} className="relative h-full will-change-transform">
-            {images.map((image, i) =>
-              Math.abs(i - index) > 2 ? null : (
-                <div
-                  key={image.id}
-                  ref={i === index ? photoRef : undefined}
-                  className="absolute top-0 flex h-full w-full"
-                  // oxlint-disable-next-line local/no-restricted-syntax
-                  style={{ left: `calc(${i} * (100% + ${PHOTO_GAP_PX}px))` }}
-                >
-                  <Photo
-                    url={image.url}
-                    contentType={image.contentType}
-                    isCurrent={i === index}
-                  />
-                </div>
-              ),
-            )}
-          </div>
-        </div>
-        <div
-          ref={controlsRef}
-          className="pointer-events-none absolute top-0 grid h-full w-full flex-col p-2"
-        >
-          <div className="col-span-full row-span-full mb-auto flex w-full justify-between">
-            <GalleryButton className="mr-auto" onClick={onStar}>
-              <Star color={starColor} fill={starColor} />
-            </GalleryButton>
-            <a
-              target="_blank"
-              rel="noopener noreferrer"
-              href={current.url}
-              className="pointer-events-auto ml-auto rounded-md !border-none px-3 py-[calc(0.375em-1px)] text-white !shadow-none backdrop-blur-[10px] [background-color:rgba(0,0,0,0.46)]"
+    <Lightbox
+      open
+      close={onClose}
+      index={index}
+      slides={slides}
+      plugins={[Zoom]}
+      on={{
+        view: (view) => {
+          if (view.index !== index) {
+            onNavigate(view.index)
+          }
+        },
+      }}
+      carousel={{ finite: true, padding: 0, spacing: 20 }}
+      controller={{
+        ref: controller,
+        closeOnPullDown: true,
+        closeOnPullUp: true,
+      }}
+      zoom={{
+        supports: ["photo"],
+        maxZoom: (slide: Slide) =>
+          slide.type === "photo" && slide.image.contentType.startsWith("image/")
+            ? 4
+            : 1,
+        doubleTapDelay: 0,
+        doubleClickDelay: 0,
+      }}
+      toolbar={{ buttons: [] }}
+      styles={{
+        root: { "--yarl__portal_zindex": 950 },
+        container: { backgroundColor: "rgba(0, 0, 0, 0.8)" },
+      }}
+      render={{
+        buttonPrev: () => null,
+        buttonNext: () => null,
+        buttonZoom: () => null,
+        slide: ({ slide, offset, zoom = 1 }) =>
+          slide.type === "photo" ? (
+            <div
+              className="flex h-full w-full"
+              aria-label="view other image"
+              onPointerDown={(e) => {
+                pointerStart.current = { x: e.clientX, y: e.clientY }
+              }}
+              onClick={zoom > 1 ? undefined : onClick}
             >
-              <Share />
-            </a>
-            <GalleryButton className="ml-2" onClick={onClose}>
-              <X />
-            </GalleryButton>
-          </div>
-          <div className="my-auto flex w-full justify-between [grid-area:1/1]">
-            {hasPrevious && (
-              <GalleryButton
-                onClick={() => {
-                  onNavigate(index - 1)
-                }}
-                className="mr-auto"
-              >
-                <ChevronLeft />
+              <Photo
+                url={slide.image.url}
+                contentType={slide.image.contentType}
+                isCurrent={offset === 0}
+              />
+            </div>
+          ) : null,
+        controls: () => (
+          <div className="pointer-events-none absolute top-0 grid h-full w-full flex-col p-2">
+            <div className="col-span-full row-span-full mb-auto flex w-full justify-between">
+              <GalleryButton className="mr-auto" onClick={onStar}>
+                <Star color={starColor} fill={starColor} />
               </GalleryButton>
-            )}
-            {hasNext && (
-              <GalleryButton
-                onClick={() => {
-                  onNavigate(index + 1)
-                }}
-                className="ml-auto"
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={current.url}
+                className="pointer-events-auto ml-auto rounded-md !border-none px-3 py-[calc(0.375em-1px)] text-white !shadow-none backdrop-blur-[10px] [background-color:rgba(0,0,0,0.46)]"
               >
-                <ChevronRight />
+                <Share />
+              </a>
+              <GalleryButton
+                className="ml-2"
+                onClick={() => {
+                  controller.current?.close()
+                }}
+              >
+                <X />
               </GalleryButton>
-            )}
+            </div>
+            <div className="my-auto flex w-full justify-between [grid-area:1/1]">
+              {hasPrevious && (
+                <GalleryButton
+                  onClick={() => {
+                    controller.current?.prev()
+                  }}
+                  className="mr-auto"
+                >
+                  <ChevronLeft />
+                </GalleryButton>
+              )}
+              {hasNext && (
+                <GalleryButton
+                  onClick={() => {
+                    controller.current?.next()
+                  }}
+                  className="ml-auto"
+                >
+                  <ChevronRight />
+                </GalleryButton>
+              )}
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+        ),
+      }}
+    />
   )
 }
