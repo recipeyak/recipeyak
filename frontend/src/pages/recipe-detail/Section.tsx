@@ -51,11 +51,9 @@ export function Section({
   readonly completeMove: ({
     kind,
     id,
-    to,
   }: {
     readonly kind: "section"
     readonly id: number
-    readonly to: number
   }) => void
   getAfterNextPosition: () => string
   getBeforePreviousPosition: () => string
@@ -89,7 +87,7 @@ export function Section({
       index,
     },
     end: () => {
-      completeMove({ kind: "section", id: sectionId, to: index })
+      completeMove({ kind: "section", id: sectionId })
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),

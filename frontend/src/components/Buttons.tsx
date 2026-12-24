@@ -181,6 +181,7 @@ export const Button = forwardRef(
       size?: "small" | "normal" | "large"
       style?: React.CSSProperties
       className?: string
+      "aria-label"?: string
       active?: boolean
       children: React.ReactNode
       variant?: Variant
@@ -219,6 +220,7 @@ export const Button = forwardRef(
     return (
       <AriaButton
         ref={ref}
+        aria-label={props["aria-label"]}
         onKeyDown={props.onKeyDown}
         onPressStart={props.onPressStart}
         style={props.style}
