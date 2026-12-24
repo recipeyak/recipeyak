@@ -9,8 +9,9 @@ import path from "path"
 import { visualizer } from "rollup-plugin-visualizer"
 import { defineConfig } from "vite"
 
-// Serve the production CSP in dev so CSP breakage shows up locally.
-function productionCsp(): string {
+// Serve the production CSP in dev so CSP breakage shows up locally, plus the
+// fake S3 from docker-compose-dev.yml, which the browser uploads images to.
+function devCsp(): string {
   const conf = fs.readFileSync(
     path.resolve(import.meta.dirname, "../infra/nginx/recipeyak_headers.conf"),
     "utf8",
@@ -21,7 +22,7 @@ function productionCsp(): string {
       "Content-Security-Policy not found in infra/nginx/recipeyak_headers.conf",
     )
   }
-  return match[1]
+  return match[1].replace("default-src", "default-src http://localhost:9090")
 }
 
 const logoSrc = {
@@ -70,7 +71,7 @@ export default defineConfig({
   },
   server: {
     headers: {
-      "Content-Security-Policy": productionCsp(),
+      "Content-Security-Policy": devCsp(),
     },
     proxy: {
       // not the string shorthand, which changes the Host header that calendar
