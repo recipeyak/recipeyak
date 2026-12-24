@@ -8,6 +8,7 @@ import { EmailInput } from "@/components/EmailInput"
 import { FormErrorHandler } from "@/components/FormErrorHandler"
 import { Label } from "@/components/Label"
 import { AuthPage } from "@/components/Page"
+import { TOO_MANY_ATTEMPTS } from "@/http"
 import { useAuthPasswordReset } from "@/queries/useAuthPasswordReset"
 import { toast } from "@/toast"
 
@@ -25,6 +26,9 @@ function formatError(error: unknown) {
       email: data["email"],
       nonFieldErrors: data["non_field_errors"],
     }
+  }
+  if (err.response?.status === 429) {
+    return { nonFieldErrors: [TOO_MANY_ATTEMPTS] }
   }
   return {}
 }

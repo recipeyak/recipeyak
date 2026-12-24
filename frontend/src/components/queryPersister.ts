@@ -13,7 +13,7 @@ const CACHE_KEY = "REACT_QUERY_OFFLINE_CACHE"
 
 // Bump to discard every client's persisted query cache for changes the API
 // schema hash doesn't capture, like a field changing meaning but not type.
-export const QUERY_CACHE_VERSION = 3
+export const QUERY_CACHE_VERSION = 4
 
 // Matches the default throttle of TanStack's storage persisters.
 const THROTTLE_MS = 1000

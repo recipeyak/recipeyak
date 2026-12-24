@@ -8,7 +8,7 @@ use common::{
     Setup, TestDb, add_member, count, create_recipe, create_user, execute, fill_recipe,
     insert_note, insert_upload, login, query_one, setup,
 };
-use serde_json::json;
+use serde_json::{Value, json};
 
 async fn insert_session(db: &TestDb, key: &str, user_id: i32) {
     execute(
@@ -151,6 +151,15 @@ async fn deletes_user_and_what_cascades_from_them() {
     assert_eq!(app.get("/api/v1/user/").await.status, StatusCode::FORBIDDEN);
 }
 
+fn session_id(sessions: &Value, current: bool) -> String {
+    let session = sessions
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|session| session["current"] == current);
+    session.unwrap()["id"].as_str().unwrap().to_owned()
+}
+
 #[tokio::test]
 async fn deletes_own_sessions_only() {
     let Setup { db, account, app } = setup().await;
@@ -160,11 +169,15 @@ async fn deletes_own_sessions_only() {
         insert_session(&db, key, account.user_id).await;
     }
 
-    let response = app.delete("/api/v1/sessions/phone/").await;
+    let sessions = app.get("/api/v1/sessions/").await.json();
+    let phone_id = session_id(&sessions, false);
+    let bob_app = app.with_session(&bob_key);
+    let bob_id = session_id(&bob_app.get("/api/v1/sessions/").await.json(), true);
+    let response = app.delete(&format!("/api/v1/sessions/{phone_id}/")).await;
     assert_eq!(response.status, StatusCode::NO_CONTENT);
-    for key in ["phone", &bob_key] {
-        let response = app.delete(&format!("/api/v1/sessions/{key}/")).await;
-        assert_eq!(response.status, StatusCode::NOT_FOUND, "{key}");
+    for id in [&phone_id, &bob_id] {
+        let response = app.delete(&format!("/api/v1/sessions/{id}/")).await;
+        assert_eq!(response.status, StatusCode::NOT_FOUND, "{id}");
     }
 
     // All but the current one.
@@ -173,6 +186,5 @@ async fn deletes_own_sessions_only() {
     let sessions = app.get("/api/v1/sessions/").await.json();
     assert_eq!(sessions.as_array().unwrap().len(), 1, "{sessions}");
     assert_eq!(sessions[0]["current"], true);
-    let bob_app = app.with_session(&bob_key);
     assert_eq!(bob_app.get("/api/v1/user/").await.status, StatusCode::OK);
 }

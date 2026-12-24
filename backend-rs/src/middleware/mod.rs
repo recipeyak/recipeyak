@@ -1,11 +1,13 @@
 //! Ports of the headers Django's middleware stack adds to every response.
 
+mod cross_origin;
 mod no_cache;
 mod security;
 mod server_timing;
 mod trace_id;
 mod vary_cookie;
 
+pub use cross_origin::reject_cross_origin_writes;
 pub use no_cache::no_cache;
 pub use security::security;
 pub use server_timing::server_timing;

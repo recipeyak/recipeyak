@@ -12,6 +12,7 @@ import { AuthPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { Tab, Tabs } from "@/components/Tabs"
 import { Turnstile, TurnstileHandle } from "@/components/Turnstile"
+import { TOO_MANY_ATTEMPTS } from "@/http"
 import {
   pathLogin,
   pathPasswordReset,
@@ -40,6 +41,8 @@ function formatError(error: unknown) {
     return typeof message === "string"
       ? message
       : message?.map((m) => m.msg).join("\n")
+  } else if (err.response?.status === 429) {
+    return TOO_MANY_ATTEMPTS
   } else {
     return "Something went wrong with the server."
   }

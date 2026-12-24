@@ -89,7 +89,6 @@ Sentry.init({
   dsn: SENTRY_DSN,
   release: GIT_SHA || "",
   integrations: [
-    Sentry.extraErrorDataIntegration(),
     Sentry.reactRouterV5BrowserTracingIntegration({ history }),
     Sentry.feedbackIntegration({
       autoInject: false,

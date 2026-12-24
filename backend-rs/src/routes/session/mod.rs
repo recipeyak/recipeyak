@@ -9,8 +9,8 @@ use axum::http::StatusCode;
 use chrono::{DateTime, Utc};
 use cornucopia::client::Params as _;
 use cornucopia::queries::session::{
-    DeleteOtherSessionsParams, DeleteSessionParams, delete_other_sessions, delete_session,
-    user_sessions,
+    DeleteOtherSessionsParams, DeleteSessionParams, UserSessionsParams, delete_other_sessions,
+    delete_session, user_sessions,
 };
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -65,7 +65,13 @@ enum DeviceKind {
 )]
 pub async fn list_view(user: User, db: Db) -> Result<Json<Vec<SessionListItem>>, ApiError> {
     let sessions = user_sessions()
-        .bind(&db, &user.id)
+        .params(
+            &db,
+            &UserSessionsParams {
+                current_key: &user.session_key,
+                user_id: user.id,
+            },
+        )
         .all()
         .await?
         .into_iter()
@@ -74,8 +80,8 @@ pub async fn list_view(user: User, db: Db) -> Result<Json<Vec<SessionListItem>>,
             // shows the device as unknown instead.
             let device = user_agent::parse(session.user_agent.as_deref().unwrap_or_default());
             SessionListItem {
-                current: session.session_key == user.session_key,
-                id: session.session_key,
+                current: session.current,
+                id: session.id,
                 device: SessionDevice {
                     kind: device.kind.map(|kind| match kind {
                         "mobile" => DeviceKind::Mobile,
@@ -128,7 +134,7 @@ pub async fn delete_view(
         .params(
             &db,
             &DeleteSessionParams {
-                session_key: &session_id,
+                id: &session_id,
                 user_id: user.id,
             },
         )
