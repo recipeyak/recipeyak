@@ -30,7 +30,11 @@ def percent_change(base: int, current: int) -> float:
     return (current - base) / base * 100
 
 
-def build_report(base: dict[str, int], current: dict[str, int]) -> str | None:
+def build_report(
+    base: dict[str, int],
+    current: dict[str, int],
+    bundle_report_url: str | None = None,
+) -> str | None:
     """Return the comment, or None when every change is too small to mention."""
     changes = {
         name: percent_change(base.get(name, 0), current.get(name, 0))
@@ -42,7 +46,10 @@ def build_report(base: dict[str, int], current: dict[str, int]) -> str | None:
         f"| {name} | {current.get(name, 0) / 1024:.2f} KB ({change:+.2f}%) |"
         for name, change in changes.items()
     ]
-    return "\n".join([HEADING, "", "| Path | Size |", "| --- | --- |", *rows])
+    lines = [HEADING, "", "| Path | Size |", "| --- | --- |", *rows]
+    if bundle_report_url:
+        lines += ["", f"[Bundle report]({bundle_report_url})"]
+    return "\n".join(lines)
 
 
 def gh_api(*args: str) -> str:
@@ -83,9 +90,12 @@ def main() -> None:
     parser.add_argument("current", type=Path)
     parser.add_argument("--repo", help="comment on this repo, like owner/name")
     parser.add_argument("--pr", type=int, help="comment on this pull request")
+    parser.add_argument("--bundle-report-url", help="link to this in the comment")
     args = parser.parse_args()
 
-    report = build_report(read_sizes(args.base), read_sizes(args.current))
+    report = build_report(
+        read_sizes(args.base), read_sizes(args.current), args.bundle_report_url
+    )
     print(report or f"No size changed by {MIN_CHANGE_PERCENT}% or more.")
     if args.repo and args.pr:
         sync_comment(args.repo, args.pr, report)
