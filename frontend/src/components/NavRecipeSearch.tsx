@@ -12,7 +12,7 @@ export function NavRecipeSearch({
 }: {
   size: number
   setShowPopover: React.Dispatch<React.SetStateAction<boolean>>
-  triggerRef: React.RefObject<HTMLButtonElement>
+  triggerRef: React.RefObject<HTMLButtonElement | null>
 }) {
   useGlobalEvent({
     keyDown(e) {

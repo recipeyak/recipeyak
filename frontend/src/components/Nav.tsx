@@ -177,7 +177,7 @@ export function Navbar({
 }: {
   includeSearch?: boolean
   setShowRecipeSearch: React.Dispatch<React.SetStateAction<boolean>>
-  triggerRef: React.RefObject<HTMLButtonElement>
+  triggerRef: React.RefObject<HTMLButtonElement | null>
   className?: string
 }) {
   const isSmallerOrGreater = useMedia("(min-width: 640px)")

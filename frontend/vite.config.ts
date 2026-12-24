@@ -1,7 +1,8 @@
 /// <reference types="vitest" />
 
 import { faviconsPlugin } from "@darkobits/vite-plugin-favicons"
-import react from "@vitejs/plugin-react"
+import babel from "@rolldown/plugin-babel"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { createHash } from "crypto"
 import fs from "fs"
 import path from "path"
@@ -42,7 +43,8 @@ function apiSchemaHash(): string {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    react({}),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
     faviconsPlugin({
       icons: {
         favicons: logoSrc,
