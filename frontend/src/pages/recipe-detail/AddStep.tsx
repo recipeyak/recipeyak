@@ -62,7 +62,7 @@ function AddStep({ recipeId, onCancel, index, position }: IAddStepProps) {
           name="step"
         />
         {addStep.error ? (
-          // eslint-disable-next-line react/forbid-elements
+          // oxlint-disable-next-line react/forbid-elements
           <p className="text-base text-[--color-danger]">A step is required</p>
         ) : null}
       </div>

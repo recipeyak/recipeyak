@@ -26,6 +26,6 @@ export function cacheUpsertInviteList(
     ) => InviteListResponse | undefined
   },
 ) {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line local/no-restricted-syntax
   client.setQueryData<InviteListResponse>(getQueryKey(), updater)
 }

@@ -1,0 +1,226 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "typescript", "react"],
+  "jsPlugins": ["./oxlint-plugin.js", "eslint-plugin-tailwindcss"],
+  "categories": {
+    "correctness": "off"
+  },
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "env": {
+    "browser": true
+  },
+  "ignorePatterns": [
+    "dist/",
+    "build/",
+    "oxlint-plugin.js",
+    "vite.config.ts",
+    "vitest-setup.ts",
+    "tailwind.config.js"
+  ],
+  "rules": {
+    "no-debugger": "error",
+    "curly": "error",
+    "import/first": "error",
+    "import/no-duplicates": "error",
+    "import/newline-after-import": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": "error",
+    "local/no-restricted-syntax": [
+      "error",
+      {
+        "selector": "TSEnumDeclaration",
+        "message": "Don't declare enums. Use a union of literals instead."
+      },
+      {
+        "selector": "JSXAttribute[name.name='style'][value.type='JSXExpressionContainer'][value.expression.type='ObjectExpression'][value.expression.properties.length=0]",
+        "message": "Avoid empty style={{}}."
+      },
+      {
+        "selector": "Literal[value=/var\\(--.*]/]",
+        "message": "Use tailwind css variable shorthand instead. eg. text-[--color-primary] instead of text-[var(--color-primary)]"
+      },
+      {
+        "selector": "JSXAttribute[name.name='className'][value.value='']",
+        "message": "Avoid empty className=\"\"."
+      },
+      {
+        "selector": "JSXAttribute[name.name='style'][value.type='JSXExpressionContainer'][value.expression.type='ObjectExpression']",
+        "message": "Avoid inline styles."
+      },
+      {
+        "selector": "CallExpression[callee.property.name='setQueryData']",
+        "message": "Use a type safe wrapper instead."
+      },
+      {
+        "selector": "CallExpression[callee.property.name='setQueriesData']",
+        "message": "Use a type safe wrapper instead."
+      },
+      {
+        "selector": "CallExpression[callee.object.name='window'][callee.property.name='confirm']",
+        "message": "window.confirm is buggy in Safari"
+      },
+      {
+        "selector": "CallExpression[callee.object.name='window'][callee.property.name='prompt']",
+        "message": "window.prompt is buggy in Safari"
+      },
+      {
+        "selector": "CallExpression[callee.object.name='window'][callee.property.name='alert']",
+        "message": "window.alert is buggy in Safari"
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      "close",
+      "closed",
+      "status",
+      "name",
+      "length",
+      "origin",
+      "event",
+      "localStorage",
+      "focus",
+      "confirm",
+      "prompt",
+      "alert"
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "lodash",
+            "message": "Please impor from 'lodash-es' instead."
+          },
+          {
+            "name": "react-hot-toast",
+            "message": "Please import from '@/toast' instead."
+          },
+          {
+            "name": "react-textarea-autosize",
+            "message": "Please import Textarea instead."
+          },
+          {
+            "name": "react-aria-components",
+            "importNames": ["Button"],
+            "message": "Please import @/components/Button instead."
+          },
+          {
+            "name": "react-aria-components",
+            "importNames": ["MenuItem"],
+            "message": "Please import @/components/MenuItem instead."
+          }
+        ],
+        "patterns": [
+          {
+            "group": [".*"],
+            "message": "Relative imports are not allowed."
+          }
+        ]
+      }
+    ],
+    "react/self-closing-comp": [
+      "error",
+      {
+        "component": true,
+        "html": true
+      }
+    ],
+    "no-unneeded-ternary": [
+      "error",
+      {
+        "defaultAssignment": false
+      }
+    ],
+    "no-console": "error",
+    "no-constant-binary-expression": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "no-unused-expressions": "error",
+    "no-unused-vars": "error",
+    "typescript/await-thenable": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-confusing-void-expression": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/prefer-as-const": "error",
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/prefer-reduce-type-parameter": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "no-type-imports"
+      }
+    ],
+    "react/jsx-fragments": "error",
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          "p",
+          "style",
+          "section",
+          "b",
+          "em",
+          "i",
+          "small",
+          "select",
+          "button",
+          "input"
+        ]
+      }
+    ],
+    "no-lonely-if": "error",
+    "object-shorthand": ["error", "always"],
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-expect-error": "allow-with-description"
+      }
+    ],
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "react/jsx-key": [
+      "error",
+      {
+        "checkFragmentShorthand": true
+      }
+    ],
+    "react/no-danger": "error",
+    "eqeqeq": ["error", "smart"],
+    "tailwindcss/enforces-negative-arbitrary-values": "error",
+    "tailwindcss/enforces-shorthand": "error",
+    "tailwindcss/migration-from-tailwind-2": "error",
+    "tailwindcss/no-custom-classname": [
+      "error",
+      {
+        "callees": [
+          "classnames",
+          "clsx",
+          "ctl",
+          "cva",
+          "tv",
+          "clx",
+          "cls",
+          "classNames"
+        ]
+      }
+    ],
+    "tailwindcss/no-contradicting-classname": "error"
+  }
+}

@@ -24,17 +24,17 @@ export function DangerZone() {
         toast("Account deleted")
       },
       onError: (error: unknown) => {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         const err = error as AxiosError | undefined
         if (err == null) {
           return
         }
         if (
           err.response?.status === 403 &&
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          // oxlint-disable-next-line typescript/no-unsafe-member-access
           err.response.data.detail
         ) {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
+          // oxlint-disable-next-line typescript/no-unsafe-argument, typescript/no-unsafe-member-access
           toast.error(err.response.data.detail)
         } else {
           toast.error("failed to delete account")

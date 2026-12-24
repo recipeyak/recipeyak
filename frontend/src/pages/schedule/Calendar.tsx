@@ -74,7 +74,7 @@ function Days({ start, end, isError, days }: IDaysProps) {
           (idx === 0 || idx === 2) && "hidden md:flex",
         )
         if (firstDay == null) {
-          return <div className={weekContainerCss} />
+          return <div key={idx} className={weekContainerCss} />
         }
         const week = String(startOfWeek(firstDay))
         return (
@@ -212,7 +212,7 @@ function CalendarPickerPopoverContent({
 }) {
   const [calendar, setCalendar] = useState<number | null>(0)
   return (
-    <Dialog className="flex flex-col gap-2  rounded border border-solid border-[--color-border] bg-[--color-background-card] p-4 shadow-lg">
+    <Dialog className="flex flex-col gap-2 rounded border border-solid border-[--color-border] bg-[--color-background-card] p-4 shadow-lg">
       <Select
         onChange={(e) => {
           setCalendar(Number(e.target.value))
@@ -303,7 +303,7 @@ function HelpPrompt() {
   useGlobalEvent({
     keyUp: (e: KeyboardEvent) => {
       const el = document.activeElement
-      if (el == null || el.tagName !== "BODY") {
+      if (el?.tagName !== "BODY") {
         return
       }
       if (e.key === "?") {

@@ -66,7 +66,7 @@ afterEach(async () => {
     await Promise.allSettled([...inprogress.values()].map((x) => x.promise))
   )
     .filter((x): x is PromiseRejectedResult => x.status === "rejected")
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    // oxlint-disable-next-line typescript/no-unsafe-return
     .map((x): Request => x.reason)
   inprogress.clear()
   if (errors.length) {

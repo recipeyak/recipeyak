@@ -35,7 +35,7 @@ export function useScheduledRecipeList({
   useChannel(useTeamChannel("calendar"), (message) => {
     switch (message.name) {
       case "scheduled_recipe_updated": {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+        // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-argument
         const apiRes: ScheduledRecipe = JSON.parse(message.data)
         onScheduledRecipeUpdateSuccess({
           queryClient,
@@ -46,7 +46,7 @@ export function useScheduledRecipeList({
         break
       }
       case "scheduled_recipe_delete": {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+        // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-argument
         const apiRes: { recipeId: number } = JSON.parse(message.data)
         onRecipeDeletion(queryClient, {
           teamId,

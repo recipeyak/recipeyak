@@ -60,13 +60,13 @@ export function useTeamMemberUpdate() {
         },
       })
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const err = error as AxiosError | undefined
       if (err == null) {
         return {}
       }
       if (err.response && attemptedDeleteLastAdmin(err.response)) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+        // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-member-access
         const message: string = err.response.data.level[0]
         toast.error(message)
       }
@@ -75,7 +75,7 @@ export function useTeamMemberUpdate() {
 }
 
 const attemptedDeleteLastAdmin = (res: AxiosResponse) =>
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  // oxlint-disable-next-line typescript/no-unsafe-return
   res.status === 400 &&
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+  // oxlint-disable-next-line typescript/no-unsafe-call, typescript/no-unsafe-member-access
   res.data.level?.[0].includes("cannot demote")

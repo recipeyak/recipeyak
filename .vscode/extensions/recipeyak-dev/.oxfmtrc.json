@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "useTabs": false,
+  "tabWidth": 2,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "ignorePatterns": ["build/", "dist/", "coverage/", "pnpm-lock.yaml"],
+  "sortImports": {
+    "groups": [
+      "side_effect",
+      ["builtin", "external"],
+      ["internal", "subpath", "unknown"],
+      ["parent", "sibling", "index"]
+    ]
+  }
+}

@@ -150,7 +150,7 @@ export function ScheduleModal({
                         className="flex items-center justify-between"
                         key={i}
                       >
-                        <Link to={to} className="grow ">
+                        <Link to={to} className="grow">
                           {format(on, "E")}, {formatHumanDate(on)}
                           {isToday(on)
                             ? // avoid showing "3 hours ago" for today

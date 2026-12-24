@@ -91,11 +91,11 @@ function UserDropdown() {
           disabledKeys={["meta-info"]}
         >
           <MenuItem id="meta-info" isInfo>
-            <div className="pb-1 ">
+            <div className="pb-1">
               <span>{user.name ?? user.email}</span>
               <span> · </span>
-              <span className="text-sm ">{team.data?.name}</span>
-              <div className="text-sm ">{user.email}</div>
+              <span className="text-sm">{team.data?.name}</span>
+              <div className="text-sm">{user.email}</div>
             </div>
           </MenuItem>
           <Separator className="my-1 h-[1px] bg-[--color-border]" />

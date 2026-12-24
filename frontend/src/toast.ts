@@ -1,4 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
+// oxlint-disable-next-line no-restricted-imports
 import toast, { Toaster } from "react-hot-toast"
 
 // Things to improve:

@@ -13,7 +13,7 @@ export function CustomHighlight(props: {
   return (
     <Highlight
       // NOTE: Types say it needs __position but it doesn't
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       hit={props.hit as Hit}
       attribute={props.attribute}
       // replace default <mark/> attribute with span to remove yellow highlight.

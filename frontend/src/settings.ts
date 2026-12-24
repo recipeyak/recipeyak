@@ -2,13 +2,13 @@
 
 const DEBUG = import.meta.env.DEV
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+// oxlint-disable-next-line typescript/no-unsafe-assignment
 export const GIT_SHA: string = DEBUG ? "dev" : import.meta.env.FRONTEND_GIT_SHA
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+// oxlint-disable-next-line typescript/no-unsafe-assignment
 export const API_GIT_TREE_SHA: string = DEBUG
   ? "dev"
   : import.meta.env.FRONTEND_API_GIT_TREE_SHA
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+// oxlint-disable-next-line typescript/no-unsafe-assignment
 export const API_SCHEMA_HASH: string = import.meta.env.FRONTEND_API_SCHEMA_HASH
 
 export const SENTRY_DSN =
@@ -16,7 +16,7 @@ export const SENTRY_DSN =
 
 export const DOMAIN = DEBUG ? "http://localhost" : "https://recipeyak.com"
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+// oxlint-disable-next-line typescript/no-unsafe-assignment
 export const IMAGE_TRANSFORM_FORMAT: string =
   import.meta.env.FRONTEND_IMAGE_TRANSFORM_FORMAT || "twicpics"
 

@@ -33,7 +33,7 @@ export function useTeamCreate() {
       history.push(pathTeamDetail({ teamId: res.id.toString() }))
     },
     onError: (res) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const err = res as AxiosError | undefined
       if (err == null) {
         return

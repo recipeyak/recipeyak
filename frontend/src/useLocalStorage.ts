@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
 
 export function useLocalStorage(key: string) {
-  // eslint-disable-next-line no-restricted-globals
+  // oxlint-disable-next-line no-restricted-globals
   const [value, setValue] = useState(() => localStorage.getItem(key))
 
   useEffect(() => {
     // in case the key is changed in the component
-    // eslint-disable-next-line no-restricted-globals
+    // oxlint-disable-next-line no-restricted-globals
     setValue(localStorage.getItem(key))
   }, [key])
   useEffect(() => {
@@ -15,7 +15,7 @@ export function useLocalStorage(key: string) {
       if (event.key !== key) {
         return
       }
-      // eslint-disable-next-line no-restricted-globals
+      // oxlint-disable-next-line no-restricted-globals
       const newValue = localStorage.getItem(key)
       setValue(newValue)
     }

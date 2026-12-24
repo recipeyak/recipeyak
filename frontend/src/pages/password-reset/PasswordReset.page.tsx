@@ -13,13 +13,13 @@ import { useAuthPasswordReset } from "@/queries/useAuthPasswordReset"
 import { toast } from "@/toast"
 
 function formatError(error: unknown) {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   const err = error as AxiosError | undefined
   if (err == null) {
     return {}
   }
   if (err.response?.status === 400) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    // oxlint-disable-next-line typescript/no-unsafe-assignment
     const data: { email: string[]; non_field_errors?: string[] } =
       err.response?.data
     return {

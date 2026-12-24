@@ -58,7 +58,7 @@ function renderA({
     const children = isRecipeYakRecipeLink ? to.substring(1) : props.children
     return (
       <Link
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         {...(omit(props, "node") as Omit<
           typeof props,
           "ref" | "onFocus" | "onBlur"
@@ -124,7 +124,7 @@ function renderP({
   HTMLParagraphElement
 >) {
   return (
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <p {...omit(props, "node")} className="mb-2 last:mb-0">
       {children}
     </p>

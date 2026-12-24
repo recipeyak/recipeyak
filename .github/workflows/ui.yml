@@ -82,9 +82,9 @@ jobs:
       - name: Install dependencies
         working-directory: "frontend"
         run: npm ci
-      - name: Run Eslint
+      - name: Run oxlint
         working-directory: "frontend"
-        run: ./s/eslint
+        run: ./s/oxlint
   typecheck:
     needs: pre_job
     if: needs.pre_job.outputs.should_skip != 'true'

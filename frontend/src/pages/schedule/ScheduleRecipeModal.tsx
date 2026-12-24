@@ -139,7 +139,7 @@ function UserItem(props: ListBoxItemProps & { children: React.ReactNode }) {
           <>
             <span
               className={clx(
-                "group-selected:font-medium flex flex-1 items-center gap-3 truncate font-normal ",
+                "group-selected:font-medium flex flex-1 items-center gap-3 truncate font-normal",
                 isFocusVisible &&
                   "rounded-md outline outline-[3px] outline-[rgb(47,129,247)]",
               )}
@@ -290,7 +290,7 @@ export function ScheduleRecipeModal({
           </label>
 
           <div className="mt-auto flex w-full items-center gap-2">
-            <Button className="grow " variant="primary" type="submit">
+            <Button className="grow" variant="primary" type="submit">
               Schedule
             </Button>
           </div>

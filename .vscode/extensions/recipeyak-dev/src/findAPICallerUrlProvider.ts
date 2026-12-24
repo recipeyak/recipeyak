@@ -39,7 +39,7 @@ async function findJsUrlLocation(
   const lines = res.stdout.split("\n")
   for (const line of lines) {
     if (line.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line typescript/no-unsafe-assignment
       const parsedLine:
         | {
             type: "match"

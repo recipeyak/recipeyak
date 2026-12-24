@@ -6,7 +6,7 @@ export function CloseButton({ onClose }: { onClose?: () => void }) {
     // a normal button instead of the react-aria one, which was causing pressing
     // close on the modal to also trigger a click on any elements behind it
     //
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <button
       type="button"
       onClick={onClose}
@@ -27,7 +27,7 @@ export function ModalCloseButton({ onClose }: { onClose?: () => void }) {
   return (
     // See CloseButton for why this isn't a react-aria button.
     //
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <button
       onClick={onClose}
       data-testid="close modal"

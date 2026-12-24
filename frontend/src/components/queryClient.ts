@@ -13,10 +13,10 @@ export const queryClient = new QueryClient({
           return false
         }
 
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         const error = err as AxiosError | undefined
         if (HTTP_STATUS_TO_NOT_RETRY.includes(error?.response?.status ?? 0)) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.warn(
             `Aborting retry due to ${error?.response?.status} status`,
           )

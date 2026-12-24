@@ -29,7 +29,7 @@ export function FilePreview({
       />
       {backgroundUrl != null && (
         <div
-          // eslint-disable-next-line no-restricted-syntax
+          // oxlint-disable-next-line local/no-restricted-syntax
           style={{
             // TODO: could use a css var
             backgroundImage: `url(${backgroundUrl})`,

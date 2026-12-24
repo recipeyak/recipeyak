@@ -19,12 +19,12 @@ export function useTeamMemberDelete() {
       })
     },
     onError: (error) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       const err = error as AxiosError | undefined
       if (err == null) {
         return {}
       }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line typescript/no-unsafe-assignment
       const message: string = err.response?.data
       toast.error(message)
     },

@@ -1,4 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
+// oxlint-disable-next-line no-restricted-imports
 import { MenuItem as AriaMenuItem, MenuItemProps } from "react-aria-components"
 
 import { clx } from "@/classnames"

@@ -56,20 +56,20 @@ export function TeamCreatePage() {
                   checked={level === value}
                   value={value}
                   onChange={(e) => {
-                    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+                    // oxlint-disable-next-line typescript/consistent-type-assertions
                     setLevel(e.target.value as "admin" | "contributor")
                   }}
                 />
                 <div>
                   <h4 className="text-base font-medium">{name}</h4>
 
-                  {/* eslint-disable-next-line react/forbid-elements */}
+                  {/* oxlint-disable-next-line react/forbid-elements */}
                   <p className="text-[--color-text-muted]">{description}</p>
                 </div>
               </label>
             ))}
             <div className="mb-2">
-              {/* eslint-disable-next-line react/forbid-elements */}
+              {/* oxlint-disable-next-line react/forbid-elements */}
               <b>Note:</b> Users without an account will be sent an email asking
               to create one.
             </div>

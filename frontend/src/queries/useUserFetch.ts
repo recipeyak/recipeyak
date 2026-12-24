@@ -33,6 +33,6 @@ export function cacheUpsertUser(
     ) => UserFetchResponse | undefined
   },
 ) {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line local/no-restricted-syntax
   client.setQueryData<UserFetchResponse>(getQueryKey(), updater)
 }

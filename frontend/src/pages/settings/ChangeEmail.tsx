@@ -30,9 +30,9 @@ export function ChangeEmail(props: { email: string }) {
               toast.success("updated email")
             },
             onError: (error) => {
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+              // oxlint-disable-next-line typescript/consistent-type-assertions
               const err = error as AxiosError | undefined
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+              // oxlint-disable-next-line typescript/no-unsafe-member-access, typescript/no-unsafe-call
               const messageExtra = err?.response?.data.email?.[0].includes(
                 "email already exists",
               )

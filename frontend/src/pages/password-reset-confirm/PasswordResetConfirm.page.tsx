@@ -16,13 +16,13 @@ import { toast } from "@/toast"
 type RouteProps = RouteComponentProps<{ uid: string; token: string }>
 
 function formatError(error: unknown) {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-assignment
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   const err = error as AxiosError | undefined
   if (err == null) {
     return {}
   }
   if (err.response?.status === 400) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    // oxlint-disable-next-line typescript/no-unsafe-assignment
     const data: {
       token?: string[]
       new_password1?: string[]

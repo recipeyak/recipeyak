@@ -15,7 +15,7 @@ const MAX_WIDTH = 700
 // NOTE: need to keep this in sync with the padding in the ProfilePageContainer
 const PADDING_X = 12 * 2
 function getPageWidth() {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line typescript/no-non-null-assertion
   const viewportWidth = window.visualViewport!.width
   const gridWidth =
     // we remove the padding with -mx-3 on viewports less than small
@@ -99,9 +99,9 @@ function ImageGrid({
         <Link
           key={upload.id}
           className="h-[--image-size] w-[--image-size]"
-          // eslint-disable-next-line no-restricted-syntax
+          // oxlint-disable-next-line local/no-restricted-syntax
           style={{
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+            // oxlint-disable-next-line typescript/consistent-type-assertions
             ["--image-size" as string]: `${imageSize}px`,
           }}
           to={

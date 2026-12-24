@@ -15,7 +15,7 @@ export function useCookChecklistFetch({ recipeId }: { recipeId: number }) {
   useChannel(useTeamChannel("cookChecklist"), (message) => {
     switch (message.name) {
       case "checkmark_updated": {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+        // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-argument
         const res: CheckmarkUpdated = JSON.parse(message.data)
         updateChecklistItemCache(res, recipeId, queryClient)
         break

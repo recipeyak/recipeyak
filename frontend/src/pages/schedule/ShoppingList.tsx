@@ -80,7 +80,7 @@ function ShoppingListItem({
   const units = normalizeUnitsFracs(quantitiesToString(quantities))
 
   return (
-    // eslint-disable-next-line react/forbid-elements
+    // oxlint-disable-next-line react/forbid-elements
     <section className="text-sm" key={name + units}>
       {units} {name}
     </section>
@@ -130,7 +130,7 @@ const ShoppingListList = React.forwardRef<
                 {groupIndex > 0 && (
                   // ensure copying the list has a new line between categories
 
-                  // eslint-disable-next-line react/forbid-elements, no-restricted-syntax
+                  // oxlint-disable-next-line react/forbid-elements, local/no-restricted-syntax
                   <section style={{ maxHeight: "0.5rem" }}>
                     <br />
                   </section>

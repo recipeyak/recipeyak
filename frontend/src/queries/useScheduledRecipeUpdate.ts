@@ -121,7 +121,7 @@ export function cacheUpsertScheduledRecipes(
     ) => CalendarResponse | undefined
   },
 ) {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line local/no-restricted-syntax
   client.setQueriesData<CalendarResponse>(
     { queryKey: [teamId, "calendar"] },
     updater,

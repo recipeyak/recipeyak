@@ -16,7 +16,7 @@ function HighlightIngredients({ hit }: { hit: Hit }) {
   // `ingredients` isn't retrieved (to keep the payload small), so it's only
   // present in the highlight results.
   const ingredientHighlights =
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    // oxlint-disable-next-line typescript/consistent-type-assertions
     ((hit._highlightResult as { ingredients?: unknown } | undefined)
       ?.ingredients ?? []) as HitHighlightResult[]
   if ((ingredientHighlights.length ?? 0) === 0) {
@@ -25,7 +25,7 @@ function HighlightIngredients({ hit }: { hit: Hit }) {
   return (
     <div className="flex flex-col gap-1">
       {ingredientHighlights.map((x, index) => {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+        // oxlint-disable-next-line typescript/consistent-type-assertions
         const name = x?.name as HitAttributeHighlightResult | null
         if (!name || name.matchLevel === "none") {
           return null

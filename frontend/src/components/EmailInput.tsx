@@ -11,7 +11,7 @@ export const EmailInput = forwardRef(
     ref: ForwardedRef<HTMLInputElement>,
   ) => {
     return (
-      // eslint-disable-next-line react/forbid-elements
+      // oxlint-disable-next-line react/forbid-elements
       <input
         type="email"
         autoComplete="username"

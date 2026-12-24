@@ -1,0 +1,91 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "typescript"],
+  "jsPlugins": ["../../../frontend/oxlint-plugin.js"],
+  "categories": {
+    "correctness": "off"
+  },
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "ignorePatterns": ["node_modules/", "dist/", "*.cjs", "*.js"],
+  "rules": {
+    "no-debugger": "error",
+    "curly": "error",
+    "import/first": "error",
+    "import/no-duplicates": "error",
+    "import/newline-after-import": "error",
+    "local/no-restricted-syntax": [
+      "error",
+      {
+        "selector": "TSEnumDeclaration",
+        "message": "Don't declare enums. Use a union of literals instead."
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      "close",
+      "closed",
+      "status",
+      "name",
+      "length",
+      "origin",
+      "event",
+      "localStorage",
+      "focus",
+      "confirm",
+      "prompt",
+      "alert"
+    ],
+    "no-unneeded-ternary": [
+      "error",
+      {
+        "defaultAssignment": false
+      }
+    ],
+    "no-console": "error",
+    "no-constant-binary-expression": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "no-unused-expressions": "error",
+    "no-unused-vars": "error",
+    "typescript/await-thenable": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-confusing-void-expression": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/prefer-as-const": "error",
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/prefer-reduce-type-parameter": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "no-type-imports"
+      }
+    ],
+    "no-lonely-if": "error",
+    "object-shorthand": ["error", "always"],
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-expect-error": "allow-with-description"
+      }
+    ],
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "eqeqeq": ["error", "smart"]
+  }
+}
