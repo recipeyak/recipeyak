@@ -12,6 +12,20 @@ export const TOO_MANY_ATTEMPTS =
 
 export const baseHttp = axios.create()
 
+// Don't report the error's or response's other properties. They include the
+// request body, which has the user's password when they log in or sign up.
+function captureHttpError(error: AxiosError, level: "error" | "info") {
+  Sentry.captureException(error, {
+    level,
+    tags: { responseStatus: error.response?.status, code: error.code },
+    extra: {
+      method: error.config.method,
+      url: error.config.url,
+      response: error.response?.data,
+    },
+  })
+}
+
 const handleResponseError = (error: AxiosError) => {
   // 503 means we are in maintenance mode. Reload to show maintenance page.
   const maintenanceMode = error.response && error.response.status === 503
@@ -26,17 +40,13 @@ const handleResponseError = (error: AxiosError) => {
   if (maintenanceMode) {
     location.reload()
   } else if (serverError || requestTimeout) {
-    Sentry.captureException(error, (scope) =>
-      scope
-        .setTags({ responseStatus: error.response?.status, code: error.code })
-        .setExtras({ response: error.response }),
-    )
+    captureHttpError(error, "error")
   } else if (unAuthenticated) {
     logout(queryClient)
   } else {
     // NOTE(chdsbd): I think it's a good idea just to report any other bad
     // status to Sentry.
-    Sentry.captureException(error, { level: "info" })
+    captureHttpError(error, "info")
   }
 
   return Promise.reject(error)

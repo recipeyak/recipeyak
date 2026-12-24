@@ -72,7 +72,6 @@ import {
   pathTeamList,
   pathTeamSettings,
 } from "@/paths"
-import { removeRequestBodies } from "@/sentry"
 import {
   API_GIT_TREE_SHA,
   API_SCHEMA_HASH,
@@ -90,7 +89,6 @@ Sentry.init({
   dsn: SENTRY_DSN,
   release: GIT_SHA || "",
   integrations: [
-    Sentry.extraErrorDataIntegration(),
     Sentry.reactRouterV5BrowserTracingIntegration({ history }),
     Sentry.feedbackIntegration({
       autoInject: false,
@@ -102,7 +100,6 @@ Sentry.init({
     }),
   ],
   tracesSampleRate: 1.0,
-  beforeSend: removeRequestBodies,
 })
 // eslint-disable-next-line no-console
 console.log(

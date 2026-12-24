@@ -2,7 +2,6 @@ import * as Sentry from "@sentry/react"
 import { HttpResponse } from "msw"
 
 import { userLogin } from "@/api/userLogin"
-import { removeRequestBodies } from "@/sentry"
 import { http as rest, server } from "@/testUtils"
 
 test.each([400, 500])(
@@ -11,9 +10,8 @@ test.each([400, 500])(
     const events: Sentry.ErrorEvent[] = []
     Sentry.init({
       dsn: "https://key@sentry.test/1",
-      integrations: [Sentry.extraErrorDataIntegration()],
       beforeSend: (event) => {
-        events.push(removeRequestBodies(event))
+        events.push(event)
         return null
       },
     })
@@ -29,7 +27,12 @@ test.each([400, 500])(
     await Sentry.flush()
 
     expect(events).toHaveLength(1)
-    expect(JSON.stringify(events)).toContain("/api/v1/auth/login/")
+    expect(events[0]?.tags?.["responseStatus"]).toBe(status)
+    expect(events[0]?.extra).toMatchObject({
+      method: "post",
+      url: "/api/v1/auth/login/",
+      response: { message: "nope" },
+    })
     expect(JSON.stringify(events)).not.toContain("hunter2hunter2")
   },
 )
