@@ -70,8 +70,9 @@ edit a migration once it's deployed: `migrate` fails if an applied one changed.
    share a path go in the same `routes!(...)`. A new area also needs a
    `.merge(<area>::router())` in `src/routes/mod.rs`.
 4. Run `./s/generate-schema`, then `../frontend/s/generate-client` to update
-   the UI's API client. `tests/api_schema.rs` fails until you do.
-5. Add integration tests in `tests/<name>.rs`. Most start with
+   the UI's API client. `tests/it/api_schema.rs` fails until you do.
+5. Add integration tests in `tests/it/<name>.rs`, with a `mod <name>;` in
+   `tests/it/main.rs`, or they won't run. Most start with
    `let Setup { db, account, app } = setup().await;`, which logs `app` in as
    `account`.
 
@@ -95,7 +96,7 @@ cargo install cornucopia --version 1.0.1 --locked
 
 ## Tests
 
-Integration tests in `tests/` run the app against a fresh Postgres database
+Integration tests in `tests/it/` run the app against a fresh Postgres database
 per test, created on the `RECIPEYAK_RS_DATABASE_URL` server (default
 `postgres://postgres@localhost:5432/postgres`) from a template with the
 migrations applied:
