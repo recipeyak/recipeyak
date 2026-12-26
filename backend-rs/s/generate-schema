@@ -5,7 +5,7 @@ set -euo pipefail
 
 main() {
   cd "$(dirname "$0")/.."
-  UPDATE_SCHEMA=1 cargo test -q --test api_schema
+  UPDATE_SCHEMA=1 cargo test -q --test it api_schema::
 }
 
 main "$@"
