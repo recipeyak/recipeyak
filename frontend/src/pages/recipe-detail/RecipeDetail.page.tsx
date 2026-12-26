@@ -35,6 +35,7 @@ import { RecipeTitleDropdown } from "@/pages/recipe-detail/RecipeTitleDropdown"
 import { Section } from "@/pages/recipe-detail/Section"
 import StepContainer from "@/pages/recipe-detail/StepContainer"
 import { TagEditor } from "@/pages/recipe-detail/TagEditor"
+import { usePreloadPhotos } from "@/pages/recipe-detail/usePreloadPhotos"
 import { pathRecipeDetail, pathRecipesList } from "@/paths"
 import { getNewPosIngredients } from "@/position"
 import { useIngredientUpdate } from "@/queries/useIngredientUpdate"
@@ -506,7 +507,12 @@ function HeaderImgUploader({ children }: { children: React.ReactNode }) {
 function useGallery(
   noteUploads: readonly Upload[],
   recipeId: number | null,
-  primaryImage: { id: string; url: string; contentType: string } | null,
+  primaryImage: {
+    id: string
+    url: string
+    backgroundUrl: string | null
+    contentType: string
+  } | null,
 ) {
   const isPrimaryImageInUploads =
     noteUploads.find((x) => x.id === primaryImage?.id) != null
@@ -518,7 +524,7 @@ function useGallery(
             url: primaryImage.url,
             id: primaryImage.id,
             contentType: primaryImage.contentType,
-            backgroundUrl: null,
+            backgroundUrl: primaryImage.backgroundUrl,
             isPrimary: true,
             localId: primaryImage.id,
             type: "upload",
@@ -526,6 +532,7 @@ function useGallery(
           ...noteUploads,
         ]
   }, [isPrimaryImageInUploads, primaryImage, noteUploads])
+  usePreloadPhotos(uploads)
 
   const [showGalleryImage, setGalleryImage] = React.useState<{
     id: string

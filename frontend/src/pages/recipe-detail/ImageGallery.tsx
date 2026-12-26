@@ -9,8 +9,10 @@ import Lightbox, {
 } from "yet-another-react-lightbox"
 import Zoom from "yet-another-react-lightbox/plugins/zoom"
 
+import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { buildGallerySrcSetUrls, formatImg } from "@/url"
+import { useGlobalEvent } from "@/useGlobalEvent"
 
 function GalleryButton({
   children,
@@ -31,6 +33,7 @@ function GalleryButton({
 type GalleryImage = {
   readonly id: string
   readonly url: string
+  readonly backgroundUrl: string | null
   readonly contentType: string
   readonly isPrimary: boolean
 }
@@ -48,19 +51,31 @@ declare module "yet-another-react-lightbox" {
 
 const TAP_DISTANCE_PX = 10
 
+const PHOTO_LAYER_CLASS = "absolute inset-0 h-full w-full object-contain"
+
 function Photo({
   url,
+  backgroundUrl,
   contentType,
   isCurrent,
+  isNearby,
 }: {
   url: string
+  backgroundUrl: string | null
   contentType: string
   isCurrent: boolean
+  isNearby: boolean
 }) {
-  const [isLoaded, setIsLoaded] = React.useState(false)
-  const [showLarge, setShowLarge] = React.useState(false)
-  if (isCurrent && isLoaded && !showLarge && contentType.startsWith("image/")) {
-    setShowLarge(true)
+  const [isSmallLoaded, setIsSmallLoaded] = React.useState(false)
+  const [loadLarge, setLoadLarge] = React.useState(false)
+  const [isLargeReady, setIsLargeReady] = React.useState(false)
+  if (
+    isNearby &&
+    isSmallLoaded &&
+    !loadLarge &&
+    contentType.startsWith("image/")
+  ) {
+    setLoadLarge(true)
   }
 
   if (contentType.startsWith("application/pdf")) {
@@ -79,28 +94,40 @@ function Photo({
   }
 
   return (
-    <img
-      // One problem with this is if images are too small, they'll get stretched by
-      // the height 100%.
-      //
-      // Without stetching, images in Chrome will appear small and the jump to their
-      // larger size when a larger srcset image is loaded.
-      className="m-auto h-full object-contain"
-      loading="eager"
-      src={formatImg(url)}
-      // The common imigx format `src` will be in browser cache from the
-      // initial recipe page load. onLoad should then trigger loading a
-      // larger image by setting the `srcset`.
-      //
-      // We can't set the `srcset` initially, because Safari will show
-      // no image until it loads a larger image. By setting the `src`
-      // and waiting to set `srcset`, we'll see an image immediately in
-      // the gallery, served from cache.
-      srcSet={showLarge ? buildGallerySrcSetUrls(url) : undefined}
-      onLoad={() => {
-        setIsLoaded(true)
-      }}
-    />
+    <>
+      {!isLargeReady && backgroundUrl != null && (
+        <img
+          alt=""
+          className={clx(PHOTO_LAYER_CLASS, !isSmallLoaded && "blur-[6px]")}
+          src={backgroundUrl}
+        />
+      )}
+      <img
+        className={PHOTO_LAYER_CLASS}
+        loading="eager"
+        decoding="sync"
+        src={formatImg(url)}
+        onLoad={() => {
+          setIsSmallLoaded(true)
+        }}
+      />
+      {loadLarge && (
+        <img
+          alt=""
+          className={clx(PHOTO_LAYER_CLASS, !isLargeReady && "opacity-0")}
+          loading="eager"
+          decoding="sync"
+          src={formatImg(url)}
+          srcSet={buildGallerySrcSetUrls(url)}
+          onLoad={(e) => {
+            const showLarge = () => {
+              setIsLargeReady(true)
+            }
+            void e.currentTarget.decode().then(showLarge, showLarge)
+          }}
+        />
+      )}
+    </>
   )
 }
 
@@ -144,11 +171,20 @@ export const Gallery = ({
     }
   }
 
+  useGlobalEvent({
+    keyDown: (e) => {
+      if (e.key === "Escape") {
+        onClose()
+      }
+    },
+  })
+
   const starColor = current.isPrimary ? "#ffbf00" : undefined
   return (
     <Lightbox
       open
       close={onClose}
+      className="[&.yarl\_\_portal\_open]:transition-none"
       index={index}
       slides={slides}
       plugins={[Zoom]}
@@ -160,9 +196,11 @@ export const Gallery = ({
         },
       }}
       carousel={{ finite: true, padding: 0, spacing: 20 }}
+      animation={{ navigation: 0 }}
       noScroll={{ disabled: true }}
       controller={{
         ref: controller,
+        closeOnEscape: false,
         closeOnPullDown: true,
         closeOnPullUp: true,
       }}
@@ -187,7 +225,7 @@ export const Gallery = ({
         slide: ({ slide, offset, zoom = 1 }) =>
           slide.type === "photo" ? (
             <div
-              className="flex h-full w-full"
+              className="relative flex h-full w-full"
               aria-label="view other image"
               onPointerDown={(e) => {
                 pointerStart.current = { x: e.clientX, y: e.clientY }
@@ -196,8 +234,10 @@ export const Gallery = ({
             >
               <Photo
                 url={slide.image.url}
+                backgroundUrl={slide.image.backgroundUrl}
                 contentType={slide.image.contentType}
                 isCurrent={offset === 0}
+                isNearby={Math.abs(offset) <= 1}
               />
             </div>
           ) : null,
@@ -215,12 +255,7 @@ export const Gallery = ({
               >
                 <Share />
               </a>
-              <GalleryButton
-                className="ml-2"
-                onClick={() => {
-                  controller.current?.close()
-                }}
-              >
+              <GalleryButton className="ml-2" onClick={onClose}>
                 <X />
               </GalleryButton>
             </div>
