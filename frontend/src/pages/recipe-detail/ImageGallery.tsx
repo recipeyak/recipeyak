@@ -160,6 +160,7 @@ export const Gallery = ({
         },
       }}
       carousel={{ finite: true, padding: 0, spacing: 20 }}
+      noScroll={{ disabled: true }}
       controller={{
         ref: controller,
         closeOnPullDown: true,
