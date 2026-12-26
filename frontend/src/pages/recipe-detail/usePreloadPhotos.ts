@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { preload } from "react-dom"
 
 import { buildGallerySrcSetUrls, formatImg } from "@/url"
 
@@ -8,41 +9,17 @@ declare global {
   }
 }
 
-const CONCURRENT_DOWNLOADS = 2
-
-function download(url: string, srcSet?: string): Promise<void> {
+function waitForImage(url: string): Promise<void> {
   return new Promise((resolve) => {
     const img = new Image()
-    img.fetchPriority = "low"
     img.onload = () => {
       resolve()
     }
     img.onerror = () => {
       resolve()
     }
-    if (srcSet != null) {
-      img.srcset = srcSet
-    }
     img.src = url
   })
-}
-
-async function downloadAll(
-  urls: readonly string[],
-  signal: AbortSignal,
-  start: (url: string) => Promise<void>,
-) {
-  const queue = [...urls]
-  const worker = async () => {
-    while (!signal.aborted) {
-      const url = queue.shift()
-      if (url == null) {
-        return
-      }
-      await start(url)
-    }
-  }
-  await Promise.all(Array.from({ length: CONCURRENT_DOWNLOADS }, worker))
 }
 
 export function usePreloadPhotos(
@@ -52,29 +29,40 @@ export function usePreloadPhotos(
     readonly isPrimary: boolean
   }[],
 ) {
-  const photos = images.filter(
-    (x) => x.contentType.startsWith("image/") && x.url.startsWith("http"),
-  )
-  const urlsKey = [
-    ...photos.filter((x) => x.isPrimary).map((x) => x.url),
-    ...photos.filter((x) => !x.isPrimary).map((x) => x.url),
-  ].join("\n")
-
   useEffect(() => {
-    if (urlsKey === "" || navigator.connection?.saveData) {
+    if (navigator.connection?.saveData) {
       return
     }
-    const urls = urlsKey.split("\n")
-    const controller = new AbortController()
-    const { signal } = controller
-    void (async () => {
-      await downloadAll(urls, signal, (url) => download(formatImg(url)))
-      await downloadAll(urls, signal, (url) =>
-        download(formatImg(url), buildGallerySrcSetUrls(url)),
-      )
-    })()
-    return () => {
-      controller.abort()
+    const photos = images.filter(
+      (x) => x.contentType.startsWith("image/") && x.url.startsWith("http"),
+    )
+    const urls = [
+      ...photos.filter((x) => x.isPrimary),
+      ...photos.filter((x) => !x.isPrimary),
+    ].map((x) => x.url)
+
+    let isCancelled = false
+    const preloadPhotos = async () => {
+      const [mainPhoto, ...otherPhotos] = urls.map((url) => formatImg(url))
+      if (mainPhoto == null) {
+        return
+      }
+      await waitForImage(mainPhoto)
+      await Promise.all(otherPhotos.map(waitForImage))
+      if (isCancelled) {
+        return
+      }
+      for (const url of urls) {
+        preload(formatImg(url), {
+          as: "image",
+          imageSrcSet: buildGallerySrcSetUrls(url),
+          fetchPriority: "low",
+        })
+      }
     }
-  }, [urlsKey])
+    void preloadPhotos()
+    return () => {
+      isCancelled = true
+    }
+  }, [images])
 }
