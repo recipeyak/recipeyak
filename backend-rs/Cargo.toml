@@ -64,6 +64,7 @@ hayro-jpeg2000 = "0.6.0"
 avif-decode = { version = "3.0.0", default-features = false }
 imgref = "1.12.3"
 infer = { version = "0.22.0", default-features = false }
+dashu-ratio = { version = "0.6.2", default-features = false }
 
 [dev-dependencies]
 icalendar = { version = "0.17.17", default-features = false }
