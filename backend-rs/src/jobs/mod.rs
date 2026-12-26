@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use anyhow::Context;
 use sentry::protocol::{Envelope, MonitorCheckIn, MonitorCheckInStatus, MonitorConfig};
-use sentry::types::random_uuid;
+use sentry::types::Uuid;
 use tokio_postgres::{Client, NoTls};
 
 pub async fn connect(database_url: &str) -> anyhow::Result<Client> {
@@ -39,7 +39,7 @@ pub async fn monitored(
     config: MonitorConfig,
     job: impl Future<Output = anyhow::Result<()>>,
 ) -> anyhow::Result<()> {
-    let check_in_id = random_uuid();
+    let check_in_id = Uuid::new_v4();
     let check_in = |status, duration| {
         let Some(client) = sentry::Hub::current().client() else {
             return;

@@ -5,7 +5,6 @@
 //! GET /t/{team_id}/ical/{ical_id}/schedule.ics
 //! GET /t/{team_id}/ical/{ical_id}/calendar/{calendar_id}/schedule.ics
 
-use ::ical::{Calendar, Event};
 use axum::extract::State;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
@@ -21,6 +20,7 @@ use crate::AppState;
 use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::Path;
+use crate::ical::{Event, calendar};
 use crate::slug::slugify;
 
 pub const TEAM_PATH: &str = "/t/{team_id}/ical/{ical_id}/schedule.ics";
@@ -93,7 +93,7 @@ async fn ical(
     let Some(team_name) = team_name else {
         return Ok(StatusCode::NOT_FOUND.into_response());
     };
-    let events = ical_events()
+    let events: Vec<Event> = ical_events()
         .params(
             &db,
             &IcalEventsParams {
@@ -102,30 +102,32 @@ async fn ical(
             },
         )
         .all()
-        .await?;
-    let mut calendar = Calendar::new(
+        .await?
+        .into_iter()
+        .map(|s| Event {
+            id: format!("core_scheduledrecipe:{}", s.id),
+            description: s
+                .recipe_time
+                .filter(|time| !time.is_empty())
+                .map(|time| format!("Takes about {time}"))
+                .unwrap_or_default(),
+            url: format!(
+                "https://recipeyak.com/recipes/{}-{}",
+                s.recipe_id,
+                slugify(&s.recipe_name)
+            ),
+            start: s.on,
+            end: s.on + Days::new(1),
+            summary: s.recipe_name,
+            created: s.created,
+            modified: s.created,
+        })
+        .collect();
+    let body = calendar(
         "-//Recipe Yak//Schedule//EN",
         "Scheduled Recipes",
-        format_args!("Recipe Yak Schedule for Team {team_name}"),
-        events.len(),
+        &format!("Recipe Yak Schedule for Team {team_name}"),
+        &events,
     );
-    for event in &events {
-        let time = event.recipe_time.as_deref().unwrap_or_default();
-        let prefix = if time.is_empty() { "" } else { "Takes about " };
-        calendar.push(&Event {
-            id: format_args!("core_scheduledrecipe:{}", event.id),
-            description: format_args!("{prefix}{time}"),
-            url: format_args!(
-                "https://recipeyak.com/recipes/{}-{}",
-                event.recipe_id,
-                slugify(&event.recipe_name)
-            ),
-            start: event.on,
-            end: event.on + Days::new(1),
-            summary: &event.recipe_name,
-            created: event.created,
-            modified: event.created,
-        });
-    }
-    Ok(([(header::CONTENT_TYPE, "text/calendar")], calendar.finish()).into_response())
+    Ok(([(header::CONTENT_TYPE, "text/calendar")], body).into_response())
 }
