@@ -298,11 +298,82 @@ pub fn fmt_decimal(d: f64) -> String {
 /// Python's `Fraction(x).limit_denominator()`: `x` as a fraction if one
 /// with a denominator of at most a million is exact, else the closest.
 fn fraction(x: f64) -> (u64, u64) {
-    let candidates = (1..=1_000_000).map(|den| ((x * den as f64).round() as u64, den));
-    let error = |&(num, den): &(u64, u64)| (num as f64 / den as f64 - x).abs();
-    candidates
-        .clone()
-        .find(|c| error(c) <= x * 1e-12)
-        .or_else(|| candidates.min_by(|a, b| error(a).total_cmp(&error(b))))
-        .expect("at least one denominator")
+    const MAX_DENOMINATOR: u128 = 1_000_000;
+    const SCALE_BITS: i32 = 74;
+    if x * (MAX_DENOMINATOR as f64) < 0.5 {
+        return (0, 1);
+    }
+    let error = |(num, den): (u64, u64)| (num as f64 / den as f64 - x).abs();
+    let mut dividend = (x * 2f64.powi(SCALE_BITS)) as u128;
+    let mut divisor = 1u128 << SCALE_BITS;
+    let (mut previous_num, mut previous_den) = (0, 1);
+    let (mut num, mut den) = (1, 0);
+    loop {
+        let quotient = dividend / divisor;
+        let next_den = previous_den + quotient * den;
+        if next_den > MAX_DENOMINATOR {
+            let steps = (MAX_DENOMINATOR - previous_den) / den;
+            let bound = (
+                (previous_num + steps * num) as u64,
+                (previous_den + steps * den) as u64,
+            );
+            let convergent = (num as u64, den as u64);
+            return if error(bound) < error(convergent) {
+                bound
+            } else {
+                convergent
+            };
+        }
+        let next_num = previous_num + quotient * num;
+        (previous_num, previous_den) = (num, den);
+        (num, den) = (next_num, next_den);
+        let convergent = (num as u64, den as u64);
+        (dividend, divisor) = (divisor, dividend % divisor);
+        if divisor == 0 || error(convergent) <= x * 1e-12 {
+            return convergent;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn closest_by_search(x: f64) -> (u64, u64) {
+        let candidates = (1..=1_000_000).map(|den| ((x * den as f64).round() as u64, den));
+        let error = |&(num, den): &(u64, u64)| (num as f64 / den as f64 - x).abs();
+        candidates
+            .clone()
+            .find(|c| error(c) <= x * 1e-12)
+            .or_else(|| candidates.min_by(|a, b| error(a).total_cmp(&error(b))))
+            .unwrap()
+    }
+
+    #[test]
+    fn fraction_matches_searching_every_denominator() {
+        for den in 1..=64 {
+            for num in 1..den {
+                let x = num as f64 / den as f64;
+                assert_eq!(fraction(x), closest_by_search(x), "{num}/{den}");
+            }
+        }
+        for x in [
+            0.1 + 0.2,
+            1.0 / 3.0 + 1.0 / 6.0,
+            0.123456789,
+            std::f64::consts::FRAC_1_SQRT_2,
+            std::f64::consts::FRAC_1_PI,
+            0.999999,
+            0.9999999,
+            0.9999999999999999,
+            0.000001,
+            0.0000015,
+            0.0000004,
+            1e-30,
+            OUNCE_GRAMS / 100.0,
+            TEASPOON_ML / 7.0,
+        ] {
+            assert_eq!(fraction(x), closest_by_search(x), "{x}");
+        }
+    }
 }

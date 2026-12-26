@@ -3,8 +3,6 @@
 //!
 //! GET /recipes.{json,yaml,yml} and /recipes/{id}.{json,yaml,yml}
 
-use std::collections::HashMap;
-
 use axum::extract::{OriginalUri, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
@@ -12,6 +10,7 @@ use cornucopia::client::Params as _;
 use cornucopia::queries::export::{
     ExportItems, ExportRecipesParams, export_items, export_recipes, export_steps,
 };
+use rustc_hash::FxHashMap;
 use serde::Serialize;
 
 use crate::AppState;
@@ -164,11 +163,11 @@ async fn export(
         return Ok(StatusCode::NOT_FOUND.into_response());
     }
     let ids: Vec<i32> = rows.iter().map(|r| r.id).collect();
-    let mut items: HashMap<i32, Vec<ExportItem>> = HashMap::new();
+    let mut items: FxHashMap<i32, Vec<ExportItem>> = FxHashMap::default();
     for item in export_items().bind(&db, &ids).all().await? {
         items.entry(item.recipe_id).or_default().push(item.into());
     }
-    let mut steps: HashMap<i32, Vec<String>> = HashMap::new();
+    let mut steps: FxHashMap<i32, Vec<String>> = FxHashMap::default();
     for step in export_steps().bind(&db, &ids).all().await? {
         steps.entry(step.recipe_id).or_default().push(step.text);
     }

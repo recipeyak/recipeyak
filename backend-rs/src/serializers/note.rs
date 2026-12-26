@@ -1,12 +1,11 @@
 //! `serialize_note`: a note with its attachments and reactions, as shown in
 //! a recipe's timeline and in a user's comments.
 
-use std::collections::HashMap;
-
 use chrono::{DateTime, Utc};
 use cornucopia::queries::note::{
     Note as NoteRow, NoteReaction, NoteUpload, note, note_reactions, note_uploads,
 };
+use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use url::Url;
 use utoipa::ToSchema;
@@ -124,13 +123,20 @@ impl Note {
         notes: Vec<NoteRow>,
         primary_image_id: Option<i32>,
     ) -> Result<Vec<Self>, ApiError> {
+        if notes.is_empty() {
+            return Ok(Vec::new());
+        }
         let note_ids: Vec<i32> = notes.iter().map(|note| note.id).collect();
-        let mut uploads: HashMap<i32, Vec<NoteUpload>> = HashMap::new();
-        for upload in note_uploads().bind(db, &note_ids).all().await? {
+        let (upload_rows, reaction_rows) = tokio::try_join!(
+            async { note_uploads().bind(db, &note_ids).all().await },
+            async { note_reactions().bind(db, &note_ids).all().await },
+        )?;
+        let mut uploads: FxHashMap<i32, Vec<NoteUpload>> = FxHashMap::default();
+        for upload in upload_rows {
             uploads.entry(upload.note_id).or_default().push(upload);
         }
-        let mut reactions: HashMap<i32, Vec<NoteReaction>> = HashMap::new();
-        for reaction in note_reactions().bind(db, &note_ids).all().await? {
+        let mut reactions: FxHashMap<i32, Vec<NoteReaction>> = FxHashMap::default();
+        for reaction in reaction_rows {
             reactions
                 .entry(reaction.note_id)
                 .or_default()

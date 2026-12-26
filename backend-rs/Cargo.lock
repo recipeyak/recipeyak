@@ -3664,6 +3664,7 @@ dependencies = [
  "rand",
  "regex",
  "reqwest",
+ "rustc-hash",
  "scraper",
  "sentry",
  "serde",

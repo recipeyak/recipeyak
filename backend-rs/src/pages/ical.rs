@@ -20,7 +20,7 @@ use crate::AppState;
 use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::Path;
-use crate::ical::{Event, calendar};
+use crate::ical::{Calendar, Event};
 use crate::slug::slugify;
 
 pub const TEAM_PATH: &str = "/t/{team_id}/ical/{ical_id}/schedule.ics";
@@ -47,17 +47,33 @@ async fn ical(
     calendar_id: Option<i32>,
 ) -> Result<Response, ApiError> {
     let db: Db = state.pool.get().await?;
-    let Some(pinned_calendar_id) = ical_user_calendar()
-        .params(
-            &db,
-            &IcalUserCalendarParams {
-                team_id,
-                secret_key: &secret_key,
-            },
-        )
-        .opt()
-        .await?
-    else {
+    let (pinned_calendar_id, team_name) = tokio::try_join!(
+        async {
+            ical_user_calendar()
+                .params(
+                    &db,
+                    &IcalUserCalendarParams {
+                        team_id,
+                        secret_key: &secret_key,
+                    },
+                )
+                .opt()
+                .await
+        },
+        async {
+            ical_team_name()
+                .params(
+                    &db,
+                    &IcalTeamNameParams {
+                        team_id,
+                        secret_key: &secret_key,
+                    },
+                )
+                .opt()
+                .await
+        },
+    )?;
+    let Some(pinned_calendar_id) = pinned_calendar_id else {
         return Ok(StatusCode::NOT_FOUND.into_response());
     };
     if let Some(id) = calendar_id {
@@ -74,20 +90,10 @@ async fn ical(
                 .into_response());
         }
     }
-    let Some(team_name) = ical_team_name()
-        .params(
-            &db,
-            &IcalTeamNameParams {
-                team_id,
-                secret_key: &secret_key,
-            },
-        )
-        .opt()
-        .await?
-    else {
+    let Some(team_name) = team_name else {
         return Ok(StatusCode::NOT_FOUND.into_response());
     };
-    let events: Vec<Event> = ical_events()
+    let events = ical_events()
         .params(
             &db,
             &IcalEventsParams {
@@ -96,32 +102,30 @@ async fn ical(
             },
         )
         .all()
-        .await?
-        .into_iter()
-        .map(|s| Event {
-            id: format!("core_scheduledrecipe:{}", s.id),
-            description: s
-                .recipe_time
-                .filter(|time| !time.is_empty())
-                .map(|time| format!("Takes about {time}"))
-                .unwrap_or_default(),
-            url: format!(
-                "https://recipeyak.com/recipes/{}-{}",
-                s.recipe_id,
-                slugify(&s.recipe_name)
-            ),
-            start: s.on,
-            end: s.on + Days::new(1),
-            summary: s.recipe_name,
-            created: s.created,
-            modified: s.created,
-        })
-        .collect();
-    let body = calendar(
+        .await?;
+    let mut calendar = Calendar::new(
         "-//Recipe Yak//Schedule//EN",
         "Scheduled Recipes",
-        &format!("Recipe Yak Schedule for Team {team_name}"),
-        &events,
+        format_args!("Recipe Yak Schedule for Team {team_name}"),
+        events.len(),
     );
-    Ok(([(header::CONTENT_TYPE, "text/calendar")], body).into_response())
+    for event in &events {
+        let time = event.recipe_time.as_deref().unwrap_or_default();
+        let prefix = if time.is_empty() { "" } else { "Takes about " };
+        calendar.push(&Event {
+            id: format_args!("core_scheduledrecipe:{}", event.id),
+            description: format_args!("{prefix}{time}"),
+            url: format_args!(
+                "https://recipeyak.com/recipes/{}-{}",
+                event.recipe_id,
+                slugify(&event.recipe_name)
+            ),
+            start: event.on,
+            end: event.on + Days::new(1),
+            summary: &event.recipe_name,
+            created: event.created,
+            modified: event.created,
+        });
+    }
+    Ok(([(header::CONTENT_TYPE, "text/calendar")], calendar.finish()).into_response())
 }

@@ -55,9 +55,16 @@ pub(super) async fn load(
     storage_url: &Url,
     recipe: &RecipeDetail,
 ) -> Result<Vec<TimelineItem>, ApiError> {
-    let notes = recipe_notes().bind(db, &recipe.id).all().await?;
-    let notes = Note::load_all(db, storage_url, notes, recipe.image_id).await?;
-    let events = recipe_timeline_events().bind(db, &recipe.id).all().await?;
+    let (notes, events) = tokio::try_join!(
+        async {
+            let notes = recipe_notes().bind(db, &recipe.id).all().await?;
+            Note::load_all(db, storage_url, notes, recipe.image_id).await
+        },
+        async {
+            let events = recipe_timeline_events().bind(db, &recipe.id).all().await?;
+            Ok(events)
+        },
+    )?;
 
     let mut items = Vec::with_capacity(notes.len() + events.len());
     items.extend(notes.into_iter().map(TimelineItem::Note));

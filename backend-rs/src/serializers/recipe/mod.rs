@@ -191,80 +191,105 @@ impl Recipe {
             .pinned_calendar_id
             .ok_or_else(|| ApiError::internal("should always have a pinned calendar"))?;
 
-        let ingredients = recipe_ingredients()
-            .bind(db, &recipe.id)
-            .map(|row| Ingredient {
-                id: row.id,
-                quantity: row.quantity.into(),
-                name: row.name.into(),
-                description: row.description.into(),
-                position: row.position.into(),
-                optional: row.optional,
-            })
-            .all()
-            .await?;
-        let steps = recipe_steps()
-            .bind(db, &recipe.id)
-            .map(|row| Step {
-                id: row.id,
-                text: row.text.into(),
-                position: row.position.into(),
-            })
-            .all()
-            .await?;
-        let sections = recipe_sections()
-            .bind(db, &recipe.id)
-            .map(|row| Section {
-                id: row.id,
-                title: row.title.into(),
-                position: row.position.into(),
-            })
-            .all()
-            .await?;
-
         // serialize_recent_schedules
         let today = Utc::now().date_naive();
         let three_weeks = Days::new(21);
-        let recent_schedules = recipe_recent_schedules()
-            .params(
-                db,
-                &RecipeRecentSchedulesParams {
-                    recipe_id: recipe.id,
-                    calendar_id,
-                    start: today - three_weeks,
-                    end: today + three_weeks,
-                },
-            )
-            .map(|row| RecentSchedule {
-                id: row.id,
-                on: row.on,
-            })
-            .all()
-            .await?;
 
-        let schedules = recipe_schedules()
-            .bind(db, &recipe.id)
-            .map(|row| RecentSchedule {
-                id: row.id,
-                on: row.on,
-            })
-            .all()
-            .await?;
-
-        let timeline_items = timeline::load(db, storage_url, &recipe).await?;
-
-        let user_favorite = recipe_is_favorite()
-            .params(
-                db,
-                &RecipeIsFavoriteParams {
-                    recipe_id: recipe.id,
-                    user_id: user.id,
-                },
-            )
-            .one()
-            .await?;
-
-        let versions = versions::load(db, storage_url, recipe.id).await?;
+        let (
+            ingredients,
+            steps,
+            sections,
+            recent_schedules,
+            schedules,
+            timeline_items,
+            user_favorite,
+            versions,
+        ) = tokio::try_join!(
+            async {
+                let ingredients = recipe_ingredients()
+                    .bind(db, &recipe.id)
+                    .map(|row| Ingredient {
+                        id: row.id,
+                        quantity: row.quantity.into(),
+                        name: row.name.into(),
+                        description: row.description.into(),
+                        position: row.position.into(),
+                        optional: row.optional,
+                    })
+                    .all()
+                    .await?;
+                Ok(ingredients)
+            },
+            async {
+                let steps = recipe_steps()
+                    .bind(db, &recipe.id)
+                    .map(|row| Step {
+                        id: row.id,
+                        text: row.text.into(),
+                        position: row.position.into(),
+                    })
+                    .all()
+                    .await?;
+                Ok(steps)
+            },
+            async {
+                let sections = recipe_sections()
+                    .bind(db, &recipe.id)
+                    .map(|row| Section {
+                        id: row.id,
+                        title: row.title.into(),
+                        position: row.position.into(),
+                    })
+                    .all()
+                    .await?;
+                Ok(sections)
+            },
+            async {
+                let recent_schedules = recipe_recent_schedules()
+                    .params(
+                        db,
+                        &RecipeRecentSchedulesParams {
+                            recipe_id: recipe.id,
+                            calendar_id,
+                            start: today - three_weeks,
+                            end: today + three_weeks,
+                        },
+                    )
+                    .map(|row| RecentSchedule {
+                        id: row.id,
+                        on: row.on,
+                    })
+                    .all()
+                    .await?;
+                Ok(recent_schedules)
+            },
+            async {
+                let schedules = recipe_schedules()
+                    .bind(db, &recipe.id)
+                    .map(|row| RecentSchedule {
+                        id: row.id,
+                        on: row.on,
+                    })
+                    .all()
+                    .await?;
+                Ok(schedules)
+            },
+            timeline::load(db, storage_url, &recipe),
+            async {
+                let user_favorite = recipe_is_favorite()
+                    .params(
+                        db,
+                        &RecipeIsFavoriteParams {
+                            recipe_id: recipe.id,
+                            user_id: user.id,
+                        },
+                    )
+                    .one()
+                    .await?;
+                Ok(user_favorite)
+            },
+            versions::load(db, storage_url, recipe.id),
+        )?;
 
         let primary_image = primary_image(storage_url, &recipe);
         Ok(Self {
