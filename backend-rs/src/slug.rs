@@ -11,29 +11,20 @@ fn is_space(c: char) -> bool {
 }
 
 pub fn slugify(value: &str) -> String {
+    let mut slug = String::with_capacity(value.len());
     // NFKD, then drop what isn't ASCII, so é becomes e
-    let ascii: String = value.nfkd().filter(char::is_ascii).collect();
-    // [^\w\s-] removed
-    let kept: String = ascii
-        .to_lowercase()
-        .chars()
-        .filter(|&c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || is_space(c))
-        .collect();
-    // [-\s]+ to -
-    let mut slug = String::with_capacity(kept.len());
-    let mut in_run = false;
-    for c in kept.chars() {
+    for c in value.nfkd().filter(char::is_ascii) {
         if c == '-' || is_space(c) {
-            if !in_run {
+            // [-\s]+ to -
+            if !slug.is_empty() && !slug.ends_with('-') {
                 slug.push('-');
             }
-            in_run = true;
-        } else {
-            slug.push(c);
-            in_run = false;
+        } else if c.is_ascii_alphanumeric() || (c == '_' && !slug.is_empty()) {
+            slug.push(c.to_ascii_lowercase());
         }
     }
-    slug.trim_matches(['-', '_']).to_owned()
+    slug.truncate(slug.trim_end_matches(['-', '_']).len());
+    slug
 }
 
 #[cfg(test)]

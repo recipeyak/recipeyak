@@ -47,17 +47,33 @@ async fn ical(
     calendar_id: Option<i32>,
 ) -> Result<Response, ApiError> {
     let db: Db = state.pool.get().await?;
-    let Some(pinned_calendar_id) = ical_user_calendar()
-        .params(
-            &db,
-            &IcalUserCalendarParams {
-                team_id,
-                secret_key: &secret_key,
-            },
-        )
-        .opt()
-        .await?
-    else {
+    let (pinned_calendar_id, team_name) = tokio::try_join!(
+        async {
+            ical_user_calendar()
+                .params(
+                    &db,
+                    &IcalUserCalendarParams {
+                        team_id,
+                        secret_key: &secret_key,
+                    },
+                )
+                .opt()
+                .await
+        },
+        async {
+            ical_team_name()
+                .params(
+                    &db,
+                    &IcalTeamNameParams {
+                        team_id,
+                        secret_key: &secret_key,
+                    },
+                )
+                .opt()
+                .await
+        },
+    )?;
+    let Some(pinned_calendar_id) = pinned_calendar_id else {
         return Ok(StatusCode::NOT_FOUND.into_response());
     };
     if let Some(id) = calendar_id {
@@ -74,17 +90,7 @@ async fn ical(
                 .into_response());
         }
     }
-    let Some(team_name) = ical_team_name()
-        .params(
-            &db,
-            &IcalTeamNameParams {
-                team_id,
-                secret_key: &secret_key,
-            },
-        )
-        .opt()
-        .await?
-    else {
+    let Some(team_name) = team_name else {
         return Ok(StatusCode::NOT_FOUND.into_response());
     };
     let events: Vec<Event> = ical_events()

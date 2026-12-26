@@ -2,6 +2,7 @@
 //! `parse_quantity` and `Quantity`, and `api/base/decimal.py`'s
 //! `fmt_decimal`.
 
+use dashu_ratio::RBig;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -287,22 +288,51 @@ pub fn parse_quantity(val: &str) -> Result<Quantity, IncompatibleUnits> {
 /// `fmt_decimal`: fractions below 1, like `1/3`, and otherwise at most 3
 /// decimal places.
 pub fn fmt_decimal(d: f64) -> String {
-    if d < 1.0 {
-        let (num, den) = fraction(d);
-        return format!("{num}/{den}");
+    const TOLERANCE: f64 = 5e-7;
+    if d < 1.0
+        && let (Ok(low), Ok(high)) = (
+            RBig::try_from(d * (1.0 - TOLERANCE)),
+            RBig::try_from(d * (1.0 + TOLERANCE)),
+        )
+    {
+        let simplest = RBig::simplest_in(low, high);
+        return format!("{}/{}", simplest.numerator(), simplest.denominator());
     }
     let s = format!("{d:.3}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
-/// Python's `Fraction(x).limit_denominator()`: `x` as a fraction if one
-/// with a denominator of at most a million is exact, else the closest.
-fn fraction(x: f64) -> (u64, u64) {
-    let candidates = (1..=1_000_000).map(|den| ((x * den as f64).round() as u64, den));
-    let error = |&(num, den): &(u64, u64)| (num as f64 / den as f64 - x).abs();
-    candidates
-        .clone()
-        .find(|c| error(c) <= x * 1e-12)
-        .or_else(|| candidates.min_by(|a, b| error(a).total_cmp(&error(b))))
-        .expect("at least one denominator")
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fmt_decimal_finds_the_simplest_fraction() {
+        for den in 2..=64u32 {
+            for num in 1..den {
+                let x = f64::from(num) / f64::from(den);
+                let simplest = (2..=den)
+                    .find(|d| num * d % den == 0)
+                    .map(|d| format!("{}/{d}", num * d / den))
+                    .unwrap();
+                assert_eq!(fmt_decimal(x), simplest, "{num}/{den}");
+            }
+        }
+    }
+
+    #[test]
+    fn fmt_decimal_ignores_float_error() {
+        for (x, expected) in [
+            (0.1 + 0.2, "3/10"),
+            (1.0 / 3.0 + 1.0 / 6.0, "1/2"),
+            (1.0 / 3.0 + 1.0 / 4.0 + 1.0 / 8.0, "17/24"),
+            (0.3333333, "1/3"),
+            (0.0001, "1/10000"),
+            (0.123456789, "10/81"),
+            (0.9999999999999999, "1/1"),
+            (0.0, "0/1"),
+        ] {
+            assert_eq!(fmt_decimal(x), expected, "{x}");
+        }
+    }
 }

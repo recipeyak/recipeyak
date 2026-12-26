@@ -2,15 +2,16 @@
 //! ingredient, by the longest department entry found in its name. The
 //! entries are in `category_data.rs`.
 
-use std::collections::HashMap;
 use std::sync::LazyLock;
+
+use rustc_hash::FxHashMap;
 
 use super::category_data::DEPARTMENTS;
 use super::singularize;
 
 #[derive(Default)]
 struct Node {
-    children: HashMap<String, Node>,
+    children: FxHashMap<String, Node>,
     /// The department and the entry's length in characters, where an entry
     /// ends.
     end: Option<(&'static str, usize)>,

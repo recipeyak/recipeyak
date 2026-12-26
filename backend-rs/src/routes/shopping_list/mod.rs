@@ -4,15 +4,14 @@
 //!
 //! GET /api/v1/shoppinglist/?start=YYYY-MM-DD&end=YYYY-MM-DD
 
-use std::collections::HashMap;
-
 use chrono::NaiveDate;
 use cornucopia::client::Params as _;
 use cornucopia::queries::shopping_list::{
-    ShoppingListRecipesParams, insert_shopping_list, shopping_list_ingredients,
-    shopping_list_recipes,
+    ShoppingListIngredients, ShoppingListRecipesParams, insert_shopping_list,
+    shopping_list_ingredients, shopping_list_recipes,
 };
 use indexmap::IndexMap;
+use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use utoipa_axum::router::OpenApiRouter;
@@ -42,7 +41,7 @@ pub struct ShoppinglistRetrieveParams {
 #[derive(Serialize, ToSchema)]
 pub struct ShoppingList {
     // By name, in the order the ingredients first appear.
-    #[schema(value_type = HashMap<String, ShoppingListIngredient>)]
+    #[schema(value_type = std::collections::HashMap<String, ShoppingListIngredient>)]
     ingredients: IndexMap<String, ShoppingListIngredient>,
     recipes: Vec<ShoppingListRecipe>,
 }
@@ -95,7 +94,8 @@ pub async fn retrieve_view(
         .all()
         .await?;
     let recipe_ids: Vec<i32> = scheduled.iter().map(|s| s.recipe_id).collect();
-    let mut ingredients_by_recipe: HashMap<i32, Vec<(String, String)>> = HashMap::new();
+    let mut ingredients_by_recipe: FxHashMap<i32, Vec<ShoppingListIngredients>> =
+        FxHashMap::default();
     for row in shopping_list_ingredients()
         .bind(&db, &recipe_ids)
         .all()
@@ -104,7 +104,7 @@ pub async fn retrieve_view(
         ingredients_by_recipe
             .entry(row.recipe_id)
             .or_default()
-            .push((row.quantity, row.name));
+            .push(row);
     }
 
     // A recipe scheduled twice keeps its first place but the later schedule's
@@ -113,10 +113,10 @@ pub async fn retrieve_view(
     let mut ingredients: Vec<Ingredient> = Vec::new();
     for s in &scheduled {
         if let Some(rows) = ingredients_by_recipe.get(&s.recipe_id) {
-            ingredients.extend(
-                rows.iter()
-                    .map(|(quantity, name)| Ingredient { quantity, name }),
-            );
+            ingredients.extend(rows.iter().map(|row| Ingredient {
+                quantity: &row.quantity,
+                name: &row.name,
+            }));
         }
         recipes.insert(
             s.recipe_id,

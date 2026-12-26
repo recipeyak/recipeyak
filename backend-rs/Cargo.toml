@@ -44,6 +44,7 @@ wreq = { version = "0.16", features = ["gzip", "brotli", "deflate", "zstd", "coo
 wreq-util = { version = "0.2", features = ["emulation-compression"] }
 rand = "0.10"
 regex = "1"
+rustc-hash = "2"
 sentry = { version = "0.49.3", default-features = false, features = ["backtrace", "contexts", "panic", "release-health", "reqwest", "rustls", "tower-axum-matched-path", "tracing"] }
 aws-sdk-s3 = { version = "1.152.0", default-features = false, features = ["rt-tokio", "behavior-version-latest"] }
 aws-credential-types = "1.3.0"
@@ -64,6 +65,7 @@ hayro-jpeg2000 = "0.6.0"
 avif-decode = { version = "3.0.0", default-features = false }
 imgref = "1.12.3"
 infer = { version = "0.22.0", default-features = false }
+dashu-ratio = { version = "0.6.2", default-features = false }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
