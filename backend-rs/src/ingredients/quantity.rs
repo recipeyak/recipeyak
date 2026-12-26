@@ -288,11 +288,15 @@ pub fn parse_quantity(val: &str) -> Result<Quantity, IncompatibleUnits> {
 /// `fmt_decimal`: fractions below 1, like `1/3`, and otherwise at most 3
 /// decimal places.
 pub fn fmt_decimal(d: f64) -> String {
+    const TOLERANCE: f64 = 5e-7;
     if d < 1.0
-        && let Ok(exact) = RBig::try_from(d)
+        && let (Ok(low), Ok(high)) = (
+            RBig::try_from(d * (1.0 - TOLERANCE)),
+            RBig::try_from(d * (1.0 + TOLERANCE)),
+        )
     {
-        let closest = exact.nearest(&1_000_000u32.into()).value();
-        return format!("{}/{}", closest.numerator(), closest.denominator());
+        let simplest = RBig::simplest_in(low, high);
+        return format!("{}/{}", simplest.numerator(), simplest.denominator());
     }
     let s = format!("{d:.3}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
@@ -323,10 +327,10 @@ mod tests {
             (1.0 / 3.0 + 1.0 / 6.0, "1/2"),
             (1.0 / 3.0 + 1.0 / 4.0 + 1.0 / 8.0, "17/24"),
             (0.3333333, "1/3"),
+            (0.0001, "1/10000"),
             (0.123456789, "10/81"),
             (0.9999999999999999, "1/1"),
             (0.0, "0/1"),
-            (1e-30, "0/1"),
         ] {
             assert_eq!(fmt_decimal(x), expected, "{x}");
         }

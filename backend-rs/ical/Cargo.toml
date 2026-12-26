@@ -1,0 +1,14 @@
+[package]
+name = "ical"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+chrono = "0.4"
+
+[dev-dependencies]
+icalendar = { version = "0.17.17", default-features = false }

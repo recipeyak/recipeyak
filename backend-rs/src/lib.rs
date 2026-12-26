@@ -4,7 +4,6 @@ pub mod db;
 pub mod email;
 mod error;
 mod extract;
-mod ical;
 pub mod ingredients;
 pub mod jobs;
 mod middleware;

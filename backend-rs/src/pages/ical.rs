@@ -5,6 +5,7 @@
 //! GET /t/{team_id}/ical/{ical_id}/schedule.ics
 //! GET /t/{team_id}/ical/{ical_id}/calendar/{calendar_id}/schedule.ics
 
+use ::ical::{Calendar, Event};
 use axum::extract::State;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
@@ -20,7 +21,6 @@ use crate::AppState;
 use crate::db::Db;
 use crate::error::ApiError;
 use crate::extract::Path;
-use crate::ical::{Calendar, Event};
 use crate::slug::slugify;
 
 pub const TEAM_PATH: &str = "/t/{team_id}/ical/{ical_id}/schedule.ics";

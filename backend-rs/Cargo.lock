@@ -2253,6 +2253,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ical"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "icalendar",
+]
+
+[[package]]
 name = "icalendar"
 version = "0.17.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3689,7 +3697,7 @@ dependencies = [
  "heic-decoder",
  "hmac 0.12.1",
  "htmd",
- "icalendar",
+ "ical",
  "image",
  "imgref",
  "indexmap 2.14.2",
