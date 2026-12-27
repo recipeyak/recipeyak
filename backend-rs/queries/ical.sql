@@ -20,12 +20,11 @@ WHERE m.calendar_sync_enabled
 LIMIT 1;
 
 --! ical_events (calendar_id?) : (recipe_time?)
---- The calendar's recipes scheduled in the last 2 years, by day, then by id
---- where Django's order is arbitrary.
+--- The calendar's scheduled recipes, by day, then by id where Django's order
+--- is arbitrary.
 SELECT s.id, s."on", s.created, r.id AS recipe_id, r."time" AS recipe_time, r.name AS recipe_name
 FROM core_scheduledrecipe s
 JOIN core_recipe r ON r.id = s.recipe_id
-WHERE s.created > now() - '2 years'::interval
-  AND s.team_id = :team_id
+WHERE s.team_id = :team_id
   AND s.calendar_id = :calendar_id
 ORDER BY s."on", s.id;
