@@ -63,6 +63,28 @@ async fn returns_the_pinned_calendar_without_a_session() {
 }
 
 #[tokio::test]
+async fn includes_old_scheduled_recipes() {
+    let Setup { db, account, .. } = setup().await;
+    enable_sync(&db, &account).await;
+    let recipe = create_recipe(&db, account.team_id, "Soup").await;
+    let scheduled = schedule_recipe(&db, &account, recipe, date("2015-07-06")).await;
+    execute(
+        &db,
+        "UPDATE core_scheduledrecipe SET created = '2015-07-01T00:00:00Z' WHERE id = $1",
+        &[&scheduled],
+    )
+    .await;
+    let app = TestApp::new(&db);
+
+    let response = app
+        .get(&format!("/t/{}/ical/key123/schedule.ics", account.team_id))
+        .await;
+
+    let body = String::from_utf8(response.body).unwrap();
+    assert!(body.contains("DTSTART;VALUE=DATE:20150706"), "{body}");
+}
+
+#[tokio::test]
 async fn picks_a_calendar_in_the_team() {
     let Setup { db, account, .. } = setup().await;
     enable_sync(&db, &account).await;

@@ -1,6 +1,6 @@
 //! Port of `recipeyak.api.ical_retrieve_view`: a team's schedule for
 //! calendar apps, behind the membership's secret key. Calendar sync has to
-//! be on, and it covers the last 2 years.
+//! be on.
 //!
 //! GET /t/{team_id}/ical/{ical_id}/schedule.ics
 //! GET /t/{team_id}/ical/{ical_id}/calendar/{calendar_id}/schedule.ics
