@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directory: /backend-rs
+    directory: /backend
     schedule:
       interval: monthly
     cooldown:
@@ -25,7 +25,7 @@ updates:
 
   - package-ecosystem: docker
     directories:
-      - /backend-rs
+      - /backend
       - /frontend
     schedule:
       interval: monthly

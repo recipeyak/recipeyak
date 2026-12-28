@@ -4,7 +4,7 @@
 # dependencies = ["jsonref==1.1.0"]
 # ///
 """
-Generate the UI's API client, src/api/, from backend-rs/api-schema.json.
+Generate the UI's API client, src/api/, from backend/api-schema.json.
 """
 
 import argparse
@@ -277,7 +277,7 @@ def main() -> None:
 
     print("generating client...")
     schema = jsonref.replace_refs(
-        json.loads((FRONTEND / "../backend-rs/api-schema.json").read_text()),
+        json.loads((FRONTEND / "../backend/api-schema.json").read_text()),
         lazy_load=False,
         proxies=False,
         # keep the `description` utoipa puts next to a `$ref`

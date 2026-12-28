@@ -23,7 +23,7 @@ jobs:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v5.3.2
         with:
-          paths: '["backend-rs/**", ".github/workflows/api-rs.yml", ".github/workflows/actions.lock"]'
+          paths: '["backend/**", ".github/workflows/api-rs.yml", ".github/workflows/actions.lock"]'
           # A squash merge can put the exact files a PR already tested on main.
           # Still run there, otherwise the build cache is never saved.
           skip_after_successful_duplicate: ${{ github.event_name == 'pull_request' }}
@@ -43,13 +43,13 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: backend-rs
+          workspaces: backend
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # For the assembly in the AVIF decoder, rav1d.
       - name: Install NASM
         run: sudo apt-get update && sudo apt-get install --yes nasm
       - name: Lint
-        working-directory: backend-rs
+        working-directory: backend
         run: ./s/lint
 
   test:
@@ -80,18 +80,18 @@ jobs:
           toolchain: stable
       - uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: backend-rs
+          workspaces: backend
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # For the assembly in the AVIF decoder, rav1d.
       - name: Install NASM
         run: sudo apt-get update && sudo apt-get install --yes nasm
       - name: Run tests
-        working-directory: backend-rs
+        working-directory: backend
         run: cargo test --locked
       - name: Install cornucopia
         run: cargo install cornucopia --version 1.0.1 --locked
       - name: Check generated queries are up to date
-        working-directory: backend-rs
+        working-directory: backend
         env:
           PG_URL: postgres://postgres:postgres@localhost:5432
         run: |
@@ -116,7 +116,7 @@ jobs:
       - name: Find new migrations
         id: new
         run: |
-          files=$(git diff --name-only --diff-filter=d origin/main... -- backend-rs/migrations ':!backend-rs/migrations/0001_baseline.sql' | xargs)
+          files=$(git diff --name-only --diff-filter=d origin/main... -- backend/migrations ':!backend/migrations/0001_baseline.sql' | xargs)
           echo "files=$files" >> "$GITHUB_OUTPUT"
       - uses: sbdchd/squawk-action@v2.2.0
         if: steps.new.outputs.files != ''

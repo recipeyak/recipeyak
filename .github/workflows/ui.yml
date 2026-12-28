@@ -19,7 +19,7 @@ jobs:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v4.0.0
         with:
-          paths: '["frontend/**", "backend-rs/api-schema.json", ".github/workflows/**"]'
+          paths: '["frontend/**", "backend/api-schema.json", ".github/workflows/**"]'
   test:
     needs: pre_job
     if: needs.pre_job.outputs.should_skip != 'true'
