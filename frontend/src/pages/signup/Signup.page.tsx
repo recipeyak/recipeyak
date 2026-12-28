@@ -32,7 +32,6 @@ function formatError(error: unknown) {
     // oxlint-disable-next-line typescript/no-unsafe-assignment
     const data: {
       error?: {
-        // the Rust backend sends a string, and Django validation errors are a list
         message: string | Array<{ msg: string }>
         code: string
       }

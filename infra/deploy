@@ -86,9 +86,8 @@ main() {
         step "stopping old api-rs"
         # let nginx finish switching over
         sleep 2
-        # gives requests in progress 30 seconds to finish. django is the API
-        # server from before the Rust backend replaced it.
-        docker ps --all --format '{{.Names}}' | grep -E '^(rust|django$)' | grep -vx "rust-$rust_port" | xargs --no-run-if-empty docker stop --timeout 30
+        # gives requests in progress 30 seconds to finish
+        docker ps --all --format '{{.Names}}' | grep '^rust' | grep -vx "rust-$rust_port" | xargs --no-run-if-empty docker stop --timeout 30
         
         popd
 
