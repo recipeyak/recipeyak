@@ -16,7 +16,7 @@ permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # TODO: Skip if no changes in directory
 jobs:
