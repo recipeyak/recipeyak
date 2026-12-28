@@ -1,4 +1,4 @@
-# backend-rs
+# backend
 
 The API and its database migrations.
 

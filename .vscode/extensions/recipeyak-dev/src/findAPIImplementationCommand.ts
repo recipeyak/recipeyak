@@ -21,7 +21,7 @@ export const findAPIImplementationCommand = {
         await window.showErrorMessage("No workspace folder found")
         return
       }
-      const cwd = Uri.joinPath(rootUri, "backend-rs/src").fsPath
+      const cwd = Uri.joinPath(rootUri, "backend/src").fsPath
       const operationId = upperFirst(functionName)
       const res = await exec(
         "/opt/homebrew/bin/rg",

@@ -1,2 +1,2 @@
-rust: cd backend-rs && ./s/dev
+rust: cd backend && ./s/dev
 vite: cd frontend && ./s/dev

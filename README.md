@@ -85,7 +85,7 @@ NPM, Rust and CMake are required, and [uv](https://docs.astral.sh/uv/) for gener
 
 ```shell
 # Note: you may need to update database URIs and related vars.
-cp backend-rs/.env-example backend-rs/.env
+cp backend/.env-example backend/.env
 
 cd frontend
 npm install
@@ -95,7 +95,7 @@ s/lint
 cd -
 
 # start postgres (DBngin.app is nice on Mac)
-cd backend-rs
+cd backend
 s/dev -- migrate
 s/dev
 s/test

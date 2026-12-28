@@ -12,15 +12,15 @@ docker compose -f docker-compose-dev.yml up --detach s3
 # only with your own postgres; the compose one creates it
 createdb -U postgres recipeyak
 
-cp backend-rs/.env-example backend-rs/.env
-(cd backend-rs && ./s/dev -- migrate)
+cp backend/.env-example backend/.env
+(cd backend && ./s/dev -- migrate)
 (cd frontend && npm install)
 ```
 
 Start each server in its own terminal (or in the background):
 
 ```shell
-(cd backend-rs && ./s/dev)
+(cd backend && ./s/dev)
 (cd frontend && BROWSER=none ./s/dev)
 ```
 
@@ -31,6 +31,6 @@ https://cooking.nytimes.com/recipes/1025009-lasagna-soup.
 ## Tests
 
 ```shell
-(cd backend-rs && ./s/test)
+(cd backend && ./s/test)
 (cd frontend && ./s/test)
 ```

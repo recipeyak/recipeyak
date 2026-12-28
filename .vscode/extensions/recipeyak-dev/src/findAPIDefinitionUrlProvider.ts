@@ -95,7 +95,7 @@ export class FindAPIDefinitionUrlProvider implements DefinitionProvider {
         void window.showErrorMessage("Couldn't find workspace root")
         return
       }
-      const cwd = Uri.joinPath(workspaceRoot, "backend-rs/src")
+      const cwd = Uri.joinPath(workspaceRoot, "backend/src")
       const controller = new AbortController()
       this.disposables.push(
         token.onCancellationRequested(() => {

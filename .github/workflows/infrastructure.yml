@@ -66,13 +66,13 @@ jobs:
       # main can affect what gets deployed.
       - uses: Swatinem/rust-cache@v2.9.3 # zizmor: ignore[cache-poisoning]
         with:
-          workspaces: backend-rs
+          workspaces: backend
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # For the assembly in the AVIF decoder, rav1d.
       - name: Install NASM
         run: sudo apt-get update && sudo apt-get install --yes nasm
       - name: Build
-        working-directory: backend-rs
+        working-directory: backend
         run: cargo build --release --locked --bin recipeyak
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -85,9 +85,9 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v7.4.0
         with:
-          context: backend-rs
+          context: backend
           push: ${{ env.PUSH == 'true' }}
-          file: backend-rs/rust.Dockerfile
+          file: backend/rust.Dockerfile
           tags: recipeyak/rust:${{ github.event.pull_request.head.sha || github.sha }}
 
   build_ui_container:
@@ -124,7 +124,7 @@ jobs:
         working-directory: "frontend"
         run: |
           # TODO: could get fancier and determine if there have been any backwards incompatible changes
-          export FRONTEND_API_GIT_TREE_SHA=$(shasum --algorithm 256 ../backend-rs/api-schema.json)
+          export FRONTEND_API_GIT_TREE_SHA=$(shasum --algorithm 256 ../backend/api-schema.json)
           s/build
       - name: Build and push
         working-directory: "./frontend"
