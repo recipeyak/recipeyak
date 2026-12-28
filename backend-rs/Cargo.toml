@@ -15,18 +15,18 @@ doctest = false
 anyhow = "1"
 axum = "0.8"
 axum-extra = { version = "0.12.6", features = ["cookie"] }
-base64 = "0.22"
+base64 = "0.23"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4.6.7", features = ["derive"] }
 cornucopia = { path = "cornucopia", default-features = false, features = ["deadpool"] }
-hmac = "0.12"
+hmac = "0.13"
 indexmap = { version = "2", features = ["serde"] }
-md-5 = "0.10"
+md-5 = "0.11"
 psl = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_norway = "0.9"
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
@@ -38,7 +38,7 @@ tower-http = { version = "0.7.1", features = ["timeout", "trace"] }
 # Only for its migrator.
 sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "postgres", "runtime-tokio"] }
 tokio-postgres = { version = "0.7.18", features = ["with-chrono-0_4"] }
-deadpool-postgres = "0.14.2"
+deadpool-postgres = "0.15.0"
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "gzip", "brotli"] }
 wreq = { version = "0.16", features = ["gzip", "brotli", "deflate", "zstd", "cookies-psl", "stream"] }
 wreq-util = { version = "0.2", features = ["emulation-compression"] }
