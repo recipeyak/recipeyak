@@ -32,14 +32,11 @@ function formatError(error: unknown) {
     // oxlint-disable-next-line typescript/no-unsafe-assignment
     const data: {
       error?: {
-        message: string | Array<{ msg: string }>
+        message: string
         code: string
       }
     } = err.response?.data
-    const message = data.error?.message
-    return typeof message === "string"
-      ? message
-      : message?.map((m) => m.msg).join("\n")
+    return data.error?.message
   } else if (err.response?.status === 429) {
     return TOO_MANY_ATTEMPTS
   } else {
