@@ -4,6 +4,7 @@ import axios, { AxiosError } from "axios"
 import { API_VERSION } from "@/api/apiVersion"
 import { logout } from "@/auth"
 import { queryClient } from "@/components/queryClient"
+import { setDeployedRelease } from "@/release"
 import { uuid4 } from "@/uuid"
 
 // Cloudflare limits how often each IP can use the auth endpoints. It blocks
@@ -71,7 +72,11 @@ const handleResponseError = (error: AxiosError) => {
 }
 
 baseHttp.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // oxlint-disable-next-line typescript/no-unsafe-member-access
+    setDeployedRelease(response.headers["x-release"])
+    return response
+  },
 
   // oxlint-disable-next-line typescript/no-unsafe-argument
   (error) => handleResponseError(error),

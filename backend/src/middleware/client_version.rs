@@ -1,5 +1,5 @@
 use axum::extract::Request;
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
@@ -10,7 +10,7 @@ pub const API_VERSION: u32 = 1;
 const UNVERSIONED_CLIENT: u32 = 1;
 
 pub async fn reject_outdated_clients(request: Request, next: Next) -> Response {
-    if is_outdated(request.headers(), API_VERSION) {
+    if request.method() == Method::GET && is_outdated(request.headers(), API_VERSION) {
         return ApiError::Api {
             code: "client_outdated",
             message: "Reload the page to get the latest version.",

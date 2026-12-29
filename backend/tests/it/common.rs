@@ -331,6 +331,7 @@ impl TestApp {
             turnstile_secret_key: Some("turnstile-secret".into()),
             turnstile_url: start_fake_turnstile().parse().unwrap(),
             scrape_private_addresses,
+            release: Some("abc123".into()),
         };
         let state = AppState {
             pool: DbPool::new((**db).clone()),

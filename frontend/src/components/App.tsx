@@ -72,6 +72,7 @@ import {
   pathTeamList,
   pathTeamSettings,
 } from "@/paths"
+import { reloadOnNavigationWhenStale } from "@/release"
 import {
   API_GIT_TREE_SHA,
   API_SCHEMA_HASH,
@@ -83,6 +84,7 @@ import { Toaster } from "@/toast"
 import { useUserTheme } from "@/useUserTheme"
 
 const history = createBrowserHistory()
+reloadOnNavigationWhenStale(history)
 const BaseRoute = Sentry.withSentryRouting(RRBaseRoute)
 
 Sentry.init({

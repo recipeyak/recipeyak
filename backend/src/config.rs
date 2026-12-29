@@ -12,6 +12,7 @@ pub struct Config {
     /// `RECIPEYAK_RS_STORAGE_BUCKET_NAME` and the AWS credentials for it.
     pub s3: S3,
     pub port: u16,
+    pub release: Option<String>,
     /// Realtime updates aren't published when unset.
     pub ably_api_key: Option<String>,
     /// Ably's REST API, pointed at a fake in tests.
@@ -72,6 +73,7 @@ impl Config {
                 .ok()
                 .and_then(|p| p.parse().ok())
                 .unwrap_or(8001),
+            release: env::var("RECIPEYAK_RS_SENTRY_RELEASE").ok(),
             ably_api_key: env::var("RECIPEYAK_RS_ABLY_API_KEY")
                 .ok()
                 .filter(|key| !key.is_empty()),

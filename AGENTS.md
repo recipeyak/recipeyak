@@ -30,11 +30,13 @@ https://cooking.nytimes.com/recipes/1025009-lasagna-soup.
 
 ## Breaking API changes
 
-Tabs stay open across deploys, so removing or changing an endpoint breaks the
-UI they're running. Bump `API_VERSION` in
-`backend/src/middleware/client_version.rs` in the same change, then regenerate
-the schema and client. The API rejects requests from older tabs, which makes
-them reload.
+Tabs load the latest UI the next time the user opens another page after a
+deploy, but a tab left alone keeps running the old UI. Before removing or
+changing an endpoint, deploy a UI that doesn't use it and wait a few days.
+
+Then bump `API_VERSION` in `backend/src/middleware/client_version.rs` in the
+change that removes it, and regenerate the schema and client. The API rejects
+GET requests from older tabs, which makes them reload.
 
 ```shell
 (cd backend && ./s/generate-schema)

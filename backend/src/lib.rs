@@ -82,6 +82,10 @@ pub fn app(state: AppState) -> Router {
         .layer(axum::middleware::from_fn(
             middleware::reject_cross_origin_writes,
         ))
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            middleware::release,
+        ))
         .layer(axum::middleware::from_fn(middleware::vary_cookie))
         .layer(axum::middleware::from_fn(middleware::security))
         .layer(axum::middleware::from_fn(middleware::no_cache))

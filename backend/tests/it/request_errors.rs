@@ -54,3 +54,24 @@ async fn outdated_client_is_told_to_reload() {
     assert_eq!(response.status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(response.json()["error"]["code"], "client_outdated");
 }
+
+#[tokio::test]
+async fn outdated_client_can_still_save() {
+    let Setup { app, .. } = setup().await;
+
+    let app = app.with_header("x-client-version", "0");
+    let response = app
+        .post("/api/v1/calendars/", json!({"name": "Lunches"}))
+        .await;
+
+    assert_eq!(response.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn responses_have_the_release() {
+    let Setup { app, .. } = setup().await;
+
+    let response = app.get("/api/v1/user/").await;
+
+    assert_eq!(response.headers["x-release"], "abc123");
+}
