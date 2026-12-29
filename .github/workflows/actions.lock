@@ -5,6 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/api-rs.yml':
         - 'actions/checkout@v7.0.1'
+        - 'astral-sh/setup-uv@v10.4.2'
         - 'dtolnay/rust-toolchain@v1'
         - 'fkirc/skip-duplicate-actions@v5.3.2'
         - 'sbdchd/squawk-action@v2.2.0'
