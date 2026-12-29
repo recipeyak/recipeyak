@@ -4,6 +4,7 @@
 
 use axum::extract::State;
 use cornucopia::client::Params as _;
+use cornucopia::queries::team::{IsActiveMemberParams, is_active_member};
 use cornucopia::queries::user::{UpdateUserParams, update_user};
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -15,11 +16,9 @@ use crate::error::ApiError;
 use crate::extract::Json;
 use crate::extract::user::User;
 
-/// Fields left out or `null` are unchanged.
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct UserUpdateParams {
-    email: Option<String>,
     name: Option<String>,
     schedule_team: Option<i32>,
     theme_day: Option<Theme>,
@@ -40,11 +39,25 @@ pub async fn update_view(
     db: Db,
     Json(params): Json<UserUpdateParams>,
 ) -> Result<Json<CurrentUser>, ApiError> {
+    if let Some(team_id) = params.schedule_team {
+        let is_member = is_active_member()
+            .params(
+                &db,
+                &IsActiveMemberParams {
+                    team_id,
+                    user_id: user.id,
+                },
+            )
+            .one()
+            .await?;
+        if !is_member {
+            return Err(ApiError::NotFound);
+        }
+    }
     update_user()
         .params(
             &db,
             &UpdateUserParams {
-                email: params.email,
                 name: params.name,
                 schedule_team_id: params.schedule_team,
                 theme_day: params.theme_day.map(Theme::as_str),

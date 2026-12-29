@@ -2,6 +2,7 @@
 //! id, see `extract::user`.
 
 use std::convert::Infallible;
+use std::fmt::Write as _;
 use std::net::IpAddr;
 
 use axum::extract::FromRequestParts;
@@ -10,7 +11,10 @@ use axum::http::{HeaderMap, header};
 use axum_extra::extract::CookieJar;
 use axum_extra::extract::cookie::{Cookie, SameSite};
 use cornucopia::client::{GenericClient, Params as _};
-use cornucopia::queries::session::{InsertSessionParams, delete_session_by_key, insert_session};
+use cornucopia::queries::session::{
+    DeleteSessionByKeyParams, InsertSessionParams, delete_session_by_key, insert_session,
+};
+use sha2::{Digest, Sha256};
 
 use crate::config::Config;
 use crate::error::ApiError;
@@ -18,6 +22,15 @@ use crate::random::random_string;
 
 pub const COOKIE_NAME: &str = "sessionid";
 const AGE_DAYS: i32 = 365;
+
+pub fn hash_session_key(session_key: &str) -> String {
+    let digest = Sha256::digest(session_key.as_bytes());
+    let mut hex = String::with_capacity(64);
+    for byte in digest {
+        let _ = write!(&mut hex, "{byte:02x}");
+    }
+    hex
+}
 
 /// The session and device a request came from.
 pub struct Client {
@@ -58,8 +71,14 @@ impl Client {
         self.ip
     }
 
-    /// Replaces the request's session, if it has one, with a new one for the
-    /// user. Returns the cookie to respond with, once `db` is committed.
+    pub fn session_key(&self) -> Option<&str> {
+        self.jar.get(COOKIE_NAME).map(|cookie| cookie.value())
+    }
+
+    pub fn into_jar(self) -> CookieJar {
+        self.jar
+    }
+
     pub async fn log_in(
         self,
         db: &impl GenericClient,
@@ -68,11 +87,12 @@ impl Client {
     ) -> Result<CookieJar, ApiError> {
         self.delete_session(db).await?;
         let session_key = random_string(32);
+        let session_key_hash = hash_session_key(&session_key);
         insert_session()
             .params(
                 db,
                 &InsertSessionParams {
-                    session_key: &session_key,
+                    session_key: &session_key_hash,
                     age_days: AGE_DAYS,
                     user_agent: self.user_agent,
                     ip: self.ip.map(|ip| ip.to_string()),
@@ -94,14 +114,23 @@ impl Client {
         Ok(self.clear_cookie())
     }
 
-    /// `log_out`, for when the session is already deleted.
     pub fn clear_cookie(self) -> CookieJar {
         self.jar.remove(Cookie::build(COOKIE_NAME).path("/"))
     }
 
     async fn delete_session(&self, db: &impl GenericClient) -> Result<(), ApiError> {
         if let Some(cookie) = self.jar.get(COOKIE_NAME) {
-            delete_session_by_key().bind(db, &cookie.value()).await?;
+            let session_key = cookie.value();
+            let session_key_hash = hash_session_key(session_key);
+            delete_session_by_key()
+                .params(
+                    db,
+                    &DeleteSessionByKeyParams {
+                        session_key_hash: &session_key_hash,
+                        session_key,
+                    },
+                )
+                .await?;
         }
         Ok(())
     }

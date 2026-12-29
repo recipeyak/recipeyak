@@ -6,11 +6,12 @@
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 use axum_extra::extract::CookieJar;
-use cornucopia::queries::session::touch_session;
-use cornucopia::queries::user::session_user;
+use cornucopia::client::Params as _;
+use cornucopia::queries::session::{UpgradeSessionKeyParams, touch_session, upgrade_session_key};
+use cornucopia::queries::user::{SessionUserParams, session_user};
 
 use crate::AppState;
-use crate::auth::session::COOKIE_NAME;
+use crate::auth::session::{COOKIE_NAME, hash_session_key};
 use crate::db::DbPool;
 use crate::error::ApiError;
 
@@ -19,8 +20,7 @@ pub struct User {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
-    /// The session this request was authenticated with.
-    pub session_key: String,
+    pub session_key_hash: String,
 }
 
 /// Extracting a `User` rejects anonymous requests with `not_authenticated`.
@@ -51,18 +51,39 @@ async fn authenticate(pool: &DbPool, session_key: Option<&str>) -> Result<Option
     let Some(session_key) = session_key else {
         return Ok(None);
     };
+    let session_key_hash = hash_session_key(session_key);
     let client = pool.get().await?;
-    let Some(row) = session_user().bind(&client, &session_key).opt().await? else {
+    let Some(row) = session_user()
+        .params(
+            &client,
+            &SessionUserParams {
+                session_key_hash: &session_key_hash,
+                session_key,
+            },
+        )
+        .opt()
+        .await?
+    else {
         return Ok(None);
     };
-    // Not on every request, to save a write.
+    if row.is_legacy {
+        upgrade_session_key()
+            .params(
+                &client,
+                &UpgradeSessionKeyParams {
+                    session_key_hash: &session_key_hash,
+                    session_key,
+                },
+            )
+            .await?;
+    }
     if row.is_stale {
-        touch_session().bind(&client, &session_key).await?;
+        touch_session().bind(&client, &session_key_hash).await?;
     }
     Ok(Some(User {
         id: row.id,
         schedule_team_id: row.schedule_team_id,
         pinned_calendar_id: row.pinned_calendar_id,
-        session_key: session_key.to_owned(),
+        session_key_hash,
     }))
 }

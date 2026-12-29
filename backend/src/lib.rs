@@ -56,6 +56,33 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     api
 }
 
+pub fn redact_sentry_event(
+    mut event: sentry::protocol::Event<'static>,
+) -> Option<sentry::protocol::Event<'static>> {
+    if let Some(request) = &mut event.request {
+        redact_sentry_request(request);
+    }
+    Some(event)
+}
+
+pub fn redact_sentry_request(request: &mut sentry::protocol::Request) {
+    if request.cookies.is_some() {
+        request.cookies = Some("[Filtered]".to_owned());
+    }
+    for (name, value) in &mut request.headers {
+        if is_sensitive_header(name) {
+            *value = "[Filtered]".to_owned();
+        }
+    }
+}
+
+fn is_sensitive_header(name: &str) -> bool {
+    name.eq_ignore_ascii_case("cookie")
+        || name.eq_ignore_ascii_case("set-cookie")
+        || name.eq_ignore_ascii_case("authorization")
+        || name.eq_ignore_ascii_case("proxy-authorization")
+}
+
 pub fn app(state: AppState) -> Router {
     let (api, _) = routes::router().split_for_parts();
     api.merge(pages::router())

@@ -31,6 +31,7 @@ import { RecipeLinkPrefetch } from "@/components/RecipeLinkPrefetch"
 import { ScrollRestore } from "@/components/ScrollRestore"
 import { NotFoundPage } from "@/pages/404/404.page"
 import { CookDetailPage } from "@/pages/cook-detail/CookDetail.page"
+import { EmailChangeConfirmPage } from "@/pages/email-change-confirm/EmailChangeConfirm.page"
 import { HomePage } from "@/pages/index/Index.page"
 import { LoginPage } from "@/pages/login/Login.page"
 import { PasswordChangePage } from "@/pages/password-change/PasswordChange.page"
@@ -52,6 +53,7 @@ import { UserUploadsPage } from "@/pages/user-comments/UserUploads.page"
 import {
   pathCookDetail,
   pathDeprecatedSchedule,
+  pathEmailChangeConfirm,
   pathHome,
   pathLogin,
   pathPassword,
@@ -209,6 +211,11 @@ function Routes() {
           exact
           path={pathPasswordConfirm.pattern}
           component={PasswordResetConfirmPage}
+        />
+        <Route
+          exact
+          path={pathEmailChangeConfirm.pattern}
+          component={EmailChangeConfirmPage}
         />
         <Switch>
           <Route exact path={pathHome.pattern} component={HomePage} />
