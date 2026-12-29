@@ -59,6 +59,60 @@
         }
       }
     },
+    "/api/v1/auth/email/change/": {
+      "post": {
+        "operationId": "UserEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserEmailChangeParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEmailChangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/email/change/confirm/": {
+      "post": {
+        "operationId": "UserEmailChangeConfirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserEmailChangeConfirmParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEmailChangeConfirmResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login/": {
       "post": {
         "operationId": "UserLogin",
@@ -4313,6 +4367,56 @@
           }
         }
       },
+      "UserEmailChangeConfirmParams": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserEmailChangeConfirmResponse": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "UserEmailChangeParams": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserEmailChangeResponse": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
       "UserLoginParams": {
         "type": "object",
         "required": [
@@ -4468,14 +4572,7 @@
       },
       "UserUpdateParams": {
         "type": "object",
-        "description": "Fields left out or `null` are unchanged.",
         "properties": {
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "name": {
             "type": [
               "string",

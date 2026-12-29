@@ -2,7 +2,6 @@
 import { http } from "@/apiClient"
 
 export function userUpdate(params: {
-  email?: string | null
   name?: string | null
   schedule_team?: number | null
   theme_day?: "light" | "dark" | "dark_dimmed" | "autumn" | "solarized" | null

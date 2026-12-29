@@ -92,6 +92,40 @@ async fn adopts_a_database_django_created() {
 }
 
 #[tokio::test]
+async fn widens_session_key_without_breaking_existing_sessions() {
+    let db = EmptyDb::from_django("sessions", "0142_remove_read_membership_level").await;
+    db.client
+        .execute(
+            "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity)
+             VALUES ('rawsessionkey123', '', now() + interval '1 day', now())",
+            &[],
+        )
+        .await
+        .unwrap();
+
+    db.migrate().await.unwrap();
+
+    let row = db
+        .client
+        .query_one("SELECT session_key FROM user_sessions_session", &[])
+        .await
+        .unwrap();
+    let stored: String = row.get(0);
+    assert_eq!(stored, "rawsessionkey123");
+
+    let hashed = crate::common::sha256_hex("newsessionkey456");
+    db.client
+        .execute(
+            "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity)
+             VALUES ($1, '', now() + interval '1 day', now())",
+            &[&hashed],
+        )
+        .await
+        .unwrap();
+    db.drop().await;
+}
+
+#[tokio::test]
 async fn refuses_a_database_missing_django_migrations() {
     let db = EmptyDb::from_django("outdated", "0141_something_older").await;
 

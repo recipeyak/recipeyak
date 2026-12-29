@@ -4,6 +4,7 @@
 //! migrations applied. Creating one is slow, so they are kept and reused by
 //! later tests.
 
+use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Deref;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -27,6 +28,7 @@ use recipeyak::migrations;
 use recipeyak::storage::S3;
 use recipeyak::versioning::{save_note_version, save_recipe_version};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use tokio::sync::OnceCell;
 use tokio_postgres::error::SqlState;
 use tokio_postgres::types::ToSql;
@@ -608,14 +610,23 @@ pub async fn schedule_recipe(pool: &Pool, account: &Account, recipe_id: i32, on:
     .await
 }
 
-/// Store a session for the user and return its key for the cookie.
+pub fn sha256_hex(input: &str) -> String {
+    let digest = Sha256::digest(input.as_bytes());
+    let mut hex = String::with_capacity(64);
+    for byte in digest {
+        let _ = write!(&mut hex, "{byte:02x}");
+    }
+    hex
+}
+
 pub async fn login(pool: &Pool, user_id: i32) -> String {
     let session_key = format!("testsession{user_id:021}");
+    let session_key_hash = sha256_hex(&session_key);
     execute(
         pool,
         "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity, user_id)
          VALUES ($1, '', now() + interval '1 day', now(), $2)",
-        &[&session_key, &user_id],
+        &[&session_key_hash, &user_id],
     )
     .await;
     session_key

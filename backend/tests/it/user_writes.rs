@@ -2,18 +2,19 @@
 //! /api/v1/sessions/{session_id}/
 
 use crate::common::{
-    Setup, TestDb, add_member, count, create_recipe, create_user, execute, fill_recipe,
-    insert_note, insert_upload, login, query_one, setup,
+    Setup, TestDb, add_member, count, create_account, create_recipe, create_user, execute,
+    fill_recipe, insert_note, insert_upload, login, query_one, setup, sha256_hex,
 };
 use axum::http::{StatusCode, header};
 use serde_json::{Value, json};
 
 async fn insert_session(db: &TestDb, key: &str, user_id: i32) {
+    let key_hash = sha256_hex(key);
     execute(
         db,
         "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity, user_id)
          VALUES ($1, '', now() + interval '1 day', now(), $2)",
-        &[&key, &user_id],
+        &[&key_hash, &user_id],
     )
     .await;
 }
@@ -26,7 +27,7 @@ async fn updates_only_given_fields() {
     let response = app
         .patch(
             "/api/v1/user/",
-            json!({"name": "Alice", "theme_night": "dark_dimmed", "email": null}),
+            json!({"name": "Alice", "theme_night": "dark_dimmed"}),
         )
         .await;
 
@@ -39,7 +40,6 @@ async fn updates_only_given_fields() {
         .patch(
             "/api/v1/user/",
             json!({
-                "email": "new@example.com",
                 "theme_day": "solarized",
                 "theme_mode": "sync_with_system",
                 "schedule_team": account.team_id,
@@ -48,11 +48,30 @@ async fn updates_only_given_fields() {
         .await;
     let body = response.json();
     assert_eq!(body["name"], "Alice");
-    assert_eq!(body["email"], "new@example.com");
+    assert_eq!(body["email"], "alice@example.com");
     assert_eq!(body["theme_day"], "solarized");
     assert_eq!(body["theme_mode"], "sync_with_system");
     assert_eq!(body["schedule_team"], account.team_id);
     assert_eq!(app.get("/api/v1/user/").await.json(), body);
+}
+
+#[tokio::test]
+async fn rejects_direct_email_and_non_member_team_updates() {
+    let Setup { db, app, .. } = setup().await;
+    let other = create_account(&db, "bob@example.com").await;
+
+    let email_response = app
+        .patch("/api/v1/user/", json!({"email": "new@example.com"}))
+        .await;
+    assert_eq!(email_response.status, StatusCode::BAD_REQUEST);
+    assert_eq!(email_response.json()["error"]["code"], "validation_error");
+
+    for team_id in [other.team_id, 999_999] {
+        let team_response = app
+            .patch("/api/v1/user/", json!({"schedule_team": team_id}))
+            .await;
+        assert_eq!(team_response.status, StatusCode::NOT_FOUND, "{team_id}");
+    }
 }
 
 #[tokio::test]
@@ -99,6 +118,13 @@ async fn deletes_user_and_what_cascades_from_them() {
         json!({"email": "alice@example.com"}),
     )
     .await;
+    execute(
+        &db,
+        "INSERT INTO email_change_token (token_hash, user_id, current_email, new_email, expires)
+         VALUES (sha256('token'), $1, 'alice@example.com', 'new@example.com', now() + interval '1 hour')",
+        &[&account.user_id],
+    )
+    .await;
 
     let response = app.delete("/api/v1/user/").await;
 
@@ -114,6 +140,7 @@ async fn deletes_user_and_what_cascades_from_them() {
         // Bob's session and note.
         ("user_sessions_session", 1),
         ("password_reset_token", 0),
+        ("email_change_token", 0),
         ("core_note", 1),
         ("core_invite", 0),
         ("core_reaction", 0),
@@ -172,12 +199,21 @@ async fn deletes_own_sessions_only() {
     for key in ["phone", "laptop"] {
         insert_session(&db, key, account.user_id).await;
     }
+    execute(
+        &db,
+        "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity, user_id)
+         VALUES ('legacysessionkey', '', now() + interval '1 day', now(), $1)",
+        &[&account.user_id],
+    )
+    .await;
 
-    let sessions = app.get("/api/v1/sessions/").await.json();
-    let phone_id = session_id(&sessions, false);
+    let phone_id = sha256_hex(&format!("session-id:{}", sha256_hex("phone")));
+    let legacy_id = sha256_hex(&format!("session-id:{}", sha256_hex("legacysessionkey")));
     let bob_app = app.with_session(&bob_key);
     let bob_id = session_id(&bob_app.get("/api/v1/sessions/").await.json(), true);
     let response = app.delete(&format!("/api/v1/sessions/{phone_id}/")).await;
+    assert_eq!(response.status, StatusCode::NO_CONTENT);
+    let response = app.delete(&format!("/api/v1/sessions/{legacy_id}/")).await;
     assert_eq!(response.status, StatusCode::NO_CONTENT);
     for id in [&phone_id, &bob_id] {
         let response = app.delete(&format!("/api/v1/sessions/{id}/")).await;
