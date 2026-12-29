@@ -7,7 +7,11 @@ import {
   subMinutes,
 } from "date-fns"
 
-import { formatDistanceToNow, formatHumanDateTimeRaw } from "@/date"
+import {
+  formatDistanceToNow,
+  formatHumanDateTimeRaw,
+  formatHumanDay,
+} from "@/date"
 
 test("timezone set to UTC", () => {
   expect(new Date().getTimezoneOffset()).toBe(0)
@@ -74,4 +78,15 @@ test("formatDistanceToNow", () => {
       ignoreHours: true,
     }),
   ).toMatchInlineSnapshot('"in 4 days"')
+})
+
+test("formatHumanDay", () => {
+  const now = new Date("2026-12-29T12:00:00Z")
+  expect(formatHumanDay(new Date("2026-12-29T08:00:00Z"), now)).toBe("Today")
+  expect(formatHumanDay(new Date("2026-12-25T08:00:00Z"), now)).toBe(
+    "December 25th",
+  )
+  expect(formatHumanDay(new Date("2025-12-25T08:00:00Z"), now)).toBe(
+    "December 25th, 2025",
+  )
 })

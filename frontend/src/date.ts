@@ -94,3 +94,10 @@ function formatHumanDateRaw(date: Date, now: Date): string {
 export function formatHumanDate(date: Date): string {
   return formatHumanDateRaw(date, new Date())
 }
+
+export function formatHumanDay(date: Date, now: Date = new Date()): string {
+  if (isSameDay(date, now)) {
+    return "Today"
+  }
+  return format(date, isSameYear(date, now) ? "MMMM do" : "MMMM do, yyyy")
+}

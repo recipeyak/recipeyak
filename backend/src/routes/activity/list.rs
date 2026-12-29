@@ -38,6 +38,8 @@ struct ActivityRecipe {
     id: i32,
     name: String,
     #[schema(required)]
+    author: Option<String>,
+    #[schema(required)]
     archived_at: Option<DateTime<Utc>>,
     #[schema(required)]
     primary_image: Option<ActivityRecipeImage>,
@@ -98,6 +100,7 @@ impl ActivityEvent {
             recipe: ActivityRecipe {
                 id: row.recipe_id,
                 name: row.recipe_name,
+                author: row.recipe_author,
                 archived_at: row.archived_at,
                 primary_image: row.image_id.zip(row.image_key).map(|(id, key)| {
                     ActivityRecipeImage {

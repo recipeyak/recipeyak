@@ -1,5 +1,5 @@
 use crate::common::{
-    Setup, TestDb, create_account, create_recipe, insert, set_primary_image, setup,
+    Setup, TestDb, create_account, create_recipe, execute, insert, set_primary_image, setup,
 };
 use serde_json::{Value, json};
 
@@ -35,6 +35,12 @@ fn ids(body: &Value) -> Vec<&str> {
 async fn lists_the_teams_comments_and_recipe_events_newest_first() {
     let Setup { db, account, app } = setup().await;
     let recipe = create_recipe(&db, account.team_id, "Soup").await;
+    execute(
+        &db,
+        "UPDATE core_recipe SET author = 'Melissa Clark' WHERE id = $1",
+        &[&recipe],
+    )
+    .await;
     let image_id = set_primary_image(&db, recipe, "1/a/soup.jpg").await;
     let created = event(&db, recipe, account.user_id, "created", 30).await;
     event(&db, recipe, account.user_id, "set_primary_image", 25).await;
@@ -85,6 +91,7 @@ async fn lists_the_teams_comments_and_recipe_events_newest_first() {
         json!({
             "id": recipe,
             "name": "Soup",
+            "author": "Melissa Clark",
             "archivedAt": null,
             "primaryImage": {
                 "id": image_id,

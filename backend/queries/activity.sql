@@ -1,4 +1,4 @@
---: ActivityEvent(note_id?, note_text?, archived_at?, image_id?, image_key?, image_background_url?, created_by_id?, created_by_name?, created_by_email?, created_by_profile_key?)
+--: ActivityEvent(note_id?, note_text?, recipe_author?, archived_at?, image_id?, image_key?, image_background_url?, created_by_id?, created_by_name?, created_by_email?, created_by_profile_key?)
 
 --! team_activity : ActivityEvent
 SELECT
@@ -9,6 +9,7 @@ SELECT
     e.note_text,
     r.id AS recipe_id,
     r.name AS recipe_name,
+    r.author AS recipe_author,
     r.archived_at,
     image.id AS image_id,
     image.key AS image_key,
