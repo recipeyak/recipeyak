@@ -5,6 +5,26 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/activity/": {
+      "get": {
+        "operationId": "ActivityList",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActivityEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/ably/": {
       "get": {
         "operationId": "AblyRetrieve",
@@ -857,26 +877,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Recipe"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/recipes/recently_created": {
-      "get": {
-        "operationId": "RecipeRecentlyCreated",
-        "responses": {
-          "200": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RecentlyCreatedRecipe"
-                  }
                 }
               }
             }
@@ -1747,6 +1747,168 @@
   },
   "components": {
     "schemas": {
+      "ActivityAction": {
+        "type": "string",
+        "enum": [
+          "created",
+          "commented",
+          "archived"
+        ]
+      },
+      "ActivityAttachment": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl",
+          "contentType"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "url": {
+            "type": "string"
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contentType": {
+            "type": "string"
+          }
+        }
+      },
+      "ActivityEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "created",
+          "createdBy",
+          "recipe",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ActivityAction"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/ActivityRecipe"
+          },
+          "note": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActivityNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ActivityNote": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "attachments"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityAttachment"
+            }
+          }
+        }
+      },
+      "ActivityRecipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "archivedAt",
+          "primaryImage"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "primaryImage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActivityRecipeImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ActivityRecipeImage": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "backgroundUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "url": {
+            "type": "string"
+          },
+          "backgroundUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ActivityType": {
         "type": "string",
         "enum": [
@@ -2638,26 +2800,6 @@
         },
         "additionalProperties": false
       },
-      "RecentRecipeCreator": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "avatarUrl"
-        ],
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string"
-          },
-          "avatarUrl": {
-            "type": "string"
-          }
-        }
-      },
       "RecentRecipeImage": {
         "type": "object",
         "required": [
@@ -2695,59 +2837,6 @@
           "on": {
             "type": "string",
             "format": "date"
-          }
-        }
-      },
-      "RecentlyCreatedRecipe": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "author",
-          "archivedAt",
-          "primaryImage",
-          "createdBy"
-        ],
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string"
-          },
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "archivedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "primaryImage": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/RecentRecipeImage"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "createdBy": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/RecentRecipeCreator"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         }
       },

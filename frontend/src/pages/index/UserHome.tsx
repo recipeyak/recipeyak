@@ -6,7 +6,6 @@ import {
   startOfDay,
   startOfWeek,
 } from "date-fns"
-import React from "react"
 import { Link } from "react-router-dom"
 
 import { clx } from "@/classnames"
@@ -14,18 +13,14 @@ import { Image } from "@/components/Image"
 import { Loader } from "@/components/Loader"
 import { NavPage } from "@/components/Page"
 import { TeamChannelProvider } from "@/components/TeamChannelProvider"
+import { Activity } from "@/pages/index/Activity"
+import { SectionContainer, SectionTitle } from "@/pages/index/HomeSection"
 import { pathSchedule } from "@/paths"
-import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
-import { useRecentlyCreatedRecipesList } from "@/queries/useRecentlyCreatedRecipesList"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { recipeURL } from "@/urls"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useUser } from "@/useUser"
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <div className="pb-1 text-base font-medium">{children}</div>
-}
 
 function ScheduledRecipe(props: {
   readonly day: string
@@ -45,15 +40,6 @@ function ScheduledRecipe(props: {
         ))}
       </div>
     </div>
-  )
-}
-
-function ScheduleContainer({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="w-full rounded-md border border-solid border-[--color-border] bg-[--color-background-calendar-day] p-3 text-sm sm:w-[350px] sm:max-w-[350px]"
-      children={children}
-    />
   )
 }
 
@@ -136,7 +122,7 @@ function useSchedulePreview() {
 function SchedulePreview() {
   const scheduledRecipes = useSchedulePreview()
   return (
-    <ScheduleContainer>
+    <SectionContainer>
       <Link to={pathSchedule({})}>
         <SectionTitle>Schedule</SectionTitle>
       </Link>
@@ -145,32 +131,11 @@ function SchedulePreview() {
           <ScheduledRecipe key={x.day} day={x.day} recipes={x.recipes} />
         ))}
       </div>
-    </ScheduleContainer>
+    </SectionContainer>
   )
 }
 
-function CreatedBy({ createdBy }: { createdBy: NonNullable<CreatedBy> }) {
-  const imageCss =
-    "w-[20px] h-[20px] min-w-[20px] rounded-full bg-[--color-background-empty-image]"
-  return (
-    <div className="flex gap-1">
-      {createdBy.avatarUrl ? (
-        <img src={createdBy.avatarUrl} className={imageCss} />
-      ) : (
-        <div className={imageCss} />
-      )}
-      <div>{createdBy.name}</div>
-    </div>
-  )
-}
-
-function RecipeSlide({
-  recipe: r,
-  createdBy,
-}: {
-  recipe: Recipe
-  createdBy?: CreatedBy | null
-}) {
+function RecipeSlide({ recipe: r }: { recipe: Recipe }) {
   return (
     <Link key={r.id} to={recipeURL(r.id, r.name)}>
       <div key={r.id} className="flex items-center gap-2">
@@ -194,7 +159,6 @@ function RecipeSlide({
           <div className="line-clamp-1 text-ellipsis text-[0.875em]">
             {r.author}
           </div>
-          {createdBy && <CreatedBy createdBy={createdBy} />}
         </div>
       </div>
     </Link>
@@ -205,7 +169,7 @@ function RecentlyViewed() {
   const recipes = useRecentlyViewedRecipesList()
 
   return (
-    <ScheduleContainer>
+    <SectionContainer>
       <SectionTitle>Recently Viewed</SectionTitle>
       <div className="flex flex-col gap-2">
         {recipes.isError ? (
@@ -218,34 +182,7 @@ function RecentlyViewed() {
           recipes.data.map((r) => <RecipeSlide key={r.id} recipe={r} />)
         )}
       </div>
-    </ScheduleContainer>
-  )
-}
-
-type CreatedBy = ResponseFromUse<
-  typeof useRecentlyCreatedRecipesList
->[number]["createdBy"]
-
-function RecentlyCreated() {
-  const recipes = useRecentlyCreatedRecipesList()
-
-  return (
-    <ScheduleContainer>
-      <SectionTitle>Recently Created</SectionTitle>
-      <div className="flex flex-col gap-2">
-        {recipes.isError ? (
-          <div>error loading</div>
-        ) : recipes.data == null ? (
-          <Loader align="left" />
-        ) : recipes.data.length === 0 ? (
-          <div>no recipes viewed</div>
-        ) : (
-          recipes.data.map((r) => (
-            <RecipeSlide key={r.id} recipe={r} createdBy={r.createdBy} />
-          ))
-        )}
-      </div>
-    </ScheduleContainer>
+    </SectionContainer>
   )
 }
 
@@ -258,7 +195,7 @@ export const UserHome = () => {
           <SchedulePreview />
 
           <RecentlyViewed />
-          <RecentlyCreated />
+          <Activity />
         </div>
       </NavPage>
     </TeamChannelProvider>

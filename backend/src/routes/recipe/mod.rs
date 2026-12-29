@@ -21,7 +21,6 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(create::create_view))
         .routes(routes!(view::view_create_view))
         .routes(routes!(recently::recently_viewed_view))
-        .routes(routes!(recently::recently_created_view))
         .routes(routes!(
             cook_checklist::retrieve_view,
             cook_checklist::create_view

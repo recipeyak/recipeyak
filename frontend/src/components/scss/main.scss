@@ -105,6 +105,11 @@ table {
 :root {
   --empty: ;
 }
+
+:root {
+  --color-text-quiet: color-mix(in srgb, var(--color-text) 75%, transparent);
+}
+
 *,
 :after,
 :before {

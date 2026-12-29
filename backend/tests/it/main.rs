@@ -1,3 +1,4 @@
+mod activity;
 mod api_schema;
 mod auth;
 mod auth_tokens;

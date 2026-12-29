@@ -118,8 +118,9 @@ test("home page holds team requests until the user loads", async () => {
   respond()
   await waitFor(() => {
     expect([...requests].sort()).toEqual([
+      "/api/v1/activity/",
       "/api/v1/calendar/",
-      "/api/v1/recipes/recently_created",
+
       "/api/v1/recipes/recently_viewed",
       "/api/v1/t/2/",
     ])
