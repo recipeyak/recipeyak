@@ -16,6 +16,7 @@ export function activityList() {
       recipe: {
         id: number
         name: string
+        author: string | null
         archivedAt: string | null
         primaryImage: {
           id: number

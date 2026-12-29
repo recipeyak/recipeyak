@@ -1,4 +1,8 @@
-import { ActivityEvent, buildActivityRows } from "@/pages/index/activityRows"
+import {
+  ActivityEvent,
+  buildActivityRows,
+  groupRowsByDay,
+} from "@/pages/index/activityRows"
 
 const MAYA = { id: 1, name: "Maya", email: "maya@example.com", avatar_url: "" }
 const SAM = { id: 2, name: "Sam", email: "sam@example.com", avatar_url: "" }
@@ -20,6 +24,7 @@ function event(
     recipe: {
       id: recipeId,
       name: `Recipe ${recipeId}`,
+      author: null,
       archivedAt: null,
       primaryImage: null,
     },
@@ -187,4 +192,44 @@ test("comment rows link to the latest comment, other rows to the recipe", () => 
   }
   expect(commented.linkedNoteId).not.toBeNull()
   expect(commented.linkedNoteId).toBe(commented.comments.at(-1)?.id)
+})
+
+test("rows from the same day share a heading, newest day first", () => {
+  const days = groupRowsByDay(
+    buildActivityRows([
+      event("commented", SAM, 3, "2026-12-25T18:00:00Z", { text: "Yum" }),
+      event("commented", SAM, 2, "2026-12-25T17:00:00Z", { text: "Yum" }),
+      event("created", MAYA, 1, "2026-12-19T18:00:00Z"),
+    ]),
+  )
+
+  expect(days).toMatchObject([
+    {
+      date: "2026-12-25",
+      rows: [{ recipe: { id: 3 } }, { recipe: { id: 2 } }],
+    },
+    { date: "2026-12-19", rows: [{ recipe: { id: 1 } }] },
+  ])
+})
+
+test("a recipe whose only comment is its primary image still merges", () => {
+  const primaryImage = { id: 0, url: "", backgroundUrl: null }
+  const photo = event("commented", MAYA, 1, "2026-12-19T19:23:00Z", {
+    text: "",
+    photos: 1,
+  })
+  const rows = buildActivityRows([
+    event("created", MAYA, 2, "2026-12-19T19:51:00Z"),
+    { ...photo, recipe: { ...photo.recipe, primaryImage } },
+    event("created", MAYA, 1, "2026-12-19T19:21:00Z"),
+  ])
+
+  expect(rows).toMatchObject([
+    {
+      type: "added",
+      verb: "added two recipes",
+      users: [MAYA],
+      recipes: [{ id: 2 }, { id: 1 }],
+    },
+  ])
 })

@@ -1,21 +1,23 @@
+import { parseISO } from "date-fns"
 import { ChevronDown, ChevronRight } from "lucide-react"
 import React, { useState } from "react"
 import { Link } from "react-router-dom"
 
 import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
-import { Image } from "@/components/Image"
 import { Loader } from "@/components/Loader"
 import { Markdown } from "@/components/Markdown"
-import { formatAbsoluteDateTime, formatHumanDate } from "@/date"
+import { formatHumanDay } from "@/date"
 import {
   ActivityComment,
   ActivityRecipe,
   ActivityRow,
   ActivityUser,
   buildActivityRows,
+  groupRowsByDay,
 } from "@/pages/index/activityRows"
 import { SectionContainer, SectionTitle } from "@/pages/index/HomeSection"
+import { RecipeSlide } from "@/pages/index/RecipeSlide"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
 import { pathProfileById } from "@/paths"
 import { useActivityList } from "@/queries/useActivityList"
@@ -33,19 +35,6 @@ const QUIET_CSS = "text-[0.85rem] text-[--color-text-muted] [&_a]:text-inherit"
 
 function noteURL(recipe: ActivityRecipe, noteId: number) {
   return `${recipeURL(recipe.id, recipe.name)}#note-${noteId}`
-}
-
-function ActivityDate({ created }: { created: string }) {
-  const date = new Date(created)
-  return (
-    <time
-      dateTime={created}
-      title={formatAbsoluteDateTime(date, { includeYear: true })}
-      className={QUIET_CSS}
-    >
-      {formatHumanDate(date)}
-    </time>
-  )
 }
 
 function UserLink({ user }: { user: ActivityUser }) {
@@ -72,37 +61,6 @@ function UserNames({ users }: { users: readonly ActivityUser[] }) {
         </React.Fragment>
       ))}
     </>
-  )
-}
-
-function RecipeLink({
-  recipe,
-  to,
-  className,
-}: {
-  recipe: ActivityRecipe
-  to: string
-  className: string
-}) {
-  return (
-    <Link to={to} className={clx("flex items-center gap-2 py-1", className)}>
-      <Image
-        width={30}
-        height={30}
-        size="small"
-        grayscale={recipe.archivedAt != null}
-        sources={recipe.primaryImage}
-        rounded
-      />
-      <span
-        className={clx(
-          "font-bold leading-snug",
-          recipe.archivedAt != null && "line-through",
-        )}
-      >
-        {recipe.name}
-      </span>
-    </Link>
   )
 }
 
@@ -160,7 +118,11 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
   const hiddenComments = comments.length - MAX_COMMENTS
   return (
     <div className={ROW_CSS}>
-      <RecipeLink recipe={recipe} to={url} className={ROW_TARGET_CSS} />
+      <RecipeSlide
+        recipe={recipe}
+        to={url}
+        className={clx("pb-1.5", ROW_TARGET_CSS)}
+      />
       <div className={QUIET_CSS}>
         <UserNames users={users} /> {row.verb}
       </div>
@@ -177,7 +139,6 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
           {hiddenComments} more {hiddenComments === 1 ? "comment" : "comments"}
         </div>
       )}
-      <ActivityDate created={row.created} />
     </div>
   )
 }
@@ -192,11 +153,10 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
   return (
     <div className={ROW_CSS}>
       {visibleRecipes.map((recipe) => (
-        <RecipeLink
+        <RecipeSlide
           key={recipe.id}
           recipe={recipe}
-          to={recipeURL(recipe.id, recipe.name)}
-          className={ABOVE_ROW_TARGET_CSS}
+          className={clx("pb-1.5", ABOVE_ROW_TARGET_CSS)}
         />
       ))}
       {isCollapsible && (
@@ -220,22 +180,32 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
       <div className={QUIET_CSS}>
         <UserNames users={users} /> {row.verb}
       </div>
-      <ActivityDate created={row.created} />
     </div>
   )
 }
 
-function ActivityRows({ rows }: { rows: readonly ActivityRow[] }) {
+function ActivityDays({ rows }: { rows: readonly ActivityRow[] }) {
   return (
-    <div className="flex flex-col items-stretch gap-5">
-      {rows.slice(0, MAX_ROWS).map((row) => {
-        switch (row.type) {
-          case "recipe":
-            return <RecipeRow key={row.id} row={row} />
-          case "added":
-            return <AddedRow key={row.id} row={row} />
-        }
-      })}
+    <div className="flex flex-col gap-4 pt-1">
+      {groupRowsByDay(rows.slice(0, MAX_ROWS)).map((day) => (
+        <div key={day.date} className="flex flex-col gap-3">
+          <h2 className="text-sm font-medium">
+            <time dateTime={day.date}>
+              {formatHumanDay(parseISO(day.date))}
+            </time>
+          </h2>
+          <div className="flex flex-col items-stretch gap-4">
+            {day.rows.map((row) => {
+              switch (row.type) {
+                case "recipe":
+                  return <RecipeRow key={row.id} row={row} />
+                case "added":
+                  return <AddedRow key={row.id} row={row} />
+              }
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -254,7 +224,7 @@ export function Activity() {
       ) : rows.length === 0 ? (
         <div>no activity yet</div>
       ) : (
-        <ActivityRows rows={rows} />
+        <ActivityDays rows={rows} />
       )}
     </SectionContainer>
   )

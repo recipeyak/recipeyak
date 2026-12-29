@@ -140,6 +140,14 @@ function toAddedRow(events: readonly ActivityEvent[]): ActivityRow {
   }
 }
 
+function isOnlyAdded(events: readonly ActivityEvent[]) {
+  return (
+    events.some(isAdded) &&
+    events.every((e) => isAdded(e) || e.note != null) &&
+    hidePrimaryImage(getComments(events), events[0].recipe).length === 0
+  )
+}
+
 export function buildActivityRows(
   events: readonly ActivityEvent[],
 ): ActivityRow[] {
@@ -149,7 +157,7 @@ export function buildActivityRows(
       (e) => `${e.recipe.id}:${toISODateString(new Date(e.created))}`,
     ),
   )
-  const added = byRecipe.filter((group) => group.every(isAdded)).flat()
+  const added = byRecipe.filter(isOnlyAdded).flat().filter(isAdded)
   const addedByUser = Object.values(
     groupBy(
       added,
@@ -158,7 +166,18 @@ export function buildActivityRows(
     ),
   )
   return [
-    ...byRecipe.filter((group) => !group.every(isAdded)).map(toRecipeRow),
+    ...byRecipe.filter((group) => !isOnlyAdded(group)).map(toRecipeRow),
     ...addedByUser.map(toAddedRow),
   ].sort((a, b) => Date.parse(b.created) - Date.parse(a.created))
+}
+
+export type ActivityDay = {
+  readonly date: string
+  readonly rows: readonly ActivityRow[]
+}
+
+export function groupRowsByDay(rows: readonly ActivityRow[]): ActivityDay[] {
+  return Object.entries(
+    groupBy(rows, (row) => toISODateString(new Date(row.created))),
+  ).map(([date, rows]) => ({ date, rows }))
 }

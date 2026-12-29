@@ -1876,6 +1876,7 @@
         "required": [
           "id",
           "name",
+          "author",
           "archivedAt",
           "primaryImage"
         ],
@@ -1886,6 +1887,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "archivedAt": {
             "type": [

@@ -8,17 +8,15 @@ import {
 } from "date-fns"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
-import { Image } from "@/components/Image"
 import { Loader } from "@/components/Loader"
 import { NavPage } from "@/components/Page"
 import { TeamChannelProvider } from "@/components/TeamChannelProvider"
 import { Activity } from "@/pages/index/Activity"
 import { SectionContainer, SectionTitle } from "@/pages/index/HomeSection"
+import { Recipe, RecipeSlide } from "@/pages/index/RecipeSlide"
 import { pathSchedule } from "@/paths"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
-import { recipeURL } from "@/urls"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useUser } from "@/useUser"
 
@@ -43,17 +41,6 @@ function ScheduledRecipe(props: {
   )
 }
 
-type Recipe = {
-  readonly id: number | string
-  readonly name: string
-  readonly author: string | null
-  readonly archivedAt: string | null
-  readonly primaryImage: {
-    id: number | string
-    url: string
-    backgroundUrl: string | null
-  } | null
-}
 type RecipeSchedule = { readonly day: string; readonly recipes: Recipe[] }
 
 function buildSchedule(
@@ -132,36 +119,6 @@ function SchedulePreview() {
         ))}
       </div>
     </SectionContainer>
-  )
-}
-
-function RecipeSlide({ recipe: r }: { recipe: Recipe }) {
-  return (
-    <Link key={r.id} to={recipeURL(r.id, r.name)}>
-      <div key={r.id} className="flex items-center gap-2">
-        <Image
-          width={48}
-          height={48}
-          size="small"
-          grayscale={!!r.archivedAt}
-          sources={r.primaryImage}
-          rounded
-        />
-        <div className="flex w-full flex-col">
-          <div
-            className={clx(
-              "line-clamp-1 text-ellipsis",
-              r.archivedAt != null && "line-through",
-            )}
-          >
-            {r.name}
-          </div>
-          <div className="line-clamp-1 text-ellipsis text-[0.875em]">
-            {r.author}
-          </div>
-        </div>
-      </div>
-    </Link>
   )
 }
 
