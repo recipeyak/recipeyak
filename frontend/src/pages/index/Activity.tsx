@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight } from "lucide-react"
-import React, { useMemo, useState } from "react"
+import React, { useState } from "react"
 import { Link } from "react-router-dom"
 
 import { clx } from "@/classnames"
@@ -29,7 +29,7 @@ const ROW_CSS = "relative isolate flex flex-col gap-0.5 [word-break:break-word]"
 const ROW_TARGET_CSS =
   "after:absolute after:-inset-2 after:z-[2] after:content-['']"
 const ABOVE_ROW_TARGET_CSS = "relative z-[3]"
-const QUIET_CSS = "text-[0.85rem] text-[--color-text-quiet] [&_a]:text-inherit"
+const QUIET_CSS = "text-[0.85rem] text-[--color-text-muted] [&_a]:text-inherit"
 
 function noteURL(recipe: ActivityRecipe, noteId: number) {
   return `${recipeURL(recipe.id, recipe.name)}#note-${noteId}`
@@ -204,7 +204,7 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
           variant="nostyle"
           aria-expanded={isExpanded}
           className={clx(
-            "!static !cursor-pointer border-none bg-inherit !px-0 !py-1 text-left !text-sm font-medium !text-[--color-text-quiet]",
+            "!static !cursor-pointer border-none bg-inherit !px-0 !py-1 text-left !text-sm font-medium !text-[--color-text-muted]",
             !isExpanded && ROW_TARGET_CSS,
           )}
           onClick={() => {
@@ -242,10 +242,7 @@ function ActivityRows({ rows }: { rows: readonly ActivityRow[] }) {
 
 export function Activity() {
   const activity = useActivityList()
-  const rows = useMemo(
-    () => buildActivityRows(activity.data ?? []),
-    [activity.data],
-  )
+  const rows = buildActivityRows(activity.data ?? [])
 
   return (
     <SectionContainer>

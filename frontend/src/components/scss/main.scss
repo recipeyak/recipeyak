@@ -105,11 +105,6 @@ table {
 :root {
   --empty: ;
 }
-
-:root {
-  --color-text-quiet: color-mix(in srgb, var(--color-text) 75%, transparent);
-}
-
 *,
 :after,
 :before {
@@ -304,7 +299,7 @@ table {
   --color-danger-disabled-border: var(--color-danger-default-border);
 
   --color-text: rgb(230, 237, 243);
-  --color-text-muted: var(--color-text);
+  --color-text-muted: color-mix(in srgb, var(--color-text) 75%, transparent);
 
   --color-input-placeholder: rgb(151, 151, 154);
 
@@ -381,7 +376,7 @@ table {
   --color-danger-disabled-border: var(--color-danger-default-border);
 
   --color-text: rgb(173, 186, 199);
-  --color-text-muted: var(--color-text);
+  --color-text-muted: color-mix(in srgb, var(--color-text) 75%, transparent);
 
   --color-input-placeholder: rgb(151, 151, 154);
 
