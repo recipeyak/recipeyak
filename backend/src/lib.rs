@@ -52,7 +52,7 @@ pub struct AppState {
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     let (_, mut api) = routes::router().split_for_parts();
-    api.info = utoipa::openapi::Info::new("RecipeYak API", "1.0.0");
+    api.info = utoipa::openapi::Info::new("RecipeYak API", &middleware::API_VERSION.to_string());
     api
 }
 
@@ -68,14 +68,17 @@ pub fn app(state: AppState) -> Router {
             StatusCode::SERVICE_UNAVAILABLE,
             Duration::from_secs(30),
         ))
-        // TimeoutLayer doesn't log, and nothing else returns a 503, so this
-        // is what reports timeouts to Sentry.
+        // TimeoutLayer doesn't log, and nothing else in here returns a 503,
+        // so this is what reports timeouts to Sentry.
         .layer(axum::middleware::map_response(|response: Response| async {
             if response.status() == StatusCode::SERVICE_UNAVAILABLE {
                 tracing::error!("request timed out");
             }
             response
         }))
+        .layer(axum::middleware::from_fn(
+            middleware::reject_outdated_clients,
+        ))
         .layer(axum::middleware::from_fn(
             middleware::reject_cross_origin_writes,
         ))

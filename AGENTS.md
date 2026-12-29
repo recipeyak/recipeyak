@@ -28,6 +28,22 @@ Open http://localhost:5173 and sign up with any email. To import a recipe, go
 to `/recipes/add` and paste a URL such as
 https://cooking.nytimes.com/recipes/1025009-lasagna-soup.
 
+## Breaking API changes
+
+Tabs stay open across deploys, so removing or changing an endpoint breaks the
+UI they're running. Bump `API_VERSION` in
+`backend/src/middleware/client_version.rs` in the same change, then regenerate
+the schema and client. The API rejects requests from older tabs, which makes
+them reload.
+
+```shell
+(cd backend && ./s/generate-schema)
+(cd frontend && ./s/generate-client)
+```
+
+Reloading loses unsaved input, so don't bump it for changes older tabs can
+handle.
+
 ## Tests
 
 ```shell

@@ -1,6 +1,7 @@
 import { AxiosRequestConfig } from "axios"
 import { omit } from "lodash-es"
 
+import { API_VERSION } from "@/api/apiVersion"
 import { assertNever } from "@/assert"
 import { baseHttp } from "@/http"
 
@@ -40,6 +41,7 @@ export async function http<T>(args: {
       args.params ?? {},
     ),
     method: args.method,
+    headers: { "X-Client-Version": String(API_VERSION) },
   }
   // Serialize request data to query params for get requests since they don't
   // have request bodies, everything else (except for head, which I'm not sure

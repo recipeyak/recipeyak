@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react"
 import axios, { AxiosError } from "axios"
 
+import { API_VERSION } from "@/api/apiVersion"
 import { logout } from "@/auth"
 import { queryClient } from "@/components/queryClient"
 import { uuid4 } from "@/uuid"
@@ -26,6 +27,18 @@ function captureHttpError(error: AxiosError, level: "error" | "info") {
   })
 }
 
+const RELOADED_FOR_UPDATE_KEY = "recipeyak-reloaded-for-update"
+
+function reloadForUpdate(error: AxiosError) {
+  const version = String(API_VERSION)
+  if (sessionStorage.getItem(RELOADED_FOR_UPDATE_KEY) === version) {
+    captureHttpError(error, "error")
+    return
+  }
+  sessionStorage.setItem(RELOADED_FOR_UPDATE_KEY, version)
+  location.reload()
+}
+
 const handleResponseError = (error: AxiosError) => {
   // 503 means we are in maintenance mode. Reload to show maintenance page.
   const maintenanceMode = error.response?.status === 503
@@ -37,7 +50,12 @@ const handleResponseError = (error: AxiosError) => {
   const unAuthenticated =
     // oxlint-disable-next-line typescript/no-unsafe-member-access
     error.response?.data?.error?.code === "not_authenticated"
-  if (maintenanceMode) {
+  const outdated =
+    // oxlint-disable-next-line typescript/no-unsafe-member-access
+    error.response?.data?.error?.code === "client_outdated"
+  if (outdated) {
+    reloadForUpdate(error)
+  } else if (maintenanceMode) {
     location.reload()
   } else if (serverError || requestTimeout) {
     captureHttpError(error, "error")

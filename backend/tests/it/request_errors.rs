@@ -43,3 +43,14 @@ async fn non_integer_path_param_is_not_found() {
 
     assert_eq!(response.status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn outdated_client_is_told_to_reload() {
+    let Setup { app, .. } = setup().await;
+
+    let app = app.with_header("x-client-version", "0");
+    let response = app.get("/api/v1/user/").await;
+
+    assert_eq!(response.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(response.json()["error"]["code"], "client_outdated");
+}
