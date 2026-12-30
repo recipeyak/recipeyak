@@ -3,7 +3,15 @@ import { http } from "@/apiClient"
 
 export function userEmailChange(params: { email: string; password: string }) {
   return http<{
-    detail: string
+    id: number
+    name: string
+    avatar_url: string
+    email: string
+    theme_day: "light" | "dark" | "dark_dimmed" | "autumn" | "solarized"
+    theme_night: "light" | "dark" | "dark_dimmed" | "autumn" | "solarized"
+    theme_mode: "single" | "sync_with_system"
+    schedule_team: number | null
+    calendar_id: number | null
   }>({
     url: "/api/v1/auth/email/change/",
     method: "post",

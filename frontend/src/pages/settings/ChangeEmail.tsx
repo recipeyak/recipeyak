@@ -53,7 +53,7 @@ export function ChangeEmail(props: { email: string }) {
             onSuccess: () => {
               setPassword("")
               setIsEditing(false)
-              toast.success("Check your new email to confirm the change.")
+              toast.success("updated email")
             },
             onError: (error) => {
               const message = errorMessage(error)
@@ -121,7 +121,7 @@ export function ChangeEmail(props: { email: string }) {
                 type="submit"
                 loading={requestEmailChange.isPending}
               >
-                Send verification email
+                Update Email
               </Button>
             </div>
           ) : (
