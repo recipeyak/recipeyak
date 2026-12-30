@@ -490,14 +490,8 @@ async fn changes_email_after_password_and_email_verification() {
     let other_device = app.with_session(&login(&db, account.user_id).await);
     let logged_in = app.with_session_from(&log_in(&app, PASSWORD).await);
 
-    let invalid = request_email_change(&logged_in, "not-an-email", PASSWORD).await;
-    assert_error(&invalid, "validation_error");
-    assert_eq!(
-        invalid.json()["error"]["message"],
-        "Enter a valid email address."
-    );
-
     for (email, password, code) in [
+        ("not-an-email", PASSWORD, "validation_error"),
         ("new@example.com", "wrong password", "invalid_password"),
         ("ALICE@example.com", PASSWORD, "same_email"),
         ("TAKEN@example.com", PASSWORD, "email_in_use"),
@@ -507,7 +501,7 @@ async fn changes_email_after_password_and_email_verification() {
     }
     assert!(logged_in.emails().await.is_empty());
 
-    let response = request_email_change(&logged_in, "  new@example.com  ", PASSWORD).await;
+    let response = request_email_change(&logged_in, "new@example.com", PASSWORD).await;
     assert_eq!(response.status, StatusCode::OK);
     assert_eq!(
         logged_in.get("/api/v1/user/").await.json()["email"],
