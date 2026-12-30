@@ -87,7 +87,7 @@ Please go to the following page and choose a new password:
     );
     state
         .mailer
-        .send(&user.email, "Password reset for RecipeYak", body)
+        .send(user.email.parse()?, "Password reset for RecipeYak", body)
         .await?;
 
     Ok(Json(UserPasswordResetResponse {

@@ -56,10 +56,11 @@ pub async fn request_view(
     user: User,
     Json(params): Json<UserEmailChangeParams>,
 ) -> Result<Json<UserEmailChangeResponse>, ApiError> {
-    let email = params.email.trim();
-    if email.parse::<Address>().is_err() {
-        return Err(ApiError::validation("Enter a valid email address."));
-    }
+    let email: Address = params
+        .email
+        .trim()
+        .parse()
+        .map_err(|_| ApiError::validation("Enter a valid email address."))?;
 
     let credentials = {
         let db = state.pool.get().await?;
@@ -80,7 +81,8 @@ pub async fn request_view(
         Verified::Correct | Verified::Outdated => {}
     }
 
-    if email.eq_ignore_ascii_case(&credentials.email) {
+    let email_str: &str = email.as_ref();
+    if email_str.eq_ignore_ascii_case(&credentials.email) {
         return Err(ApiError::bad_request(
             "same_email",
             "That is already your email address.",
@@ -91,7 +93,7 @@ pub async fn request_view(
     {
         let db = state.pool.get().await?;
         if credentials_by_email()
-            .bind(&db, &email)
+            .bind(&db, &email_str)
             .opt()
             .await?
             .is_some()
@@ -105,7 +107,7 @@ pub async fn request_view(
                     user_id: user.id,
                     token: &token,
                     current_email: &credentials.email,
-                    new_email: email,
+                    new_email: email_str,
                 },
             )
             .await?;
