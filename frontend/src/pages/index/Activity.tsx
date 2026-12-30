@@ -222,7 +222,7 @@ export function Activity() {
       ) : activity.data == null ? (
         <Loader align="left" />
       ) : rows.length === 0 ? (
-        <div>no activity yet</div>
+        <div>no recent activity</div>
       ) : (
         <ActivityDays rows={rows} />
       )}
