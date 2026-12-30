@@ -19,6 +19,11 @@ pub struct IsResetTokenValidParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub email: T2,
 }
 #[derive(Debug)]
+pub struct UpdateEmailParams<T1: crate::StringSql> {
+    pub new_email: T1,
+    pub id: i32,
+}
+#[derive(Debug)]
 pub struct InsertUserParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub email: T1,
     pub password: T2,
@@ -495,6 +500,55 @@ impl DeleteResetTokensStmt {
         user_id: &'a i32,
     ) -> Result<u64, tokio_postgres::Error> {
         client.execute(self.0, &[user_id]).await
+    }
+}
+pub struct UpdateEmailStmt(&'static str, Option<tokio_postgres::Statement>);
+pub fn update_email() -> UpdateEmailStmt {
+    UpdateEmailStmt(
+        "UPDATE core_myuser SET email = $1::text::citext, last_updated = now() WHERE id = $2 AND NOT EXISTS ( SELECT 1 FROM core_myuser WHERE email = $1::text::citext AND id <> $2 ) RETURNING id",
+        None,
+    )
+}
+impl UpdateEmailStmt {
+    pub async fn prepare<'a, C: GenericClient>(
+        mut self,
+        client: &'a C,
+    ) -> Result<Self, tokio_postgres::Error> {
+        self.1 = Some(client.prepare(self.0).await?);
+        Ok(self)
+    }
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+        &'s self,
+        client: &'c C,
+        new_email: &'a T1,
+        id: &'a i32,
+    ) -> I32Query<'c, 'a, 's, C, i32, 2> {
+        I32Query {
+            client,
+            params: [new_email, id],
+            query: self.0,
+            cached: self.1.as_ref(),
+            extractor: |row| Ok(row.try_get(0)?),
+            mapper: |it| it,
+        }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        UpdateEmailParams<T1>,
+        I32Query<'c, 'a, 's, C, i32, 2>,
+        C,
+    > for UpdateEmailStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a UpdateEmailParams<T1>,
+    ) -> I32Query<'c, 'a, 's, C, i32, 2> {
+        self.bind(client, &params.new_email, &params.id)
     }
 }
 pub struct InsertUserStmt(&'static str, Option<tokio_postgres::Statement>);

@@ -3,7 +3,7 @@
 
 use crate::common::{
     Setup, TURNSTILE_TOKEN, TestApp, TestDb, TestResponse, count, create_user, execute, login,
-    query_one, setup,
+    query_one, setup, sha256_hex,
 };
 use axum::http::{StatusCode, header};
 use base64::Engine;
@@ -78,7 +78,7 @@ async fn logs_in_and_out() {
     }
     let row = query_one(
         &db,
-        "SELECT user_id, host(ip), user_agent, expire_date > now() + interval '364 days'
+        "SELECT user_id, host(ip), user_agent, expire_date > now() + interval '364 days', session_key
          FROM user_sessions_session",
         &[],
     )
@@ -87,6 +87,10 @@ async fn logs_in_and_out() {
     assert_eq!(row.get::<_, String>(1), "10.0.0.1");
     assert_eq!(row.get::<_, String>(2), "j person's cool bot");
     assert!(row.get::<_, bool>(3));
+    assert_eq!(
+        row.get::<_, String>(4),
+        sha256_hex(&response.session_cookie())
+    );
 
     let other_device = app.with_session_from(&log_in(&app, PASSWORD).await);
     let app = app.with_session_from(&response);
@@ -195,6 +199,8 @@ async fn rejects_invalid_signup() {
     mismatched["password2"] = json!("password124");
     let mut robot = signup("new@example.com");
     robot["turnstile_token"] = json!("bad");
+    let mut existing_robot = signup("Alice@example.com");
+    existing_robot["turnstile_token"] = json!("bad");
 
     for (body, code, message) in [
         (
@@ -214,6 +220,11 @@ async fn rejects_invalid_signup() {
         ),
         (
             robot,
+            "captcha_failed",
+            "Captcha verification failed. Please try again.",
+        ),
+        (
+            existing_robot,
             "captcha_failed",
             "Captcha verification failed. Please try again.",
         ),
@@ -456,4 +467,46 @@ async fn other_sites_cannot_log_users_in() {
     // Links from other sites still work.
     let app = app.with_header("sec-fetch-site", "cross-site");
     assert_eq!(app.get("/healthz").await.status, StatusCode::OK);
+}
+
+async fn change_email(app: &TestApp, email: &str, password: &str) -> TestResponse {
+    app.post(
+        "/api/v1/auth/email/change/",
+        json!({"email": email, "password": password}),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn changes_email_with_current_password_and_rotates_sessions() {
+    let Setup { db, account, app } = setup_password().await;
+    create_user(&db, "taken@example.com").await;
+    let other_device = app.with_session(&login(&db, account.user_id).await);
+    let logged_in = app.with_session_from(&log_in(&app, PASSWORD).await);
+    let reset_link = request_reset(&app).await;
+
+    for (email, password, code) in [
+        ("not-an-email", PASSWORD, "validation_error"),
+        ("new@example.com", "wrong password", "invalid_password"),
+        ("ALICE@example.com", PASSWORD, "same_email"),
+        ("TAKEN@example.com", PASSWORD, "email_in_use"),
+    ] {
+        let response = change_email(&logged_in, email, password).await;
+        assert_error(&response, code);
+    }
+    assert!(is_logged_in(&other_device).await);
+
+    let response = change_email(&logged_in, "  new@example.com  ", PASSWORD).await;
+    assert_eq!(response.status, StatusCode::OK);
+    assert_eq!(response.json()["email"], "new@example.com");
+
+    let rotated = logged_in.with_session_from(&response);
+    assert_eq!(response.json(), rotated.get("/api/v1/user/").await.json());
+    assert!(!is_logged_in(&logged_in).await);
+    assert!(!is_logged_in(&other_device).await);
+    assert_eq!(sessions(&db).await, 1);
+    assert_error(
+        &confirm_reset(&app, &reset_link).await,
+        "invalid_or_expired_token",
+    );
 }

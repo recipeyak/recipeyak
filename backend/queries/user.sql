@@ -3,10 +3,16 @@ SELECT
     u.id,
     u.schedule_team_id,
     u.pinned_calendar_id,
+    s.session_key,
     s.last_activity < now() - interval '1 hour' AS is_stale
 FROM user_sessions_session s
 JOIN core_myuser u ON u.id = s.user_id
-WHERE s.session_key = :session_key AND s.expire_date > now();
+WHERE (
+    s.session_key = :session_key_hash
+    OR (length(s.session_key) <> 64 AND s.session_key = :session_key)
+)
+  AND s.expire_date > now()
+LIMIT 1;
 
 --! user_profile : (name?, schedule_team_id?, pinned_calendar_id?, profile_key?)
 --- The user with what `serialize_user` and `get_avatar_url` need.
@@ -204,11 +210,9 @@ ORDER BY 3 DESC
 WHERE created_date >= (now() - '3 months'::interval)::date
   AND team_id IN (SELECT team_id FROM shared);
 
---! update_user (email?, name?, schedule_team_id?, theme_day?, theme_night?, theme_mode?)
---- Nulls leave the column unchanged.
+--! update_user (name?, schedule_team_id?, theme_day?, theme_night?, theme_mode?)
 UPDATE core_myuser
 SET
-    email = COALESCE(:email::text::citext, email),
     name = COALESCE(:name, name),
     schedule_team_id = COALESCE(:schedule_team_id, schedule_team_id),
     theme = COALESCE(:theme_day, theme),

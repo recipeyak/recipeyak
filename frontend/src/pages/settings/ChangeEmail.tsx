@@ -1,18 +1,21 @@
-import { AxiosError } from "axios"
 import { useState } from "react"
 
 import { Button } from "@/components/Buttons"
 import { BetterLabel } from "@/components/Label"
+import { PasswordInput } from "@/components/PasswordInput"
 import { TextInput } from "@/components/TextInput"
-import { useUserUpdate } from "@/queries/useUserUpdate"
+import { errorMessage } from "@/http"
+import { useAuthEmailChange } from "@/queries/useAuthEmailChange"
 import { toast } from "@/toast"
 
 export function ChangeEmail(props: { email: string }) {
-  const updateEmail = useUserUpdate()
-  const [email, setEmail] = useState("")
+  const requestEmailChange = useAuthEmailChange()
+  const [email, setEmail] = useState(props.email)
+  const [password, setPassword] = useState("")
   const [isEditing, setIsEditing] = useState(false)
   const cancelEdit = () => {
     setEmail(props.email)
+    setPassword("")
     setIsEditing(false)
   }
   return (
@@ -20,25 +23,24 @@ export function ChangeEmail(props: { email: string }) {
       className="flex flex-col"
       onSubmit={(e) => {
         e.preventDefault()
-        updateEmail.mutate(
+        requestEmailChange.mutate(
           {
             email,
+            password,
           },
           {
             onSuccess: () => {
+              setPassword("")
               setIsEditing(false)
               toast.success("updated email")
             },
             onError: (error) => {
-              // oxlint-disable-next-line typescript/consistent-type-assertions
-              const err = error as AxiosError | undefined
-              // oxlint-disable-next-line typescript/no-unsafe-member-access, typescript/no-unsafe-call
-              const messageExtra = err?.response?.data.email?.[0].includes(
-                "email already exists",
+              const message = errorMessage(error)
+              toast.error(
+                message != null
+                  ? `Problem updating email: ${message}`
+                  : "Problem updating email",
               )
-                ? "- email already in use"
-                : ""
-              toast.error(`problem updating email ${messageExtra}`)
             },
           },
         )
@@ -47,8 +49,8 @@ export function ChangeEmail(props: { email: string }) {
       <div className="flex flex-col items-start">
         <BetterLabel>Email</BetterLabel>
         <div className="flex flex-col items-start gap-1">
-          <div className="flex gap-2">
-            {isEditing ? (
+          {isEditing ? (
+            <div className="flex flex-col gap-2">
               <TextInput
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
@@ -56,20 +58,35 @@ export function ChangeEmail(props: { email: string }) {
                   }
                 }}
                 autoFocus
-                defaultValue={props.email}
+                value={email}
                 onChange={(e) => {
                   setEmail(e.target.value)
                 }}
+                placeholder="New email"
                 name="email"
               />
-            ) : (
-              <span>{props.email}</span>
-            )}
-          </div>
+              <PasswordInput
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    cancelEdit()
+                  }
+                }}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                }}
+                placeholder="Current password"
+                autoComplete="current-password"
+                name="password"
+              />
+            </div>
+          ) : (
+            <span>{props.email}</span>
+          )}
           {isEditing ? (
             <div className="flex gap-2">
               <Button
-                disabled={updateEmail.isPending}
+                disabled={requestEmailChange.isPending}
                 size="small"
                 onClick={() => {
                   cancelEdit()
@@ -81,7 +98,7 @@ export function ChangeEmail(props: { email: string }) {
                 variant="primary"
                 size="small"
                 type="submit"
-                loading={updateEmail.isPending}
+                loading={requestEmailChange.isPending}
               >
                 Update Email
               </Button>
@@ -90,6 +107,7 @@ export function ChangeEmail(props: { email: string }) {
             <Button
               size="small"
               onClick={() => {
+                setEmail(props.email)
                 setIsEditing(true)
               }}
             >

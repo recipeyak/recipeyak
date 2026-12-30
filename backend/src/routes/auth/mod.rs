@@ -1,5 +1,6 @@
 mod ably;
 mod algolia;
+mod email_change;
 mod login;
 mod password_change;
 mod password_reset;
@@ -23,6 +24,7 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(ably::retrieve_view))
         .routes(routes!(algolia::retrieve_view))
+        .routes(routes!(email_change::update_view))
         .routes(routes!(login::login_view))
         .routes(routes!(login::logout_view))
         .routes(routes!(registration::create_view))

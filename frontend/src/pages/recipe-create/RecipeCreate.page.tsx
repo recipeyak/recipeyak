@@ -1,10 +1,10 @@
-import { AxiosError } from "axios"
 import React, { useState } from "react"
 import { useHistory } from "react-router"
 
 import { Button } from "@/components/Buttons"
 import { NavPage } from "@/components/Page"
 import { TextInput } from "@/components/TextInput"
+import { errorMessage } from "@/http"
 import { useRecipeCreate } from "@/queries/useRecipeCreate"
 import { recipeURL } from "@/urls"
 
@@ -49,12 +49,7 @@ function CreateFromURLForm() {
       </div>
       {recipeCreate.isError ? (
         <div className="mb-1 text-left text-[--color-danger]">
-          Error:{" "}
-          {
-            // oxlint-disable-next-line typescript/consistent-type-assertions, typescript/no-unsafe-member-access
-            (recipeCreate.error as AxiosError).response?.data.message ??
-              "something went wrong."
-          }
+          Error: {errorMessage(recipeCreate.error) ?? "something went wrong."}
         </div>
       ) : null}
     </form>
@@ -97,10 +92,10 @@ function CreateManuallyForm() {
         {recipeCreate.isError ? (
           <div className="mb-1 text-left text-[--color-danger]">
             Error:
-            {
-              // oxlint-disable-next-line typescript/consistent-type-assertions
-              (recipeCreate.error as Error).message ?? "something went wrong."
-            }
+            {errorMessage(recipeCreate.error) ??
+              (recipeCreate.error instanceof Error
+                ? recipeCreate.error.message
+                : "something went wrong.")}
           </div>
         ) : null}
         <Button type="submit" loading={recipeCreate.isPending}>

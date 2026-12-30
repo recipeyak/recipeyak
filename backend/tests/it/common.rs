@@ -24,6 +24,7 @@ use recipeyak::config::Config;
 use recipeyak::db::DbPool;
 use recipeyak::email::Mailer;
 use recipeyak::migrations;
+pub use recipeyak::sha256_hex;
 use recipeyak::storage::S3;
 use recipeyak::versioning::{save_note_version, save_recipe_version};
 use serde_json::Value;
@@ -608,14 +609,14 @@ pub async fn schedule_recipe(pool: &Pool, account: &Account, recipe_id: i32, on:
     .await
 }
 
-/// Store a session for the user and return its key for the cookie.
 pub async fn login(pool: &Pool, user_id: i32) -> String {
     let session_key = format!("testsession{user_id:021}");
+    let session_key_hash = sha256_hex(&session_key);
     execute(
         pool,
         "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity, user_id)
          VALUES ($1, '', now() + interval '1 day', now(), $2)",
-        &[&session_key, &user_id],
+        &[&session_key_hash, &user_id],
     )
     .await;
     session_key

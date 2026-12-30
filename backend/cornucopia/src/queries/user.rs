@@ -1,5 +1,10 @@
 // This file was generated with `cornucopia`. Do not modify.
 
+#[derive(Debug)]
+pub struct SessionUserParams<T1: crate::StringSql, T2: crate::StringSql> {
+    pub session_key_hash: T1,
+    pub session_key: T2,
+}
 #[derive(Clone, Copy, Debug)]
 pub struct HasTeamConnectionParams {
     pub user_b: i32,
@@ -21,22 +26,47 @@ pub struct UpdateUserParams<
     T2: crate::StringSql,
     T3: crate::StringSql,
     T4: crate::StringSql,
-    T5: crate::StringSql,
 > {
-    pub email: Option<T1>,
-    pub name: Option<T2>,
+    pub name: Option<T1>,
     pub schedule_team_id: Option<i32>,
-    pub theme_day: Option<T3>,
-    pub theme_night: Option<T4>,
-    pub theme_mode: Option<T5>,
+    pub theme_day: Option<T2>,
+    pub theme_night: Option<T3>,
+    pub theme_mode: Option<T4>,
     pub id: i32,
 }
-#[derive(Debug, Clone, PartialEq, Copy)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SessionUser {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
+    pub session_key: String,
     pub is_stale: bool,
+}
+pub struct SessionUserBorrowed<'a> {
+    pub id: i32,
+    pub schedule_team_id: Option<i32>,
+    pub pinned_calendar_id: Option<i32>,
+    pub session_key: &'a str,
+    pub is_stale: bool,
+}
+impl<'a> From<SessionUserBorrowed<'a>> for SessionUser {
+    fn from(
+        SessionUserBorrowed {
+            id,
+            schedule_team_id,
+            pinned_calendar_id,
+            session_key,
+            is_stale,
+        }: SessionUserBorrowed<'a>,
+    ) -> Self {
+        Self {
+            id,
+            schedule_team_id,
+            pinned_calendar_id,
+            session_key: session_key.into(),
+            is_stale,
+        }
+    }
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserProfile {
@@ -146,14 +176,17 @@ pub struct SessionUserQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
     query: &'static str,
     cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<SessionUser, tokio_postgres::Error>,
-    mapper: fn(SessionUser) -> T,
+    extractor: fn(&tokio_postgres::Row) -> Result<SessionUserBorrowed, tokio_postgres::Error>,
+    mapper: fn(SessionUserBorrowed) -> T,
 }
 impl<'c, 'a, 's, C, T: 'c, const N: usize> SessionUserQuery<'c, 'a, 's, C, T, N>
 where
     C: GenericClient,
 {
-    pub fn map<R>(self, mapper: fn(SessionUser) -> R) -> SessionUserQuery<'c, 'a, 's, C, R, N> {
+    pub fn map<R>(
+        self,
+        mapper: fn(SessionUserBorrowed) -> R,
+    ) -> SessionUserQuery<'c, 'a, 's, C, R, N> {
         SessionUserQuery {
             client: self.client,
             params: self.params,
@@ -470,7 +503,7 @@ where
 pub struct SessionUserStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn session_user() -> SessionUserStmt {
     SessionUserStmt(
-        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE s.session_key = $1 AND s.expire_date > now()",
+        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, s.session_key, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE ( s.session_key = $1 OR (length(s.session_key) <> 64 AND s.session_key = $2) ) AND s.expire_date > now() LIMIT 1",
         None,
     )
 }
@@ -482,26 +515,47 @@ impl SessionUserStmt {
         self.1 = Some(client.prepare(self.0).await?);
         Ok(self)
     }
-    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
         &'s self,
         client: &'c C,
-        session_key: &'a T1,
-    ) -> SessionUserQuery<'c, 'a, 's, C, SessionUser, 1> {
+        session_key_hash: &'a T1,
+        session_key: &'a T2,
+    ) -> SessionUserQuery<'c, 'a, 's, C, SessionUser, 2> {
         SessionUserQuery {
             client,
-            params: [session_key],
+            params: [session_key_hash, session_key],
             query: self.0,
             cached: self.1.as_ref(),
-            extractor: |row: &tokio_postgres::Row| -> Result<SessionUser, tokio_postgres::Error> {
-                Ok(SessionUser {
-                    id: row.try_get(0)?,
-                    schedule_team_id: row.try_get(1)?,
-                    pinned_calendar_id: row.try_get(2)?,
-                    is_stale: row.try_get(3)?,
-                })
-            },
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<SessionUserBorrowed, tokio_postgres::Error> {
+                    Ok(SessionUserBorrowed {
+                        id: row.try_get(0)?,
+                        schedule_team_id: row.try_get(1)?,
+                        pinned_calendar_id: row.try_get(2)?,
+                        session_key: row.try_get(3)?,
+                        is_stale: row.try_get(4)?,
+                    })
+                },
             mapper: |it| SessionUser::from(it),
         }
+    }
+}
+impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
+    crate::client::async_::Params<
+        'c,
+        'a,
+        's,
+        SessionUserParams<T1, T2>,
+        SessionUserQuery<'c, 'a, 's, C, SessionUser, 2>,
+        C,
+    > for SessionUserStmt
+{
+    fn params(
+        &'s self,
+        client: &'c C,
+        params: &'a SessionUserParams<T1, T2>,
+    ) -> SessionUserQuery<'c, 'a, 's, C, SessionUser, 2> {
+        self.bind(client, &params.session_key_hash, &params.session_key)
     }
 }
 pub struct UserProfileStmt(&'static str, Option<tokio_postgres::Statement>);
@@ -724,10 +778,9 @@ impl<'c, 'a, 's, C: GenericClient>
     }
 }
 pub struct UpdateUserStmt(&'static str, Option<tokio_postgres::Statement>);
-/// Nulls leave the column unchanged.
 pub fn update_user() -> UpdateUserStmt {
     UpdateUserStmt(
-        "UPDATE core_myuser SET email = COALESCE($1::text::citext, email), name = COALESCE($2, name), schedule_team_id = COALESCE($3, schedule_team_id), theme = COALESCE($4, theme), theme_night = COALESCE($5, theme_night), theme_mode = COALESCE($6, theme_mode), last_updated = now() WHERE id = $7",
+        "UPDATE core_myuser SET name = COALESCE($1, name), schedule_team_id = COALESCE($2, schedule_team_id), theme = COALESCE($3, theme), theme_night = COALESCE($4, theme_night), theme_mode = COALESCE($5, theme_mode), last_updated = now() WHERE id = $6",
         None,
     )
 }
@@ -748,23 +801,20 @@ impl UpdateUserStmt {
         T2: crate::StringSql,
         T3: crate::StringSql,
         T4: crate::StringSql,
-        T5: crate::StringSql,
     >(
         &'s self,
         client: &'c C,
-        email: &'a Option<T1>,
-        name: &'a Option<T2>,
+        name: &'a Option<T1>,
         schedule_team_id: &'a Option<i32>,
-        theme_day: &'a Option<T3>,
-        theme_night: &'a Option<T4>,
-        theme_mode: &'a Option<T5>,
+        theme_day: &'a Option<T2>,
+        theme_night: &'a Option<T3>,
+        theme_mode: &'a Option<T4>,
         id: &'a i32,
     ) -> Result<u64, tokio_postgres::Error> {
         client
             .execute(
                 self.0,
                 &[
-                    email,
                     name,
                     schedule_team_id,
                     theme_day,
@@ -783,13 +833,12 @@ impl<
     T2: crate::StringSql,
     T3: crate::StringSql,
     T4: crate::StringSql,
-    T5: crate::StringSql,
 >
     crate::client::async_::Params<
         'a,
         'a,
         'a,
-        UpdateUserParams<T1, T2, T3, T4, T5>,
+        UpdateUserParams<T1, T2, T3, T4>,
         std::pin::Pin<
             Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
         >,
@@ -799,13 +848,12 @@ impl<
     fn params(
         &'a self,
         client: &'a C,
-        params: &'a UpdateUserParams<T1, T2, T3, T4, T5>,
+        params: &'a UpdateUserParams<T1, T2, T3, T4>,
     ) -> std::pin::Pin<
         Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
     > {
         Box::pin(self.bind(
             client,
-            &params.email,
             &params.name,
             &params.schedule_team_id,
             &params.theme_day,

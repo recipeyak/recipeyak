@@ -59,6 +59,33 @@
         }
       }
     },
+    "/api/v1/auth/email/change/": {
+      "post": {
+        "operationId": "UserEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserEmailChangeParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login/": {
       "post": {
         "operationId": "UserLogin",
@@ -4313,6 +4340,22 @@
           }
         }
       },
+      "UserEmailChangeParams": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "UserLoginParams": {
         "type": "object",
         "required": [
@@ -4468,14 +4511,7 @@
       },
       "UserUpdateParams": {
         "type": "object",
-        "description": "Fields left out or `null` are unchanged.",
         "properties": {
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "name": {
             "type": [
               "string",

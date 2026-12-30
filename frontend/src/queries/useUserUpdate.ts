@@ -8,7 +8,6 @@ export function useUserUpdate() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload: {
-      readonly email?: string
       readonly name?: string
       readonly schedule_team?: number
       readonly theme_day?: Theme

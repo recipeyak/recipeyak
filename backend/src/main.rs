@@ -48,12 +48,11 @@ fn run<T>(command: impl Future<Output = T>) -> T {
 
 /// The guard flushes pending events when dropped, so it must outlive the app.
 fn init_sentry() -> Option<sentry::ClientInitGuard> {
-    // Skip init entirely when unset, otherwise the SDK falls back to
-    // SENTRY_DSN, which is for the server's backups.
     let dsn = env::var("RECIPEYAK_RS_SENTRY_DSN").ok()?;
     let mut options = sentry::ClientOptions::new()
         .send_default_pii(true)
         .traces_sample_rate(1.0);
+    options.before_send = Some(Arc::new(recipeyak::redact_sentry_event));
     options.release = env::var("RECIPEYAK_RS_SENTRY_RELEASE").ok().map(Into::into);
     options.environment = env::var("RECIPEYAK_RS_SENTRY_ENVIRONMENT")
         .ok()

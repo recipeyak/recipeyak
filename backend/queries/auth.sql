@@ -46,6 +46,15 @@ SELECT EXISTS (
 --! delete_reset_tokens
 DELETE FROM password_reset_token WHERE user_id = :user_id;
 
+--! update_email
+UPDATE core_myuser
+SET email = :new_email::text::citext, last_updated = now()
+WHERE id = :id
+    AND NOT EXISTS (
+        SELECT 1 FROM core_myuser WHERE email = :new_email::text::citext AND id <> :id
+    )
+RETURNING id;
+
 --! insert_user
 --- Returns the id, or no row when there's already a user with the email.
 INSERT INTO core_myuser (

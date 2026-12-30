@@ -47,23 +47,6 @@ pub async fn create_view(
     client: Client,
     Json(params): Json<UserCreateParams>,
 ) -> Result<(CookieJar, Json<UserCreateResponse>), ApiError> {
-    let email_taken = || {
-        ApiError::validation(format!(
-            "An email/password account is already associated with {}.",
-            params.email
-        ))
-    };
-    // Checked out only around queries, as the rest is slow.
-    let existing = {
-        let db = state.pool.get().await?;
-        credentials_by_email()
-            .bind(&db, &params.email)
-            .opt()
-            .await?
-    };
-    if existing.is_some() {
-        return Err(email_taken());
-    }
     if password::is_too_short(&params.password1) {
         return Err(ApiError::validation(password::TOO_SHORT));
     }
@@ -77,6 +60,22 @@ pub async fn create_view(
             "captcha_failed",
             "Captcha verification failed. Please try again.",
         ));
+    }
+    let email_taken = || {
+        ApiError::validation(format!(
+            "An email/password account is already associated with {}.",
+            params.email
+        ))
+    };
+    let existing = {
+        let db = state.pool.get().await?;
+        credentials_by_email()
+            .bind(&db, &params.email)
+            .opt()
+            .await?
+    };
+    if existing.is_some() {
+        return Err(email_taken());
     }
     let password = password::hash(&params.password1).await?;
 

@@ -42,6 +42,8 @@ use tracing::Level;
 use crate::config::Config;
 use crate::email::Mailer;
 
+pub use auth::session::sha256_hex;
+
 #[derive(Clone)]
 pub struct AppState {
     pub pool: DbPool,
@@ -54,6 +56,57 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     let (_, mut api) = routes::router().split_for_parts();
     api.info = utoipa::openapi::Info::new("RecipeYak API", "1.0.0");
     api
+}
+
+pub fn redact_sentry_event(
+    mut event: sentry::protocol::Event<'static>,
+) -> Option<sentry::protocol::Event<'static>> {
+    if let Some(request) = &mut event.request {
+        redact_sentry_request(request);
+    }
+    Some(event)
+}
+
+pub fn redact_sentry_request(request: &mut sentry::protocol::Request) {
+    if request.cookies.is_some() {
+        request.cookies = Some("[Filtered]".to_owned());
+    }
+    if let Some(url) = &mut request.url
+        && let Some(redacted) = redact_ical_secret(url.path())
+    {
+        url.set_path(&redacted);
+    }
+    for (name, value) in &mut request.headers {
+        if is_sensitive_header(name) {
+            *value = "[Filtered]".to_owned();
+        } else if name.eq_ignore_ascii_case("referer")
+            && let Some(redacted) = redact_ical_secret(value)
+        {
+            *value = redacted;
+        }
+    }
+}
+
+pub(crate) fn redact_ical_secret(input: &str) -> Option<String> {
+    let idx = input.find("/ical/")?;
+    let secret_start = idx + "/ical/".len();
+    let rest = &input[secret_start..];
+    let secret_len = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    if secret_len == 0 {
+        return None;
+    }
+    let mut redacted = String::with_capacity(input.len());
+    redacted.push_str(&input[..secret_start]);
+    redacted.push_str("REDACTED");
+    redacted.push_str(&rest[secret_len..]);
+    Some(redacted)
+}
+
+fn is_sensitive_header(name: &str) -> bool {
+    name.eq_ignore_ascii_case("cookie")
+        || name.eq_ignore_ascii_case("set-cookie")
+        || name.eq_ignore_ascii_case("authorization")
+        || name.eq_ignore_ascii_case("proxy-authorization")
 }
 
 pub fn app(state: AppState) -> Router {
@@ -91,10 +144,12 @@ pub fn app(state: AppState) -> Router {
                         .headers()
                         .get("x-request-id")
                         .and_then(|v| v.to_str().ok());
+                    let uri = request.uri().to_string();
+                    let uri = redact_ical_secret(&uri).unwrap_or(uri);
                     tracing::info_span!(
                         "request",
                         method = %request.method(),
-                        uri = %request.uri(),
+                        uri = %uri,
                         version = ?request.version(),
                         request_id,
                         trace_id = tracing::field::Empty,
