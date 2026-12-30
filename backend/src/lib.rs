@@ -42,6 +42,8 @@ use tracing::Level;
 use crate::config::Config;
 use crate::email::Mailer;
 
+pub use auth::session::sha256_hex;
+
 #[derive(Clone)]
 pub struct AppState {
     pub pool: DbPool,

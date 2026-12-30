@@ -21,13 +21,17 @@ use crate::random::random_string;
 pub const COOKIE_NAME: &str = "sessionid";
 const AGE_DAYS: i32 = 365;
 
-pub fn hash_session_key(session_key: &str) -> String {
-    let digest = Sha256::digest(session_key.as_bytes());
+pub fn sha256_hex(input: &str) -> String {
+    let digest = Sha256::digest(input.as_bytes());
     let mut hex = String::with_capacity(64);
     for byte in digest {
         let _ = write!(&mut hex, "{byte:02x}");
     }
     hex
+}
+
+pub fn hash_session_key(session_key: &str) -> String {
+    sha256_hex(session_key)
 }
 
 /// The session and device a request came from.

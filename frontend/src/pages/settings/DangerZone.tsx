@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { AxiosError } from "axios"
 import { useState } from "react"
 import { DialogTrigger } from "react-aria-components"
 import { useHistory } from "react-router-dom"
@@ -8,6 +7,7 @@ import { logout } from "@/auth"
 import { Button } from "@/components/Buttons"
 import { Modal } from "@/components/Modal"
 import { TextInput } from "@/components/TextInput"
+import { errorMessage, errorStatus } from "@/http"
 import { pathLogin } from "@/paths"
 import { useUserDelete } from "@/queries/useUserDelete"
 import { toast } from "@/toast"
@@ -24,21 +24,12 @@ export function DangerZone() {
         toast("Account deleted")
       },
       onError: (error: unknown) => {
-        // oxlint-disable-next-line typescript/consistent-type-assertions
-        const err = error as AxiosError | undefined
-        if (err == null) {
+        if (error == null) {
           return
         }
-        if (
-          err.response?.status === 403 &&
-          // oxlint-disable-next-line typescript/no-unsafe-member-access
-          err.response.data.detail
-        ) {
-          // oxlint-disable-next-line typescript/no-unsafe-argument, typescript/no-unsafe-member-access
-          toast.error(err.response.data.detail)
-        } else {
-          toast.error("failed to delete account")
-        }
+        const message =
+          errorStatus(error) === 403 ? errorMessage(error) : undefined
+        toast.error(message ?? "failed to delete account")
       },
     })
   }
