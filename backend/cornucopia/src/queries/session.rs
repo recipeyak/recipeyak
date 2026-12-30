@@ -23,11 +23,6 @@ pub struct InsertSessionParams<T1: crate::StringSql, T2: crate::StringSql, T3: c
     pub ip: Option<T3>,
     pub user_id: i32,
 }
-#[derive(Debug)]
-pub struct DeleteSessionByKeyParams<T1: crate::StringSql, T2: crate::StringSql> {
-    pub session_key_hash: T1,
-    pub session_key: T2,
-}
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserSessions {
     pub id: String,
@@ -198,7 +193,7 @@ where
 pub struct UserSessionsStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn user_sessions() -> UserSessionsStmt {
     UserSessionsStmt(
-        "SELECT encode( sha256( convert_to( 'session-id:' || CASE WHEN length(session_key) = 64 THEN session_key ELSE encode(sha256(convert_to(session_key, 'UTF8')), 'hex') END, 'UTF8' ) ), 'hex' ) AS id, session_key = $1 AS current, user_agent, last_activity, host(ip) AS ip FROM user_sessions_session WHERE user_id = $2 AND expire_date > now() ORDER BY last_activity DESC",
+        "SELECT encode(sha256(convert_to('session-id:' || session_key, 'UTF8')), 'hex') AS id, session_key = $1 AS current, user_agent, last_activity, host(ip) AS ip FROM user_sessions_session WHERE user_id = $2 AND expire_date > now() ORDER BY last_activity DESC",
         None,
     )
 }
@@ -302,7 +297,7 @@ impl<'a, C: GenericClient + Send + Sync, T1: crate::StringSql>
 pub struct DeleteSessionStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn delete_session() -> DeleteSessionStmt {
     DeleteSessionStmt(
-        "DELETE FROM user_sessions_session WHERE encode( sha256( convert_to( 'session-id:' || CASE WHEN length(session_key) = 64 THEN session_key ELSE encode(sha256(convert_to(session_key, 'UTF8')), 'hex') END, 'UTF8' ) ), 'hex' ) = $1 AND user_id = $2 RETURNING user_id",
+        "DELETE FROM user_sessions_session WHERE encode(sha256(convert_to('session-id:' || session_key, 'UTF8')), 'hex') = $1 AND user_id = $2 RETURNING user_id",
         None,
     )
 }
@@ -448,7 +443,7 @@ impl TouchSessionStmt {
 pub struct DeleteSessionByKeyStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn delete_session_by_key() -> DeleteSessionByKeyStmt {
     DeleteSessionByKeyStmt(
-        "DELETE FROM user_sessions_session WHERE session_key = $1 OR (length(session_key) <> 64 AND session_key = $2)",
+        "DELETE FROM user_sessions_session WHERE session_key = $1",
         None,
     )
 }
@@ -460,37 +455,12 @@ impl DeleteSessionByKeyStmt {
         self.1 = Some(client.prepare(self.0).await?);
         Ok(self)
     }
-    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
+    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
         &'s self,
         client: &'c C,
-        session_key_hash: &'a T1,
-        session_key: &'a T2,
+        session_key: &'a T1,
     ) -> Result<u64, tokio_postgres::Error> {
-        client
-            .execute(self.0, &[session_key_hash, session_key])
-            .await
-    }
-}
-impl<'a, C: GenericClient + Send + Sync, T1: crate::StringSql, T2: crate::StringSql>
-    crate::client::async_::Params<
-        'a,
-        'a,
-        'a,
-        DeleteSessionByKeyParams<T1, T2>,
-        std::pin::Pin<
-            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
-        >,
-        C,
-    > for DeleteSessionByKeyStmt
-{
-    fn params(
-        &'a self,
-        client: &'a C,
-        params: &'a DeleteSessionByKeyParams<T1, T2>,
-    ) -> std::pin::Pin<
-        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
-    > {
-        Box::pin(self.bind(client, &params.session_key_hash, &params.session_key))
+        client.execute(self.0, &[session_key]).await
     }
 }
 pub struct DeleteUserSessionsStmt(&'static str, Option<tokio_postgres::Statement>);

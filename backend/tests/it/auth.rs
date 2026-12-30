@@ -45,56 +45,20 @@ async fn request_with_valid_session_is_authenticated() {
 }
 
 #[tokio::test]
-async fn legacy_unhashed_session_authenticates_without_mutating_db() {
+async fn unhashed_session_in_db_is_not_authenticated() {
     let db = TestDb::new().await;
     let account = create_account(&db, "alice@example.com").await;
-    let other_key = login(&db, account.user_id).await;
     let legacy_key = "legacyrawsessionkey1234567890123";
     execute(
         &db,
         "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity, user_id)
-         VALUES ($1, '', now() + interval '1 day', now() - interval '2 hours', $2)",
+         VALUES ($1, '', now() + interval '1 day', now(), $2)",
         &[&legacy_key, &account.user_id],
     )
     .await;
     let app = TestApp::new(&db).with_session(legacy_key);
 
-    assert_eq!(app.get(URI).await.status, StatusCode::OK);
-
-    let sessions = app.get("/api/v1/sessions/").await.json();
-    let current = sessions
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|session| session["current"] == true)
-        .unwrap();
-    assert_eq!(
-        current["id"],
-        sha256_hex(&format!("session-id:{}", sha256_hex(legacy_key)))
-    );
-
-    assert_eq!(
-        app.delete("/api/v1/sessions/").await.status,
-        StatusCode::NO_CONTENT
-    );
-    assert_eq!(app.get(URI).await.status, StatusCode::OK);
-    assert_eq!(
-        TestApp::new(&db)
-            .with_session(&other_key)
-            .get(URI)
-            .await
-            .status,
-        StatusCode::FORBIDDEN
-    );
-
-    let row = query_one(
-        &db,
-        "SELECT session_key, last_activity > now() - interval '1 minute' FROM user_sessions_session",
-        &[],
-    )
-    .await;
-    assert_eq!(row.get::<_, String>(0), legacy_key);
-    assert!(row.get::<_, bool>(1));
+    assert_eq!(app.get(URI).await.status, StatusCode::FORBIDDEN);
 }
 
 #[tokio::test]

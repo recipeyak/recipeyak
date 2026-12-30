@@ -11,9 +11,7 @@ use axum::http::{HeaderMap, header};
 use axum_extra::extract::CookieJar;
 use axum_extra::extract::cookie::{Cookie, SameSite};
 use cornucopia::client::{GenericClient, Params as _};
-use cornucopia::queries::session::{
-    DeleteSessionByKeyParams, InsertSessionParams, delete_session_by_key, insert_session,
-};
+use cornucopia::queries::session::{InsertSessionParams, delete_session_by_key, insert_session};
 use sha2::{Digest, Sha256};
 
 use crate::config::Config;
@@ -116,17 +114,8 @@ impl Client {
 
     async fn delete_session(&self, db: &impl GenericClient) -> Result<(), ApiError> {
         if let Some(cookie) = self.jar.get(COOKIE_NAME) {
-            let session_key = cookie.value();
-            let session_key_hash = hash_session_key(session_key);
-            delete_session_by_key()
-                .params(
-                    db,
-                    &DeleteSessionByKeyParams {
-                        session_key_hash: &session_key_hash,
-                        session_key,
-                    },
-                )
-                .await?;
+            let session_key_hash = hash_session_key(cookie.value());
+            delete_session_by_key().bind(db, &session_key_hash).await?;
         }
         Ok(())
     }

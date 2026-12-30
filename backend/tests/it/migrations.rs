@@ -92,7 +92,7 @@ async fn adopts_a_database_django_created() {
 }
 
 #[tokio::test]
-async fn widens_session_key_without_breaking_existing_sessions() {
+async fn hashes_existing_session_keys() {
     let db = EmptyDb::from_django("sessions", "0142_remove_read_membership_level").await;
     db.client
         .execute(
@@ -111,17 +111,7 @@ async fn widens_session_key_without_breaking_existing_sessions() {
         .await
         .unwrap();
     let stored: String = row.get(0);
-    assert_eq!(stored, "rawsessionkey123");
-
-    let hashed = crate::common::sha256_hex("newsessionkey456");
-    db.client
-        .execute(
-            "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity)
-             VALUES ($1, '', now() + interval '1 day', now())",
-            &[&hashed],
-        )
-        .await
-        .unwrap();
+    assert_eq!(stored, crate::common::sha256_hex("rawsessionkey123"));
     db.drop().await;
 }
 
