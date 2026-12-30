@@ -11,6 +11,7 @@ use std::marker::PhantomData;
 use axum::body::Bytes;
 use axum::extract::{FromRequest, Request};
 use axum::response::{IntoResponse, Response};
+use lettre::Address;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_with::de::DeserializeAsWrap;
@@ -31,9 +32,36 @@ where
         let body = Bytes::from_request(request, state)
             .await
             .map_err(|err| ApiError::validation(err.body_text()))?;
-        serde_json::from_slice(&body)
-            .map(Json)
-            .map_err(|err| ApiError::validation(err.to_string()))
+        serde_json::from_slice(&body).map(Json).map_err(|err| {
+            let message = err.to_string();
+            let message = if err.is_data() {
+                message
+                    .strip_suffix(&format!(" at line {} column {}", err.line(), err.column()))
+                    .unwrap_or(&message)
+            } else {
+                &message
+            };
+            ApiError::validation(message)
+        })
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Email(Address);
+
+impl Email {
+    pub fn as_str(&self) -> &str {
+        self.0.as_ref()
+    }
+}
+
+impl<'de> Deserialize<'de> for Email {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = String::deserialize(deserializer)?;
+        raw.trim()
+            .parse::<Address>()
+            .map(Self)
+            .map_err(|_| serde::de::Error::custom("Enter a valid email address."))
     }
 }
 
