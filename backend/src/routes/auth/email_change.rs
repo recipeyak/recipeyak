@@ -8,6 +8,7 @@ use cornucopia::queries::auth::{
 };
 use cornucopia::queries::session::delete_user_sessions;
 use cornucopia::queries::user::{SessionUserParams, session_user};
+use lettre::Address;
 use serde::{Deserialize, Serialize};
 use tokio_postgres::error::SqlState;
 use utoipa::ToSchema;
@@ -16,15 +17,14 @@ use crate::AppState;
 use crate::auth::password::{self, Verified};
 use crate::auth::session::{Client, hash_session_key};
 use crate::error::{ApiError, OrNotFound};
+use crate::extract::Json;
 use crate::extract::user::User;
-use crate::extract::{Email, Json};
 use crate::random::random_string;
 
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct UserEmailChangeParams {
-    #[schema(value_type = String)]
-    email: Email,
+    email: String,
     password: String,
 }
 
@@ -56,7 +56,10 @@ pub async fn request_view(
     user: User,
     Json(params): Json<UserEmailChangeParams>,
 ) -> Result<Json<UserEmailChangeResponse>, ApiError> {
-    let email = params.email.as_str();
+    let email = params.email.trim();
+    if email.parse::<Address>().is_err() {
+        return Err(ApiError::validation("Enter a valid email address."));
+    }
 
     let credentials = {
         let db = state.pool.get().await?;
