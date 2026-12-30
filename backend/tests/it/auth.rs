@@ -162,6 +162,11 @@ fn sentry_before_send_redacts_cookies_and_auth() {
     let envelopes = sentry::test::with_captured_envelopes_options(
         || {
             let mut request = sentry::protocol::Request {
+                url: Some(
+                    "https://recipeyak.com/t/12/ical/supersecreticalkey/schedule.ics"
+                        .parse()
+                        .unwrap(),
+                ),
                 cookies: Some("sessionid=supersecret".to_owned()),
                 ..Default::default()
             };
@@ -171,6 +176,11 @@ fn sentry_before_send_redacts_cookies_and_auth() {
             request
                 .headers
                 .insert("authorization".to_owned(), "Bearer topsecret".to_owned());
+            request.headers.insert(
+                "referer".to_owned(),
+                "https://recipeyak.com/t/12/ical/supersecreticalkey/calendar/3/schedule.ics"
+                    .to_owned(),
+            );
             request
                 .headers
                 .insert("user-agent".to_owned(), "test-agent".to_owned());
@@ -197,6 +207,10 @@ fn sentry_before_send_redacts_cookies_and_auth() {
         .collect();
     assert_eq!(events.len(), 1);
     let request = events[0].request.as_ref().unwrap();
+    assert_eq!(
+        request.url.as_ref().map(|u| u.as_str()),
+        Some("https://recipeyak.com/t/12/ical/REDACTED/schedule.ics")
+    );
     assert_eq!(request.cookies.as_deref(), Some("[Filtered]"));
     assert_eq!(
         request.headers.get("Cookie").map(String::as_str),
@@ -205,6 +219,10 @@ fn sentry_before_send_redacts_cookies_and_auth() {
     assert_eq!(
         request.headers.get("authorization").map(String::as_str),
         Some("[Filtered]")
+    );
+    assert_eq!(
+        request.headers.get("referer").map(String::as_str),
+        Some("https://recipeyak.com/t/12/ical/REDACTED/calendar/3/schedule.ics")
     );
     assert_eq!(
         request.headers.get("user-agent").map(String::as_str),
@@ -218,6 +236,7 @@ fn sentry_http_layer_does_not_leak_cookies_or_auth_in_transactions() {
     let db = runtime.block_on(TestDb::new());
     let account = runtime.block_on(create_account(&db, "alice@example.com"));
     let session_key = runtime.block_on(login(&db, account.user_id));
+    let ical_secret = "supersecreticalkey1234567890";
 
     let mut options = sentry::ClientOptions::new()
         .send_default_pii(true)
@@ -232,6 +251,13 @@ fn sentry_http_layer_does_not_leak_cookies_or_auth_in_transactions() {
                     .with_header("authorization", "Bearer topsecret");
                 let response = app.get("/api/v1/user/").await;
                 assert_eq!(response.status, StatusCode::OK);
+                let ical_response = app
+                    .get(&format!(
+                        "/t/{}/ical/{ical_secret}/schedule.ics",
+                        account.team_id
+                    ))
+                    .await;
+                assert_eq!(ical_response.status, StatusCode::NOT_FOUND);
             });
         },
         options,
@@ -253,6 +279,10 @@ fn sentry_http_layer_does_not_leak_cookies_or_auth_in_transactions() {
         assert!(
             !serialized.contains("topsecret"),
             "authorization header leaked to sentry: {serialized}"
+        );
+        assert!(
+            !serialized.contains(ical_secret),
+            "ical secret leaked to sentry: {serialized}"
         );
     }
 }
