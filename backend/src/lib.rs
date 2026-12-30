@@ -69,11 +69,35 @@ pub fn redact_sentry_request(request: &mut sentry::protocol::Request) {
     if request.cookies.is_some() {
         request.cookies = Some("[Filtered]".to_owned());
     }
+    if let Some(url) = &mut request.url
+        && let Some(redacted) = redact_ical_secret(url.path())
+    {
+        url.set_path(&redacted);
+    }
     for (name, value) in &mut request.headers {
         if is_sensitive_header(name) {
             *value = "[Filtered]".to_owned();
+        } else if name.eq_ignore_ascii_case("referer")
+            && let Some(redacted) = redact_ical_secret(value)
+        {
+            *value = redacted;
         }
     }
+}
+
+pub(crate) fn redact_ical_secret(input: &str) -> Option<String> {
+    let idx = input.find("/ical/")?;
+    let secret_start = idx + "/ical/".len();
+    let rest = &input[secret_start..];
+    let secret_len = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    if secret_len == 0 {
+        return None;
+    }
+    let mut redacted = String::with_capacity(input.len());
+    redacted.push_str(&input[..secret_start]);
+    redacted.push_str("REDACTED");
+    redacted.push_str(&rest[secret_len..]);
+    Some(redacted)
 }
 
 fn is_sensitive_header(name: &str) -> bool {
@@ -118,10 +142,12 @@ pub fn app(state: AppState) -> Router {
                         .headers()
                         .get("x-request-id")
                         .and_then(|v| v.to_str().ok());
+                    let uri = request.uri().to_string();
+                    let uri = redact_ical_secret(&uri).unwrap_or(uri);
                     tracing::info_span!(
                         "request",
                         method = %request.method(),
-                        uri = %request.uri(),
+                        uri = %uri,
                         version = ?request.version(),
                         request_id,
                         trace_id = tracing::field::Empty,
