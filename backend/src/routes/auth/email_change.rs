@@ -7,7 +7,7 @@ use cornucopia::queries::auth::{
     insert_email_change_token, update_email,
 };
 use cornucopia::queries::session::delete_user_sessions;
-use cornucopia::queries::user::{SessionUserParams, session_user};
+use cornucopia::queries::user::session_user;
 use lettre::Address;
 use serde::{Deserialize, Serialize};
 use tokio_postgres::error::SqlState;
@@ -15,7 +15,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::auth::password::{self, Verified};
-use crate::auth::session::{Client, hash_session_key};
+use crate::auth::session::Client;
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::Json;
 use crate::extract::user::User;
@@ -177,21 +177,12 @@ pub async fn confirm_view(
         .await?;
     delete_reset_tokens().bind(&tx, &consumed.user_id).await?;
 
-    let is_same_user = match client.session_key() {
-        Some(session_key) => {
-            let session_key_hash = hash_session_key(session_key);
-            session_user()
-                .params(
-                    &tx,
-                    &SessionUserParams {
-                        session_key_hash: &session_key_hash,
-                        session_key,
-                    },
-                )
-                .opt()
-                .await?
-                .is_some_and(|row| row.id == consumed.user_id)
-        }
+    let is_same_user = match client.session_key_hash() {
+        Some(key_hash) => session_user()
+            .bind(&tx, &key_hash)
+            .opt()
+            .await?
+            .is_some_and(|row| row.id == consumed.user_id),
         None => false,
     };
     delete_user_sessions().bind(&tx, &consumed.user_id).await?;

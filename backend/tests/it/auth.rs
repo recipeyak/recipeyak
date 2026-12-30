@@ -45,7 +45,7 @@ async fn request_with_valid_session_is_authenticated() {
 }
 
 #[tokio::test]
-async fn legacy_unhashed_session_authenticates_and_upgrades_in_place() {
+async fn unhashed_session_in_db_is_not_authenticated() {
     let db = TestDb::new().await;
     let account = create_account(&db, "alice@example.com").await;
     let legacy_key = "legacyrawsessionkey1234567890123";
@@ -58,13 +58,7 @@ async fn legacy_unhashed_session_authenticates_and_upgrades_in_place() {
     .await;
     let app = TestApp::new(&db).with_session(legacy_key);
 
-    assert_eq!(app.get(URI).await.status, StatusCode::OK);
-
-    let stored: String = query_one(&db, "SELECT session_key FROM user_sessions_session", &[])
-        .await
-        .get(0);
-    assert_eq!(stored, sha256_hex(legacy_key));
-    assert_eq!(app.get(URI).await.status, StatusCode::OK);
+    assert_eq!(app.get(URI).await.status, StatusCode::FORBIDDEN);
 }
 
 #[tokio::test]

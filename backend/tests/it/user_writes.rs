@@ -199,21 +199,11 @@ async fn deletes_own_sessions_only() {
     for key in ["phone", "laptop"] {
         insert_session(&db, key, account.user_id).await;
     }
-    execute(
-        &db,
-        "INSERT INTO user_sessions_session (session_key, session_data, expire_date, last_activity, user_id)
-         VALUES ('legacysessionkey', '', now() + interval '1 day', now(), $1)",
-        &[&account.user_id],
-    )
-    .await;
 
     let phone_id = sha256_hex(&format!("session-id:{}", sha256_hex("phone")));
-    let legacy_id = sha256_hex(&format!("session-id:{}", sha256_hex("legacysessionkey")));
     let bob_app = app.with_session(&bob_key);
     let bob_id = session_id(&bob_app.get("/api/v1/sessions/").await.json(), true);
     let response = app.delete(&format!("/api/v1/sessions/{phone_id}/")).await;
-    assert_eq!(response.status, StatusCode::NO_CONTENT);
-    let response = app.delete(&format!("/api/v1/sessions/{legacy_id}/")).await;
     assert_eq!(response.status, StatusCode::NO_CONTENT);
     for id in [&phone_id, &bob_id] {
         let response = app.delete(&format!("/api/v1/sessions/{id}/")).await;

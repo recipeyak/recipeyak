@@ -1,10 +1,5 @@
 // This file was generated with `cornucopia`. Do not modify.
 
-#[derive(Debug)]
-pub struct SessionUserParams<T1: crate::StringSql, T2: crate::StringSql> {
-    pub session_key_hash: T1,
-    pub session_key: T2,
-}
 #[derive(Clone, Copy, Debug)]
 pub struct HasTeamConnectionParams {
     pub user_b: i32,
@@ -39,7 +34,6 @@ pub struct SessionUser {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
-    pub is_legacy: bool,
     pub is_stale: bool,
 }
 #[derive(Debug, Clone, PartialEq)]
@@ -474,7 +468,7 @@ where
 pub struct SessionUserStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn session_user() -> SessionUserStmt {
     SessionUserStmt(
-        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, length(s.session_key) <> 64 AS is_legacy, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE ( s.session_key = $1 OR (length(s.session_key) <> 64 AND s.session_key = $2) ) AND s.expire_date > now() LIMIT 1",
+        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE s.session_key = $1 AND s.expire_date > now()",
         None,
     )
 }
@@ -486,15 +480,14 @@ impl SessionUserStmt {
         self.1 = Some(client.prepare(self.0).await?);
         Ok(self)
     }
-    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
+    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
         &'s self,
         client: &'c C,
-        session_key_hash: &'a T1,
-        session_key: &'a T2,
-    ) -> SessionUserQuery<'c, 'a, 's, C, SessionUser, 2> {
+        session_key: &'a T1,
+    ) -> SessionUserQuery<'c, 'a, 's, C, SessionUser, 1> {
         SessionUserQuery {
             client,
-            params: [session_key_hash, session_key],
+            params: [session_key],
             query: self.0,
             cached: self.1.as_ref(),
             extractor: |row: &tokio_postgres::Row| -> Result<SessionUser, tokio_postgres::Error> {
@@ -502,30 +495,11 @@ impl SessionUserStmt {
                     id: row.try_get(0)?,
                     schedule_team_id: row.try_get(1)?,
                     pinned_calendar_id: row.try_get(2)?,
-                    is_legacy: row.try_get(3)?,
-                    is_stale: row.try_get(4)?,
+                    is_stale: row.try_get(3)?,
                 })
             },
             mapper: |it| SessionUser::from(it),
         }
-    }
-}
-impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>
-    crate::client::async_::Params<
-        'c,
-        'a,
-        's,
-        SessionUserParams<T1, T2>,
-        SessionUserQuery<'c, 'a, 's, C, SessionUser, 2>,
-        C,
-    > for SessionUserStmt
-{
-    fn params(
-        &'s self,
-        client: &'c C,
-        params: &'a SessionUserParams<T1, T2>,
-    ) -> SessionUserQuery<'c, 'a, 's, C, SessionUser, 2> {
-        self.bind(client, &params.session_key_hash, &params.session_key)
     }
 }
 pub struct UserProfileStmt(&'static str, Option<tokio_postgres::Statement>);

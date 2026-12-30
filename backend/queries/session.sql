@@ -1,17 +1,6 @@
 --! user_sessions : (user_agent?, ip?)
 SELECT
-    encode(
-        sha256(
-            convert_to(
-                'session-id:' || CASE
-                    WHEN length(session_key) = 64 THEN session_key
-                    ELSE encode(sha256(convert_to(session_key, 'UTF8')), 'hex')
-                END,
-                'UTF8'
-            )
-        ),
-        'hex'
-    ) AS id,
+    encode(sha256(convert_to('session-id:' || session_key, 'UTF8')), 'hex') AS id,
     session_key = :current_key AS current,
     user_agent,
     last_activity,
@@ -25,18 +14,7 @@ DELETE FROM user_sessions_session WHERE user_id = :user_id AND session_key <> :c
 
 --! delete_session
 DELETE FROM user_sessions_session
-WHERE encode(
-    sha256(
-        convert_to(
-            'session-id:' || CASE
-                WHEN length(session_key) = 64 THEN session_key
-                ELSE encode(sha256(convert_to(session_key, 'UTF8')), 'hex')
-            END,
-            'UTF8'
-        )
-    ),
-    'hex'
-) = :id
+WHERE encode(sha256(convert_to('session-id:' || session_key, 'UTF8')), 'hex') = :id
   AND user_id = :user_id
 RETURNING user_id;
 
@@ -55,11 +33,6 @@ VALUES (
     :user_id
 );
 
---! upgrade_session_key
-UPDATE user_sessions_session
-SET session_key = :session_key_hash
-WHERE length(session_key) <> 64 AND session_key = :session_key;
-
 --! touch_session
 --- Checks the time again so that only one of a page's requests writes.
 UPDATE user_sessions_session
@@ -67,9 +40,7 @@ SET last_activity = now()
 WHERE session_key = :session_key AND last_activity < now() - interval '1 hour';
 
 --! delete_session_by_key
-DELETE FROM user_sessions_session
-WHERE session_key = :session_key_hash
-   OR (length(session_key) <> 64 AND session_key = :session_key);
+DELETE FROM user_sessions_session WHERE session_key = :session_key;
 
 --! delete_user_sessions
 DELETE FROM user_sessions_session WHERE user_id = :user_id;

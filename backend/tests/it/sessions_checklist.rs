@@ -13,7 +13,6 @@ async fn lists_unexpired_sessions_newest_first() {
         "INSERT INTO user_sessions_session (session_key, session_data, expire_date, user_agent, last_activity, ip, user_id)
          VALUES
             ($2, '', now() + interval '1 day', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1', now() + interval '1 hour', '10.0.0.1', $1),
-            ('legacytablet', '', now() + interval '1 day', 'Firefox', now() + interval '30 minutes', NULL, $1),
             ($3, '', now() - interval '1 day', 'Firefox', now() + interval '2 hours', NULL, $1)",
         &[&account.user_id, &phone_hash, &expired_hash],
     )
@@ -22,7 +21,7 @@ async fn lists_unexpired_sessions_newest_first() {
     let body = app.get("/api/v1/sessions/").await.json();
 
     let sessions = body.as_array().unwrap();
-    assert_eq!(sessions.len(), 3);
+    assert_eq!(sessions.len(), 2);
     assert_ne!(sessions[0]["id"], phone_hash);
     assert_eq!(
         sessions[0]["id"],
@@ -35,16 +34,11 @@ async fn lists_unexpired_sessions_newest_first() {
     assert_eq!(sessions[0]["ip"], "10.0.0.1");
     assert_eq!(sessions[0]["current"], false);
     assert_eq!(
-        sessions[1]["id"],
-        sha256_hex(&format!("session-id:{}", sha256_hex("legacytablet")))
-    );
-    assert_eq!(sessions[1]["current"], false);
-    assert_eq!(
-        sessions[2]["device"],
+        sessions[1]["device"],
         json!({"kind": null, "os": null, "browser": null})
     );
-    assert_eq!(sessions[2]["ip"], json!(null));
-    assert_eq!(sessions[2]["current"], true);
+    assert_eq!(sessions[1]["ip"], json!(null));
+    assert_eq!(sessions[1]["current"], true);
 }
 
 #[tokio::test]

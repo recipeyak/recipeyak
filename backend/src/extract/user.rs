@@ -6,9 +6,8 @@
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 use axum_extra::extract::CookieJar;
-use cornucopia::client::Params as _;
-use cornucopia::queries::session::{UpgradeSessionKeyParams, touch_session, upgrade_session_key};
-use cornucopia::queries::user::{SessionUserParams, session_user};
+use cornucopia::queries::session::touch_session;
+use cornucopia::queries::user::session_user;
 
 use crate::AppState;
 use crate::auth::session::{COOKIE_NAME, hash_session_key};
@@ -54,29 +53,12 @@ async fn authenticate(pool: &DbPool, session_key: Option<&str>) -> Result<Option
     let session_key_hash = hash_session_key(session_key);
     let client = pool.get().await?;
     let Some(row) = session_user()
-        .params(
-            &client,
-            &SessionUserParams {
-                session_key_hash: &session_key_hash,
-                session_key,
-            },
-        )
+        .bind(&client, &session_key_hash)
         .opt()
         .await?
     else {
         return Ok(None);
     };
-    if row.is_legacy {
-        upgrade_session_key()
-            .params(
-                &client,
-                &UpgradeSessionKeyParams {
-                    session_key_hash: &session_key_hash,
-                    session_key,
-                },
-            )
-            .await?;
-    }
     if row.is_stale {
         touch_session().bind(&client, &session_key_hash).await?;
     }
