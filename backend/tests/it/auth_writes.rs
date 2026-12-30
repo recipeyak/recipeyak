@@ -469,7 +469,7 @@ async fn other_sites_cannot_log_users_in() {
     assert_eq!(app.get("/healthz").await.status, StatusCode::OK);
 }
 
-async fn request_email_change(app: &TestApp, email: &str, password: &str) -> TestResponse {
+async fn change_email(app: &TestApp, email: &str, password: &str) -> TestResponse {
     app.post(
         "/api/v1/auth/email/change/",
         json!({"email": email, "password": password}),
@@ -477,18 +477,13 @@ async fn request_email_change(app: &TestApp, email: &str, password: &str) -> Tes
     .await
 }
 
-async fn latest_email_change_token(app: &TestApp) -> String {
-    let email = app.emails().await.pop().unwrap().replace("=\r\n", "");
-    let (_, path) = email.split_once("/email-change/confirm/").unwrap();
-    path.split_whitespace().next().unwrap().to_owned()
-}
-
 #[tokio::test]
-async fn changes_email_after_password_and_email_verification() {
+async fn changes_email_with_current_password_and_rotates_sessions() {
     let Setup { db, account, app } = setup_password().await;
     create_user(&db, "taken@example.com").await;
     let other_device = app.with_session(&login(&db, account.user_id).await);
     let logged_in = app.with_session_from(&log_in(&app, PASSWORD).await);
+    let reset_link = request_reset(&app).await;
 
     for (email, password, code) in [
         ("not-an-email", PASSWORD, "validation_error"),
@@ -496,111 +491,22 @@ async fn changes_email_after_password_and_email_verification() {
         ("ALICE@example.com", PASSWORD, "same_email"),
         ("TAKEN@example.com", PASSWORD, "email_in_use"),
     ] {
-        let response = request_email_change(&logged_in, email, password).await;
+        let response = change_email(&logged_in, email, password).await;
         assert_error(&response, code);
     }
-    assert!(logged_in.emails().await.is_empty());
+    assert!(is_logged_in(&other_device).await);
 
-    let response = request_email_change(&logged_in, "new@example.com", PASSWORD).await;
+    let response = change_email(&logged_in, "  new@example.com  ", PASSWORD).await;
     assert_eq!(response.status, StatusCode::OK);
-    assert_eq!(
-        logged_in.get("/api/v1/user/").await.json()["email"],
-        "alice@example.com"
-    );
+    assert_eq!(response.json()["email"], "new@example.com");
 
-    let token = latest_email_change_token(&logged_in).await;
-    let bad = logged_in
-        .post(
-            "/api/v1/auth/email/change/confirm/",
-            json!({"token": "bad"}),
-        )
-        .await;
-    assert_error(&bad, "invalid_or_expired_token");
-
-    let confirm = logged_in
-        .post(
-            "/api/v1/auth/email/change/confirm/",
-            json!({"token": token}),
-        )
-        .await;
-    assert_eq!(confirm.status, StatusCode::OK);
-    let rotated = logged_in.with_session_from(&confirm);
-    assert_eq!(
-        rotated.get("/api/v1/user/").await.json()["email"],
-        "new@example.com"
-    );
+    let rotated = logged_in.with_session_from(&response);
+    assert_eq!(response.json(), rotated.get("/api/v1/user/").await.json());
     assert!(!is_logged_in(&logged_in).await);
     assert!(!is_logged_in(&other_device).await);
     assert_eq!(sessions(&db).await, 1);
-
-    let replay = rotated
-        .post(
-            "/api/v1/auth/email/change/confirm/",
-            json!({"token": token}),
-        )
-        .await;
-    assert_error(&replay, "invalid_or_expired_token");
-}
-
-#[tokio::test]
-async fn email_change_confirm_handles_unauthenticated_expired_and_duplicate_races() {
-    let Setup { db, account, app } = setup_password().await;
-    let logged_in = app.with_session_from(&log_in(&app, PASSWORD).await);
-    assert_eq!(
-        request_email_change(&logged_in, "race@example.com", PASSWORD)
-            .await
-            .status,
-        StatusCode::OK
+    assert_error(
+        &confirm_reset(&app, &reset_link).await,
+        "invalid_or_expired_token",
     );
-    let token = latest_email_change_token(&logged_in).await;
-    create_user(&db, "race@example.com").await;
-
-    let response = app
-        .post(
-            "/api/v1/auth/email/change/confirm/",
-            json!({"token": token}),
-        )
-        .await;
-    assert_error(&response, "email_in_use");
-
-    assert_eq!(
-        request_email_change(&logged_in, "expired@example.com", PASSWORD)
-            .await
-            .status,
-        StatusCode::OK
-    );
-    let expired_token = latest_email_change_token(&logged_in).await;
-    execute(&db, "UPDATE email_change_token SET expires = now()", &[]).await;
-    let response = app
-        .post(
-            "/api/v1/auth/email/change/confirm/",
-            json!({"token": expired_token}),
-        )
-        .await;
-    assert_error(&response, "invalid_or_expired_token");
-
-    assert_eq!(
-        request_email_change(&logged_in, "otherbrowser@example.com", PASSWORD)
-            .await
-            .status,
-        StatusCode::OK
-    );
-    let token = latest_email_change_token(&logged_in).await;
-    let confirm = app
-        .post(
-            "/api/v1/auth/email/change/confirm/",
-            json!({"token": token}),
-        )
-        .await;
-    assert_eq!(confirm.status, StatusCode::OK);
-    assert!(!confirm.headers.contains_key(header::SET_COOKIE));
-    assert!(!is_logged_in(&logged_in).await);
-    assert_eq!(sessions(&db).await, 0);
-    let row = query_one(
-        &db,
-        "SELECT email::text FROM core_myuser WHERE id = $1",
-        &[&account.user_id],
-    )
-    .await;
-    assert_eq!(row.get::<_, String>(0), "otherbrowser@example.com");
 }

@@ -2,14 +2,11 @@ use axum::extract::State;
 use axum_extra::extract::CookieJar;
 use cornucopia::client::Params as _;
 use cornucopia::queries::auth::{
-    InsertEmailChangeTokenParams, UpdateEmailParams, consume_email_change_token,
-    credentials_by_email, credentials_by_id, delete_email_change_tokens, delete_reset_tokens,
-    insert_email_change_token, update_email,
+    UpdateEmailParams, credentials_by_id, delete_reset_tokens, update_email,
 };
 use cornucopia::queries::session::delete_user_sessions;
-use cornucopia::queries::user::session_user;
 use lettre::Address;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use tokio_postgres::error::SqlState;
 use utoipa::ToSchema;
 
@@ -19,7 +16,7 @@ use crate::auth::session::Client;
 use crate::error::{ApiError, OrNotFound};
 use crate::extract::Json;
 use crate::extract::user::User;
-use crate::random::random_string;
+use crate::routes::user::CurrentUser;
 
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
@@ -28,34 +25,19 @@ pub struct UserEmailChangeParams {
     password: String,
 }
 
-#[derive(Serialize, ToSchema)]
-pub struct UserEmailChangeResponse {
-    detail: &'static str,
-}
-
-#[derive(Deserialize, ToSchema)]
-#[serde(deny_unknown_fields)]
-pub struct UserEmailChangeConfirmParams {
-    token: String,
-}
-
-#[derive(Serialize, ToSchema)]
-pub struct UserEmailChangeConfirmResponse {
-    detail: &'static str,
-}
-
 #[utoipa::path(
     post,
     path = "/api/v1/auth/email/change/",
     operation_id = "UserEmailChange",
     request_body = UserEmailChangeParams,
-    responses((status = 200, description = "Successful response.", body = UserEmailChangeResponse)),
+    responses((status = 200, description = "Successful response.", body = CurrentUser)),
 )]
-pub async fn request_view(
+pub async fn update_view(
     State(state): State<AppState>,
     user: User,
+    client: Client,
     Json(params): Json<UserEmailChangeParams>,
-) -> Result<Json<UserEmailChangeResponse>, ApiError> {
+) -> Result<(CookieJar, Json<CurrentUser>), ApiError> {
     let email: Address = params
         .email
         .trim()
@@ -89,76 +71,14 @@ pub async fn request_view(
         ));
     }
 
-    let token = random_string(32);
-    {
-        let db = state.pool.get().await?;
-        if credentials_by_email()
-            .bind(&db, &email_str)
-            .opt()
-            .await?
-            .is_some()
-        {
-            return Err(email_in_use());
-        }
-        insert_email_change_token()
-            .params(
-                &db,
-                &InsertEmailChangeTokenParams {
-                    user_id: user.id,
-                    token: &token,
-                    current_email: &credentials.email,
-                    new_email: email_str,
-                },
-            )
-            .await?;
-    }
-
-    let body = format!(
-        "\
-You're receiving this email because you requested an email change for your user account at https://recipeyak.com.
-
-Please go to the following page to confirm your new email address:
-    https://recipeyak.com/email-change/confirm/{token}
-"
-    );
-    state
-        .mailer
-        .send(email, "Confirm email change for RecipeYak", body)
-        .await?;
-
-    Ok(Json(UserEmailChangeResponse {
-        detail: "Verification email sent.",
-    }))
-}
-
-#[utoipa::path(
-    post,
-    path = "/api/v1/auth/email/change/confirm/",
-    operation_id = "UserEmailChangeConfirm",
-    request_body = UserEmailChangeConfirmParams,
-    responses((status = 200, description = "Successful response.", body = UserEmailChangeConfirmResponse)),
-)]
-pub async fn confirm_view(
-    State(state): State<AppState>,
-    client: Client,
-    Json(params): Json<UserEmailChangeConfirmParams>,
-) -> Result<(CookieJar, Json<UserEmailChangeConfirmResponse>), ApiError> {
     let mut db = state.pool.get().await?;
     let tx = db.transaction().await?;
-    let consumed = consume_email_change_token()
-        .bind(&tx, &params.token)
-        .opt()
-        .await?
-        .ok_or_else(|| {
-            ApiError::bad_request("invalid_or_expired_token", "Invalid or expired token.")
-        })?;
-
     let updated = match update_email()
         .params(
             &tx,
             &UpdateEmailParams {
-                new_email: &consumed.new_email,
-                id: consumed.user_id,
+                new_email: email_str,
+                id: user.id,
             },
         )
         .opt()
@@ -173,34 +93,13 @@ pub async fn confirm_view(
     if updated.is_none() {
         return Err(email_in_use());
     }
-
-    delete_email_change_tokens()
-        .bind(&tx, &consumed.user_id)
-        .await?;
-    delete_reset_tokens().bind(&tx, &consumed.user_id).await?;
-
-    let is_same_user = match client.session_key_hash() {
-        Some(key_hash) => session_user()
-            .bind(&tx, &key_hash)
-            .opt()
-            .await?
-            .is_some_and(|row| row.id == consumed.user_id),
-        None => false,
-    };
-    delete_user_sessions().bind(&tx, &consumed.user_id).await?;
-    let jar = if is_same_user {
-        client.log_in(&tx, &state.config, consumed.user_id).await?
-    } else {
-        client.into_jar()
-    };
+    delete_reset_tokens().bind(&tx, &user.id).await?;
+    delete_user_sessions().bind(&tx, &user.id).await?;
+    let jar = client.log_in(&tx, &state.config, user.id).await?;
     tx.commit().await?;
 
-    Ok((
-        jar,
-        Json(UserEmailChangeConfirmResponse {
-            detail: "Email address updated.",
-        }),
-    ))
+    let current_user = CurrentUser::load(&db, &state.config.storage_url, user.id).await?;
+    Ok((jar, Json(current_user)))
 }
 
 fn email_in_use() -> ApiError {

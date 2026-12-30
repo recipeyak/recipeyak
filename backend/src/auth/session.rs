@@ -69,16 +69,6 @@ impl Client {
         self.ip
     }
 
-    pub fn session_key_hash(&self) -> Option<String> {
-        self.jar
-            .get(COOKIE_NAME)
-            .map(|cookie| hash_session_key(cookie.value()))
-    }
-
-    pub fn into_jar(self) -> CookieJar {
-        self.jar
-    }
-
     pub async fn log_in(
         self,
         db: &impl GenericClient,

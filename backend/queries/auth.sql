@@ -46,28 +46,6 @@ SELECT EXISTS (
 --! delete_reset_tokens
 DELETE FROM password_reset_token WHERE user_id = :user_id;
 
---! insert_email_change_token
-WITH cleanup AS (
-    DELETE FROM email_change_token WHERE expires <= now() OR user_id = :user_id
-)
-INSERT INTO email_change_token (token_hash, user_id, current_email, new_email, expires)
-VALUES (
-    sha256(convert_to(:token, 'UTF8')),
-    :user_id,
-    :current_email::text::citext,
-    :new_email::text::citext,
-    now() + interval '1 hour'
-);
-
---! consume_email_change_token
-DELETE FROM email_change_token t
-USING core_myuser u
-WHERE t.token_hash = sha256(convert_to(:token, 'UTF8'))
-    AND t.user_id = u.id
-    AND t.current_email = u.email
-    AND t.expires > now()
-RETURNING t.user_id, t.new_email::text AS new_email;
-
 --! update_email
 UPDATE core_myuser
 SET email = :new_email::text::citext, last_updated = now()
@@ -76,9 +54,6 @@ WHERE id = :id
         SELECT 1 FROM core_myuser WHERE email = :new_email::text::citext AND id <> :id
     )
 RETURNING id;
-
---! delete_email_change_tokens
-DELETE FROM email_change_token WHERE user_id = :user_id;
 
 --! insert_user
 --- Returns the id, or no row when there's already a user with the email.
