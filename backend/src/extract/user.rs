@@ -7,7 +7,7 @@ use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 use axum_extra::extract::CookieJar;
 use cornucopia::client::Params as _;
-use cornucopia::queries::session::{UpgradeSessionKeyParams, touch_session, upgrade_session_key};
+use cornucopia::queries::session::touch_session;
 use cornucopia::queries::user::{SessionUserParams, session_user};
 
 use crate::AppState;
@@ -20,7 +20,7 @@ pub struct User {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
-    pub session_key_hash: String,
+    pub session_key: String,
 }
 
 /// Extracting a `User` rejects anonymous requests with `not_authenticated`.
@@ -66,24 +66,13 @@ async fn authenticate(pool: &DbPool, session_key: Option<&str>) -> Result<Option
     else {
         return Ok(None);
     };
-    if row.is_legacy {
-        upgrade_session_key()
-            .params(
-                &client,
-                &UpgradeSessionKeyParams {
-                    session_key_hash: &session_key_hash,
-                    session_key,
-                },
-            )
-            .await?;
-    }
     if row.is_stale {
-        touch_session().bind(&client, &session_key_hash).await?;
+        touch_session().bind(&client, &row.session_key).await?;
     }
     Ok(Some(User {
         id: row.id,
         schedule_team_id: row.schedule_team_id,
         pinned_calendar_id: row.pinned_calendar_id,
-        session_key_hash,
+        session_key: row.session_key,
     }))
 }

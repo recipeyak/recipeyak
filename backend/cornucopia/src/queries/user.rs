@@ -34,13 +34,39 @@ pub struct UpdateUserParams<
     pub theme_mode: Option<T4>,
     pub id: i32,
 }
-#[derive(Debug, Clone, PartialEq, Copy)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SessionUser {
     pub id: i32,
     pub schedule_team_id: Option<i32>,
     pub pinned_calendar_id: Option<i32>,
-    pub is_legacy: bool,
+    pub session_key: String,
     pub is_stale: bool,
+}
+pub struct SessionUserBorrowed<'a> {
+    pub id: i32,
+    pub schedule_team_id: Option<i32>,
+    pub pinned_calendar_id: Option<i32>,
+    pub session_key: &'a str,
+    pub is_stale: bool,
+}
+impl<'a> From<SessionUserBorrowed<'a>> for SessionUser {
+    fn from(
+        SessionUserBorrowed {
+            id,
+            schedule_team_id,
+            pinned_calendar_id,
+            session_key,
+            is_stale,
+        }: SessionUserBorrowed<'a>,
+    ) -> Self {
+        Self {
+            id,
+            schedule_team_id,
+            pinned_calendar_id,
+            session_key: session_key.into(),
+            is_stale,
+        }
+    }
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserProfile {
@@ -150,14 +176,17 @@ pub struct SessionUserQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
     params: [&'a (dyn postgres_types::ToSql + Sync); N],
     query: &'static str,
     cached: Option<&'s tokio_postgres::Statement>,
-    extractor: fn(&tokio_postgres::Row) -> Result<SessionUser, tokio_postgres::Error>,
-    mapper: fn(SessionUser) -> T,
+    extractor: fn(&tokio_postgres::Row) -> Result<SessionUserBorrowed, tokio_postgres::Error>,
+    mapper: fn(SessionUserBorrowed) -> T,
 }
 impl<'c, 'a, 's, C, T: 'c, const N: usize> SessionUserQuery<'c, 'a, 's, C, T, N>
 where
     C: GenericClient,
 {
-    pub fn map<R>(self, mapper: fn(SessionUser) -> R) -> SessionUserQuery<'c, 'a, 's, C, R, N> {
+    pub fn map<R>(
+        self,
+        mapper: fn(SessionUserBorrowed) -> R,
+    ) -> SessionUserQuery<'c, 'a, 's, C, R, N> {
         SessionUserQuery {
             client: self.client,
             params: self.params,
@@ -474,7 +503,7 @@ where
 pub struct SessionUserStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn session_user() -> SessionUserStmt {
     SessionUserStmt(
-        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, length(s.session_key) <> 64 AS is_legacy, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE ( s.session_key = $1 OR (length(s.session_key) <> 64 AND s.session_key = $2) ) AND s.expire_date > now() LIMIT 1",
+        "SELECT u.id, u.schedule_team_id, u.pinned_calendar_id, s.session_key, s.last_activity < now() - interval '1 hour' AS is_stale FROM user_sessions_session s JOIN core_myuser u ON u.id = s.user_id WHERE ( s.session_key = $1 OR (length(s.session_key) <> 64 AND s.session_key = $2) ) AND s.expire_date > now() LIMIT 1",
         None,
     )
 }
@@ -497,15 +526,16 @@ impl SessionUserStmt {
             params: [session_key_hash, session_key],
             query: self.0,
             cached: self.1.as_ref(),
-            extractor: |row: &tokio_postgres::Row| -> Result<SessionUser, tokio_postgres::Error> {
-                Ok(SessionUser {
-                    id: row.try_get(0)?,
-                    schedule_team_id: row.try_get(1)?,
-                    pinned_calendar_id: row.try_get(2)?,
-                    is_legacy: row.try_get(3)?,
-                    is_stale: row.try_get(4)?,
-                })
-            },
+            extractor:
+                |row: &tokio_postgres::Row| -> Result<SessionUserBorrowed, tokio_postgres::Error> {
+                    Ok(SessionUserBorrowed {
+                        id: row.try_get(0)?,
+                        schedule_team_id: row.try_get(1)?,
+                        pinned_calendar_id: row.try_get(2)?,
+                        session_key: row.try_get(3)?,
+                        is_stale: row.try_get(4)?,
+                    })
+                },
             mapper: |it| SessionUser::from(it),
         }
     }

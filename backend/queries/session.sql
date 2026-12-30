@@ -55,11 +55,6 @@ VALUES (
     :user_id
 );
 
---! upgrade_session_key
-UPDATE user_sessions_session
-SET session_key = :session_key_hash
-WHERE length(session_key) <> 64 AND session_key = :session_key;
-
 --! touch_session
 --- Checks the time again so that only one of a page's requests writes.
 UPDATE user_sessions_session

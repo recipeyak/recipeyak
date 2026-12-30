@@ -3,7 +3,7 @@ SELECT
     u.id,
     u.schedule_team_id,
     u.pinned_calendar_id,
-    length(s.session_key) <> 64 AS is_legacy,
+    s.session_key,
     s.last_activity < now() - interval '1 hour' AS is_stale
 FROM user_sessions_session s
 JOIN core_myuser u ON u.id = s.user_id
