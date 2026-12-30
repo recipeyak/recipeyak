@@ -6,7 +6,7 @@ use lettre::message::Mailbox;
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::transport::stub::AsyncStubTransport;
-use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+use lettre::{Address, AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
 use crate::config::Smtp;
 use crate::error::ApiError;
@@ -35,14 +35,14 @@ impl Mailer {
         Ok(Self::Smtp(transport))
     }
 
-    pub async fn send(&self, to: &str, subject: &str, body: String) -> Result<(), ApiError> {
+    pub async fn send(&self, to: Address, subject: &str, body: String) -> Result<(), ApiError> {
         if let Self::Log = self {
             tracing::info!("email to {to}: {subject}\n{body}");
             return Ok(());
         }
         let message = Message::builder()
             .from(FROM.parse()?)
-            .to(Mailbox::new(None, to.parse()?))
+            .to(Mailbox::new(None, to))
             .subject(subject)
             .header(ContentType::TEXT_PLAIN)
             .body(body)?;
