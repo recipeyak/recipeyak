@@ -4,7 +4,6 @@
 //! migrations applied. Creating one is slow, so they are kept and reused by
 //! later tests.
 
-use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Deref;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -25,10 +24,10 @@ use recipeyak::config::Config;
 use recipeyak::db::DbPool;
 use recipeyak::email::Mailer;
 use recipeyak::migrations;
+pub use recipeyak::sha256_hex;
 use recipeyak::storage::S3;
 use recipeyak::versioning::{save_note_version, save_recipe_version};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use tokio::sync::OnceCell;
 use tokio_postgres::error::SqlState;
 use tokio_postgres::types::ToSql;
@@ -608,15 +607,6 @@ pub async fn schedule_recipe(pool: &Pool, account: &Account, recipe_id: i32, on:
         &[&recipe_id, &account.team_id, &account.calendar_id, &account.user_id, &on],
     )
     .await
-}
-
-pub fn sha256_hex(input: &str) -> String {
-    let digest = Sha256::digest(input.as_bytes());
-    let mut hex = String::with_capacity(64);
-    for byte in digest {
-        let _ = write!(&mut hex, "{byte:02x}");
-    }
-    hex
 }
 
 pub async fn login(pool: &Pool, user_id: i32) -> String {

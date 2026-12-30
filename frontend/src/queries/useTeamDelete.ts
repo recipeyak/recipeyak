@@ -1,9 +1,9 @@
 import * as Sentry from "@sentry/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { AxiosError } from "axios"
 import { useHistory } from "react-router"
 
 import { teamDelete } from "@/api/teamDelete"
+import { errorMessage, errorStatus } from "@/http"
 import { pathHome } from "@/paths"
 import { toast } from "@/toast"
 
@@ -20,23 +20,17 @@ export function useTeamDelete() {
         queryKey: ["teams", vars.teamId],
       })
     },
-    onError: (res) => {
-      // oxlint-disable-next-line typescript/consistent-type-assertions
-      const err = res as AxiosError | undefined
+    onError: (err) => {
       let message = "Uh Oh! Something went wrong."
+      const status = errorStatus(err)
 
-      if (err?.response?.status === 403) {
-        // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-member-access
-        message = err.response.data?.detail
-          ? // oxlint-disable-next-line typescript/no-unsafe-member-access
-            err.response.data.detail
-          : "You are not authorized to delete this team"
-      } else if (err?.response?.status === 404) {
-        // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-member-access
-        message = err.response.data?.detail
-          ? // oxlint-disable-next-line typescript/no-unsafe-member-access
-            err.response.data.detail
-          : "The team you are attempting to delete doesn't exist"
+      if (status === 403) {
+        message =
+          errorMessage(err) ?? "You are not authorized to delete this team"
+      } else if (status === 404) {
+        message =
+          errorMessage(err) ??
+          "The team you are attempting to delete doesn't exist"
       } else {
         Sentry.captureException(err)
       }

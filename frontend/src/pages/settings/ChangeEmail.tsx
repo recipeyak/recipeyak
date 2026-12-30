@@ -4,30 +4,9 @@ import { Button } from "@/components/Buttons"
 import { BetterLabel } from "@/components/Label"
 import { PasswordInput } from "@/components/PasswordInput"
 import { TextInput } from "@/components/TextInput"
+import { errorMessage } from "@/http"
 import { useAuthEmailChange } from "@/queries/useAuthEmailChange"
 import { toast } from "@/toast"
-
-function errorMessage(error: unknown): string | undefined {
-  if (typeof error !== "object" || error === null || !("response" in error)) {
-    return undefined
-  }
-  const response: unknown = error.response
-  if (
-    typeof response !== "object" ||
-    response === null ||
-    !("data" in response)
-  ) {
-    return undefined
-  }
-  const data: unknown = response.data
-  if (typeof data !== "object" || data === null) {
-    return undefined
-  }
-  if ("message" in data && typeof data.message === "string") {
-    return data.message
-  }
-  return undefined
-}
 
 export function ChangeEmail(props: { email: string }) {
   const requestEmailChange = useAuthEmailChange()

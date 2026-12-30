@@ -10,6 +10,65 @@ import { uuid4 } from "@/uuid"
 export const TOO_MANY_ATTEMPTS =
   "Too many attempts. Try again in a few seconds."
 
+function errorResponse(error: unknown): object | undefined {
+  if (typeof error !== "object" || error === null || !("response" in error)) {
+    return undefined
+  }
+  const response: unknown = error.response
+  if (typeof response !== "object" || response === null) {
+    return undefined
+  }
+  return response
+}
+
+export function errorStatus(error: unknown): number | undefined {
+  const response = errorResponse(error)
+  if (
+    response !== undefined &&
+    "status" in response &&
+    typeof response.status === "number"
+  ) {
+    return response.status
+  }
+  return undefined
+}
+
+export function errorMessage(error: unknown): string | undefined {
+  const response = errorResponse(error)
+  if (response === undefined || !("data" in response)) {
+    return undefined
+  }
+  const data: unknown = response.data
+  if (typeof data !== "object" || data === null) {
+    return undefined
+  }
+  if (
+    "message" in data &&
+    typeof data.message === "string" &&
+    data.message.length > 0
+  ) {
+    return data.message
+  }
+  if (
+    "error" in data &&
+    typeof data.error === "object" &&
+    data.error !== null &&
+    "message" in data.error &&
+    typeof data.error.message === "string" &&
+    data.error.message.length > 0
+  ) {
+    return data.error.message
+  }
+  if (
+    "detail" in data &&
+    typeof data.detail === "string" &&
+    data.detail.length > 0
+  ) {
+    return data.detail
+  }
+  return undefined
+}
+
 export const baseHttp = axios.create()
 
 // Don't report the error's or response's other properties. They include the

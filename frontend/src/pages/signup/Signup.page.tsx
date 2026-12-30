@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { AxiosError } from "axios"
 import React, { useRef, useState } from "react"
 import { Link, useHistory } from "react-router-dom"
 
@@ -12,7 +11,7 @@ import { AuthPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { Tab, Tabs } from "@/components/Tabs"
 import { Turnstile, TurnstileHandle } from "@/components/Turnstile"
-import { TOO_MANY_ATTEMPTS } from "@/http"
+import { TOO_MANY_ATTEMPTS, errorMessage, errorStatus } from "@/http"
 import {
   pathLogin,
   pathPasswordReset,
@@ -22,22 +21,13 @@ import {
 import { useAuthSignup } from "@/queries/useAuthSignup"
 
 function formatError(error: unknown) {
-  // oxlint-disable-next-line typescript/consistent-type-assertions
-  const err = error as AxiosError | undefined
-  if (err == null) {
+  if (error == null) {
     return null
   }
-  if (err.response?.status === 400) {
-    // TODO: this is sketchy, we should have a helper for dealing with errors
-    // oxlint-disable-next-line typescript/no-unsafe-assignment
-    const data: {
-      error?: {
-        message: string
-        code: string
-      }
-    } = err.response?.data
-    return data.error?.message
-  } else if (err.response?.status === 429) {
+  const status = errorStatus(error)
+  if (status === 400) {
+    return errorMessage(error)
+  } else if (status === 429) {
     return TOO_MANY_ATTEMPTS
   } else {
     return "Something went wrong with the server."
