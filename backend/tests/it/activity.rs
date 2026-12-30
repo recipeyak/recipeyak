@@ -115,3 +115,17 @@ async fn an_undone_archive_is_hidden() {
 
     assert_eq!(ids(&body), [format!("event-{archived_again}")]);
 }
+
+#[tokio::test]
+async fn activity_older_than_14_days_is_hidden() {
+    const DAY: i32 = 24 * 60;
+    let Setup { db, account, app } = setup().await;
+    let recipe = create_recipe(&db, account.team_id, "Soup").await;
+    event(&db, recipe, account.user_id, "created", 15 * DAY).await;
+    note(&db, recipe, account.user_id, "Too salty", 15 * DAY).await;
+    let recent = note(&db, recipe, account.user_id, "Better", 13 * DAY).await;
+
+    let body = app.get("/api/v1/activity/").await.json();
+
+    assert_eq!(ids(&body), [format!("note-{recent}")]);
+}

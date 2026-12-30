@@ -55,5 +55,6 @@ LEFT JOIN core_upload image ON image.id = r.primary_image_id
 LEFT JOIN core_myuser u ON u.id = e.created_by_id
 LEFT JOIN core_upload profile ON profile.id = u.profile_upload_id
 WHERE r.team_id = :team_id
+  AND e.created >= now() - interval '14 days'
 ORDER BY e.created DESC, e.id DESC
 LIMIT 50;
