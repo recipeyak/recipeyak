@@ -68,7 +68,7 @@ pub async fn list_view(user: User, db: Db) -> Result<Json<Vec<SessionListItem>>,
         .params(
             &db,
             &UserSessionsParams {
-                current_key: &user.session_key_hash,
+                current_key: &user.session_key,
                 user_id: user.id,
             },
         )
@@ -111,7 +111,7 @@ pub async fn delete_all_view(user: User, db: Db) -> Result<StatusCode, ApiError>
             &db,
             &DeleteOtherSessionsParams {
                 user_id: user.id,
-                current_key: &user.session_key_hash,
+                current_key: &user.session_key,
             },
         )
         .await?;

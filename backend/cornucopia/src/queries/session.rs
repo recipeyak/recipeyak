@@ -24,11 +24,6 @@ pub struct InsertSessionParams<T1: crate::StringSql, T2: crate::StringSql, T3: c
     pub user_id: i32,
 }
 #[derive(Debug)]
-pub struct UpgradeSessionKeyParams<T1: crate::StringSql, T2: crate::StringSql> {
-    pub session_key_hash: T1,
-    pub session_key: T2,
-}
-#[derive(Debug)]
 pub struct DeleteSessionByKeyParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub session_key_hash: T1,
     pub session_key: T2,
@@ -424,54 +419,6 @@ impl<
             &params.ip,
             &params.user_id,
         ))
-    }
-}
-pub struct UpgradeSessionKeyStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn upgrade_session_key() -> UpgradeSessionKeyStmt {
-    UpgradeSessionKeyStmt(
-        "UPDATE user_sessions_session SET session_key = $1 WHERE length(session_key) <> 64 AND session_key = $2",
-        None,
-    )
-}
-impl UpgradeSessionKeyStmt {
-    pub async fn prepare<'a, C: GenericClient>(
-        mut self,
-        client: &'a C,
-    ) -> Result<Self, tokio_postgres::Error> {
-        self.1 = Some(client.prepare(self.0).await?);
-        Ok(self)
-    }
-    pub async fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql, T2: crate::StringSql>(
-        &'s self,
-        client: &'c C,
-        session_key_hash: &'a T1,
-        session_key: &'a T2,
-    ) -> Result<u64, tokio_postgres::Error> {
-        client
-            .execute(self.0, &[session_key_hash, session_key])
-            .await
-    }
-}
-impl<'a, C: GenericClient + Send + Sync, T1: crate::StringSql, T2: crate::StringSql>
-    crate::client::async_::Params<
-        'a,
-        'a,
-        'a,
-        UpgradeSessionKeyParams<T1, T2>,
-        std::pin::Pin<
-            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
-        >,
-        C,
-    > for UpgradeSessionKeyStmt
-{
-    fn params(
-        &'a self,
-        client: &'a C,
-        params: &'a UpgradeSessionKeyParams<T1, T2>,
-    ) -> std::pin::Pin<
-        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
-    > {
-        Box::pin(self.bind(client, &params.session_key_hash, &params.session_key))
     }
 }
 pub struct TouchSessionStmt(&'static str, Option<tokio_postgres::Statement>);
