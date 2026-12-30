@@ -19,17 +19,6 @@ pub struct IsResetTokenValidParams<T1: crate::StringSql, T2: crate::StringSql> {
     pub email: T2,
 }
 #[derive(Debug)]
-pub struct InsertEmailChangeTokenParams<
-    T1: crate::StringSql,
-    T2: crate::StringSql,
-    T3: crate::StringSql,
-> {
-    pub user_id: i32,
-    pub token: T1,
-    pub current_email: T2,
-    pub new_email: T3,
-}
-#[derive(Debug)]
 pub struct UpdateEmailParams<T1: crate::StringSql> {
     pub new_email: T1,
     pub id: i32,
@@ -64,25 +53,6 @@ impl<'a> From<UserCredentialsBorrowed<'a>> for UserCredentials {
             id,
             email: email.into(),
             password: password.into(),
-        }
-    }
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct ConsumeEmailChangeToken {
-    pub user_id: i32,
-    pub new_email: String,
-}
-pub struct ConsumeEmailChangeTokenBorrowed<'a> {
-    pub user_id: i32,
-    pub new_email: &'a str,
-}
-impl<'a> From<ConsumeEmailChangeTokenBorrowed<'a>> for ConsumeEmailChangeToken {
-    fn from(
-        ConsumeEmailChangeTokenBorrowed { user_id, new_email }: ConsumeEmailChangeTokenBorrowed<'a>,
-    ) -> Self {
-        Self {
-            user_id,
-            new_email: new_email.into(),
         }
     }
 }
@@ -233,74 +203,6 @@ where
 {
     pub fn map<R>(self, mapper: fn(bool) -> R) -> BoolQuery<'c, 'a, 's, C, R, N> {
         BoolQuery {
-            client: self.client,
-            params: self.params,
-            query: self.query,
-            cached: self.cached,
-            extractor: self.extractor,
-            mapper,
-        }
-    }
-    pub async fn one(self) -> Result<T, tokio_postgres::Error> {
-        let row =
-            crate::client::async_::one(self.client, self.query, &self.params, self.cached).await?;
-        Ok((self.mapper)((self.extractor)(&row)?))
-    }
-    pub async fn all(self) -> Result<Vec<T>, tokio_postgres::Error> {
-        self.iter().await?.try_collect().await
-    }
-    pub async fn opt(self) -> Result<Option<T>, tokio_postgres::Error> {
-        let opt_row =
-            crate::client::async_::opt(self.client, self.query, &self.params, self.cached).await?;
-        Ok(opt_row
-            .map(|row| {
-                let extracted = (self.extractor)(&row)?;
-                Ok((self.mapper)(extracted))
-            })
-            .transpose()?)
-    }
-    pub async fn iter(
-        self,
-    ) -> Result<
-        impl futures::Stream<Item = Result<T, tokio_postgres::Error>> + 'c,
-        tokio_postgres::Error,
-    > {
-        let stream = crate::client::async_::raw(
-            self.client,
-            self.query,
-            crate::slice_iter(&self.params),
-            self.cached,
-        )
-        .await?;
-        let mapped = stream
-            .map(move |res| {
-                res.and_then(|row| {
-                    let extracted = (self.extractor)(&row)?;
-                    Ok((self.mapper)(extracted))
-                })
-            })
-            .into_stream();
-        Ok(mapped)
-    }
-}
-pub struct ConsumeEmailChangeTokenQuery<'c, 'a, 's, C: GenericClient, T, const N: usize> {
-    client: &'c C,
-    params: [&'a (dyn postgres_types::ToSql + Sync); N],
-    query: &'static str,
-    cached: Option<&'s tokio_postgres::Statement>,
-    extractor:
-        fn(&tokio_postgres::Row) -> Result<ConsumeEmailChangeTokenBorrowed, tokio_postgres::Error>,
-    mapper: fn(ConsumeEmailChangeTokenBorrowed) -> T,
-}
-impl<'c, 'a, 's, C, T: 'c, const N: usize> ConsumeEmailChangeTokenQuery<'c, 'a, 's, C, T, N>
-where
-    C: GenericClient,
-{
-    pub fn map<R>(
-        self,
-        mapper: fn(ConsumeEmailChangeTokenBorrowed) -> R,
-    ) -> ConsumeEmailChangeTokenQuery<'c, 'a, 's, C, R, N> {
-        ConsumeEmailChangeTokenQuery {
             client: self.client,
             params: self.params,
             query: self.query,
@@ -600,113 +502,6 @@ impl DeleteResetTokensStmt {
         client.execute(self.0, &[user_id]).await
     }
 }
-pub struct InsertEmailChangeTokenStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn insert_email_change_token() -> InsertEmailChangeTokenStmt {
-    InsertEmailChangeTokenStmt(
-        "WITH cleanup AS ( DELETE FROM email_change_token WHERE expires <= now() OR user_id = $1 ) INSERT INTO email_change_token (token_hash, user_id, current_email, new_email, expires) VALUES ( sha256(convert_to($2, 'UTF8')), $1, $3::text::citext, $4::text::citext, now() + interval '1 hour' )",
-        None,
-    )
-}
-impl InsertEmailChangeTokenStmt {
-    pub async fn prepare<'a, C: GenericClient>(
-        mut self,
-        client: &'a C,
-    ) -> Result<Self, tokio_postgres::Error> {
-        self.1 = Some(client.prepare(self.0).await?);
-        Ok(self)
-    }
-    pub async fn bind<
-        'c,
-        'a,
-        's,
-        C: GenericClient,
-        T1: crate::StringSql,
-        T2: crate::StringSql,
-        T3: crate::StringSql,
-    >(
-        &'s self,
-        client: &'c C,
-        user_id: &'a i32,
-        token: &'a T1,
-        current_email: &'a T2,
-        new_email: &'a T3,
-    ) -> Result<u64, tokio_postgres::Error> {
-        client
-            .execute(self.0, &[user_id, token, current_email, new_email])
-            .await
-    }
-}
-impl<
-    'a,
-    C: GenericClient + Send + Sync,
-    T1: crate::StringSql,
-    T2: crate::StringSql,
-    T3: crate::StringSql,
->
-    crate::client::async_::Params<
-        'a,
-        'a,
-        'a,
-        InsertEmailChangeTokenParams<T1, T2, T3>,
-        std::pin::Pin<
-            Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
-        >,
-        C,
-    > for InsertEmailChangeTokenStmt
-{
-    fn params(
-        &'a self,
-        client: &'a C,
-        params: &'a InsertEmailChangeTokenParams<T1, T2, T3>,
-    ) -> std::pin::Pin<
-        Box<dyn futures::Future<Output = Result<u64, tokio_postgres::Error>> + Send + 'a>,
-    > {
-        Box::pin(self.bind(
-            client,
-            &params.user_id,
-            &params.token,
-            &params.current_email,
-            &params.new_email,
-        ))
-    }
-}
-pub struct ConsumeEmailChangeTokenStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn consume_email_change_token() -> ConsumeEmailChangeTokenStmt {
-    ConsumeEmailChangeTokenStmt(
-        "DELETE FROM email_change_token t USING core_myuser u WHERE t.token_hash = sha256(convert_to($1, 'UTF8')) AND t.user_id = u.id AND t.current_email = u.email AND t.expires > now() RETURNING t.user_id, t.new_email::text AS new_email",
-        None,
-    )
-}
-impl ConsumeEmailChangeTokenStmt {
-    pub async fn prepare<'a, C: GenericClient>(
-        mut self,
-        client: &'a C,
-    ) -> Result<Self, tokio_postgres::Error> {
-        self.1 = Some(client.prepare(self.0).await?);
-        Ok(self)
-    }
-    pub fn bind<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>(
-        &'s self,
-        client: &'c C,
-        token: &'a T1,
-    ) -> ConsumeEmailChangeTokenQuery<'c, 'a, 's, C, ConsumeEmailChangeToken, 1> {
-        ConsumeEmailChangeTokenQuery {
-            client,
-            params: [token],
-            query: self.0,
-            cached: self.1.as_ref(),
-            extractor: |
-                row: &tokio_postgres::Row,
-            | -> Result<ConsumeEmailChangeTokenBorrowed, tokio_postgres::Error> {
-                Ok(ConsumeEmailChangeTokenBorrowed {
-                    user_id: row.try_get(0)?,
-                    new_email: row.try_get(1)?,
-                })
-            },
-            mapper: |it| ConsumeEmailChangeToken::from(it),
-        }
-    }
-}
 pub struct UpdateEmailStmt(&'static str, Option<tokio_postgres::Statement>);
 pub fn update_email() -> UpdateEmailStmt {
     UpdateEmailStmt(
@@ -754,26 +549,6 @@ impl<'c, 'a, 's, C: GenericClient, T1: crate::StringSql>
         params: &'a UpdateEmailParams<T1>,
     ) -> I32Query<'c, 'a, 's, C, i32, 2> {
         self.bind(client, &params.new_email, &params.id)
-    }
-}
-pub struct DeleteEmailChangeTokensStmt(&'static str, Option<tokio_postgres::Statement>);
-pub fn delete_email_change_tokens() -> DeleteEmailChangeTokensStmt {
-    DeleteEmailChangeTokensStmt("DELETE FROM email_change_token WHERE user_id = $1", None)
-}
-impl DeleteEmailChangeTokensStmt {
-    pub async fn prepare<'a, C: GenericClient>(
-        mut self,
-        client: &'a C,
-    ) -> Result<Self, tokio_postgres::Error> {
-        self.1 = Some(client.prepare(self.0).await?);
-        Ok(self)
-    }
-    pub async fn bind<'c, 'a, 's, C: GenericClient>(
-        &'s self,
-        client: &'c C,
-        user_id: &'a i32,
-    ) -> Result<u64, tokio_postgres::Error> {
-        client.execute(self.0, &[user_id]).await
     }
 }
 pub struct InsertUserStmt(&'static str, Option<tokio_postgres::Statement>);

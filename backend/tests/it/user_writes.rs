@@ -118,13 +118,6 @@ async fn deletes_user_and_what_cascades_from_them() {
         json!({"email": "alice@example.com"}),
     )
     .await;
-    execute(
-        &db,
-        "INSERT INTO email_change_token (token_hash, user_id, current_email, new_email, expires)
-         VALUES (sha256('token'), $1, 'alice@example.com', 'new@example.com', now() + interval '1 hour')",
-        &[&account.user_id],
-    )
-    .await;
 
     let response = app.delete("/api/v1/user/").await;
 
@@ -140,7 +133,6 @@ async fn deletes_user_and_what_cascades_from_them() {
         // Bob's session and note.
         ("user_sessions_session", 1),
         ("password_reset_token", 0),
-        ("email_change_token", 0),
         ("core_note", 1),
         ("core_invite", 0),
         ("core_reaction", 0),
