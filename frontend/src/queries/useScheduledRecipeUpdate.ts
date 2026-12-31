@@ -9,7 +9,7 @@ import {
 } from "@/queries/useScheduledRecipeCreate"
 import { useTeamId } from "@/useTeamId"
 
-export function onScheduledRecipeUpdateSuccess(params: {
+export function cacheReplaceScheduledRecipe(params: {
   queryClient: QueryClient
   teamId: number
   scheduledRecipeId: number
@@ -50,32 +50,27 @@ export function useScheduledRecipeUpdate() {
         scheduled_recipe_id: scheduledRecipeId,
       })
     },
-    onMutate: (vars) => {
-      let previousOn: string | undefined
-      cacheUpsertScheduledRecipes(queryClient, {
-        teamId,
-        updater: (prev) => {
-          return produce(prev, (draft) => {
-            if (draft == null) {
-              return
-            }
-            for (const calRecipe of draft.scheduledRecipes) {
-              if (calRecipe.id === vars.scheduledRecipeId) {
-                previousOn = calRecipe.on
-                calRecipe.on = toISODateString(vars.update.on)
-                break
-              }
-            }
-          })
-        },
-      })
-      return {
-        optimisticScheduledRecipeId: vars.scheduledRecipeId,
-        previousOn,
+    onMutate: async (vars) => {
+      await queryClient.cancelQueries({ queryKey: [teamId, "calendar"] })
+      const previous = queryClient
+        .getQueriesData<CalendarResponse>({ queryKey: [teamId, "calendar"] })
+        .flatMap(([, data]) => data?.scheduledRecipes ?? [])
+        .find((x) => x.id === vars.scheduledRecipeId)
+      if (previous != null) {
+        cacheReplaceScheduledRecipe({
+          queryClient,
+          teamId,
+          scheduledRecipeId: vars.scheduledRecipeId,
+          updatedCalRecipe: {
+            ...previous,
+            on: toISODateString(vars.update.on),
+          },
+        })
       }
+      return { previous }
     },
     onSuccess: (response, vars) => {
-      onScheduledRecipeUpdateSuccess({
+      cacheReplaceScheduledRecipe({
         queryClient,
         teamId,
         scheduledRecipeId: vars.scheduledRecipeId,
@@ -83,28 +78,18 @@ export function useScheduledRecipeUpdate() {
       })
     },
     onError: (__err, vars, context) => {
-      if (context == null) {
+      if (context?.previous == null) {
         return
       }
-      cacheUpsertScheduledRecipes(queryClient, {
+      cacheReplaceScheduledRecipe({
+        queryClient,
         teamId,
-        updater: (prev) => {
-          return produce(prev, (draft) => {
-            if (draft == null) {
-              return
-            }
-            if (context.previousOn == null) {
-              return
-            }
-            for (const calRecipe of draft.scheduledRecipes) {
-              if (calRecipe.id === vars.scheduledRecipeId) {
-                calRecipe.on = context.previousOn
-                break
-              }
-            }
-          })
-        },
+        scheduledRecipeId: vars.scheduledRecipeId,
+        updatedCalRecipe: context.previous,
       })
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [teamId, "calendar"] })
     },
   })
 }

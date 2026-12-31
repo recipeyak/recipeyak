@@ -6,6 +6,7 @@ import {
   startOfDay,
   startOfWeek,
 } from "date-fns"
+import { sortBy } from "lodash-es"
 import { Link } from "react-router-dom"
 
 import { Loader } from "@/components/Loader"
@@ -91,16 +92,18 @@ function useSchedulePreview() {
     return null
   }
   return buildSchedule(
-    res.data.scheduledRecipes.map((scheduledRecipe) => ({
-      on: scheduledRecipe.on,
-      recipe: {
-        id: scheduledRecipe.recipe.id.toString(),
-        name: scheduledRecipe.recipe.name,
-        author: scheduledRecipe.recipe.author,
-        archivedAt: scheduledRecipe.recipe.archivedAt,
-        primaryImage: scheduledRecipe.recipe.primaryImage,
-      },
-    })),
+    sortBy(res.data.scheduledRecipes, (x) => new Date(x.created)).map(
+      (scheduledRecipe) => ({
+        on: scheduledRecipe.on,
+        recipe: {
+          id: scheduledRecipe.recipe.id.toString(),
+          name: scheduledRecipe.recipe.name,
+          author: scheduledRecipe.recipe.author,
+          archivedAt: scheduledRecipe.recipe.archivedAt,
+          primaryImage: scheduledRecipe.recipe.primaryImage,
+        },
+      }),
+    ),
     start,
     end,
   )
