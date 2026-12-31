@@ -9,10 +9,6 @@ import {
 } from "@/queries/useScheduledRecipeCreate"
 import { useTeamId } from "@/useTeamId"
 
-export function scheduledRecipeUpdateMutationKey(teamId: number) {
-  return [teamId, "scheduled-recipe-update"]
-}
-
 export function cacheReplaceScheduledRecipe(params: {
   queryClient: QueryClient
   teamId: number
@@ -40,7 +36,6 @@ export function useScheduledRecipeUpdate() {
   const queryClient = useQueryClient()
   const teamId = useTeamId()
   return useMutation({
-    mutationKey: scheduledRecipeUpdateMutationKey(teamId),
     mutationFn: ({
       scheduledRecipeId,
       update,
@@ -92,6 +87,9 @@ export function useScheduledRecipeUpdate() {
         scheduledRecipeId: vars.scheduledRecipeId,
         updatedCalRecipe: context.previous,
       })
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [teamId, "calendar"] })
     },
   })
 }

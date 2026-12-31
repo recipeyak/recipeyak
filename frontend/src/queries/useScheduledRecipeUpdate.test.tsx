@@ -249,8 +249,6 @@ test("home has a recipe moved from outside its fetched weeks before the save fin
   goTo("/")
   const initial = homeSchedule()
   expect(initial).toContain("Banana")
-  await settle()
-  expect(homeSchedule()).toBe(initial)
 
   save.resolve()
   await settle()

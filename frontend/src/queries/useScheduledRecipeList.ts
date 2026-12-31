@@ -1,6 +1,5 @@
 import {
   keepPreviousData,
-  useIsMutating,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
@@ -15,10 +14,7 @@ import {
   ScheduledRecipe,
 } from "@/queries/useScheduledRecipeCreate"
 import { onRecipeDeletion } from "@/queries/useScheduledRecipeDelete"
-import {
-  cacheReplaceScheduledRecipe,
-  scheduledRecipeUpdateMutationKey,
-} from "@/queries/useScheduledRecipeUpdate"
+import { cacheReplaceScheduledRecipe } from "@/queries/useScheduledRecipeUpdate"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
@@ -36,8 +32,6 @@ export function useScheduledRecipeList({
   const teamId = useTeamId()
   const isTeamKnown = useIsTeamKnown()
   const queryClient = useQueryClient()
-  const isRescheduling =
-    useIsMutating({ mutationKey: scheduledRecipeUpdateMutationKey(teamId) }) > 0
   useChannel(useTeamChannel("calendar"), (message) => {
     switch (message.name) {
       case "scheduled_recipe_updated": {
@@ -63,7 +57,7 @@ export function useScheduledRecipeList({
     }
   })
   return useQuery({
-    enabled: isTeamKnown && !isRescheduling,
+    enabled: isTeamKnown,
     queryKey: [teamId, "calendar", startOfWeekMs],
     queryFn: async ({ signal }) => {
       // Fetch for a given week w/ 2 weeks after & 2 weeks before
