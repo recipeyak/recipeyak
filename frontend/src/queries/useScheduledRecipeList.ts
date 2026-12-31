@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  useIsMutating,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
@@ -14,7 +15,10 @@ import {
   ScheduledRecipe,
 } from "@/queries/useScheduledRecipeCreate"
 import { onRecipeDeletion } from "@/queries/useScheduledRecipeDelete"
-import { onScheduledRecipeUpdateSuccess } from "@/queries/useScheduledRecipeUpdate"
+import {
+  cacheReplaceScheduledRecipe,
+  scheduledRecipeUpdateMutationKey,
+} from "@/queries/useScheduledRecipeUpdate"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useIsTeamKnown, useTeamId } from "@/useTeamId"
 
@@ -32,12 +36,14 @@ export function useScheduledRecipeList({
   const teamId = useTeamId()
   const isTeamKnown = useIsTeamKnown()
   const queryClient = useQueryClient()
+  const isRescheduling =
+    useIsMutating({ mutationKey: scheduledRecipeUpdateMutationKey(teamId) }) > 0
   useChannel(useTeamChannel("calendar"), (message) => {
     switch (message.name) {
       case "scheduled_recipe_updated": {
         // oxlint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-argument
         const apiRes: ScheduledRecipe = JSON.parse(message.data)
-        onScheduledRecipeUpdateSuccess({
+        cacheReplaceScheduledRecipe({
           queryClient,
           scheduledRecipeId: apiRes.id,
           teamId,
@@ -57,9 +63,9 @@ export function useScheduledRecipeList({
     }
   })
   return useQuery({
-    enabled: isTeamKnown,
+    enabled: isTeamKnown && !isRescheduling,
     queryKey: [teamId, "calendar", startOfWeekMs],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       // Fetch for a given week w/ 2 weeks after & 2 weeks before
       // We paginate by week, so we overlap our fetched range
       // We want a fetch to overwrite the cache for the range
@@ -70,6 +76,9 @@ export function useScheduledRecipeList({
         start,
         end,
       })
+      if (signal.aborted) {
+        return response
+      }
 
       // Iterate through and populate each based on week
       const weekIds = new Set<Date>()
