@@ -3180,6 +3180,12 @@
               "null"
             ]
           },
+          "html": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": [
               "string",

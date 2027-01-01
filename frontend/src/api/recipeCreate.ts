@@ -4,6 +4,7 @@ import { http } from "@/apiClient"
 export function recipeCreate(params: {
   team: number
   from_url?: string | null
+  html?: string | null
   name?: string | null
 }) {
   return http<{
