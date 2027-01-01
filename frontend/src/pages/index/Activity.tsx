@@ -96,27 +96,19 @@ function CommentPhotos({
 }: {
   attachments: ActivityComment["attachments"]
 }) {
-  const isFull = attachments.length >= MAX_PHOTOS
   const hiddenPhotos = attachments.length - MAX_PHOTOS
   return (
-    <div
-      className={clx(
-        "isolate gap-1",
-        isFull
-          ? "grid grid-cols-[repeat(4,minmax(0,100px))]"
-          : "flex flex-wrap",
-      )}
-    >
+    <div className="isolate flex gap-1">
       {attachments.slice(0, MAX_PHOTOS).map((x, i) => (
-        <div key={x.id} className="relative">
+        <div key={x.id} className="relative w-10">
           <FilePreview
             src={x.url}
             backgroundUrl={x.backgroundUrl}
             contentType={x.contentType}
-            fill={isFull}
+            fill
           />
           {hiddenPhotos > 0 && i === MAX_PHOTOS - 1 && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/50 text-xl font-medium text-white">
+            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/50 text-sm font-medium text-white">
               +{hiddenPhotos}
             </div>
           )}
