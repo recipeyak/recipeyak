@@ -28,7 +28,7 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: "0.5rem",
   },
-  invitesRoot: {
+  noInvites: {
     alignSelf: "center",
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
@@ -97,9 +97,7 @@ export function Invites() {
   }
 
   if (invites.data.length === 0) {
-    return (
-      <div {...stylex.props(styles.invitesRoot)}>No new notifications.</div>
-    )
+    return <div {...stylex.props(styles.noInvites)}>No new notifications.</div>
   }
 
   const columns = [

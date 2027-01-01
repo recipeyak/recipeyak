@@ -6,7 +6,7 @@ const styles = stylex.create({
     fontSize: "10rem",
     fontWeight: 700,
   },
-  text: {
+  message: {
     textAlign: "center",
     fontSize: "3rem",
   },
@@ -18,6 +18,6 @@ export const NotFoundPage = () => (
     <h1 {...stylex.props(styles.title)}>404</h1>
 
     {/* oxlint-disable-next-line react/forbid-elements */}
-    <p {...stylex.props(styles.text)}>Nothing here 🌵</p>
+    <p {...stylex.props(styles.message)}>Nothing here 🌵</p>
   </section>
 )

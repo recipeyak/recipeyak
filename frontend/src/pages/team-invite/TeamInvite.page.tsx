@@ -13,7 +13,7 @@ import { colors } from "@/tokens.stylex"
 import { teamURL } from "@/urls"
 
 const styles = stylex.create({
-  container: {
+  page: {
     marginInline: "auto",
     maxWidth: "800px",
   },
@@ -30,7 +30,7 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  teamInvitePageTitle: {
+  sectionTitle: {
     fontSize: "1.5rem",
     lineHeight: "2rem",
   },
@@ -50,10 +50,10 @@ const styles = stylex.create({
     lineHeight: "1.5rem",
     fontWeight: 500,
   },
-  text: {
+  levelDescription: {
     color: colors.textMuted,
   },
-  teamInvitePageText: {
+  note: {
     marginBottom: "0.5rem",
   },
 })
@@ -76,16 +76,14 @@ export function TeamInvitePage(props: ITeamInviteProps) {
 
   return (
     <NavPage title="Team Invite">
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.page)}>
         <Link to={teamURL(id, teamInfo.data.name)}>
           <h1 {...stylex.props(styles.title)}>{teamInfo.data.name}</h1>
         </Link>
 
         {/* oxlint-disable-next-line react/forbid-elements */}
         <section {...stylex.props(styles.section)}>
-          <h2 {...stylex.props(styles.teamInvitePageTitle)}>
-            Invite Team Members
-          </h2>
+          <h2 {...stylex.props(styles.sectionTitle)}>Invite Team Members</h2>
         </section>
         <form
           action=""
@@ -130,13 +128,15 @@ export function TeamInvitePage(props: ITeamInviteProps) {
                 <h4 {...stylex.props(styles.levelName)}>{role.name}</h4>
 
                 {/* oxlint-disable-next-line react/forbid-elements */}
-                <p {...stylex.props(styles.text)}>{role.description}</p>
+                <p {...stylex.props(styles.levelDescription)}>
+                  {role.description}
+                </p>
               </div>
             </label>
           ))}
 
           {/* oxlint-disable-next-line react/forbid-elements */}
-          <p {...stylex.props(styles.teamInvitePageText)}>
+          <p {...stylex.props(styles.note)}>
             {/* oxlint-disable-next-line react/forbid-elements */}
             <b>Note:</b> Users without an account will be sent an email asking
             to create one.

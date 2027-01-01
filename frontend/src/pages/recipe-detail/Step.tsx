@@ -72,17 +72,17 @@ const styles = stylex.create({
   ellipsis: {
     color: colors.text,
   },
-  stepRoot: {
+  step: {
     marginBottom: "0.75rem",
   },
   dragging: {
     opacity: 0,
   },
-  row: {
+  stepHeader: {
     display: "flex",
     justifyContent: "space-between",
   },
-  stepRow: {
+  stepTitle: {
     display: "flex",
     alignItems: "center",
   },
@@ -107,7 +107,7 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  stepBodyRow: {
+  editFooter: {
     display: "flex",
     justifyContent: "flex-end",
   },
@@ -198,10 +198,10 @@ export function Step({
   return (
     <div
       ref={isEditing ? ref : undefined}
-      {...stylex.props(styles.stepRoot, isDragging && styles.dragging)}
+      {...stylex.props(styles.step, isDragging && styles.dragging)}
     >
-      <div {...stylex.props(styles.row)}>
-        <div {...stylex.props(styles.stepRow)}>
+      <div {...stylex.props(styles.stepHeader)}>
+        <div {...stylex.props(styles.stepTitle)}>
           {isEditing && (
             <GripVertical size={18} {...stylex.props(styles.gripVertical)} />
           )}
@@ -492,7 +492,7 @@ function StepBody({
         placeholder="Add you text here"
         name="text"
       />
-      <div {...stylex.props(styles.stepBodyRow)}>
+      <div {...stylex.props(styles.editFooter)}>
         <div {...stylex.props(styles.editActions)}>
           <Button size="small" onClick={handleCancel}>
             Cancel

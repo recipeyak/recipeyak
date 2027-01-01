@@ -1,8 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
-import { XStyle } from "@/xstyle"
-
 const styles = stylex.create({
   title: {
     fontSize: "1.5rem",
@@ -16,7 +14,7 @@ export function SectionTitle({
   xstyle,
 }: {
   children: React.ReactNode
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   return <h2 {...stylex.props(styles.title, xstyle)}>{children}</h2>
 }

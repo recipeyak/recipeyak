@@ -21,10 +21,10 @@ const styles = stylex.create({
     maxHeight: { default: null, [breakpoints.sm]: "12rem" },
     minHeight: { default: null, [breakpoints.sm]: "12rem" },
   },
-  text: {
+  filterLabel: {
     fontWeight: 500,
   },
-  row: {
+  filterOption: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
@@ -34,7 +34,7 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
-  recipeSearchListRoot: {
+  search: {
     marginInline: "auto",
     display: "flex",
     maxWidth: "1000px",
@@ -42,12 +42,12 @@ const styles = stylex.create({
     gap: "0.5rem",
     paddingTop: { default: "0.5rem", [breakpoints.sm]: 0 },
   },
-  column: {
+  summary: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  recipeSearchListRow: {
+  summaryRow: {
     display: "flex",
     width: "100%",
     alignItems: "center",
@@ -70,7 +70,7 @@ const styles = stylex.create({
     flexWrap: "wrap",
     columnGap: "1.5rem",
   },
-  recipeSearchListColumn: {
+  searchBy: {
     display: "flex",
     flexDirection: "column",
   },
@@ -103,7 +103,7 @@ function CustomRefinement({
 
   return (
     <div {...stylex.props(styles.root)}>
-      <div {...stylex.props(styles.text)}>{label}</div>
+      <div {...stylex.props(styles.filterLabel)}>{label}</div>
       <SearchInput
         placeholder="search..."
         onChange={(e) => {
@@ -114,7 +114,7 @@ function CustomRefinement({
         {items.map((item) => {
           const itemIsRefined = facetFilters[attribute].includes(item.value)
           return (
-            <div key={item.value} {...stylex.props(styles.row)}>
+            <div key={item.value} {...stylex.props(styles.filterOption)}>
               {/* oxlint-disable-next-line react/forbid-elements */}
               <input
                 type="checkbox"
@@ -164,7 +164,7 @@ function UserToggleFilter({
     return null
   }
   return (
-    <div {...stylex.props(styles.row)}>
+    <div {...stylex.props(styles.filterOption)}>
       {/* oxlint-disable-next-line react/forbid-elements */}
       <input
         id={`user_toggle_filter_${snakeCase(prefixLabel)}`}
@@ -195,8 +195,8 @@ function RecipesToggle({
 }) {
   return (
     <div>
-      <div {...stylex.props(styles.text)}>Recipes</div>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.filterLabel)}>Recipes</div>
+      <div {...stylex.props(styles.filterOption)}>
         {/* oxlint-disable-next-line react/forbid-elements */}
         <input
           id="archived_recipes"
@@ -213,7 +213,7 @@ function RecipesToggle({
         />
         <label htmlFor="archived_recipes">Archived recipes</label>
       </div>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.filterOption)}>
         {/* oxlint-disable-next-line react/forbid-elements */}
         <input
           id="never_scheduled"
@@ -481,7 +481,7 @@ export function RecipeSearchList() {
     results.data?.archivedFacetData.facets?.["archived"]?.["true"] ?? 0
 
   return (
-    <div {...stylex.props(styles.recipeSearchListRoot)}>
+    <div {...stylex.props(styles.search)}>
       <SearchInput
         value={query}
         onChange={(e) => {
@@ -493,8 +493,8 @@ export function RecipeSearchList() {
             : "Search by ingredient..."
         }
       />
-      <div {...stylex.props(styles.column)}>
-        <div {...stylex.props(styles.recipeSearchListRow)}>
+      <div {...stylex.props(styles.summary)}>
+        <div {...stylex.props(styles.summaryRow)}>
           <Matches
             nbHits={totalCount}
             archivedCount={archivedCount}
@@ -529,9 +529,9 @@ export function RecipeSearchList() {
 
         {searchTools.enabled && (
           <div {...stylex.props(styles.toolsPanel)}>
-            <div {...stylex.props(styles.recipeSearchListColumn)}>
-              <label {...stylex.props(styles.text)}>Search by</label>
-              <div {...stylex.props(styles.row)}>
+            <div {...stylex.props(styles.searchBy)}>
+              <label {...stylex.props(styles.filterLabel)}>Search by</label>
+              <div {...stylex.props(styles.filterOption)}>
                 {/* oxlint-disable-next-line react/forbid-elements */}
                 <input
                   type="radio"
@@ -544,7 +544,7 @@ export function RecipeSearchList() {
                 />
                 <label htmlFor="name_author">name & author</label>
               </div>
-              <div {...stylex.props(styles.row)}>
+              <div {...stylex.props(styles.filterOption)}>
                 {/* oxlint-disable-next-line react/forbid-elements */}
                 <input
                   type="radio"

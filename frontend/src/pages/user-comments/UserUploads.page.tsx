@@ -13,7 +13,7 @@ import { breakpoints } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  text: {
+  heading: {
     fontSize: "1.5rem",
     lineHeight: "2rem",
   },
@@ -23,10 +23,10 @@ const styles = stylex.create({
     flexWrap: "wrap",
     gap: "2px",
   },
-  link: {
-    height: "var(--image-size)",
-    width: "var(--image-size)",
-  },
+  link: (size: number) => ({
+    height: size,
+    width: size,
+  }),
 })
 
 // NOTE: need to keep in sync with the ProfilePageContainer
@@ -77,7 +77,7 @@ export function UserUploadsPage(
 
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Uploads">
-      <span {...stylex.props(styles.text)} ref={ref}>
+      <span {...stylex.props(styles.heading)} ref={ref}>
         Photos
       </span>
       <ImageGrid
@@ -117,12 +117,7 @@ function ImageGrid({
       {uploads.map((upload) => (
         <Link
           key={upload.id}
-          {...stylex.props(styles.link)}
-          // oxlint-disable-next-line local/no-restricted-syntax
-          style={{
-            // oxlint-disable-next-line typescript/consistent-type-assertions
-            ["--image-size" as string]: `${imageSize}px`,
-          }}
+          {...stylex.props(styles.link(imageSize))}
           to={
             recipeURL(upload.note.recipe.id, upload.note.recipe.name) +
             `#note-${upload.note.id}`

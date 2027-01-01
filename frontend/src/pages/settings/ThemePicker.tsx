@@ -11,7 +11,7 @@ import { colors } from "@/tokens.stylex"
 import { useUserTheme } from "@/useUserTheme"
 
 const styles = stylex.create({
-  label: {
+  themeCard: {
     display: "flex",
     maxWidth: "250px",
     cursor: "pointer",
@@ -23,7 +23,7 @@ const styles = stylex.create({
     borderColor: colors.border,
     backgroundColor: colors.backgroundCalendarDay,
   },
-  row: {
+  themeOption: {
     display: "flex",
     width: "100%",
     alignItems: "center",
@@ -40,10 +40,10 @@ const styles = stylex.create({
   radioButton: {
     marginRight: "0.25rem",
   },
-  text: {
+  optionName: {
     fontWeight: 500,
   },
-  icon: {
+  preview: {
     width: "100%",
     borderTopLeftRadius: "0.375rem",
     borderTopRightRadius: "0.375rem",
@@ -55,11 +55,11 @@ const styles = stylex.create({
     flexDirection: "column",
     alignItems: "flex-start",
   },
-  betterLabel: {
+  heading: {
     fontSize: "1.25rem",
     lineHeight: "1.75rem",
   },
-  column: {
+  options: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
@@ -78,7 +78,7 @@ const styles = stylex.create({
     display: "flex",
     columnGap: "1.25rem",
   },
-  grid: {
+  themeColumn: {
     display: "grid",
     gap: "0.5rem",
   },
@@ -90,9 +90,9 @@ function ThemeList(props: { value: Theme; onChange: (value: Theme) => void }) {
       {THEME_IDS.map((themeId) => {
         const theme = THEME_META[themeId]
         return (
-          <label key={themeId} {...stylex.props(styles.label)}>
+          <label key={themeId} {...stylex.props(styles.themeCard)}>
             <RecipeDetailSkeleton fgFill={theme.fgFill} bgFill={theme.bgFill} />
-            <div {...stylex.props(styles.row)}>
+            <div {...stylex.props(styles.themeOption)}>
               <RadioButton
                 xstyle={styles.radioButton}
                 checked={themeId === props.value}
@@ -100,7 +100,9 @@ function ThemeList(props: { value: Theme; onChange: (value: Theme) => void }) {
                   props.onChange(themeId)
                 }}
               />
-              <span {...stylex.props(styles.text)}>{theme.displayName}</span>
+              <span {...stylex.props(styles.optionName)}>
+                {theme.displayName}
+              </span>
             </div>
           </label>
         )
@@ -122,7 +124,7 @@ const RecipeDetailSkeleton = ({
     // TODO: not sure this is doing anything
     preserveAspectRatio="slice xMidYMid"
     fill="none"
-    {...stylex.props(styles.icon)}
+    {...stylex.props(styles.preview)}
   >
     <path fill={bgFill} d="M0 0h270v168H0z" />
     <path
@@ -159,10 +161,10 @@ export function ThemePicker() {
 
   return (
     <div {...stylex.props(styles.root)}>
-      <BetterLabel xstyle={styles.betterLabel}>Theme</BetterLabel>
-      <div {...stylex.props(styles.column)}>
+      <BetterLabel xstyle={styles.heading}>Theme</BetterLabel>
+      <div {...stylex.props(styles.options)}>
         <div {...stylex.props(styles.mode)}>
-          <BetterLabel htmlFor="theme_mode" xstyle={styles.text}>
+          <BetterLabel htmlFor="theme_mode" xstyle={styles.optionName}>
             Mode
           </BetterLabel>
           <Select
@@ -195,7 +197,7 @@ export function ThemePicker() {
         )}
         {formState.mode === "sync_with_system" && (
           <div {...stylex.props(styles.syncedThemes)}>
-            <div {...stylex.props(styles.grid)}>
+            <div {...stylex.props(styles.themeColumn)}>
               <BetterLabel>Day Theme</BetterLabel>
 
               <ThemeList
@@ -209,7 +211,7 @@ export function ThemePicker() {
                 }}
               />
             </div>
-            <div {...stylex.props(styles.grid)}>
+            <div {...stylex.props(styles.themeColumn)}>
               <BetterLabel>Night Theme</BetterLabel>
 
               <ThemeList

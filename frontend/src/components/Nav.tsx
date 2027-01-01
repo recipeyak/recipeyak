@@ -25,12 +25,11 @@ import { useMedia } from "@/useMedia"
 import { useSentryFeedback } from "@/useSentryFeedback"
 import { useTeamId } from "@/useTeamId"
 import { useUser } from "@/useUser"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   button: {
-    gridColumnStart: 3,
-    gridColumnEnd: 4,
+    gridColumnStart: "3",
+    gridColumnEnd: "4",
     borderRadius: "9999px",
     borderStyle: "none",
     paddingInline: 0,
@@ -42,10 +41,10 @@ const styles = stylex.create({
     outlineColor: "transparent",
     outlineOffset: "2px",
   },
-  container: {
+  userInfo: {
     paddingBottom: "0.25rem",
   },
-  text: {
+  userInfoDetail: {
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
   },
@@ -55,32 +54,32 @@ const styles = stylex.create({
     backgroundColor: colors.border,
   },
   navLink: {
-    gridColumnStart: 3,
-    gridColumnEnd: 4,
+    gridColumnStart: "3",
+    gridColumnEnd: "4",
     flexGrow: 0,
     flexShrink: 0,
     flexBasis: "auto",
   },
-  row: {
+  addRecipeItem: {
     display: "flex",
     alignItems: "center",
     gap: "0.25rem",
   },
-  navButtonsContainer: {
+  navItemLabel: {
     display: { default: "none", [breakpoints.xl]: "block" },
   },
-  navButtonsRow: {
+  navItem: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
   },
   root: {
-    gridColumnStart: 3,
+    gridColumnStart: "3",
     display: "flex",
     justifyContent: "flex-end",
     gap: { default: "0.5rem", [breakpoints.sm]: "1.5rem" },
   },
-  navbarRoot: {
+  navbar: {
     position: "sticky",
     bottom: { default: 0, [breakpoints.sm]: "unset" },
     zIndex: { default: 1000, [breakpoints.sm]: "unset" },
@@ -104,12 +103,12 @@ const styles = stylex.create({
       [breakpoints.md]: "repeat(3, minmax(0, 1fr))",
     },
   },
-  navbarNavLink: {
-    gridColumnStart: 1,
-    gridColumnEnd: 2,
+  homeLink: {
+    gridColumnStart: "1",
+    gridColumnEnd: "2",
     justifySelf: "start",
   },
-  navbarContainer: {
+  homeLabel: {
     display: { default: "none", [breakpoints.sm]: "block" },
   },
 })
@@ -180,11 +179,13 @@ function UserDropdown() {
           disabledKeys={["meta-info"]}
         >
           <MenuItem id="meta-info" isInfo>
-            <div {...stylex.props(styles.container)}>
+            <div {...stylex.props(styles.userInfo)}>
               <span>{user.name ?? user.email}</span>
               <span> · </span>
-              <span {...stylex.props(styles.text)}>{team.data?.name}</span>
-              <div {...stylex.props(styles.text)}>{user.email}</div>
+              <span {...stylex.props(styles.userInfoDetail)}>
+                {team.data?.name}
+              </span>
+              <div {...stylex.props(styles.userInfoDetail)}>{user.email}</div>
             </div>
           </MenuItem>
           <Separator {...stylex.props(styles.divider)} />
@@ -219,22 +220,22 @@ function NavButtons({ size }: { size: number }) {
   const items = (
     <>
       <NavLink to={pathRecipeAdd({})} xstyle={styles.navLink}>
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.addRecipeItem)}>
           <PlusIcon size={size} />
-          <div {...stylex.props(styles.navButtonsContainer)}>Add Recipe</div>
+          <div {...stylex.props(styles.navItemLabel)}>Add Recipe</div>
         </div>
       </NavLink>
 
       <NavLink to={pathRecipesList({})} xstyle={styles.navLink}>
-        <div {...stylex.props(styles.navButtonsRow)}>
+        <div {...stylex.props(styles.navItem)}>
           <LayoutGridIcon size={size} />
-          <div {...stylex.props(styles.navButtonsContainer)}>Browse</div>
+          <div {...stylex.props(styles.navItemLabel)}>Browse</div>
         </div>
       </NavLink>
       <NavLink to={pathSchedule({})} xstyle={styles.navLink}>
-        <div {...stylex.props(styles.navButtonsRow)}>
+        <div {...stylex.props(styles.navItem)}>
           <Calendar size={size} />
-          <div {...stylex.props(styles.navButtonsContainer)}>Calendar</div>
+          <div {...stylex.props(styles.navItemLabel)}>Calendar</div>
         </div>
       </NavLink>
 
@@ -256,16 +257,16 @@ export function Navbar({
   includeSearch?: boolean
   setShowRecipeSearch: React.Dispatch<React.SetStateAction<boolean>>
   triggerRef: React.RefObject<HTMLButtonElement | null>
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   const isSmallerOrGreater = useMedia("(min-width: 640px)")
   const size = isSmallerOrGreater ? 20 : 24
   return (
-    <nav {...stylex.props(styles.navbarRoot, xstyle)}>
-      <NavLink to={pathHome({})} xstyle={styles.navbarNavLink}>
-        <div {...stylex.props(styles.navButtonsRow)}>
+    <nav {...stylex.props(styles.navbar, xstyle)}>
+      <NavLink to={pathHome({})} xstyle={styles.homeLink}>
+        <div {...stylex.props(styles.navItem)}>
           <HomeIcon size={size} />
-          <div {...stylex.props(styles.navbarContainer)}>Home</div>
+          <div {...stylex.props(styles.homeLabel)}>Home</div>
         </div>
       </NavLink>
       {(includeSearch || !isSmallerOrGreater) && (

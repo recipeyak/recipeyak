@@ -31,11 +31,11 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  editFooter: {
     display: "flex",
     justifyContent: "flex-end",
   },
-  sectionRow: {
+  editActions: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -180,8 +180,8 @@ export function Section({
         placeholder="for the sauce"
         name="section title"
       />
-      <div {...stylex.props(styles.row)}>
-        <div {...stylex.props(styles.sectionRow)}>
+      <div {...stylex.props(styles.editFooter)}>
+        <div {...stylex.props(styles.editActions)}>
           <Button onClick={handleCancel} size="small" type="button">
             Cancel
           </Button>

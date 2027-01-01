@@ -14,12 +14,12 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
-  column: {
+  field: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
   },
-  changeEmailColumn: {
+  fieldContent: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -30,7 +30,7 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  actions: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -74,9 +74,9 @@ export function ChangeEmail(props: { email: string }) {
         )
       }}
     >
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.field)}>
         <BetterLabel>Email</BetterLabel>
-        <div {...stylex.props(styles.changeEmailColumn)}>
+        <div {...stylex.props(styles.fieldContent)}>
           {isEditing ? (
             <div {...stylex.props(styles.editForm)}>
               <TextInput
@@ -112,7 +112,7 @@ export function ChangeEmail(props: { email: string }) {
             <span>{props.email}</span>
           )}
           {isEditing ? (
-            <div {...stylex.props(styles.row)}>
+            <div {...stylex.props(styles.actions)}>
               <Button
                 disabled={requestEmailChange.isPending}
                 size="small"

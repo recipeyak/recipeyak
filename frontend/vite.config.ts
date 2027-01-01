@@ -45,6 +45,7 @@ function apiSchemaHash(): string {
 export default defineConfig({
   plugins: [
     stylex.vite({
+      styleResolution: "application-order",
       aliases: { "@/*": [path.resolve(import.meta.dirname, "./src/*")] },
     }),
     react({ compiler: true }),

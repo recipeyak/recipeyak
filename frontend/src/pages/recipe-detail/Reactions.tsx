@@ -9,9 +9,8 @@ import { Button } from "@/components/Buttons"
 import { findReaction } from "@/pages/recipe-detail/reactionUtils"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, palette, shadows } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   button: {
@@ -37,14 +36,13 @@ const styles = stylex.create({
     backgroundColor: colors.backgroundCard,
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
-    boxShadow:
-      "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+    boxShadow: shadows.card,
     outlineWidth: "2px",
     outlineStyle: "solid",
     outlineColor: "transparent",
     outlineOffset: "2px",
   },
-  reactionPopoverButton: {
+  pickerButton: {
     height: "32px",
     width: "32px",
     cursor: "pointer",
@@ -55,7 +53,7 @@ const styles = stylex.create({
     fontSize: "16px",
   },
   pickerSelected: {
-    backgroundColor: "hsla(0,0%,0%,0.04)",
+    backgroundColor: palette.reactionHover,
   },
   pickerUnselected: {
     backgroundColor: colors.backgroundCard,
@@ -67,7 +65,7 @@ const styles = stylex.create({
     lineHeight: "1.25rem",
     color: colors.textMuted,
   },
-  row: {
+  reaction: {
     marginRight: "0.5rem",
     display: "inline-flex",
     borderRadius: "15px",
@@ -145,7 +143,7 @@ function reactionTitle(reactions: Reaction[]): string {
 export function ReactionPopover(props: {
   onPick: (_: ReactionType) => void
   reactions: readonly Reaction[]
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const userId = useUserId()
@@ -170,7 +168,7 @@ export function ReactionPopover(props: {
                 setIsOpen(false)
               }}
               xstyle={[
-                styles.reactionPopoverButton,
+                styles.pickerButton,
                 findReaction(props.reactions, emoji, userId ?? 0) != null
                   ? styles.pickerSelected
                   : styles.pickerUnselected,
@@ -214,7 +212,7 @@ export function ReactionsFooter(props: {
             props.onClick(emoji)
           }}
           {...stylex.props(
-            styles.row,
+            styles.reaction,
             reactions.find((reaction) => reaction.user.id === props.userId) !=
               null
               ? styles.reacted

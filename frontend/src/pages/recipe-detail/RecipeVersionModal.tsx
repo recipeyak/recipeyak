@@ -18,58 +18,58 @@ import { Modal } from "@/components/Modal"
 import { formatAbsoluteDateTime, formatHumanDate } from "@/date"
 import { RecipeFetchResponse } from "@/queries/useRecipeFetch"
 import { urlToDomain } from "@/text"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
 const styles = stylex.create({
   root: {
-    backgroundColor: "#f26f6fad",
+    backgroundColor: palette.diffRemoved,
   },
-  insRoot: {
-    backgroundColor: "#5ede7aa9",
+  inserted: {
+    backgroundColor: palette.diffAdded,
     textDecorationLine: "none",
   },
-  archivedAtDiffRoot: {
+  archivedAtDiff: {
     marginBottom: "0.5rem",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
   },
-  container: {
+  archivedAtLabel: {
     paddingInline: "0.25rem",
     fontWeight: 500,
   },
   added: {
-    backgroundColor: "#5ede7aa9",
+    backgroundColor: palette.diffAdded,
   },
   removed: {
-    backgroundColor: "#f26f6fad",
+    backgroundColor: palette.diffRemoved,
     textDecorationLine: "line-through",
   },
-  nameDiffRoot: {
+  nameDiff: {
     fontFamily: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
     fontSize: "2.5rem",
     lineHeight: "2.5rem",
   },
-  fieldRoot: {
+  field: {
     display: "flex",
     wordBreak: "break-word",
   },
-  fieldContainer: {
+  fieldLabel: {
     width: "90px",
     minWidth: "90px",
     fontWeight: 600,
   },
-  stepsDiffContainer: {
+  diffHeading: {
     paddingTop: "0.25rem",
     fontWeight: 600,
   },
-  column: {
+  steps: {
     display: "flex",
     flexDirection: "column",
     gap: "0.25rem",
   },
-  text: {
+  stepTitle: {
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
     fontWeight: 600,
@@ -77,13 +77,13 @@ const styles = stylex.create({
   stepDiffText: {
     maxWidth: "max-content",
   },
-  ingredientsDiffContainer: {
+  ingredientDiff: {
     paddingTop: "0.25rem",
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
     fontWeight: 600,
   },
-  imageDiffRoot: {
+  imageDiff: {
     margin: "0.25rem",
     height: "100px",
     width: "100px",
@@ -96,26 +96,26 @@ const styles = stylex.create({
     outlineStyle: "solid",
     outlineWidth: "2px",
     outlineOffset: "2px",
-    outlineColor: "#5ede7aa9",
+    outlineColor: palette.diffAdded,
   },
   before: {
     outlineStyle: "solid",
     outlineWidth: "2px",
     outlineOffset: "2px",
-    outlineColor: "#f26f6fad",
+    outlineColor: palette.diffRemoved,
   },
-  recipeViewRoot: {
+  recipeView: {
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: "0%",
   },
-  row: {
+  metaAndImage: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: "0.5rem",
   },
-  sideBySideDiffRoot: {
+  sideBySideDiff: {
     display: "flex",
     height: "100%",
     flexGrow: 1,
@@ -123,30 +123,30 @@ const styles = stylex.create({
     gap: "1rem",
     overflowY: { default: null, [breakpoints.md]: "auto" },
   },
-  versionListRoot: {
+  versionList: {
     flexGrow: 1,
     height: { default: null, [breakpoints.md]: "100%" },
     minWidth: { default: null, [breakpoints.md]: "350px" },
     maxWidth: { default: null, [breakpoints.md]: "350px" },
   },
-  versionListContainer: {
+  version: {
     cursor: "pointer",
     borderRadius: "0.125rem",
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
   },
   idx: {
-    backgroundColor: "#374151",
+    backgroundColor: palette.selectedVersion,
   },
-  versionListRow: {
+  versionDetails: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
   },
-  versionListText: {
+  versionAuthor: {
     fontWeight: 500,
   },
-  recipeVersionDiffRoot: {
+  noVersions: {
     marginTop: "2.5rem",
     textAlign: "center",
   },
@@ -158,7 +158,7 @@ const styles = stylex.create({
     gap: "0.5rem",
     overflowY: { default: "auto", [breakpoints.md]: "unset" },
   },
-  recipeVersionModalContainer: {
+  modalTitle: {
     paddingLeft: "0.5rem",
   },
 })
@@ -168,7 +168,7 @@ function Del({ children }: { children: React.ReactNode }) {
 }
 
 function Ins({ children }: { children: React.ReactNode }) {
-  return <ins {...stylex.props(styles.insRoot)}>{children}</ins>
+  return <ins {...stylex.props(styles.inserted)}>{children}</ins>
 }
 
 type FieldDiff<T> = {
@@ -215,10 +215,10 @@ function ArchivedAtDiff({
   }
 
   return (
-    <div {...stylex.props(styles.archivedAtDiffRoot)}>
+    <div {...stylex.props(styles.archivedAtDiff)}>
       <div
         {...stylex.props(
-          styles.container,
+          styles.archivedAtLabel,
           action === "added" && type === "after" && styles.added,
           action === "removed" && type === "before" && styles.removed,
         )}
@@ -273,7 +273,7 @@ function NameDiff({
 }) {
   const diffs = createDiff(diff.fromValue, diff.toValue)
   return (
-    <div {...stylex.props(styles.nameDiffRoot)}>
+    <div {...stylex.props(styles.nameDiff)}>
       <DiffToText diffs={diffs} type={type} />
     </div>
   )
@@ -351,8 +351,8 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div {...stylex.props(styles.fieldRoot)}>
-      <div {...stylex.props(styles.fieldContainer)}>{label}</div> {children}
+    <div {...stylex.props(styles.field)}>
+      <div {...stylex.props(styles.fieldLabel)}>{label}</div> {children}
     </div>
   )
 }
@@ -429,15 +429,15 @@ function StepsDiff({
 
   return (
     <>
-      <div {...stylex.props(styles.stepsDiffContainer)}>Preparation</div>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.diffHeading)}>Preparation</div>
+      <div {...stylex.props(styles.steps)}>
         {stepsToWorkWith.map((step, index) => {
           const before = stepsBeforeMapping.get(step.id + step.position)
           const after = stepsAfterMapping.get(step.id + step.position)
           const diffs = createDiff(before, after)
           return (
             <div key={index}>
-              <div {...stylex.props(styles.text)}>Step {index + 1}</div>
+              <div {...stylex.props(styles.stepTitle)}>Step {index + 1}</div>
               <div {...stylex.props(styles.stepDiffText)}>
                 <DiffToText diffs={diffs} type={type} />
               </div>
@@ -497,7 +497,7 @@ function IngredientsDiff({
 
   return (
     <>
-      <div {...stylex.props(styles.stepsDiffContainer)}>Ingredients</div>
+      <div {...stylex.props(styles.diffHeading)}>Ingredients</div>
       <div>
         {sortBy(ingredientsToWorkWith, (x) => x.position).map((i, index) => {
           const before = ingredientsBeforeMapping.get(
@@ -519,7 +519,7 @@ function IngredientsDiff({
               data-pos-id={i.position}
             >
               {ingredient?.type === "section" ? (
-                <div {...stylex.props(styles.ingredientsDiffContainer)}>
+                <div {...stylex.props(styles.ingredientDiff)}>
                   <DiffToText diffs={diffs} type={type} />
                 </div>
               ) : (
@@ -550,7 +550,7 @@ function ImageDiff({
   return (
     <div
       {...stylex.props(
-        styles.imageDiffRoot,
+        styles.imageDiff,
         type === "after" &&
           diff.toValue?.id !== diff.fromValue?.id &&
           styles.after,
@@ -595,14 +595,14 @@ function RecipeView({
   type: "before" | "after"
 }) {
   if (recipeVersion == null) {
-    return <div {...stylex.props(styles.recipeViewRoot)} />
+    return <div {...stylex.props(styles.recipeView)} />
   }
   return (
-    <div {...stylex.props(styles.recipeViewRoot)}>
+    <div {...stylex.props(styles.recipeView)}>
       <ArchivedAtDiff diff={diffMap.archived_at} type={type} />
       <NameDiff diff={diffMap.name} type={type} />
       <AuthorDiff diff={diffMap.author} type={type} />
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.metaAndImage)}>
         <div>
           <SourceDiff diff={diffMap.source} type={type} />
           <TimeDiff diff={diffMap.time} type={type} />
@@ -684,7 +684,7 @@ function SideBySideDiff({
 }) {
   const [prev, cur, diffMapping] = getVersions(currentVersion, versions)
   return (
-    <div {...stylex.props(styles.sideBySideDiffRoot)}>
+    <div {...stylex.props(styles.sideBySideDiff)}>
       {/* in a side by side diff, we show the deleted changes on the left side (previous version), and the added changes on the right side (current version) */}
       <RecipeView recipeVersion={prev} diffs={diffMapping} type={"before"} />
       <RecipeView recipeVersion={cur} diffs={diffMapping} type={"after"} />
@@ -711,24 +711,24 @@ function VersionList({
   setCurrentVersion: (_: number) => void
 }) {
   return (
-    <div {...stylex.props(styles.versionListRoot)}>
+    <div {...stylex.props(styles.versionList)}>
       {versions.map((change, idx) => (
         <div
           key={change.id}
           {...stylex.props(
-            styles.versionListContainer,
+            styles.version,
             idx === currentVersion && styles.idx,
           )}
           onPointerDown={() => {
             setCurrentVersion(idx)
           }}
         >
-          <div {...stylex.props(styles.versionListRow)}>
+          <div {...stylex.props(styles.versionDetails)}>
             <VersionCreatedTimestamp createdAt={change.created_at} />
           </div>
-          <div {...stylex.props(styles.versionListRow)}>
+          <div {...stylex.props(styles.versionDetails)}>
             <Avatar avatarURL={change.actor?.avatar_url ?? null} size={20} />
-            <div {...stylex.props(styles.versionListText)}>
+            <div {...stylex.props(styles.versionAuthor)}>
               {change.actor?.name ?? "User"}
             </div>
           </div>
@@ -756,11 +756,7 @@ function RecipeVersionDiff({ versions }: { versions: Versions }) {
     },
   })
   if (versions.length === 0) {
-    return (
-      <div {...stylex.props(styles.recipeVersionDiffRoot)}>
-        No versions found
-      </div>
-    )
+    return <div {...stylex.props(styles.noVersions)}>No versions found</div>
   }
   return (
     <div {...stylex.props(styles.versionDiffLayout)}>
@@ -785,11 +781,7 @@ export function RecipeVersionModal({
 }) {
   return (
     <Modal
-      title={
-        <div {...stylex.props(styles.recipeVersionModalContainer)}>
-          Version History
-        </div>
-      }
+      title={<div {...stylex.props(styles.modalTitle)}>Version History</div>}
       isOpen={isOpen}
       full
       onOpenChange={onOpenChange}

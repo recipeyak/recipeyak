@@ -9,8 +9,7 @@ import { Link } from "react-router-dom"
 
 import { assertNever } from "@/assert"
 import { focusVisibleStyles } from "@/components/ButtonStyles"
-import { breakpoints, colors } from "@/tokens.stylex"
-import { XStyle } from "@/xstyle"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   normalDisabled: {
@@ -78,7 +77,7 @@ const styles = stylex.create({
     color: "white",
     boxShadow: "none",
     backdropFilter: "blur(10px)",
-    backgroundColor: "rgba(0,0,0,0.46)",
+    backgroundColor: palette.imageControl,
   },
   sizeSmall: {
     fontSize: "0.75rem",
@@ -120,7 +119,7 @@ function getVariantStyles(
   isHovered: boolean,
   isPressed: boolean,
   isDisabled: boolean,
-): XStyle {
+): stylex.StyleXStyles {
   switch (variant) {
     case undefined: {
       if (isDisabled) {
@@ -165,7 +164,7 @@ function getVariantStyles(
   }
 }
 
-function getSizeStyles(size: Size): XStyle {
+function getSizeStyles(size: Size): stylex.StyleXStyles {
   switch (size) {
     case "normal":
       return null
@@ -178,7 +177,10 @@ function getSizeStyles(size: Size): XStyle {
   }
 }
 
-function getBaseStyles(size: Size, isFocusVisible: boolean): XStyle {
+function getBaseStyles(
+  size: Size,
+  isFocusVisible: boolean,
+): stylex.StyleXStyles {
   return [styles.base, focusVisibleStyles(isFocusVisible), getSizeStyles(size)]
 }
 
@@ -196,7 +198,7 @@ function getButtonStyles({
   isHovered: boolean
   isPressed: boolean
   isDisabled: boolean
-}): XStyle {
+}): stylex.StyleXStyles {
   if (variant === "nostyle") {
     return null
   }
@@ -221,7 +223,7 @@ function LinkButton({
   variant: Variant
   size: Size
   active: boolean
-  xstyle: XStyle | undefined
+  xstyle: stylex.StyleXStyles | undefined
   children: React.ReactNode
   style?: React.CSSProperties | undefined
 }) {
@@ -278,7 +280,7 @@ export const Button = forwardRef(
     }: {
       size?: "small" | "normal" | "large"
       style?: React.CSSProperties
-      xstyle?: XStyle
+      xstyle?: stylex.StyleXStyles
       "aria-label"?: string
       active?: boolean
       children: React.ReactNode

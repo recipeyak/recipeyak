@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Popover as AriaPopover } from "react-aria-components"
 
-import { colors } from "@/tokens.stylex"
+import { colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -14,8 +14,7 @@ const styles = stylex.create({
     borderColor: colors.border,
     backgroundColor: colors.backgroundCalendarDay,
     padding: "0.5rem",
-    boxShadow:
-      "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
+    boxShadow: shadows.popover,
     outlineWidth: "2px",
     outlineStyle: "solid",
     outlineColor: "transparent",

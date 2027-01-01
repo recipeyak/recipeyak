@@ -12,13 +12,10 @@ import { pathHome } from "@/paths"
 import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  authBackground: {
-    backgroundColor: colors.primary,
-  },
   navbar: {
     order: { default: 4, [breakpoints.sm]: 1 },
   },
-  container: {
+  content: {
     order: 2,
     width: "100%",
     paddingInline: "0.75rem",
@@ -47,7 +44,7 @@ const styles = stylex.create({
     color: "white",
     textDecorationLine: "none",
   },
-  text: {
+  brand: {
     fontWeight: 500,
   },
 })
@@ -109,7 +106,7 @@ const ContainerBase = ({
 
 const Container = ({ children }: { children: React.ReactNode }) => (
   <>
-    <div {...stylex.props(styles.container)}>
+    <div {...stylex.props(styles.content)}>
       <ErrorBoundary>{children}</ErrorBoundary>
     </div>
     <Footer xstyle={styles.footer} />
@@ -145,12 +142,11 @@ export function NavPage({
 
 export function AuthPage(props: { children: React.ReactNode; title: string }) {
   useEffect(() => {
-    const classNames =
-      stylex.props(styles.authBackground).className?.split(" ") ?? []
-    document.documentElement.classList.add(...classNames)
+    const { style } = document.documentElement
+    style.backgroundColor = colors.primary
 
     return () => {
-      document.documentElement.classList.remove(...classNames)
+      style.backgroundColor = ""
     }
   }, [])
 
@@ -161,7 +157,7 @@ export function AuthPage(props: { children: React.ReactNode; title: string }) {
     >
       <Helmet title={props.title} />
       <Link to={pathHome({})} {...stylex.props(styles.link)}>
-        <span {...stylex.props(styles.text)}>Recipe Yak</span>
+        <span {...stylex.props(styles.brand)}>Recipe Yak</span>
       </Link>
       {props.children}
     </div>

@@ -23,7 +23,7 @@ import { useAuthSignup } from "@/queries/useAuthSignup"
 import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  container: {
+  tabs: {
     borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
     backgroundColor: colors.background,
     padding: "0.75rem",
@@ -37,7 +37,7 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  actions: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -99,7 +99,7 @@ export function SignupPage() {
 
   return (
     <AuthPage title="Sign Up">
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.tabs)}>
         <Tabs>
           <Tab>
             <Link to={pathLogin({})} {...stylex.props(styles.link)}>
@@ -158,7 +158,7 @@ export function SignupPage() {
 
           <FormErrorHandler error={errors != null ? [errors] : null} />
 
-          <div {...stylex.props(styles.row)}>
+          <div {...stylex.props(styles.actions)}>
             <Button
               variant="primary"
               type="submit"

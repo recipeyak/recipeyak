@@ -3,18 +3,18 @@ import * as stylex from "@stylexjs/stylex"
 import { Button } from "@/components/Buttons"
 import { SearchIcon } from "@/components/SearchPalette"
 import { isInputFocused } from "@/input"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 import { useMedia } from "@/useMedia"
 
 const styles = stylex.create({
   root: {
-    gridColumnStart: 2,
-    gridColumnEnd: 3,
+    gridColumnStart: "2",
+    gridColumnEnd: "3",
     display: "flex",
     width: { default: null, [breakpoints.sm]: "100%" },
   },
-  text: {
+  placeholder: {
     display: { default: "none", [breakpoints.sm]: "block" },
   },
   button: {
@@ -37,13 +37,13 @@ const styles = stylex.create({
     fontSize: "1rem",
     lineHeight: 1.5,
     fontWeight: 400,
-    color: { default: colors.text, ":hover": colors.linkHover },
+    color: colors.text,
     textDecorationLine: "none",
     outlineWidth: "2px",
     outlineStyle: "solid",
     outlineColor: {
       default: "transparent",
-      ":focus-within": "rgb(47,129,247)",
+      ":focus-within": palette.focusRing,
     },
     outlineOffset: "-1px",
     transitionProperty: "background-color",
@@ -134,7 +134,7 @@ export function NavRecipeSearch({
         children={
           <>
             <SearchIcon size={size} />
-            <span {...stylex.props(styles.text)}>Press / to search</span>
+            <span {...stylex.props(styles.placeholder)}>Press / to search</span>
           </>
         }
         variant="nostyle"

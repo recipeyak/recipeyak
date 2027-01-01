@@ -22,20 +22,20 @@ const styles = stylex.create({
     alignItems: "flex-start",
     gap: "0.25rem",
   },
-  column: {
+  field: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
     gap: "0.5rem",
   },
-  text: {
+  heading: {
     fontWeight: 500,
   },
-  changeTeamText: {
+  description: {
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
   },
-  changeTeamColumn: {
+  calendarFeed: {
     display: "flex",
     width: "100%",
     flexDirection: "column",
@@ -58,7 +58,7 @@ const styles = stylex.create({
     paddingBlock: "0.25rem",
     fontWeight: 500,
   },
-  row: {
+  calendarActions: {
     display: "flex",
     width: "100%",
     gap: "0.5rem",
@@ -71,7 +71,7 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  changeTeamRow: {
+  dialogActions: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -129,7 +129,7 @@ export function ChangeTeam() {
   return (
     <div {...stylex.props(styles.root)}>
       <BetterLabel>Team</BetterLabel>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.field)}>
         <div>
           <Select
             onChange={onChange}
@@ -148,8 +148,8 @@ export function ChangeTeam() {
 
         <div {...stylex.props(styles.root)}>
           <div>
-            <div {...stylex.props(styles.text)}>iCalendar Feed</div>
-            <div {...stylex.props(styles.changeTeamText)}>
+            <div {...stylex.props(styles.heading)}>iCalendar Feed</div>
+            <div {...stylex.props(styles.description)}>
               Sync the team's schedule with your calendar.
             </div>
           </div>
@@ -167,7 +167,7 @@ export function ChangeTeam() {
             // Apple
             // webcal://cdn.celtics.com/schedule/ics/2023_celtics_full.ics
             <>
-              <div {...stylex.props(styles.changeTeamColumn)}>
+              <div {...stylex.props(styles.calendarFeed)}>
                 <a
                   href={settings.data.calendarLink}
                   {...stylex.props(styles.link)}
@@ -175,7 +175,7 @@ export function ChangeTeam() {
                   <CalendarIcon size={18} />
                   <span>Add to Calendar</span>
                 </a>
-                <div {...stylex.props(styles.row)}>
+                <div {...stylex.props(styles.calendarActions)}>
                   <DialogTrigger>
                     <Button size="small" xstyle={styles.button}>
                       Reset
@@ -186,7 +186,7 @@ export function ChangeTeam() {
                           <div>
                             Are you sure you want to reset the calendar link?
                           </div>
-                          <div {...stylex.props(styles.changeTeamRow)}>
+                          <div {...stylex.props(styles.dialogActions)}>
                             <Button onClick={close}>Cancel</Button>
                             <Button
                               variant="danger"

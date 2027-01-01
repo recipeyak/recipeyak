@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors } from "@/tokens.stylex"
-import { XStyle } from "@/xstyle"
+import { colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   input: {
@@ -22,7 +21,7 @@ const styles = stylex.create({
     fontSize: "1rem",
     lineHeight: "1.5rem",
     color: colors.text,
-    boxShadow: "inset 0 1px 2px rgba(10,10,10,0.1)",
+    boxShadow: shadows.input,
     transitionProperty: "border-color,box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     transitionDuration: "200ms",
@@ -35,5 +34,9 @@ const styles = stylex.create({
 
 export const inputStyles = (props: {
   error?: boolean
-  xstyle?: XStyle
-}): XStyle => [styles.input, props.error && styles.error, props.xstyle]
+  xstyle?: stylex.StyleXStyles
+}): stylex.StyleXStyles => [
+  styles.input,
+  props.error && styles.error,
+  props.xstyle,
+]

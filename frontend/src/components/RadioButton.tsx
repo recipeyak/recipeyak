@@ -1,13 +1,11 @@
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 
-import { XStyle } from "@/xstyle"
-
 interface ITypelessInput extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type" | "className"
 > {
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }
 
 export function RadioButton({ xstyle, ...props }: ITypelessInput) {

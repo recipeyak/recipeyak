@@ -6,14 +6,14 @@ import { TextInput } from "@/components/TextInput"
 import { useSectionCreate } from "@/queries/useSectionCreate"
 
 const styles = stylex.create({
-  container: {
+  field: {
     marginBlock: "0.5rem",
   },
-  row: {
+  footer: {
     display: "flex",
     justifyContent: "space-between",
   },
-  addSectionFormRow: {
+  actions: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -52,7 +52,7 @@ export function AddSectionForm({
   const addDisabled = section === ""
   return (
     <form onSubmit={handleSubmit}>
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.field)}>
         <TextInput
           autoCapitalize="none"
           onChange={(e) => {
@@ -64,11 +64,11 @@ export function AddSectionForm({
           name="section title"
         />
       </div>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.footer)}>
         <Button size="small" type="button" onClick={toggleShowAddSection}>
           Switch to Ingredient
         </Button>
-        <div {...stylex.props(styles.addSectionFormRow)}>
+        <div {...stylex.props(styles.actions)}>
           <Button onClick={onCancel} size="small" type="button">
             Cancel
           </Button>

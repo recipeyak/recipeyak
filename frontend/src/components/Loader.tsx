@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  text: {
+  loading: {
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
     color: colors.textMuted,
@@ -21,7 +21,7 @@ export function Loader({ align = "center" }: { align?: "center" | "left" }) {
     // oxlint-disable-next-line react/forbid-elements
     <p
       {...stylex.props(
-        styles.text,
+        styles.loading,
         align === "center" && styles.center,
         align === "left" && styles.left,
       )}

@@ -10,21 +10,21 @@ import { useUserCommentsList } from "@/queries/useUserCommentsList"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  text: {
+  heading: {
     fontSize: "1.5rem",
     lineHeight: "2rem",
   },
-  column: {
+  comments: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  userCommentsPageColumn: {
+  comment: {
     display: "flex",
     flexDirection: "column",
     gap: "0.25rem",
   },
-  userCommentsPageText: {
+  recipeName: {
     fontSize: "1.125rem",
     lineHeight: "1.75rem",
   },
@@ -53,20 +53,17 @@ export function UserCommentsPage(
 
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Comments">
-      <span {...stylex.props(styles.text)}>Comments</span>
-      <div {...stylex.props(styles.column)}>
+      <span {...stylex.props(styles.heading)}>Comments</span>
+      <div {...stylex.props(styles.comments)}>
         {comments.data?.comments.map((comment) => (
-          <div
-            key={comment.note.id}
-            {...stylex.props(styles.userCommentsPageColumn)}
-          >
+          <div key={comment.note.id} {...stylex.props(styles.comment)}>
             <Link
               to={
                 recipeURL(comment.recipe.id, comment.recipe.name) +
                 `#note-${comment.note.id}`
               }
             >
-              <div {...stylex.props(styles.userCommentsPageText)}>
+              <div {...stylex.props(styles.recipeName)}>
                 {comment.recipe.name}
               </div>
             </Link>

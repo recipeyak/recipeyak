@@ -31,7 +31,15 @@ const styles = stylex.create({
     inset: 0,
     backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundImage: "var(--backgroundImage)",
+  },
+  backgroundImage: (backgroundImage: string) => ({ backgroundImage }),
+  minWidth: (minWidth: number | string) => ({ minWidth }),
+  minHeight: (minHeight: number | string) => ({ minHeight }),
+  fullWidth: {
+    width: "100%",
+  },
+  fullHeight: {
+    height: "100%",
   },
   blur: {
     "::after": {
@@ -108,26 +116,10 @@ export function Image({
     <div
       ref={ref}
       onClick={onClick}
-      // oxlint-disable-next-line local/no-restricted-syntax
-      style={{
-        // TODO: could use css variables and a stylex class
-        ...(width != null
-          ? {
-              minWidth: width,
-            }
-          : {
-              width: "100%",
-            }),
-        ...(height != null
-          ? {
-              minHeight: height,
-            }
-          : {
-              height: "100%",
-            }),
-      }}
       {...stylex.props(
         styles.root,
+        width != null ? styles.minWidth(width) : styles.fullWidth,
+        height != null ? styles.minHeight(height) : styles.fullHeight,
         roundDesktop && styles.roundDesktop,
         rounded && styles.rounded,
       )}
@@ -150,15 +142,11 @@ export function Image({
           <div
             // set key to forcefull replace DOM node.
             key={sources.backgroundUrl ?? ""}
-            // oxlint-disable-next-line local/no-restricted-syntax
-            style={{
-              // oxlint-disable-next-line typescript/consistent-type-assertions
-              ["--backgroundImage" as string]: sources.backgroundUrl
-                ? `url(${sources.backgroundUrl})`
-                : undefined,
-            }}
             {...stylex.props(
               styles.background,
+              sources.backgroundUrl
+                ? styles.backgroundImage(`url(${sources.backgroundUrl})`)
+                : null,
               roundDesktop && styles.roundDesktop,
               rounded && styles.rounded,
               grayscale && styles.grayscale,

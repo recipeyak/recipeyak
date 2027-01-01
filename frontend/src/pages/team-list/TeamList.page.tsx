@@ -7,19 +7,19 @@ import { TeamsList } from "@/pages/team-list/Teams"
 import { pathTeamCreate } from "@/paths"
 
 const styles = stylex.create({
-  column: {
+  page: {
     marginInline: "auto",
     display: "flex",
     maxWidth: "800px",
     flexDirection: "column",
     gap: "1rem",
   },
-  teamListPageColumn: {
+  section: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  sectionHeader: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -33,9 +33,9 @@ const styles = stylex.create({
 export function TeamListPage() {
   return (
     <NavPage title="Teams">
-      <div {...stylex.props(styles.column)}>
-        <div {...stylex.props(styles.teamListPageColumn)}>
-          <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.page)}>
+        <div {...stylex.props(styles.section)}>
+          <div {...stylex.props(styles.sectionHeader)}>
             <h2 {...stylex.props(styles.title)}>Teams</h2>
             <Button to={pathTeamCreate({})}>Create a Team</Button>
           </div>
@@ -43,7 +43,7 @@ export function TeamListPage() {
           <TeamsList />
         </div>
 
-        <div {...stylex.props(styles.teamListPageColumn)}>
+        <div {...stylex.props(styles.section)}>
           <h2 {...stylex.props(styles.title)}>Invites</h2>
           <Invites />
         </div>

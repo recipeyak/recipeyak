@@ -20,7 +20,7 @@ const styles = stylex.create({
     alignItems: "center",
     gap: "0.5rem",
   },
-  container: {
+  recipeName: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -30,7 +30,7 @@ const styles = stylex.create({
   archived: {
     textDecorationLine: "line-through",
   },
-  recipeItemContainer: {
+  recipeAuthor: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -39,13 +39,13 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
   },
-  column: {
+  content: {
     display: "flex",
     height: "100%",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  scheduleModalColumn: {
+  stack: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
@@ -54,10 +54,10 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
-  text: {
+  heading: {
     fontWeight: 500,
   },
-  row: {
+  recentSchedule: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -94,10 +94,10 @@ function RecipeItem({
         rounded
       />
       <div>
-        <div {...stylex.props(styles.container, archived && styles.archived)}>
+        <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {name}
         </div>
-        <div {...stylex.props(styles.recipeItemContainer)}>{author}</div>
+        <div {...stylex.props(styles.recipeAuthor)}>{author}</div>
       </div>
     </div>
   )
@@ -155,7 +155,7 @@ export function ScheduleModal({
       onOpenChange={onOpenChange}
       title={"Schedule"}
       children={
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.content)}>
           <RecipeItem
             sources={recipeImageUrl}
             name={recipeName}
@@ -167,7 +167,7 @@ export function ScheduleModal({
             value={toISODateString(isoDate)}
             onChange={handleDateChange}
           />
-          <div {...stylex.props(styles.scheduleModalColumn)}>
+          <div {...stylex.props(styles.stack)}>
             <Button
               size="normal"
               variant="primary"
@@ -184,8 +184,8 @@ export function ScheduleModal({
           {scheduleHistory.length > 0 && (
             <>
               <div {...stylex.props(styles.recentSchedules)}>
-                <div {...stylex.props(styles.text)}>Recent Schedules</div>
-                <div {...stylex.props(styles.scheduleModalColumn)}>
+                <div {...stylex.props(styles.heading)}>Recent Schedules</div>
+                <div {...stylex.props(styles.stack)}>
                   {orderBy(scheduleHistory, (x) => x.on).map((x, i) => {
                     const on = parseISO(x.on)
                     const week = toISODateString(startOfWeek(on))
@@ -194,7 +194,7 @@ export function ScheduleModal({
                       search: addQueryParams(location.search, { week }),
                     }
                     return (
-                      <div key={i} {...stylex.props(styles.row)}>
+                      <div key={i} {...stylex.props(styles.recentSchedule)}>
                         <Link to={to} {...stylex.props(styles.link)}>
                           {format(on, "E")}, {formatHumanDate(on)}
                           {isToday(on)

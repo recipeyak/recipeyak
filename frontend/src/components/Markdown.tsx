@@ -13,7 +13,6 @@ import { bakingStyles } from "@/components/bakingStyles"
 import * as settings from "@/settings"
 import { normalizeUnitsFracs } from "@/text"
 import { colors } from "@/tokens.stylex"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   link: {
@@ -36,7 +35,7 @@ const styles = stylex.create({
   item: {
     marginBottom: { default: "0.25rem", ":last-child": 0 },
   },
-  text: {
+  paragraph: {
     marginBottom: { default: "0.5rem", ":last-child": 0 },
   },
   blockquote: {
@@ -175,7 +174,7 @@ function renderP({
 >) {
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <p {...omit(props, "node")} {...stylex.props(styles.text)}>
+    <p {...omit(props, "node")} {...stylex.props(styles.paragraph)}>
       {children}
     </p>
   )
@@ -245,7 +244,7 @@ function MarkdownInner({
   children: string
   inline?: boolean
   raisedLinks?: boolean
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   const allowedElements = inline
     ? ALLOWED_INLINE_MARKDOWN_TYPES

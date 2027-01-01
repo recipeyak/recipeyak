@@ -13,12 +13,12 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  text: {
+  error: {
     fontSize: "1rem",
     lineHeight: "1.5rem",
     color: colors.danger,
   },
-  row: {
+  actions: {
     display: "flex",
     justifyContent: "flex-end",
     gap: "0.5rem",
@@ -83,10 +83,10 @@ function AddStep({ recipeId, onCancel, index, position }: IAddStepProps) {
         />
         {addStep.error ? (
           // oxlint-disable-next-line react/forbid-elements
-          <p {...stylex.props(styles.text)}>A step is required</p>
+          <p {...stylex.props(styles.error)}>A step is required</p>
         ) : null}
       </div>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.actions)}>
         <Button onClick={onCancel} size="small" type="button">
           Cancel
         </Button>

@@ -9,10 +9,9 @@ import { UploadContainer } from "@/pages/recipe-detail/UploadContainer"
 import { useFileUpload } from "@/pages/recipe-detail/useFileUpload"
 import { useNoteCreate } from "@/queries/useNoteCreate"
 import { toast } from "@/toast"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
-  row: {
+  actions: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
@@ -27,7 +26,7 @@ export function NoteCreateForm({
   xstyle,
 }: {
   recipeId: number
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   const [draftText, setDraftText] = useState("")
   const [isEditing, setIsEditing] = useState(false)
@@ -127,7 +126,7 @@ export function NoteCreateForm({
       </UploadContainer>
 
       {isEditing && (
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.actions)}>
           <Button size="small" xstyle={styles.button} onClick={onCancel}>
             Cancel
           </Button>

@@ -43,17 +43,17 @@ const styles = stylex.create({
     height: "1px",
     backgroundColor: colors.border,
   },
-  row: {
+  menuItemContent: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
   },
-  column: {
+  dialogContent: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  recipeTitleDropdownRow: {
+  dialogActions: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -260,7 +260,7 @@ export function RecipeTitleDropdown({
             }
             return (
               <MenuItem id={menuItem.id} key={menuItem.id} href={menuItem.to}>
-                <div {...stylex.props(styles.row)}>
+                <div {...stylex.props(styles.menuItemContent)}>
                   {menuItem.icon}
                   {menuItem.label}
                 </div>
@@ -274,9 +274,9 @@ export function RecipeTitleDropdown({
         isOpen={isDeleteModalOpen}
         onOpenChange={setIsDeleteModalOpen}
       >
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.dialogContent)}>
           <div>Are you sure you want to delete this recipe?</div>
-          <div {...stylex.props(styles.recipeTitleDropdownRow)}>
+          <div {...stylex.props(styles.dialogActions)}>
             <Button>Cancel</Button>
             <Button
               variant="danger"
@@ -295,9 +295,9 @@ export function RecipeTitleDropdown({
         isOpen={isArchiveModalOpen}
         onOpenChange={setIsArchiveModalOpen}
       >
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.dialogContent)}>
           <div>Are you sure you want to archive this recipe?</div>
-          <div {...stylex.props(styles.recipeTitleDropdownRow)}>
+          <div {...stylex.props(styles.dialogActions)}>
             <Button
               onClick={() => {
                 setIsArchiveModalOpen(false)

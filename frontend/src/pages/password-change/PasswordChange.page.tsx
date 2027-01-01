@@ -21,7 +21,7 @@ const styles = stylex.create({
     fontSize: "1.25rem",
     lineHeight: "1.75rem",
   },
-  column: {
+  fields: {
     display: "flex",
     flexDirection: "column",
     gap: "1rem",
@@ -80,7 +80,7 @@ export function PasswordChangePage() {
     <NavPage title="Password Change">
       <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
         <h2 {...stylex.props(styles.title)}>Password Change</h2>
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.fields)}>
           <div>
             <Label htmlFor="oldPassword">Current Password</Label>
             <PasswordInput

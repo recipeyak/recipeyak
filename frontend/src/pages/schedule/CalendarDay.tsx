@@ -30,14 +30,14 @@ const styles = stylex.create({
   root: {
     display: { default: "block", [breakpoints.md]: "none" },
   },
-  text: {
+  todayDot: {
     marginInline: "0.25rem",
   },
-  titleRoot: {
+  title: {
     display: "flex",
     fontSize: "14px",
   },
-  calendarDayRoot: {
+  day: {
     display: "flex",
     flexShrink: 0,
     flexGrow: 1,
@@ -79,7 +79,7 @@ function DayOfWeek({ date }: { date: Date }) {
   return (
     <div {...stylex.props(styles.root)}>
       <span>{dayOfWeek}</span>
-      <span {...stylex.props(styles.text)}>∙</span>
+      <span {...stylex.props(styles.todayDot)}>∙</span>
     </div>
   )
 }
@@ -87,7 +87,7 @@ function DayOfWeek({ date }: { date: Date }) {
 const Title = ({ date }: { readonly date: Date }) => {
   const dateFmtText = isFirstDayOfMonth(date) ? "MMM d" : "d"
   return (
-    <div {...stylex.props(styles.titleRoot)}>
+    <div {...stylex.props(styles.title)}>
       <DayOfWeek date={date} />
       <span>{format(date, dateFmtText)}</span>
     </div>
@@ -199,7 +199,7 @@ export function CalendarDay({
       {...mergeProps(dropProps, dropCreateProps)}
       ref={ref}
       {...stylex.props(
-        styles.calendarDayRoot,
+        styles.day,
         isSelectedDay && styles.selectedDay,
         isToday && !isSelectedDay && styles.today,
       )}

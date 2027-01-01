@@ -3,20 +3,19 @@ import { Link } from "react-router-dom"
 
 import { Image } from "@/components/Image"
 import { recipeURL } from "@/urls"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
-  row: {
+  slide: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
   },
-  column: {
+  details: {
     display: "flex",
     width: "100%",
     flexDirection: "column",
   },
-  container: {
+  name: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -26,7 +25,7 @@ const styles = stylex.create({
   archivedAt: {
     textDecorationLine: "line-through",
   },
-  recipeSlideContainer: {
+  author: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -57,11 +56,11 @@ export function RecipeSlide({
   recipe: Recipe
   to?: string
   imageSize?: 40 | 48
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   return (
     <Link to={to} {...stylex.props(xstyle)}>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.slide)}>
         <Image
           width={imageSize}
           height={imageSize}
@@ -70,16 +69,16 @@ export function RecipeSlide({
           sources={r.primaryImage}
           rounded
         />
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.details)}>
           <div
             {...stylex.props(
-              styles.container,
+              styles.name,
               r.archivedAt != null && styles.archivedAt,
             )}
           >
             {r.name}
           </div>
-          <div {...stylex.props(styles.recipeSlideContainer)}>{r.author}</div>
+          <div {...stylex.props(styles.author)}>{r.author}</div>
         </div>
       </div>
     </Link>

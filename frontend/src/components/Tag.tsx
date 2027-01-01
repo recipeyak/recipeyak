@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  text: {
+  tag: {
     display: "inline-flex",
     height: "2em",
     alignItems: "center",
@@ -37,7 +37,7 @@ export function Tag({
   return (
     <span
       {...stylex.props(
-        styles.text,
+        styles.tag,
         fontWeight && styles.fontWeight,
         selectable && styles.selectable,
       )}

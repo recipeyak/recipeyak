@@ -3,7 +3,7 @@ import React from "react"
 import { Dialog, Modal as AriaModal, ModalOverlay } from "react-aria-components"
 
 import { ModalCloseButton } from "@/components/CloseButton"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -23,8 +23,7 @@ const styles = stylex.create({
     overflow: "hidden",
     backgroundColor: colors.backgroundCard,
     padding: "1.5rem",
-    boxShadow:
-      "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+    boxShadow: shadows.modal,
     outlineWidth: "2px",
     outlineStyle: "solid",
     outlineColor: "transparent",
@@ -43,12 +42,12 @@ const styles = stylex.create({
     outlineColor: "transparent",
     outlineOffset: "2px",
   },
-  column: {
+  content: {
     display: "flex",
     height: "100%",
     flexDirection: "column",
   },
-  row: {
+  header: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -85,9 +84,9 @@ export function Modal({
                 // ensure we don't click stuff behind it
                 e.stopPropagation()
               }}
-              {...stylex.props(styles.column)}
+              {...stylex.props(styles.content)}
             >
-              <div {...stylex.props(styles.row)}>
+              <div {...stylex.props(styles.header)}>
                 <div>{title}</div>
                 <ModalCloseButton
                   onClose={() => {

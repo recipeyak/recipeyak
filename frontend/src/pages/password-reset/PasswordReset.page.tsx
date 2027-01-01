@@ -28,12 +28,12 @@ const styles = stylex.create({
     lineHeight: "1.75rem",
     fontWeight: 500,
   },
-  column: {
+  fields: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  actions: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -101,7 +101,7 @@ export function PasswordResetPage() {
 
         <FormErrorHandler error={errors.nonFieldErrors} />
 
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.fields)}>
           <div>
             <Label>Email</Label>
             <EmailInput
@@ -117,7 +117,7 @@ export function PasswordResetPage() {
             <FormErrorHandler error={errors.email} />
           </div>
 
-          <div {...stylex.props(styles.row)}>
+          <div {...stylex.props(styles.actions)}>
             <Button loading={resetPassword.isPending} type="submit">
               Send Reset Email
             </Button>

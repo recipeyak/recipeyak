@@ -1,8 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "react-aria-components"
 
-import { colors } from "@/tokens.stylex"
-import { XStyle } from "@/xstyle"
+import { colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   link: {
@@ -33,7 +32,7 @@ const styles = stylex.create({
   focusVisible: {
     outlineWidth: { default: null, ":focus-visible": "3px" },
     outlineOffset: { default: null, ":focus-visible": "-2px" },
-    outlineColor: { default: null, ":focus-visible": "rgb(47,129,247)" },
+    outlineColor: { default: null, ":focus-visible": palette.focusRing },
   },
   notFocusVisible: {
     outlineWidth: "2px",
@@ -50,7 +49,7 @@ export const NavLink = ({
 }: {
   to: string
   children?: React.ReactNode
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) => {
   return (
     <Link

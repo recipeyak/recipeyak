@@ -11,22 +11,22 @@ import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  text: {
+  fieldLabel: {
     textAlign: "left",
     fontSize: "14px",
     fontWeight: 500,
   },
-  column: {
+  fields: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  container: {
+  error: {
     marginBottom: "0.25rem",
     textAlign: "left",
     color: colors.danger,
   },
-  recipeCreatePageColumn: {
+  page: {
     marginInline: "auto",
     maxWidth: "500px",
     flexDirection: "column",
@@ -39,7 +39,7 @@ const styles = stylex.create({
     lineHeight: "1.75rem",
     fontWeight: 500,
   },
-  recipeCreatePageContainer: {
+  formDivider: {
     marginTop: "0.5rem",
     textAlign: "center",
   },
@@ -65,8 +65,8 @@ function CreateFromURLForm() {
   }
   return (
     <form onSubmit={handleImport}>
-      <div {...stylex.props(styles.text)}>URL</div>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.fieldLabel)}>URL</div>
+      <div {...stylex.props(styles.fields)}>
         <TextInput
           placeholder="https://cooking.nytimes.com..."
           name="recipe url"
@@ -85,7 +85,7 @@ function CreateFromURLForm() {
         </Button>
       </div>
       {recipeCreate.isError ? (
-        <div {...stylex.props(styles.container)}>
+        <div {...stylex.props(styles.error)}>
           Error: {errorMessage(recipeCreate.error) ?? "something went wrong."}
         </div>
       ) : null}
@@ -116,8 +116,8 @@ function CreateManuallyForm() {
   }
   return (
     <form onSubmit={handleManualAdd}>
-      <div {...stylex.props(styles.text)}>Title</div>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.fieldLabel)}>Title</div>
+      <div {...stylex.props(styles.fields)}>
         <TextInput
           placeholder="Butternutt Squash Soup"
           name="recipe url"
@@ -127,7 +127,7 @@ function CreateManuallyForm() {
           }}
         />
         {recipeCreate.isError ? (
-          <div {...stylex.props(styles.container)}>
+          <div {...stylex.props(styles.error)}>
             Error:
             {errorMessage(recipeCreate.error) ??
               (recipeCreate.error instanceof Error
@@ -146,10 +146,10 @@ function CreateManuallyForm() {
 export function RecipeCreatePage() {
   return (
     <NavPage title="Add Recipe">
-      <div {...stylex.props(styles.recipeCreatePageColumn)}>
+      <div {...stylex.props(styles.page)}>
         <h1 {...stylex.props(styles.title)}>Add Recipe</h1>
         <CreateFromURLForm />
-        <div {...stylex.props(styles.recipeCreatePageContainer)}>or</div>
+        <div {...stylex.props(styles.formDivider)}>or</div>
         <CreateManuallyForm />
       </div>
     </NavPage>

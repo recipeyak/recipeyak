@@ -11,9 +11,9 @@ import Lightbox, {
 import Zoom from "yet-another-react-lightbox/plugins/zoom"
 
 import { Button } from "@/components/Buttons"
+import { palette } from "@/tokens.stylex"
 import { buildGallerySrcSetUrls, formatImg } from "@/url"
 import { useGlobalEvent } from "@/useGlobalEvent"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   root: {
@@ -33,13 +33,13 @@ const styles = stylex.create({
   notLargeReady: {
     opacity: 0,
   },
-  row: {
+  overlay: {
     position: "relative",
     display: "flex",
     height: "100%",
     width: "100%",
   },
-  column: {
+  controls: {
     pointerEvents: "none",
     position: "absolute",
     top: 0,
@@ -49,7 +49,7 @@ const styles = stylex.create({
     flexDirection: "column",
     padding: "0.5rem",
   },
-  galleryRow: {
+  toolbar: {
     gridColumnStart: 1,
     gridColumnEnd: -1,
     gridRowStart: 1,
@@ -59,7 +59,7 @@ const styles = stylex.create({
     width: "100%",
     justifyContent: "space-between",
   },
-  galleryButton: {
+  controlButton: {
     marginRight: "auto",
   },
   link: {
@@ -72,9 +72,9 @@ const styles = stylex.create({
     color: "white",
     boxShadow: "none",
     backdropFilter: "blur(10px)",
-    backgroundColor: "rgba(0,0,0,0.46)",
+    backgroundColor: palette.imageControl,
   },
-  galleryGalleryButton: {
+  closeButton: {
     marginLeft: "0.5rem",
   },
   navigationRow: {
@@ -96,7 +96,7 @@ function GalleryButton({
   onClick,
 }: {
   children: React.ReactNode
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
   onClick?: () => void
 }) {
   return (
@@ -255,7 +255,7 @@ export const Gallery = ({
     },
   })
 
-  const starColor = current.isPrimary ? "#ffbf00" : undefined
+  const starColor = current.isPrimary ? palette.primaryImageStar : undefined
   return (
     <Lightbox
       open
@@ -291,7 +291,7 @@ export const Gallery = ({
       toolbar={{ buttons: [] }}
       styles={{
         root: { "--yarl__portal_zindex": 950 },
-        container: { backgroundColor: "rgba(0, 0, 0, 0.8)" },
+        container: { backgroundColor: palette.lightboxBackdrop },
       }}
       render={{
         buttonPrev: () => null,
@@ -300,7 +300,7 @@ export const Gallery = ({
         slide: ({ slide, offset, zoom = 1 }) =>
           slide.type === "photo" ? (
             <div
-              {...stylex.props(styles.row)}
+              {...stylex.props(styles.overlay)}
               aria-label="view other image"
               onPointerDown={(e) => {
                 pointerStart.current = { x: e.clientX, y: e.clientY }
@@ -317,9 +317,9 @@ export const Gallery = ({
             </div>
           ) : null,
         controls: () => (
-          <div {...stylex.props(styles.column)}>
-            <div {...stylex.props(styles.galleryRow)}>
-              <GalleryButton xstyle={styles.galleryButton} onClick={onStar}>
+          <div {...stylex.props(styles.controls)}>
+            <div {...stylex.props(styles.toolbar)}>
+              <GalleryButton xstyle={styles.controlButton} onClick={onStar}>
                 <Star color={starColor} fill={starColor} />
               </GalleryButton>
               <a
@@ -330,10 +330,7 @@ export const Gallery = ({
               >
                 <Share />
               </a>
-              <GalleryButton
-                xstyle={styles.galleryGalleryButton}
-                onClick={onClose}
-              >
+              <GalleryButton xstyle={styles.closeButton} onClick={onClose}>
                 <X />
               </GalleryButton>
             </div>
@@ -343,7 +340,7 @@ export const Gallery = ({
                   onClick={() => {
                     controller.current?.prev()
                   }}
-                  xstyle={styles.galleryButton}
+                  xstyle={styles.controlButton}
                 >
                   <ChevronLeft />
                 </GalleryButton>

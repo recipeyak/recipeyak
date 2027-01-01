@@ -20,7 +20,7 @@ import { cacheUpsertUser, useUserFetch } from "@/queries/useUserFetch"
 import { toast } from "@/toast"
 
 const styles = stylex.create({
-  column: {
+  page: {
     marginInline: "auto",
     display: "flex",
     maxWidth: "800px",
@@ -31,7 +31,7 @@ const styles = stylex.create({
     fontSize: "1.875rem",
     lineHeight: "2.25rem",
   },
-  settingsPageColumn: {
+  sections: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -65,10 +65,10 @@ export function SettingsPage() {
 
   return (
     <NavPage title="Settings">
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.page)}>
         <h1 {...stylex.props(styles.title)}>Settings</h1>
 
-        <div {...stylex.props(styles.settingsPageColumn)}>
+        <div {...stylex.props(styles.sections)}>
           <div {...stylex.props(styles.avatarColumn)}>
             <Avatar avatarURL={userInfo.data.avatar_url} size={72} />
             <FileTrigger

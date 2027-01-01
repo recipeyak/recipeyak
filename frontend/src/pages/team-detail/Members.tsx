@@ -32,7 +32,7 @@ const styles = stylex.create({
     fontWeight: 700,
     color: colors.textMuted,
   },
-  text: {
+  noMembers: {
     textAlign: "center",
   },
   link: {
@@ -40,19 +40,19 @@ const styles = stylex.create({
     alignItems: "center",
     gap: "0.5rem",
   },
-  column: {
+  stack: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  dialogActions: {
     display: "flex",
     gap: "0.5rem",
   },
-  membersListText: {
+  level: {
     fontWeight: 500,
   },
-  membersRow: {
+  header: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -88,7 +88,9 @@ function MembersList({
     return (
       <div>
         <h1 {...stylex.props(styles.title)}>No Team Members</h1>
-        <div {...stylex.props(styles.text)}>Add one via the Invite button</div>
+        <div {...stylex.props(styles.noMembers)}>
+          Add one via the Invite button
+        </div>
       </div>
     )
   }
@@ -155,12 +157,12 @@ function MembersList({
                             {member.user.id === userId ? "Leave" : "Remove"}
                           </Button>
                           <Modal title="Delete Note">
-                            <div {...stylex.props(styles.column)}>
+                            <div {...stylex.props(styles.stack)}>
                               <div>
                                 Are you sure you want to remove this member:{" "}
                                 {member.user.name}?
                               </div>
-                              <div {...stylex.props(styles.row)}>
+                              <div {...stylex.props(styles.dialogActions)}>
                                 <Button>Cancel</Button>
                                 <Button
                                   variant="danger"
@@ -204,7 +206,7 @@ function MembersList({
                           <option value="contributor">Contributor</option>
                         </Select>
                       ) : (
-                        <div {...stylex.props(styles.membersListText)}>
+                        <div {...stylex.props(styles.level)}>
                           {member.level}
                         </div>
                       )}
@@ -225,8 +227,8 @@ function MembersList({
 export function Members({ teamId }: { teamId: number }) {
   const teamMembers = useTeamMembersList({ teamId })
   return (
-    <div {...stylex.props(styles.column)}>
-      <div {...stylex.props(styles.membersRow)}>
+    <div {...stylex.props(styles.stack)}>
+      <div {...stylex.props(styles.header)}>
         <h2 {...stylex.props(styles.membersTitle)}>Members</h2>
         <Button
           variant="primary"

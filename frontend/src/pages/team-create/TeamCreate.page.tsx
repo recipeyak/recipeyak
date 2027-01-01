@@ -10,7 +10,7 @@ import { useTeamCreate } from "@/queries/useTeamCreate"
 import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  container: {
+  page: {
     marginInline: "auto",
     maxWidth: "800px",
   },
@@ -26,14 +26,14 @@ const styles = stylex.create({
   textInput: {
     marginLeft: "0.5rem",
   },
-  teamCreatePageTitle: {
+  sectionTitle: {
     fontSize: "1.5rem",
     lineHeight: "2rem",
   },
-  teamCreatePageTextInput: {
+  emailsInput: {
     marginBottom: "1rem",
   },
-  teamCreatePageLabel: {
+  levelOption: {
     display: "flex",
     alignItems: "center",
     paddingBottom: "1rem",
@@ -46,10 +46,10 @@ const styles = stylex.create({
     lineHeight: "1.5rem",
     fontWeight: 500,
   },
-  text: {
+  levelDescription: {
     color: colors.textMuted,
   },
-  teamCreatePageContainer: {
+  note: {
     marginBottom: "0.5rem",
   },
 })
@@ -67,7 +67,7 @@ export function TeamCreatePage() {
 
   return (
     <NavPage title="Create a Team">
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.page)}>
         <h1 {...stylex.props(styles.title)}>Create Team</h1>
         <form action="" onSubmit={handleSubmit}>
           <label {...stylex.props(styles.label)}>
@@ -84,12 +84,10 @@ export function TeamCreatePage() {
           </label>
 
           <div>
-            <h2 {...stylex.props(styles.teamCreatePageTitle)}>
-              Invite Team Members
-            </h2>
+            <h2 {...stylex.props(styles.sectionTitle)}>Invite Team Members</h2>
 
             <TextInput
-              xstyle={styles.teamCreatePageTextInput}
+              xstyle={styles.emailsInput}
               value={emails}
               name="emails"
               onChange={(e) => {
@@ -98,7 +96,7 @@ export function TeamCreatePage() {
               placeholder="emails seperated by commas • j@example.com,hey@example.com"
             />
             {ROLES.map(({ name, value, description }, id) => (
-              <label key={id} {...stylex.props(styles.teamCreatePageLabel)}>
+              <label key={id} {...stylex.props(styles.levelOption)}>
                 <RadioButton
                   xstyle={styles.radioButton}
                   name="level"
@@ -113,11 +111,13 @@ export function TeamCreatePage() {
                   <h4 {...stylex.props(styles.levelName)}>{name}</h4>
 
                   {/* oxlint-disable-next-line react/forbid-elements */}
-                  <p {...stylex.props(styles.text)}>{description}</p>
+                  <p {...stylex.props(styles.levelDescription)}>
+                    {description}
+                  </p>
                 </div>
               </label>
             ))}
-            <div {...stylex.props(styles.teamCreatePageContainer)}>
+            <div {...stylex.props(styles.note)}>
               {/* oxlint-disable-next-line react/forbid-elements */}
               <b>Note:</b> Users without an account will be sent an email asking
               to create one.

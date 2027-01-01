@@ -13,8 +13,7 @@ import landingImg from "@/static/images/pages/schedule.png"
 import searchImg from "@/static/images/pages/search.png"
 import shopImg from "@/static/images/pages/shop.png"
 import teamImg from "@/static/images/pages/team.png"
-import { breakpoints, colors } from "@/tokens.stylex"
-import { XStyle } from "@/xstyle"
+import { breakpoints, colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -23,7 +22,7 @@ const styles = stylex.create({
     marginBlock: 0,
     maxWidth: "1024px",
   },
-  featuresContainerRoot: {
+  features: {
     backgroundColor: colors.primary,
     padding: "1rem",
     color: "white",
@@ -42,13 +41,12 @@ const styles = stylex.create({
     gap: "2rem",
     fontSize: "2rem",
   },
-  text: {
+  featureText: {
     alignSelf: "center",
     width: { default: null, [breakpoints.md]: "50%" },
   },
   image: {
-    boxShadow:
-      "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+    boxShadow: shadows.card,
   },
   oddFeature: {
     flexWrap: { default: "wrap-reverse", [breakpoints.md]: "nowrap" },
@@ -56,18 +54,18 @@ const styles = stylex.create({
   evenFeature: {
     flexWrap: { default: "wrap", [breakpoints.md]: "nowrap" },
   },
-  howItWorksContainerRoot: {
+  howItWorks: {
     paddingInline: "1rem",
     paddingTop: "1rem",
   },
-  homeContainer: {
+  howItWorksInner: {
     display: "grid",
   },
   howItWorksContainerList: {
     display: "grid",
     gap: "2rem",
   },
-  container: {
+  stepImage: {
     width: { default: null, [breakpoints.md]: "50%" },
   },
   link: {
@@ -83,20 +81,20 @@ const styles = stylex.create({
     paddingLeft: "0.25rem",
     paddingRight: "0.5rem",
   },
-  row: {
+  navInner: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-start",
   },
-  landingPageText: {
+  brand: {
     fontSize: "1.5rem",
     lineHeight: "2rem",
   },
-  landingPageRow: {
+  authLinks: {
     display: "flex",
     justifySelf: "end",
   },
-  landingPageHomeContainer: {
+  hero: {
     display: "grid",
     gap: "1rem",
     paddingInline: "1rem",
@@ -121,7 +119,7 @@ const styles = stylex.create({
     paddingInline: "1rem",
     paddingTop: "1rem",
   },
-  landingPageButton: {
+  signupButton: {
     marginBottom: "0.5rem",
     marginTop: "1rem",
     justifySelf: "center",
@@ -135,7 +133,7 @@ function HomeContainer({
   xstyle,
 }: {
   children: React.ReactNode
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   return <div {...stylex.props(styles.root, xstyle)} children={children} />
 }
@@ -143,7 +141,7 @@ function HomeContainer({
 function FeaturesContainer({ children }: { children: JSX.Element[] }) {
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <section {...stylex.props(styles.featuresContainerRoot)}>
+    <section {...stylex.props(styles.features)}>
       <HomeContainer>
         <h2 {...stylex.props(styles.subtitle)}>Features</h2>
         <ul {...stylex.props(styles.list)}>{children}</ul>
@@ -163,16 +161,16 @@ function FeatureGrid({
   xstyle,
 }: {
   children: React.ReactNode
-  xstyle: XStyle
+  xstyle: stylex.StyleXStyles
 }) {
   return <li {...stylex.props(styles.item, xstyle)} children={children} />
 }
 
 function Feature({ text, imageURL, index }: IFeatureProps) {
   // oxlint-disable-next-line react/forbid-elements
-  const description = <p {...stylex.props(styles.text)}>{text}</p>
+  const description = <p {...stylex.props(styles.featureText)}>{text}</p>
   const image = (
-    <div {...stylex.props(styles.text)}>
+    <div {...stylex.props(styles.featureText)}>
       <img {...stylex.props(styles.image)} src={imageURL} alt="" />
     </div>
   )
@@ -197,8 +195,8 @@ interface IHowItWorksContainerProps {
 function HowItWorksContainer({ children }: IHowItWorksContainerProps) {
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <section {...stylex.props(styles.howItWorksContainerRoot)}>
-      <HomeContainer xstyle={styles.homeContainer}>
+    <section {...stylex.props(styles.howItWorks)}>
+      <HomeContainer xstyle={styles.howItWorksInner}>
         <h2 {...stylex.props(styles.subtitle)}>How it works</h2>
         <ol {...stylex.props(styles.howItWorksContainerList)}>{children}</ol>
       </HomeContainer>
@@ -215,7 +213,7 @@ function HowTo({ content, index, imageURL }: IHowToProps) {
   return (
     <FeatureGrid key={imageURL} xstyle={styles.evenFeature}>
       {/* oxlint-disable-next-line react/forbid-elements */}
-      <p {...stylex.props(styles.text)}>
+      <p {...stylex.props(styles.featureText)}>
         {/* oxlint-disable-next-line react/forbid-elements */}
         <b>
           {index + 1}
@@ -223,7 +221,7 @@ function HowTo({ content, index, imageURL }: IHowToProps) {
         </b>
         {content}
       </p>
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.stepImage)}>
         <img {...stylex.props(styles.image)} src={imageURL} alt="" />
       </div>
     </FeatureGrid>
@@ -288,18 +286,18 @@ export const LandingPage = () => {
   return (
     <>
       <nav {...stylex.props(styles.nav)}>
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.navInner)}>
           <NavLink to={pathHome({})}>
-            <span {...stylex.props(styles.landingPageText)}>Recipe Yak</span>
+            <span {...stylex.props(styles.brand)}>Recipe Yak</span>
           </NavLink>
         </div>
-        <div {...stylex.props(styles.landingPageRow)}>
+        <div {...stylex.props(styles.authLinks)}>
           <NavLink to={pathLogin({})}>Login</NavLink>
           <NavLink to={pathSignup({})}>Signup</NavLink>
         </div>
       </nav>
       <ErrorBoundary>
-        <HomeContainer xstyle={styles.landingPageHomeContainer}>
+        <HomeContainer xstyle={styles.hero}>
           {/* oxlint-disable-next-line react/forbid-elements */}
           <section {...stylex.props(styles.section)}>
             <h1 {...stylex.props(styles.title)}>
@@ -336,7 +334,7 @@ export const LandingPage = () => {
             to={pathSignup({})}
             variant="primary"
             size="large"
-            xstyle={styles.landingPageButton}
+            xstyle={styles.signupButton}
           >
             Create Account
           </Button>

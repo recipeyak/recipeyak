@@ -12,7 +12,7 @@ const styles = stylex.create({
   markdown: {
     fontWeight: 500,
   },
-  text: {
+  optional: {
     color: { default: colors.textMuted, [breakpoints.print]: "black" },
   },
   root: {
@@ -69,7 +69,11 @@ export function IngredientViewContent({
         {name}
       </Markdown>
       <Markdown inline>{description}</Markdown>{" "}
-      {optional ? <span {...stylex.props(styles.text)}>[optional]</span> : ""}
+      {optional ? (
+        <span {...stylex.props(styles.optional)}>[optional]</span>
+      ) : (
+        ""
+      )}
     </>
   )
 }

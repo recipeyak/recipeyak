@@ -5,7 +5,7 @@ import { Button } from "@/components/Buttons"
 import { Modal } from "@/components/Modal"
 import { RotatingLoader } from "@/components/RoatingLoader"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
-import { colors } from "@/tokens.stylex"
+import { colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   button: {
@@ -17,25 +17,25 @@ const styles = stylex.create({
     cursor: "pointer",
     borderRadius: "100%",
     borderWidth: 0,
-    backgroundColor: "#4a4a4a",
+    backgroundColor: palette.uploadBackground,
     padding: "0.3rem",
     fontWeight: 700,
     lineHeight: 0,
-    color: "#dbdbdb",
+    color: palette.uploadText,
   },
-  column: {
+  dialogContent: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  dialogActions: {
     display: "flex",
     gap: "0.5rem",
   },
   link: {
     position: "relative",
   },
-  fileWithStatusRow: {
+  progressOverlay: {
     position: "absolute",
     inset: 0,
     zIndex: 10,
@@ -54,11 +54,11 @@ const styles = stylex.create({
     inset: 0,
     display: "flex",
   },
-  container: {
+  failedIcon: {
     margin: "auto",
     fontSize: "2rem",
   },
-  fileUploaderRow: {
+  files: {
     display: "flex",
     flexWrap: "wrap",
     gap: "0.25rem",
@@ -116,9 +116,9 @@ function DeleteFileButton({
         &times;
       </Button>
       <Modal title="Delete File">
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.dialogContent)}>
           <div>Are you sure you want to delete this file?</div>
-          <div {...stylex.props(styles.row)}>
+          <div {...stylex.props(styles.dialogActions)}>
             <Button>Cancel</Button>
             <Button
               variant="danger"
@@ -167,7 +167,7 @@ function FileWithStatus({
         {progress != null &&
           // hide the progress bar once it is complete
           progress !== 100 && (
-            <div {...stylex.props(styles.fileWithStatusRow)}>
+            <div {...stylex.props(styles.progressOverlay)}>
               <progress
                 value={progress}
                 max="100"
@@ -181,7 +181,7 @@ function FileWithStatus({
           {...stylex.props(styles.failedOverlay)}
           title="Image upload failed"
         >
-          <div {...stylex.props(styles.container)}>❌</div>
+          <div {...stylex.props(styles.failedIcon)}>❌</div>
         </div>
       )}
       {state === "loading" && (
@@ -205,7 +205,7 @@ export function FileUploader({
   return (
     <>
       {files.length > 0 && (
-        <div {...stylex.props(styles.fileUploaderRow)}>
+        <div {...stylex.props(styles.files)}>
           {files.map((f) => (
             // NOTE(sbdchd): it's important that the `localId` is consistent
             // throughout the upload content, otherwise we'll wipe out the DOM

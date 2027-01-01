@@ -1,8 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { ForwardedRef, forwardRef } from "react"
 
-import { XStyle } from "@/xstyle"
-
 const styles = stylex.create({
   label: {
     display: "block",
@@ -10,7 +8,7 @@ const styles = stylex.create({
     lineHeight: "1.5rem",
     fontWeight: 600,
   },
-  betterLabelLabel: {
+  betterLabel: {
     marginRight: "0.75rem",
     fontWeight: 700,
   },
@@ -46,18 +44,14 @@ export const BetterLabel = forwardRef(
       htmlFor?: string
       children: React.ReactNode
       cursor?: "move"
-      xstyle?: XStyle
+      xstyle?: stylex.StyleXStyles
     },
     ref: ForwardedRef<HTMLLabelElement>,
   ) => {
     return (
       <label
         ref={ref}
-        {...stylex.props(
-          styles.betterLabelLabel,
-          cursor && styles.cursor,
-          xstyle,
-        )}
+        {...stylex.props(styles.betterLabel, cursor && styles.cursor, xstyle)}
         children={children}
         {...props}
       />

@@ -16,7 +16,7 @@ import { toast } from "@/toast"
 import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  container: {
+  panel: {
     borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
     backgroundColor: colors.background,
     padding: "0.75rem",
@@ -26,7 +26,7 @@ const styles = stylex.create({
     fontSize: "1.25rem",
     lineHeight: "1.75rem",
   },
-  row: {
+  actions: {
     display: "flex",
     justifyContent: "space-between",
   },
@@ -105,7 +105,7 @@ export function PasswordResetConfirmPage(props: RouteProps) {
 
   return (
     <AuthPage title="Password Reset">
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.panel)}>
         <form onSubmit={handleReset}>
           <h1 {...stylex.props(styles.title)}>Password Reset Confirmation</h1>
 
@@ -136,7 +136,7 @@ export function PasswordResetConfirmPage(props: RouteProps) {
             <FormErrorHandler error={errors.newPassword2} />
           </div>
 
-          <div {...stylex.props(styles.row)}>
+          <div {...stylex.props(styles.actions)}>
             <Button
               variant="primary"
               loading={resetPassword.isPending}

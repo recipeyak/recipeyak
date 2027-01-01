@@ -7,7 +7,7 @@ import { breakpoints } from "@/tokens.stylex"
 import { useUser } from "@/useUser"
 
 const styles = stylex.create({
-  row: {
+  page: {
     order: 2,
     display: "flex",
     height: "calc(100vh - 3rem)",
@@ -22,7 +22,7 @@ export function SchedulePage() {
   return (
     <TeamChannelProvider kind="calendar" id={user.calendarID}>
       <NavPage noContainer title="Schedule">
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.page)}>
           <Calendar />
         </div>
       </NavPage>

@@ -10,7 +10,7 @@ const styles = stylex.create({
     lineHeight: "1.5rem",
     fontWeight: 500,
   },
-  sectionContainerRoot: {
+  sectionContainer: {
     width: { default: "100%", [breakpoints.sm]: "350px" },
     borderRadius: "0.375rem",
     borderWidth: "1px",
@@ -29,7 +29,5 @@ export function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export function SectionContainer({ children }: { children: React.ReactNode }) {
-  return (
-    <div {...stylex.props(styles.sectionContainerRoot)} children={children} />
-  )
+  return <div {...stylex.props(styles.sectionContainer)} children={children} />
 }

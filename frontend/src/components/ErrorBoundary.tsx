@@ -5,14 +5,14 @@ import * as React from "react"
 import { Button } from "@/components/Buttons"
 
 const styles = stylex.create({
-  column: {
+  page: {
     display: "flex",
     height: "100%",
     flexDirection: "column",
     alignItems: "center",
     paddingTop: "12rem",
   },
-  errorBoundaryColumn: {
+  panel: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
@@ -51,8 +51,8 @@ export function ErrorBoundary({ children }: { children?: React.ReactNode }) {
   return (
     <Sentry.ErrorBoundary
       fallback={(args) => (
-        <div {...stylex.props(styles.column)}>
-          <div {...stylex.props(styles.errorBoundaryColumn)}>
+        <div {...stylex.props(styles.page)}>
+          <div {...stylex.props(styles.panel)}>
             <div {...stylex.props(styles.message)}>
               <h1 {...stylex.props(styles.title)}>Recipe Yak</h1>
               <div>Something's gone wrong.</div>

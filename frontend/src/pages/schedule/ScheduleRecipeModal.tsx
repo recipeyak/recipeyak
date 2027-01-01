@@ -21,7 +21,7 @@ import { Modal } from "@/components/Modal"
 import { toISODateString } from "@/date"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { colors } from "@/tokens.stylex"
+import { colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -31,12 +31,12 @@ const styles = stylex.create({
     cursor: "default",
     fontWeight: 500,
   },
-  row: {
+  selectedRecipe: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  recipeSelectRoot: {
+  field: {
     display: "flex",
     width: "100%",
     flexDirection: "column",
@@ -71,7 +71,7 @@ const styles = stylex.create({
   focusVisible: {
     outlineColor: {
       default: "transparent",
-      ":focus-within": "rgb(47,129,247)",
+      ":focus-within": palette.focusRing,
     },
   },
   button: {
@@ -109,7 +109,7 @@ const styles = stylex.create({
     outlineColor: "transparent",
     outlineOffset: "2px",
   },
-  userItemRoot: {
+  recipeOption: {
     display: "flex",
     cursor: "default",
     userSelect: "none",
@@ -117,7 +117,7 @@ const styles = stylex.create({
     gap: "0.5rem",
     padding: "0.25rem",
   },
-  text: {
+  optionContent: {
     display: "flex",
     flexGrow: 1,
     flexShrink: 1,
@@ -129,24 +129,24 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     fontWeight: 400,
   },
-  userItemFocusVisible: {
+  optionFocused: {
     borderRadius: "0.375rem",
     outlineStyle: "solid",
     outlineWidth: "3px",
-    outlineColor: "rgb(47,129,247)",
+    outlineColor: palette.focusRing,
   },
-  userItemText: {
+  checkIcon: {
     display: "flex",
     width: "1.25rem",
     alignItems: "center",
   },
-  recipeItemRoot: {
+  recipeItem: {
     display: "flex",
     cursor: "pointer",
     alignItems: "center",
     gap: "0.5rem",
   },
-  container: {
+  recipeName: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -156,7 +156,7 @@ const styles = stylex.create({
   archived: {
     textDecorationLine: "line-through",
   },
-  recipeItemContainer: {
+  recipeAuthor: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -172,21 +172,21 @@ const styles = stylex.create({
     alignItems: "flex-start",
     gap: "0.5rem",
   },
-  scheduleRecipeModalLabel: {
+  dateLabel: {
     fontWeight: 500,
   },
-  scheduleRecipeModalRow: {
+  footer: {
     marginTop: "auto",
     display: "flex",
     width: "100%",
     alignItems: "center",
     gap: "0.5rem",
   },
-  scheduleRecipeModalButton: {
+  submitButton: {
     flexGrow: 1,
   },
-  scheduleRecipeModalText: {
-    color: "#fb7185",
+  error: {
+    color: palette.formError,
   },
 })
 
@@ -222,7 +222,7 @@ function RecipeSelect({
     return (
       <div {...stylex.props(styles.root)}>
         <label {...stylex.props(styles.label)}>Recipe</label>
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.selectedRecipe)}>
           <RecipeItem
             key={value.id}
             sources={value.primary_image}
@@ -245,7 +245,7 @@ function RecipeSelect({
 
   return (
     <ComboBox
-      {...stylex.props(styles.recipeSelectRoot)}
+      {...stylex.props(styles.field)}
       inputValue={query}
       onInputChange={setQuery}
       items={hits}
@@ -291,20 +291,20 @@ function RecipeSelect({
 
 function UserItem(props: ListBoxItemProps & { children: React.ReactNode }) {
   return (
-    <ListBoxItem {...props} {...stylex.props(styles.userItemRoot)}>
+    <ListBoxItem {...props} {...stylex.props(styles.recipeOption)}>
       {({ isSelected, isFocusVisible }) => {
         return (
           <>
             <span
               {...stylex.props(
-                styles.text,
-                isFocusVisible && styles.userItemFocusVisible,
+                styles.optionContent,
+                isFocusVisible && styles.optionFocused,
               )}
             >
               {props.children}
             </span>
             {isSelected && (
-              <span {...stylex.props(styles.userItemText)}>
+              <span {...stylex.props(styles.checkIcon)}>
                 <CheckIcon />
               </span>
             )}
@@ -335,7 +335,7 @@ function RecipeItem({
 }) {
   return (
     <div
-      {...stylex.props(styles.recipeItemRoot)}
+      {...stylex.props(styles.recipeItem)}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
@@ -356,10 +356,10 @@ function RecipeItem({
         width={40}
       />
       <div>
-        <div {...stylex.props(styles.container, archived && styles.archived)}>
+        <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {hit ? <CustomHighlight hit={hit} attribute="name" /> : name}
         </div>
-        <div {...stylex.props(styles.recipeItemContainer)}>
+        <div {...stylex.props(styles.recipeAuthor)}>
           {hit ? <CustomHighlight hit={hit} attribute="author" /> : author}
         </div>
       </div>
@@ -430,11 +430,8 @@ export function ScheduleRecipeModal({
         >
           <RecipeSelect onSelect={setSelectedItem} value={selectedItem} />
 
-          <label {...stylex.props(styles.recipeSelectRoot)}>
-            <label
-              {...stylex.props(styles.scheduleRecipeModalLabel)}
-              htmlFor="schedule-data"
-            >
+          <label {...stylex.props(styles.field)}>
+            <label {...stylex.props(styles.dateLabel)} htmlFor="schedule-data">
               Date
             </label>
             <DateInput
@@ -444,20 +441,16 @@ export function ScheduleRecipeModal({
             />
           </label>
 
-          <div {...stylex.props(styles.scheduleRecipeModalRow)}>
+          <div {...stylex.props(styles.footer)}>
             <Button
-              xstyle={styles.scheduleRecipeModalButton}
+              xstyle={styles.submitButton}
               variant="primary"
               type="submit"
             >
               Schedule
             </Button>
           </div>
-          {formError && (
-            <div {...stylex.props(styles.scheduleRecipeModalText)}>
-              {formError}
-            </div>
-          )}
+          {formError && <div {...stylex.props(styles.error)}>{formError}</div>}
         </form>
       )}
     />

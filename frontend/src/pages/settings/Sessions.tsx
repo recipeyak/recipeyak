@@ -23,7 +23,7 @@ const styles = stylex.create({
   root: {
     color: colors.textMuted,
   },
-  sessionListRoot: {
+  sessionList: {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -35,11 +35,11 @@ const styles = stylex.create({
   cell: {
     gap: "0.5rem",
   },
-  sessionsRoot: {
+  sessions: {
     display: "flex",
     flexDirection: "column",
   },
-  row: {
+  header: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -145,7 +145,7 @@ function SessionList() {
   ]
 
   return (
-    <div {...stylex.props(styles.sessionListRoot)}>
+    <div {...stylex.props(styles.sessionList)}>
       <Table label="sessions" xstyle={!showAll && styles.notAll}>
         <TableHeader columns={columns}>
           {(column) => {
@@ -213,8 +213,8 @@ function SessionList() {
 export default function Sessions() {
   const sessonsDeleteAll = useSessionDeleteAll()
   return (
-    <div {...stylex.props(styles.sessionsRoot)}>
-      <div {...stylex.props(styles.row)}>
+    <div {...stylex.props(styles.sessions)}>
+      <div {...stylex.props(styles.header)}>
         <label {...stylex.props(styles.label)}>Sessions</label>
         <Button
           size="small"

@@ -3,7 +3,6 @@ import { omit } from "lodash-es"
 import { ForwardedRef, forwardRef } from "react"
 
 import { inputStyles } from "@/components/inputStyles"
-import { XStyle } from "@/xstyle"
 
 export const SearchInput = forwardRef(
   (
@@ -17,7 +16,7 @@ export const SearchInput = forwardRef(
       | "autoCorrect"
     > & {
       error?: boolean
-      xstyle?: XStyle
+      xstyle?: stylex.StyleXStyles
     },
     ref: ForwardedRef<HTMLInputElement>,
   ) => {

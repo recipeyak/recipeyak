@@ -3,13 +3,12 @@ import { omit } from "lodash-es"
 import { ForwardedRef, forwardRef } from "react"
 
 import { inputStyles } from "@/components/inputStyles"
-import { XStyle } from "@/xstyle"
 
 export const EmailInput = forwardRef(
   (
     props: Omit<React.ComponentProps<"input">, "type" | "className"> & {
       error?: boolean
-      xstyle?: XStyle
+      xstyle?: stylex.StyleXStyles
     },
     ref: ForwardedRef<HTMLInputElement>,
   ) => {

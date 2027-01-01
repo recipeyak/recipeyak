@@ -12,21 +12,21 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
   },
-  column: {
+  field: {
     display: "flex",
     flexDirection: "column",
   },
-  changeNameColumn: {
+  fieldContent: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
     gap: "0.25rem",
   },
-  row: {
+  nameRow: {
     display: "flex",
     gap: "0.5rem",
   },
-  changeNameRow: {
+  actions: {
     display: "flex",
     gap: "0.25rem",
   },
@@ -61,10 +61,10 @@ export function ChangeName(props: { initialValue: string }) {
         )
       }}
     >
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.field)}>
         <BetterLabel>Name</BetterLabel>
-        <div {...stylex.props(styles.changeNameColumn)}>
-          <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.fieldContent)}>
+          <div {...stylex.props(styles.nameRow)}>
             {editing ? (
               <TextInput
                 onKeyDown={(e) => {
@@ -83,7 +83,7 @@ export function ChangeName(props: { initialValue: string }) {
             )}
           </div>
           {editing ? (
-            <div {...stylex.props(styles.changeNameRow)}>
+            <div {...stylex.props(styles.actions)}>
               <Button type="button" size="small" onClick={cancelEdit}>
                 Cancel
               </Button>

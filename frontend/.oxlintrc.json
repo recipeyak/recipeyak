@@ -194,7 +194,11 @@
     ],
     "react/no-danger": "error",
     "eqeqeq": ["error", "smart"],
-    "@stylexjs/valid-styles": "error",
+    "@stylexjs/valid-styles": [
+      "error",
+      { "styleResolution": "application-order" }
+    ],
+    "@stylexjs/no-conflicting-props": "error",
     "@stylexjs/no-unused": "error",
     "@stylexjs/valid-shorthands": "error"
   }

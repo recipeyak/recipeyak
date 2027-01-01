@@ -6,7 +6,7 @@ const styles = stylex.create({
     display: "flex",
     gap: "0.75rem",
   },
-  tabRoot: {
+  tab: {
     display: "flex",
     paddingBottom: "0.25rem",
     fontSize: "1.125rem",
@@ -36,7 +36,7 @@ interface ITabProps {
 export function Tab({ isActive, children, onClick }: ITabProps) {
   return (
     <div
-      {...stylex.props(styles.tabRoot, isActive && styles.active)}
+      {...stylex.props(styles.tab, isActive && styles.active)}
       onClick={onClick}
     >
       {children}

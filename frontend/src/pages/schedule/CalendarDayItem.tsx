@@ -7,6 +7,7 @@ import { Image } from "@/components/Image"
 import { isInsideChangeWindow } from "@/date"
 import { DragDrop } from "@/dragDrop"
 import { ScheduledRecipeEditModal } from "@/pages/schedule/ScheduledRecipeEditModal"
+import { palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
@@ -28,7 +29,7 @@ const styles = stylex.create({
     outlineStyle: { default: null, ":focus-visible": "solid" },
     outlineWidth: { default: null, ":focus-visible": "2px" },
     outlineOffset: { default: null, ":focus-visible": "-2px" },
-    outlineColor: { default: null, ":focus-visible": "rgb(47,129,247)" },
+    outlineColor: { default: null, ":focus-visible": palette.focusRing },
   },
   notFocusVisible: {
     outlineWidth: "2px",
@@ -36,7 +37,7 @@ const styles = stylex.create({
     outlineColor: "transparent",
     outlineOffset: "2px",
   },
-  container: {
+  recipeName: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -156,7 +157,9 @@ export function CalendarItem({
             grayscale={archived}
             rounded
           />
-          <div {...stylex.props(styles.container, archived && styles.archived)}>
+          <div
+            {...stylex.props(styles.recipeName, archived && styles.archived)}
+          >
             {recipeName}
           </div>
         </Link>

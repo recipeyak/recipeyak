@@ -24,19 +24,19 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  footer: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  teamSettingsRow: {
+  dialogActions: {
     display: "flex",
     gap: "0.5rem",
   },
-  text: {
+  message: {
     textAlign: "center",
   },
-  container: {
+  page: {
     marginInline: "auto",
     maxWidth: "800px",
   },
@@ -72,13 +72,13 @@ function TeamSettings({ id, name: initialName }: { id: number; name: string }) {
         value={name}
         name="name"
       />
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.footer)}>
         <DialogTrigger>
           <Button variant="danger">Delete Team</Button>
           <Modal title="Delete Team">
             <div {...stylex.props(styles.root)}>
               <div>Are you sure you want to delete this team "{name}"?</div>
-              <div {...stylex.props(styles.teamSettingsRow)}>
+              <div {...stylex.props(styles.dialogActions)}>
                 <Button>Cancel</Button>
                 <Button
                   variant="danger"
@@ -113,7 +113,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
   if (is404(teamInfo.error)) {
     return (
       <NavPage title="Team">
-        <div {...stylex.props(styles.text)}>team not found</div>
+        <div {...stylex.props(styles.message)}>team not found</div>
       </NavPage>
     )
   }
@@ -121,7 +121,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
   if (teamInfo.isError) {
     return (
       <NavPage title="Team">
-        <div {...stylex.props(styles.text)}>error fetching team</div>
+        <div {...stylex.props(styles.message)}>error fetching team</div>
       </NavPage>
     )
   }
@@ -129,7 +129,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
   if (teamInfo.isPending) {
     return (
       <NavPage title="Team">
-        <div {...stylex.props(styles.text)}>loading team...</div>
+        <div {...stylex.props(styles.message)}>loading team...</div>
       </NavPage>
     )
   }
@@ -138,7 +138,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
 
   return (
     <NavPage title="Team">
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.page)}>
         <Helmet title="Team" />
         <div>
           <h1 {...stylex.props(styles.title)}>{teamInfo.data.name}</h1>

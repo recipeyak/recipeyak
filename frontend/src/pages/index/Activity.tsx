@@ -22,7 +22,7 @@ import { RecipeSlide } from "@/pages/index/RecipeSlide"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
 import { pathProfileById } from "@/paths"
 import { useActivityList } from "@/queries/useActivityList"
-import { colors } from "@/tokens.stylex"
+import { colors, palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -67,7 +67,7 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: "0.375rem",
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    backgroundColor: palette.imageOverlay,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
     fontWeight: 500,
@@ -95,7 +95,7 @@ const styles = stylex.create({
   textAbovePhotos: {
     marginBottom: "-0.125rem",
   },
-  row: {
+  entry: {
     position: "relative",
     isolation: "isolate",
     display: "flex",
@@ -304,7 +304,7 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
     users.length > 1 || comments.some((c) => c.createdBy?.id !== users[0]?.id)
   const hiddenComments = comments.length - MAX_COMMENTS
   return (
-    <div {...stylex.props(styles.row)}>
+    <div {...stylex.props(styles.entry)}>
       <Byline users={users} verb={row.verb} />
       <RecipeSlide
         recipe={recipe}
@@ -338,7 +338,7 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
     isCollapsible && !isExpanded ? recipes.slice(0, MAX_RECIPES) : recipes
   const Chevron = isExpanded ? ChevronDown : ChevronRight
   return (
-    <div {...stylex.props(styles.row)}>
+    <div {...stylex.props(styles.entry)}>
       <Byline users={users} verb={row.verb} />
       {visibleRecipes.map((recipe) => (
         <RecipeSlide

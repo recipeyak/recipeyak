@@ -28,7 +28,7 @@ const styles = stylex.create({
     lineHeight: "1.75rem",
     fontWeight: 700,
   },
-  row: {
+  links: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -53,7 +53,7 @@ export function Export() {
   return (
     <div {...stylex.props(styles.root)}>
       <label {...stylex.props(styles.label)}>Export</label>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.links)}>
         <ExportLink href={pathRecipesExportYaml({})}>recipes.yaml</ExportLink>
         <ExportLink href={pathRecipesExportJson({})}>recipes.json</ExportLink>
       </div>

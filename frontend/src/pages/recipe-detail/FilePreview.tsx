@@ -27,6 +27,7 @@ const styles = stylex.create({
     height: "100px",
     width: "100px",
   },
+  backgroundImage: (backgroundImage: string) => ({ backgroundImage }),
   background: {
     position: "relative",
     borderRadius: "0.375rem",
@@ -73,12 +74,11 @@ export function FilePreview({
       />
       {backgroundUrl != null && (
         <div
-          // oxlint-disable-next-line local/no-restricted-syntax
-          style={{
-            // TODO: could use a css var
-            backgroundImage: `url(${backgroundUrl})`,
-          }}
-          {...stylex.props(styles.background, sizeStyle)}
+          {...stylex.props(
+            styles.background,
+            styles.backgroundImage(`url(${backgroundUrl})`),
+            sizeStyle,
+          )}
         />
       )}
     </div>

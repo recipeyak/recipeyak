@@ -29,12 +29,12 @@ const styles = stylex.create({
     borderRadius: "0.375rem",
     backgroundColor: colors.borderSelectedDay,
   },
-  row: {
+  itemContent: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
   },
-  column: {
+  command: {
     display: "flex",
     width: "100%",
     flexDirection: "column",
@@ -42,12 +42,12 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "pre",
   },
-  commandPaletteRow: {
+  commandHeader: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  container: {
+  commandName: {
     flexGrow: 0,
     overflowX: "hidden",
     textOverflow: "ellipsis",
@@ -238,12 +238,12 @@ export function CommandPalette({
           isCurrentSelection && !isMobile() && styles.currentSelection,
         )}
       >
-        <div {...stylex.props(styles.row)}>
-          <div {...stylex.props(styles.column)}>
-            <div {...stylex.props(styles.commandPaletteRow)}>
-              <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.itemContent)}>
+          <div {...stylex.props(styles.command)}>
+            <div {...stylex.props(styles.commandHeader)}>
+              <div {...stylex.props(styles.itemContent)}>
                 {hit.icon}
-                <div {...stylex.props(styles.container)}>{hit.name}</div>
+                <div {...stylex.props(styles.commandName)}>{hit.name}</div>
               </div>
               {hit.keys && (
                 <div>

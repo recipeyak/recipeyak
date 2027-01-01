@@ -3,7 +3,6 @@ import * as stylex from "@stylexjs/stylex"
 import { assertNever } from "@/assert"
 import { breakpoints, colors } from "@/tokens.stylex"
 import { formatImg } from "@/url"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   avatar: {
@@ -51,7 +50,7 @@ function UserProfileImage({
 }: {
   onClick: (() => void) | undefined
   tabIndex?: number
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
   size: 20 | 30 | 72 | 96
   src: string
   alt: string
@@ -77,7 +76,7 @@ function UserProfileImagePlaceholder({
 }: {
   onClick: (() => void) | undefined
   tabIndex?: number
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
   size: 20 | 30 | 72 | 96
 }) {
   return (
@@ -117,7 +116,7 @@ export function Avatar({
   tabIndex?: number
   size?: 20 | 30 | 72 | 96
   grayscale?: boolean
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
 }) {
   if (avatarURL == null) {
     return (

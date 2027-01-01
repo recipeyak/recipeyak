@@ -31,7 +31,7 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
   },
-  shoppingListListRoot: {
+  items: {
     maxHeight: "425px",
     minHeight: "74px",
     overflowY: "auto",
@@ -46,28 +46,28 @@ const styles = stylex.create({
   pending: {
     opacity: 0.7,
   },
-  text: {
+  loading: {
     textAlign: "center",
   },
-  container: {
+  groups: {
     cursor: "auto",
     userSelect: "text",
   },
-  recipeAccordianRoot: {
+  recipes: {
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
   },
-  row: {
+  recipesHeader: {
     display: "flex",
     width: "100%",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  recipeAccordianText: {
+  recipeCount: {
     fontWeight: 500,
   },
-  column: {
+  recipeLinks: {
     display: "flex",
     flexDirection: "column",
   },
@@ -78,13 +78,13 @@ const styles = stylex.create({
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
   },
-  shoppingListRoot: {
+  stack: {
     display: "flex",
     width: "100%",
     flexDirection: "column",
     gap: "0.25rem",
   },
-  shoppingListRow: {
+  dateRange: {
     display: "flex",
     width: "100%",
     alignItems: "center",
@@ -180,7 +180,7 @@ const ShoppingListList = React.forwardRef<
   return (
     <div
       {...stylex.props(
-        styles.shoppingListListRoot,
+        styles.items,
         props.items.isPending || props.items.isRefetching
           ? styles.pending
           : null,
@@ -188,7 +188,7 @@ const ShoppingListList = React.forwardRef<
     >
       {props.items.isPending ? (
         <div
-          {...stylex.props(styles.text)}
+          {...stylex.props(styles.loading)}
           data-testid="shopping list items loading"
         >
           loading...
@@ -196,7 +196,7 @@ const ShoppingListList = React.forwardRef<
       ) : (
         <div
           ref={ref}
-          {...stylex.props(styles.container)}
+          {...stylex.props(styles.groups)}
           data-testid="shopping-list-items"
         >
           {groups.map(([groupName, values], groupIndex) => {
@@ -242,9 +242,9 @@ function RecipeAccordian({
 }) {
   const [show, setShow] = useState(false)
   return (
-    <div {...stylex.props(styles.recipeAccordianRoot)}>
-      <div {...stylex.props(styles.row)}>
-        <div {...stylex.props(styles.recipeAccordianText)}>
+    <div {...stylex.props(styles.recipes)}>
+      <div {...stylex.props(styles.recipesHeader)}>
+        <div {...stylex.props(styles.recipeCount)}>
           {recipes?.length ?? "-"}{" "}
           {recipes?.length === 1 ? "recipe" : "recipes"}
         </div>
@@ -258,7 +258,7 @@ function RecipeAccordian({
         </Button>
       </div>
       {show && (
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.recipeLinks)}>
           {recipes?.map((r) => {
             return (
               <Link
@@ -330,9 +330,9 @@ function ShoppingList() {
   const recipes = shoppingList.data?.recipes ?? null
 
   return (
-    <div {...stylex.props(styles.shoppingListRoot)}>
-      <div {...stylex.props(styles.shoppingListRoot)}>
-        <div {...stylex.props(styles.shoppingListRow)}>
+    <div {...stylex.props(styles.stack)}>
+      <div {...stylex.props(styles.stack)}>
+        <div {...stylex.props(styles.dateRange)}>
           <DateInput
             onChange={handleSetStartDay}
             placeholder="from"

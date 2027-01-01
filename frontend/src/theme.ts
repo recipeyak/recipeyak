@@ -1,45 +1,38 @@
 import { setItem } from "@/storage"
-import { Theme, THEME_META, ThemeMode } from "@/themeConstants"
+import { Theme, ThemeMode } from "@/themeConstants"
+import { themeClassNames } from "@/themeStyles"
 
 const THEME_CACHE_KEY = "recipeyak-theme-v4"
 
 export type ThemeSerialized = { day: Theme; night: Theme; mode: ThemeMode }
 
+function darkModeQuery() {
+  return window.matchMedia("(prefers-color-scheme: dark)")
+}
+
+let appliedClassNames: string[] = []
+
+function applyTheme(args: ThemeSerialized) {
+  const html = document.documentElement
+  const theme =
+    args.mode === "sync_with_system" && darkModeQuery().matches
+      ? args.night
+      : args.day
+  html.classList.remove(...appliedClassNames)
+  appliedClassNames = themeClassNames(theme)
+  html.classList.add(...appliedClassNames)
+}
+
 export function themeSet(args: ThemeSerialized) {
   setItem(THEME_CACHE_KEY, JSON.stringify(args))
-  const html = document.documentElement
-  // clear out all the existing themes
-  html.classList.forEach((class_) => {
-    if (
-      class_.startsWith("theme") ||
-      class_.startsWith("day") ||
-      class_.startsWith("night")
-    ) {
-      html.classList.remove(class_)
-    }
+  applyTheme(args)
+}
+
+export function themeInit() {
+  applyTheme(themeGet())
+  darkModeQuery().addEventListener("change", () => {
+    applyTheme(themeGet())
   })
-
-  if (args.mode === "single") {
-    const newClassDay = THEME_META[args.day].cssClass
-    if (!newClassDay) {
-      return
-    }
-    html.classList.add(newClassDay)
-  }
-  if (args.mode === "sync_with_system") {
-    const newClassDay = THEME_META[args.day].cssClass
-
-    // --color-background
-    if (!newClassDay) {
-      return
-    }
-    const newClassNight = THEME_META[args.night].cssClass
-    if (!newClassNight) {
-      return
-    }
-
-    html.classList.add(`day:${newClassDay}`, `night:${newClassNight}`)
-  }
 }
 
 export function themeGet(): ThemeSerialized {

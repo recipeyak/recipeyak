@@ -27,28 +27,28 @@ const styles = stylex.create({
   root: {
     display: "flex",
   },
-  container: {
+  dayLabel: {
     marginRight: "0.5rem",
     minWidth: "2.5rem",
     textAlign: "right",
     fontSize: "14px",
     fontWeight: 700,
   },
-  column: {
+  dayRecipes: {
     display: "flex",
     flexGrow: 1,
     flexDirection: "column",
     gap: "0.25rem",
   },
-  text: {
+  noRecipes: {
     color: colors.textMuted,
   },
-  schedulePreviewColumn: {
+  sectionItems: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  sections: {
     marginTop: "0.5rem",
     display: "flex",
     flexWrap: "wrap",
@@ -64,10 +64,10 @@ function ScheduledRecipe(props: {
 }) {
   return (
     <div {...stylex.props(styles.root)}>
-      <div {...stylex.props(styles.container)}>{props.day}</div>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.dayLabel)}>{props.day}</div>
+      <div {...stylex.props(styles.dayRecipes)}>
         {props.recipes.length === 0 ? (
-          <div {...stylex.props(styles.text)}>—</div>
+          <div {...stylex.props(styles.noRecipes)}>—</div>
         ) : null}
         {props.recipes.map((x) => (
           <RecipeSlide key={x.id} recipe={x} />
@@ -151,7 +151,7 @@ function SchedulePreview() {
       <Link to={pathSchedule({})}>
         <SectionTitle>Schedule</SectionTitle>
       </Link>
-      <div {...stylex.props(styles.schedulePreviewColumn)}>
+      <div {...stylex.props(styles.sectionItems)}>
         {scheduledRecipes?.map((x) => (
           <ScheduledRecipe key={x.day} day={x.day} recipes={x.recipes} />
         ))}
@@ -166,7 +166,7 @@ function RecentlyViewed() {
   return (
     <SectionContainer>
       <SectionTitle>Recently Viewed</SectionTitle>
-      <div {...stylex.props(styles.schedulePreviewColumn)}>
+      <div {...stylex.props(styles.sectionItems)}>
         {recipes.isError ? (
           <div>error loading</div>
         ) : recipes.data == null ? (
@@ -186,7 +186,7 @@ export const UserHome = () => {
   return (
     <TeamChannelProvider kind="calendar" id={user.calendarID}>
       <NavPage title="Home">
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.sections)}>
           <SchedulePreview />
 
           <RecentlyViewed />

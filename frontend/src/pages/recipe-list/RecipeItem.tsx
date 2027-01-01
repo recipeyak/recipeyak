@@ -23,11 +23,11 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
-  container: {
+  imageFrame: {
     maxHeight: { default: "128px", [breakpoints.sm]: "180px" },
     minHeight: { default: "128px", [breakpoints.sm]: "180px" },
   },
-  column: {
+  details: {
     display: "flex",
     height: "100%",
     flexDirection: "column",
@@ -39,7 +39,7 @@ const styles = stylex.create({
   archivedat: {
     textDecorationLine: "line-through",
   },
-  recipeListItemContainer: {
+  name: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -99,7 +99,7 @@ export const RecipeListItem = memo(function RecipeListItem({
 
   return (
     <Link tabIndex={0} to={url} {...stylex.props(styles.link)}>
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.imageFrame)}>
         <Image
           // lazy load everything after the first 20ish
           lazyLoad={index > 20}
@@ -120,11 +120,11 @@ export const RecipeListItem = memo(function RecipeListItem({
           grayscale={hit.archived_at != null}
         />
       </div>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.details)}>
         <div
           {...stylex.props(
             hit.archived_at != null && styles.archivedat,
-            styles.recipeListItemContainer,
+            styles.name,
           )}
         >
           <CustomHighlight attribute="name" hit={hit} />

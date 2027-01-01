@@ -25,12 +25,12 @@ const styles = stylex.create({
     lineHeight: "1.75rem",
     fontWeight: 700,
   },
-  column: {
+  dialogContent: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  dialogActions: {
     display: "flex",
     gap: "0.5rem",
   },
@@ -66,7 +66,7 @@ export function DangerZone() {
           Permanently Delete My Account
         </Button>
         <Modal title={"Delete Your Account"}>
-          <div {...stylex.props(styles.column)}>
+          <div {...stylex.props(styles.dialogContent)}>
             <div>Are you sure you want to permanently delete your account?</div>
             <div>
               Please type, 'delete my account', to irrevocably delete your
@@ -78,7 +78,7 @@ export function DangerZone() {
                 setValue(e.target.value)
               }}
             />
-            <div {...stylex.props(styles.row)}>
+            <div {...stylex.props(styles.dialogActions)}>
               <Button>Cancel</Button>
               <Button
                 variant="danger"

@@ -28,12 +28,11 @@ import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { useReactionCreate } from "@/queries/useReactionCreate"
 import { useReactionDelete } from "@/queries/useReactionDelete"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
-import { XStyle } from "@/xstyle"
 
 const highlightFade = stylex.keyframes({
-  "0%": { backgroundColor: "rgba(251, 242, 212, 1)" },
+  "0%": { backgroundColor: palette.noteHighlight },
   "100%": { backgroundColor: "rgba(0, 0, 0, 0)" },
 })
 
@@ -48,22 +47,22 @@ const styles = stylex.create({
     flexWrap: "wrap",
     gap: "0.25rem",
   },
-  noteRoot: {
+  noteEntry: {
     display: "flex",
     alignItems: "flex-start",
     gap: "0.5rem",
   },
-  container: {
+  noteContent: {
     width: "100%",
   },
-  row: {
+  noteHeader: {
     display: "flex",
     alignItems: "center",
   },
   link: {
     fontWeight: 700,
   },
-  noteLink: {
+  timestampLink: {
     marginLeft: "0.5rem",
   },
   reactionPopover: {
@@ -77,17 +76,17 @@ const styles = stylex.create({
     color: colors.textMuted,
     display: { default: null, [breakpoints.print]: "none" },
   },
-  column: {
+  noteBody: {
     display: "flex",
     flexDirection: "column",
     gap: "0.25rem",
   },
-  noteRow: {
+  editFooter: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  noteColumn: {
+  dialogContent: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
@@ -102,11 +101,12 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: "0.75rem",
   },
-  timelineEventColumn: {
+  eventContent: {
     display: "flex",
     flexDirection: "column",
   },
   divider: {
+    backgroundColor: colors.border,
     display: { default: null, [breakpoints.print]: "none" },
   },
   sectionTitle: {
@@ -133,7 +133,7 @@ function SharedEntry({
 }: {
   readonly id: string
   readonly children: React.ReactNode
-  readonly xstyle?: XStyle
+  readonly xstyle?: stylex.StyleXStyles
 }) {
   const location = useLocation()
   const isSharedNote = location.hash === `#${id}`
@@ -185,7 +185,7 @@ function Attachments({
 interface INoteProps {
   readonly note: Note
   readonly recipeId: number
-  readonly xstyle?: XStyle
+  readonly xstyle?: stylex.StyleXStyles
   readonly readonly?: boolean
   readonly openImage: (id: string) => void
 }
@@ -230,17 +230,17 @@ export function Note({
   const deleteReaction = useReactionDelete()
 
   return (
-    <SharedEntry xstyle={[styles.noteRoot, xstyle]} id={noteHtmlId}>
+    <SharedEntry xstyle={[styles.noteEntry, xstyle]} id={noteHtmlId}>
       <Avatar avatarURL={note.created_by.avatar_url} />
-      <div {...stylex.props(styles.container)}>
-        <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.noteContent)}>
+        <div {...stylex.props(styles.noteHeader)}>
           <Link
             {...stylex.props(styles.link)}
             to={pathProfileById({ userId: note.created_by.id.toString() })}
           >
             {note.created_by.name}
           </Link>{" "}
-          <a href={`#${noteHtmlId}`} {...stylex.props(styles.noteLink)}>
+          <a href={`#${noteHtmlId}`} {...stylex.props(styles.timestampLink)}>
             <NoteTimeStamp created={note.created} />
           </a>
           {!readonly && (
@@ -285,12 +285,12 @@ export function Note({
           )}
         </div>
         {!isEditing ? (
-          <div {...stylex.props(styles.column)}>
+          <div {...stylex.props(styles.noteBody)}>
             <Markdown>{note.text}</Markdown>
             {(note.attachments.length > 0 ||
               note.reactions.length > 0 ||
               !readonly) && (
-              <div {...stylex.props(styles.column)}>
+              <div {...stylex.props(styles.noteBody)}>
                 <Attachments
                   attachments={note.attachments}
                   openImage={openImage}
@@ -405,7 +405,7 @@ export function Note({
             </UploadContainer>
 
             {isEditing && (
-              <div {...stylex.props(styles.noteRow)}>
+              <div {...stylex.props(styles.editFooter)}>
                 <DialogTrigger>
                   <Button
                     variant="danger"
@@ -415,7 +415,7 @@ export function Note({
                     Delete
                   </Button>
                   <Modal title="Delete Note">
-                    <div {...stylex.props(styles.noteColumn)}>
+                    <div {...stylex.props(styles.dialogContent)}>
                       <div>Are you sure you want to delete this note?</div>
                       <div {...stylex.props(styles.dialogActions)}>
                         <Button>Cancel</Button>
@@ -515,7 +515,7 @@ function TimelineEvent({
     } | null
   }
   readonly enableLinking?: boolean
-  readonly xstyle?: XStyle
+  readonly xstyle?: stylex.StyleXStyles
 }) {
   const eventId = `event-${event.id}`
   const timestamp = <NoteTimeStamp created={event.created} />
@@ -524,7 +524,7 @@ function TimelineEvent({
   return (
     <SharedEntry id={eventId} xstyle={[styles.dialogActions, xstyle]}>
       <Avatar avatarURL={event.created_by?.avatar_url ?? null} />
-      <div {...stylex.props(styles.timelineEventColumn)}>
+      <div {...stylex.props(styles.eventContent)}>
         <div>
           <MaybeLink
             to={

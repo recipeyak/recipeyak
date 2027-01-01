@@ -1,5 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 
+import { palette } from "@/tokens.stylex"
+
 const styles = stylex.create({
   root: {
     borderRadius: "1.5rem",
@@ -13,12 +15,12 @@ const styles = stylex.create({
     fontWeight: 500,
   },
   success: {
-    borderColor: "#16a34a",
-    color: "#22c55e",
+    borderColor: palette.successBorder,
+    color: palette.successText,
   },
   error: {
-    borderColor: "#dc2626",
-    color: "#ef4444",
+    borderColor: palette.errorBorder,
+    color: palette.errorText,
   },
 })
 

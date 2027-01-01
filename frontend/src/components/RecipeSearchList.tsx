@@ -6,7 +6,6 @@ import { pathRecipeAdd } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
 import { breakpoints } from "@/tokens.stylex"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   root: {
@@ -17,7 +16,7 @@ const styles = stylex.create({
     alignItems: "center",
     gap: "0.25rem",
   },
-  noMatchingRecipeRoot: {
+  noMatches: {
     gridColumnStart: 1,
     gridColumnEnd: -1,
     justifySelf: "center",
@@ -31,7 +30,7 @@ const styles = stylex.create({
       [breakpoints.sm]: "repeat(auto-fill,minmax(225px,1fr))",
     },
   },
-  matchesRoot: {
+  matches: {
     display: "flex",
     flexWrap: "wrap",
     columnGap: "0.5rem",
@@ -66,7 +65,7 @@ function AddRecipeCallToAction() {
 
 function NoMatchingRecipe({ query }: { readonly query: string }) {
   return (
-    <div {...stylex.props(styles.noMatchingRecipeRoot)}>
+    <div {...stylex.props(styles.noMatches)}>
       No recipes found matching <strong>{query}</strong>
     </div>
   )
@@ -75,7 +74,7 @@ function NoMatchingRecipe({ query }: { readonly query: string }) {
 type Hits = NonNullable<ResponseFromUse<typeof useSearchRecipes>>["hits"]
 
 export function RecipeList(props: {
-  readonly xstyle?: XStyle
+  readonly xstyle?: stylex.StyleXStyles
   readonly advancedSearch?: boolean
   readonly hits: Hits
   readonly isSuccess: boolean
@@ -108,7 +107,7 @@ export function Matches({
   showArchived: boolean
 }) {
   return (
-    <div {...stylex.props(styles.matchesRoot)}>
+    <div {...stylex.props(styles.matches)}>
       <span>matches: {nbHits}</span>{" "}
       <span>{showArchived && <>(archived: {archivedCount})</>}</span>
     </div>

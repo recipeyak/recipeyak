@@ -3,7 +3,6 @@ import * as stylex from "@stylexjs/stylex"
 import { GIT_SHA } from "@/settings"
 import { breakpoints } from "@/tokens.stylex"
 import { useSentryFeedback } from "@/useSentryFeedback"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   root: {
@@ -15,23 +14,23 @@ const styles = stylex.create({
     paddingBlock: "1.5rem",
     fontSize: "14px",
   },
-  text: {
+  section: {
     fontWeight: 600,
     display: { default: null, [breakpoints.print]: "none" },
   },
   link: {
     fontWeight: 500,
   },
-  container: {
+  feedback: {
     cursor: "pointer",
   },
 })
 
-export const Footer = (props: { xstyle?: XStyle }) => {
+export const Footer = (props: { xstyle?: stylex.StyleXStyles }) => {
   const feedback = useSentryFeedback()
   return (
     <footer {...stylex.props(styles.root, props.xstyle)}>
-      <span {...stylex.props(styles.text)}>
+      <span {...stylex.props(styles.section)}>
         Recipe Yak •{" "}
         <a
           href={`https://github.com/recipeyak/recipeyak/commit/${GIT_SHA}`}
@@ -41,9 +40,9 @@ export const Footer = (props: { xstyle?: XStyle }) => {
         </a>{" "}
       </span>
       {feedback && (
-        <span {...stylex.props(styles.text)}>
+        <span {...stylex.props(styles.section)}>
           <div
-            {...stylex.props(styles.container)}
+            {...stylex.props(styles.feedback)}
             onClick={() => {
               void feedback.open()
             }}

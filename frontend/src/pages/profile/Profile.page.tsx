@@ -15,7 +15,7 @@ import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  column: {
+  page: {
     marginInline: "auto",
     marginTop: "2rem",
     display: "flex",
@@ -26,22 +26,22 @@ const styles = stylex.create({
   link: {
     alignSelf: "center",
   },
-  profilePageContainerColumn: {
+  profileHeader: {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
   },
-  text: {
+  heading: {
     fontSize: "1.5rem",
     lineHeight: "2rem",
   },
-  row: {
+  stats: {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "flex-start",
     gap: "0.5rem",
   },
-  profilePageRow: {
+  stat: {
     display: "flex",
     alignItems: "center",
     gap: "0.25rem",
@@ -53,7 +53,7 @@ const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
   },
-  activityLogLink: {
+  activityLink: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -216,14 +216,14 @@ export function ProfilePageContainer(props: {
 
   return (
     <NavPage title={props.title}>
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.page)}>
         <Link
           to={pathProfileById({ userId: props.userId })}
           {...stylex.props(styles.link)}
         >
-          <div {...stylex.props(styles.profilePageContainerColumn)}>
+          <div {...stylex.props(styles.profileHeader)}>
             <Avatar avatarURL={userInfo.data.avatar_url} size={96} />
-            <span {...stylex.props(styles.text)}>{userInfo.data.name}</span>
+            <span {...stylex.props(styles.heading)}>{userInfo.data.name}</span>
             <span>Joined {joinedDateStr}</span>
           </div>
         </Link>
@@ -294,11 +294,11 @@ export function ProfilePage(props: RouteComponentProps<{ userId: string }>) {
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Profile">
       <div>
-        <span {...stylex.props(styles.text)}>Stats</span>
-        <div {...stylex.props(styles.row)}>
+        <span {...stylex.props(styles.heading)}>Stats</span>
+        <div {...stylex.props(styles.stats)}>
           {allStats.map(({ value, name, icon: Icon, pathName }) => (
             <Link key={name} to={pathName}>
-              <div key={name} {...stylex.props(styles.profilePageRow)}>
+              <div key={name} {...stylex.props(styles.stat)}>
                 <Icon /> {name} · {formatNumber(value)}
               </div>
             </Link>
@@ -307,7 +307,7 @@ export function ProfilePage(props: RouteComponentProps<{ userId: string }>) {
       </div>
 
       <div>
-        <div {...stylex.props(styles.text)}>Activity</div>
+        <div {...stylex.props(styles.heading)}>Activity</div>
         <ActivityLog activity={userInfo.data.activity} />
       </div>
     </ProfilePageContainer>
@@ -449,7 +449,7 @@ function ActivityLog({
           {/* oxlint-disable-next-line local/no-restricted-syntax */}
           <div style={{ lineHeight: "1.2" }}>
             <Link
-              {...stylex.props(styles.activityLogLink)}
+              {...stylex.props(styles.activityLink)}
               to={recipeURL(x.recipe_id, x.recipe_name)}
             >
               {x.recipe_name}

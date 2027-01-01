@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 // oxlint-disable-next-line no-restricted-imports
 import { MenuItem as AriaMenuItem, MenuItemProps } from "react-aria-components"
 
-import { colors } from "@/tokens.stylex"
+import { colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -23,7 +23,7 @@ const styles = stylex.create({
   focusVisible: {
     outlineWidth: { default: null, ":focus-visible": "3px" },
     outlineOffset: { default: null, ":focus-visible": "-2px" },
-    outlineColor: { default: null, ":focus-visible": "rgb(47,129,247)" },
+    outlineColor: { default: null, ":focus-visible": palette.focusRing },
   },
   notFocusVisible: {
     outlineWidth: "2px",

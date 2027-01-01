@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 // oxlint-disable-next-line no-restricted-imports
 import TextareaAutosize from "react-textarea-autosize"
 
-import { colors } from "@/tokens.stylex"
+import { colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -28,7 +28,7 @@ const styles = stylex.create({
     fontSize: "1rem",
     lineHeight: "1.5rem",
     color: colors.text,
-    boxShadow: "inset 0 1px 2px rgba(10,10,10,0.1)",
+    boxShadow: shadows.input,
     transitionProperty: "border-color,box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     transitionDuration: "200ms",

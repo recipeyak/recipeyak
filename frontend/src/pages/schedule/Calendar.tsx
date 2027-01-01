@@ -24,12 +24,12 @@ import { useCalendars } from "@/queries/useCalendarsFetch"
 import { ScheduledRecipe } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { removeQueryParams, setQueryParams } from "@/querystring"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, shadows } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
 const styles = stylex.create({
-  text: {
+  year: {
     display: { default: "none", [breakpoints.sm]: "inline" },
   },
   root: {
@@ -39,7 +39,7 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
   },
-  weekdaysText: {
+  weekday: {
     fontWeight: 600,
   },
   error: {
@@ -66,10 +66,10 @@ const styles = stylex.create({
   button: {
     gap: "0.5rem",
   },
-  shoppingListButtonText: {
+  buttonLabel: {
     display: { default: "none", [breakpoints.sm]: "block" },
   },
-  row: {
+  shoppingList: {
     display: "flex",
   },
   calendarPicker: {
@@ -82,10 +82,9 @@ const styles = stylex.create({
     borderColor: colors.border,
     backgroundColor: colors.backgroundCard,
     padding: "1rem",
-    boxShadow:
-      "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
+    boxShadow: shadows.popover,
   },
-  navRoot: {
+  nav: {
     display: "flex",
     flexShrink: 0,
     alignItems: "center",
@@ -100,12 +99,12 @@ const styles = stylex.create({
     display: "flex",
     gap: "0.25rem",
   },
-  container: {
+  helpPrompt: {
     marginBottom: "0.25rem",
     marginTop: "0.5rem",
     display: { default: "none", [breakpoints.md]: "block" },
   },
-  calendarRoot: {
+  calendar: {
     display: "flex",
     flexGrow: 1,
     flexDirection: "column",
@@ -117,7 +116,7 @@ function CalTitle({ dayTs }: { readonly dayTs: number }) {
   return (
     <div>
       <span>{format(dayTs, "MMM d")}</span>
-      <span {...stylex.props(styles.text)}> | {format(dayTs, "yyyy")}</span>
+      <span {...stylex.props(styles.year)}> | {format(dayTs, "yyyy")}</span>
     </div>
   )
 }
@@ -129,7 +128,7 @@ function Weekdays() {
   return (
     <div {...stylex.props(styles.root)}>
       {weekDays.map((x) => (
-        <div key={x} {...stylex.props(styles.weekdaysText)}>
+        <div key={x} {...stylex.props(styles.weekday)}>
           {x}
         </div>
       ))}
@@ -244,13 +243,13 @@ function ShoppingListButton() {
         data-testid="open shopping list modal"
         xstyle={styles.button}
       >
-        <span {...stylex.props(styles.shoppingListButtonText)}>Shop</span>
+        <span {...stylex.props(styles.buttonLabel)}>Shop</span>
         <ShopIcon />
       </Button>
       <Modal
         title="Shopping List"
         children={
-          <div {...stylex.props(styles.row)}>
+          <div {...stylex.props(styles.shoppingList)}>
             <ShoppingList />
           </div>
         }
@@ -281,7 +280,7 @@ function ScheduleButton() {
       }}
     >
       <Button size="small" xstyle={styles.button}>
-        <span {...stylex.props(styles.shoppingListButtonText)}>Schedule</span>
+        <span {...stylex.props(styles.buttonLabel)}>Schedule</span>
         <Plus />
       </Button>
       <ScheduleRecipeModal />
@@ -344,9 +343,7 @@ function CalendarPicker() {
   return (
     <DialogTrigger>
       <Button size="small" xstyle={styles.button}>
-        <span {...stylex.props(styles.shoppingListButtonText)}>
-          {pinnedCalendar.name}
-        </span>
+        <span {...stylex.props(styles.buttonLabel)}>{pinnedCalendar.name}</span>
         <CalendarIcon size={16} />
       </Button>
       <Popover>
@@ -363,7 +360,7 @@ function CalendarPicker() {
 
 function Nav({ dayTs, onPrev, onNext, onCurrent }: INavProps) {
   return (
-    <div {...stylex.props(styles.navRoot)}>
+    <div {...stylex.props(styles.nav)}>
       <div {...stylex.props(styles.navDates)}>
         <CalTitle dayTs={dayTs} />
         <ShoppingListButton />
@@ -403,7 +400,7 @@ function HelpPrompt() {
   return (
     <>
       <div
-        {...stylex.props(styles.container)}
+        {...stylex.props(styles.helpPrompt)}
         onClick={() => {
           setShow(true)
         }}
@@ -469,7 +466,7 @@ export function Calendar() {
   })
 
   return (
-    <div {...stylex.props(styles.calendarRoot)}>
+    <div {...stylex.props(styles.calendar)}>
       <Nav
         dayTs={startOfWeekMs}
         onNext={nextPage}

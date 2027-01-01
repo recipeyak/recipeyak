@@ -9,13 +9,13 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  column: {
+  fields: {
     marginBottom: "0.5rem",
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  quantityAndName: {
     display: "flex",
     flexDirection: "row",
     gap: "0.5rem",
@@ -23,7 +23,7 @@ const styles = stylex.create({
   textInput: {
     width: "66.666667%",
   },
-  text: {
+  error: {
     fontSize: "1rem",
     lineHeight: "1.5rem",
     color: colors.danger,
@@ -37,7 +37,7 @@ const styles = stylex.create({
   checkBox: {
     marginRight: "0.5rem",
   },
-  addIngredientFormRow: {
+  footer: {
     display: "flex",
     justifyContent: "space-between",
   },
@@ -103,8 +103,8 @@ function AddIngredientForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <div {...stylex.props(styles.column)}>
-        <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.fields)}>
+        <div {...stylex.props(styles.quantityAndName)}>
           <TextInput
             autoCapitalize="none"
             id="firstinput"
@@ -139,7 +139,7 @@ function AddIngredientForm({
           />
           {createIngredient.isError ? (
             // oxlint-disable-next-line react/forbid-elements
-            <p {...stylex.props(styles.text)}>
+            <p {...stylex.props(styles.error)}>
               A recipe needs at least one ingredient
             </p>
           ) : null}
@@ -156,7 +156,7 @@ function AddIngredientForm({
         />
         Optional
       </label>
-      <div {...stylex.props(styles.addIngredientFormRow)}>
+      <div {...stylex.props(styles.footer)}>
         <Button size="small" type="button" onClick={onChangeSection}>
           Switch to Section
         </Button>

@@ -33,12 +33,12 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  column: {
+  fields: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  row: {
+  quantityAndName: {
     display: "flex",
     flexDirection: "row",
     gap: "0.5rem",
@@ -46,12 +46,12 @@ const styles = stylex.create({
   textInput: {
     width: "33.333333%",
   },
-  ingredientTextInput: {
+  nameInput: {
     width: "66.666667%",
   },
   descriptionInput: {
-    gridColumnStart: 1,
-    gridColumnEnd: -1,
+    gridColumnStart: "1",
+    gridColumnEnd: "-1",
   },
   label: {
     display: "flex",
@@ -61,7 +61,7 @@ const styles = stylex.create({
   checkBox: {
     marginRight: "0.5rem",
   },
-  ingredientRow: {
+  editFooter: {
     marginBottom: "0.5rem",
     display: "flex",
     justifyContent: "flex-end",
@@ -215,8 +215,8 @@ export function Ingredient(props: {
 
   const inner = editing ? (
     <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
-      <div {...stylex.props(styles.column)}>
-        <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.fields)}>
+        <div {...stylex.props(styles.quantityAndName)}>
           <TextInput
             autoCapitalize="none"
             onChange={(e) => {
@@ -234,7 +234,7 @@ export function Ingredient(props: {
               setName(e.target.value)
             }}
             value={name}
-            xstyle={styles.ingredientTextInput}
+            xstyle={styles.nameInput}
             placeholder="tomato"
           />
         </div>
@@ -261,7 +261,7 @@ export function Ingredient(props: {
         Optional
       </label>
 
-      <div {...stylex.props(styles.ingredientRow)}>
+      <div {...stylex.props(styles.editFooter)}>
         <div {...stylex.props(styles.editActions)}>
           <Button type="reset" onClick={handleCancelButton} size="small">
             Cancel

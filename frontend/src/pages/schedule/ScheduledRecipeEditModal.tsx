@@ -33,10 +33,10 @@ const styles = stylex.create({
     alignItems: "center",
     gap: "0.75rem",
   },
-  container: {
+  recipeDetails: {
     minWidth: 0,
   },
-  recipeItemContainer: {
+  recipeName: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -57,7 +57,7 @@ const styles = stylex.create({
     lineHeight: "1.25rem",
     color: colors.textMuted,
   },
-  row: {
+  createdBy: {
     marginTop: "0.375rem",
     display: "flex",
     alignItems: "center",
@@ -66,13 +66,13 @@ const styles = stylex.create({
     lineHeight: "1.25rem",
     color: colors.textMuted,
   },
-  column: {
+  content: {
     marginTop: "1rem",
     display: "flex",
     flexDirection: "column",
     gap: "1.5rem",
   },
-  scheduledRecipeEditModalColumn: {
+  actions: {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -96,18 +96,18 @@ const styles = stylex.create({
       ":hover": colors.normalActiveBg,
     },
   },
-  text: {
+  optionLabel: {
     display: "flex",
     alignItems: "center",
     gap: "0.375rem",
     color: colors.text,
   },
-  dateOptionText: {
+  mutedText: {
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
     color: colors.textMuted,
   },
-  rescheduleSectionRoot: {
+  reschedule: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
@@ -117,26 +117,26 @@ const styles = stylex.create({
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     gap: "0.5rem",
   },
-  rescheduleSectionRow: {
+  customDate: {
     display: "flex",
     gap: "0.5rem",
   },
-  undoRemoveToastRoot: {
+  undoToast: {
     display: "flex",
     alignItems: "center",
     gap: "0.75rem",
   },
-  undoRemoveToastText: {
+  undoToastMessage: {
     overflow: "hidden",
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
     minWidth: 0,
   },
-  undoRemoveToastButton: {
+  undoButton: {
     flexShrink: 0,
   },
-  removeButtonRoot: {
+  removeButton: {
     gap: "0.25rem",
     borderColor: "transparent",
     backgroundColor: "transparent",
@@ -188,18 +188,13 @@ function RecipeItem({
         grayscale={archived}
         size="small"
       />
-      <div {...stylex.props(styles.container)}>
-        <div
-          {...stylex.props(
-            styles.recipeItemContainer,
-            archived && styles.archived,
-          )}
-        >
+      <div {...stylex.props(styles.recipeDetails)}>
+        <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {name}
         </div>
         <div {...stylex.props(styles.author)}>{author}</div>
         {createdBy != null && (
-          <div {...stylex.props(styles.row)}>
+          <div {...stylex.props(styles.createdBy)}>
             <Avatar avatarURL={createdBy.avatar_url} size={20} />
             <span>
               {createdBy.name} · <NoteTimeStamp created={createdAt} />
@@ -253,7 +248,7 @@ export function ScheduledRecipeEditModal({
       }}
       title={formatScheduleDate(date)}
     >
-      <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.content)}>
         <RecipeItem
           to={to}
           sources={primaryImage}
@@ -272,7 +267,7 @@ export function ScheduledRecipeEditModal({
           scheduledId={scheduledId}
         />
 
-        <div {...stylex.props(styles.scheduledRecipeEditModalColumn)}>
+        <div {...stylex.props(styles.actions)}>
           <Button
             size="normal"
             variant="primary"
@@ -321,9 +316,9 @@ function DateOption({
         !disabled && (active ? styles.active : styles.notActive),
       ]}
     >
-      <span {...stylex.props(styles.text)}>{label}</span>
+      <span {...stylex.props(styles.optionLabel)}>{label}</span>
       {detail != null && (
-        <span {...stylex.props(styles.dateOptionText)}>{detail}</span>
+        <span {...stylex.props(styles.mutedText)}>{detail}</span>
       )}
     </Button>
   )
@@ -360,8 +355,8 @@ function RescheduleSection({
     { label: "Next Week", on: addWeeks(today, 1) },
   ]
   return (
-    <div {...stylex.props(styles.rescheduleSectionRoot)}>
-      <div {...stylex.props(styles.dateOptionText)}>Move to</div>
+    <div {...stylex.props(styles.reschedule)}>
+      <div {...stylex.props(styles.mutedText)}>Move to</div>
       <div {...stylex.props(styles.grid)}>
         {options.map(({ label, on }) => {
           return (
@@ -394,7 +389,7 @@ function RescheduleSection({
         />
       </div>
       {showCustom && (
-        <div {...stylex.props(styles.rescheduleSectionRow)}>
+        <div {...stylex.props(styles.customDate)}>
           <DateInput
             value={localDate}
             min={toISODateString(today)}
@@ -443,13 +438,13 @@ function UndoRemoveToast({
   // Rendered by the app's Toaster so it outlives the modal.
   const scheduledRecipeCreate = useScheduleRecipeCreate()
   return (
-    <div {...stylex.props(styles.undoRemoveToastRoot)}>
-      <span {...stylex.props(styles.undoRemoveToastText)}>
+    <div {...stylex.props(styles.undoToast)}>
+      <span {...stylex.props(styles.undoToastMessage)}>
         Removed {recipeName}
       </span>
       <Button
         size="small"
-        xstyle={styles.undoRemoveToastButton}
+        xstyle={styles.undoButton}
         onClick={() => {
           toast.dismiss(toastId)
           scheduledRecipeCreate.mutate({
@@ -491,7 +486,7 @@ function RemoveButton({
   return (
     <Button
       size="normal"
-      xstyle={styles.removeButtonRoot}
+      xstyle={styles.removeButton}
       onClick={() => {
         scheduledRecipeDelete.mutate({ scheduledRecipeId: scheduledId })
         onClose()

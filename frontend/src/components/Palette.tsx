@@ -15,7 +15,7 @@ const styles = stylex.create({
     width: "100%",
     justifyContent: "center",
   },
-  column: {
+  panel: {
     pointerEvents: "auto",
     display: "flex",
     width: "100%",
@@ -32,7 +32,7 @@ const styles = stylex.create({
     insetInline: { default: null, [breakpoints.sm]: "unset" },
     maxWidth: { default: null, [breakpoints.sm]: "600px" },
   },
-  row: {
+  searchRow: {
     zIndex: 1,
     display: "flex",
     width: "100%",
@@ -59,6 +59,7 @@ const styles = stylex.create({
     "::placeholder": { color: colors.inputPlaceholder },
   },
   divider: {
+    backgroundColor: colors.border,
     margin: 0,
   },
   suggestionInfo: {
@@ -71,10 +72,10 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     padding: "0.5rem",
   },
-  container: {
+  noResults: {
     paddingTop: "0.5rem",
   },
-  paletteColumn: {
+  suggestions: {
     marginBottom: "0.25rem",
     display: "flex",
     width: "100%",
@@ -104,9 +105,9 @@ export const Palette = forwardRef(
   ) => {
     return (
       <div {...stylex.props(styles.root)} ref={ref}>
-        <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.panel)}>
           <div
-            {...stylex.props(styles.row)}
+            {...stylex.props(styles.searchRow)}
             onClick={(e) => {
               // Allow clicking on the input -- it shouldn't close the modal
               e.stopPropagation()
@@ -130,13 +131,13 @@ export const Palette = forwardRef(
               {...stylex.props(
                 styles.suggestionInfo,
                 styles.suggestion,
-                styles.container,
+                styles.noResults,
               )}
             >
               No Results Found
             </div>
           )}
-          <div {...stylex.props(styles.paletteColumn)}>{suggestions}</div>
+          <div {...stylex.props(styles.suggestions)}>{suggestions}</div>
           {footer}
         </div>
       </div>

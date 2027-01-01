@@ -15,7 +15,6 @@ import { useSearchRecipes } from "@/queries/useSearchRecipes"
 import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useOnClickOutside } from "@/useOnClickOutside"
-import { XStyle } from "@/xstyle"
 
 const styles = stylex.create({
   suggestion: {
@@ -29,19 +28,19 @@ const styles = stylex.create({
     borderRadius: "0.375rem",
     backgroundColor: colors.borderSelectedDay,
   },
-  row: {
+  result: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
   },
-  column: {
+  resultDetails: {
     display: "flex",
     flexDirection: "column",
     overflowX: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "pre",
   },
-  container: {
+  resultName: {
     flexGrow: 0,
     overflowX: "hidden",
     textOverflow: "ellipsis",
@@ -50,12 +49,12 @@ const styles = stylex.create({
   archivedat: {
     textDecorationLine: "line-through",
   },
-  searchPaletteContainer: {
+  resultAuthor: {
     flexGrow: 1,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
   },
-  searchPaletteRow: {
+  footer: {
     display: "flex",
     justifyContent: "space-between",
     borderTopWidth: "1px",
@@ -66,7 +65,7 @@ const styles = stylex.create({
     borderColor: colors.border,
     paddingBlock: "0.25rem",
   },
-  text: {
+  resultCount: {
     color: colors.textMuted,
   },
 })
@@ -77,7 +76,7 @@ export function SearchIcon({
   xstyle,
   size = 16,
 }: {
-  xstyle?: XStyle
+  xstyle?: stylex.StyleXStyles
   size?: number
 }) {
   return (
@@ -206,7 +205,7 @@ export function SearchPalette({
           e.dataTransfer.effectAllowed = "copyMove"
         }}
       >
-        <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.result)}>
           <Image
             width={40}
             height={40}
@@ -220,17 +219,17 @@ export function SearchPalette({
             }
             rounded
           />
-          <div {...stylex.props(styles.column)}>
+          <div {...stylex.props(styles.resultDetails)}>
             <div
               {...stylex.props(
-                styles.container,
+                styles.resultName,
                 hit.archived_at != null && styles.archivedat,
               )}
             >
               <CustomHighlight hit={hit} attribute="name" />{" "}
             </div>
             {hit.author && (
-              <div {...stylex.props(styles.searchPaletteContainer)}>
+              <div {...stylex.props(styles.resultAuthor)}>
                 <CustomHighlight hit={hit} attribute="author" />
               </div>
             )}
@@ -250,8 +249,8 @@ export function SearchPalette({
       onKeyDown={handleSearchKeydown}
       suggestions={suggestions}
       footer={
-        <div {...stylex.props(styles.searchPaletteRow, styles.suggestion)}>
-          <span {...stylex.props(styles.text)}>results: {hitCount}</span>
+        <div {...stylex.props(styles.footer, styles.suggestion)}>
+          <span {...stylex.props(styles.resultCount)}>results: {hitCount}</span>
           <Link
             to={{
               pathname: pathRecipesList({}),

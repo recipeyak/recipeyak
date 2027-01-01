@@ -11,13 +11,13 @@ const styles = stylex.create({
     padding: 0,
     boxShadow: "none",
   },
-  container: {
+  icon: {
     borderRadius: "9999px",
     backgroundColor: colors.backgroundCard,
     padding: "0.25rem",
     color: colors.text,
   },
-  modalCloseButtonRoot: {
+  modalClose: {
     position: "relative",
     display: "flex",
     width: "30px",
@@ -51,7 +51,7 @@ export function CloseButton({ onClose }: { onClose?: () => void }) {
       data-testid="close modal"
       {...stylex.props(styles.root)}
     >
-      <div {...stylex.props(styles.container)}>
+      <div {...stylex.props(styles.icon)}>
         <X size={14} strokeWidth={3} />
       </div>
     </button>
@@ -70,7 +70,7 @@ export function ModalCloseButton({ onClose }: { onClose?: () => void }) {
       onClick={onClose}
       data-testid="close modal"
       aria-label="Close"
-      {...stylex.props(styles.modalCloseButtonRoot)}
+      {...stylex.props(styles.modalClose)}
     >
       <X size={16} strokeWidth={2.5} />
     </button>

@@ -49,7 +49,7 @@ import { useRecipeViewCreate } from "@/queries/useRecipeViewCreate"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
 import { useUserFetch } from "@/queries/useUserFetch"
 import { notEmpty } from "@/text"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
@@ -78,7 +78,7 @@ const styles = stylex.create({
     paddingBlock: "0.25rem",
     fontWeight: 600,
   },
-  recipeBannerRoot: {
+  banner: {
     position: "sticky",
     top: "2px",
     zIndex: 900,
@@ -87,23 +87,23 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  recipeMetaItemRoot: {
+  metaItem: {
     display: "flex",
   },
   inline: {
     gap: "0.25rem",
   },
-  text: {
+  fieldLabel: {
     fontWeight: 700,
   },
   notInline: {
     width: "90px",
   },
-  container: {
+  selectableText: {
     cursor: "auto",
     userSelect: "text",
   },
-  row: {
+  editorActions: {
     gridColumnStart: 1,
     gridColumnEnd: -1,
     marginTop: "1rem",
@@ -111,10 +111,10 @@ const styles = stylex.create({
     alignItems: "flex-end",
     justifyContent: "flex-end",
   },
-  recipeEditorButton: {
+  editorButton: {
     marginRight: "0.75rem",
   },
-  headerImgUploaderRoot: {
+  headerImageUploader: {
     borderRadius: "0.25rem",
     backgroundColor: colors.backgroundCard,
     padding: "0.5rem",
@@ -122,12 +122,12 @@ const styles = stylex.create({
     lineHeight: "1.25rem",
     opacity: 1,
   },
-  recipePresenceRoot: {
+  presence: {
     display: "flex",
     flexWrap: "wrap",
     gap: "0.5rem",
   },
-  column: {
+  recipeInfo: {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -138,7 +138,7 @@ const styles = stylex.create({
     gridRowStart: { default: null, [breakpoints.md]: 1 },
     gridColumnStart: { default: null, [breakpoints.md]: "span 2" },
   },
-  recipeInfoRow: {
+  actionsBar: {
     display: "flex",
     width: "100%",
     flexDirection: { default: "row-reverse", [breakpoints.sm]: "row" },
@@ -152,7 +152,7 @@ const styles = stylex.create({
     alignItems: "center",
     gap: "0.5rem",
   },
-  recipeInfoButton: {
+  favoriteButton: {
     height: "100%",
     paddingInline: "0.5rem",
   },
@@ -161,12 +161,12 @@ const styles = stylex.create({
     flexGrow: 1,
     alignItems: "center",
   },
-  recipeInfoColumn: {
+  titleColumn: {
     display: "flex",
     flexDirection: "column",
     gap: "0.5rem",
   },
-  recipeInfoContainer: {
+  title: {
     cursor: "auto",
     userSelect: "text",
     fontFamily: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
@@ -225,10 +225,10 @@ const styles = stylex.create({
     gridRowStart: { default: 2, [breakpoints.md]: 1 },
     gridColumnStart: { default: 1, [breakpoints.md]: 2 },
   },
-  recipeDetailPageInnerText: {
+  notFound: {
     textAlign: "center",
   },
-  recipeDetailPageInnerButton: {
+  exitEditButton: {
     marginLeft: "0.75rem",
   },
   grid: {
@@ -542,7 +542,7 @@ function ArchiveMessage({ children }: { children: React.ReactNode }) {
 
 function RecipeBanner({ children }: { readonly children: React.ReactNode }) {
   return (
-    <div {...stylex.props(styles.recipeBannerRoot)}>
+    <div {...stylex.props(styles.banner)}>
       <ArchiveMessage>{children}</ArchiveMessage>
     </div>
   )
@@ -560,11 +560,11 @@ function RecipeMetaItem({
   label: string
 }) {
   return (
-    <div {...stylex.props(styles.recipeMetaItemRoot, inline && styles.inline)}>
-      <div {...stylex.props(styles.text, !inline && styles.notInline)}>
+    <div {...stylex.props(styles.metaItem, inline && styles.inline)}>
+      <div {...stylex.props(styles.fieldLabel, !inline && styles.notInline)}>
         {label}
       </div>
-      <div {...stylex.props(styles.container)}>{children}</div>
+      <div {...stylex.props(styles.selectableText)}>{children}</div>
     </div>
   )
 }
@@ -613,7 +613,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
         onSave()
       }}
     >
-      <label {...stylex.props(styles.text)}>
+      <label {...stylex.props(styles.fieldLabel)}>
         Title
         <TextInput
           autoFocus
@@ -622,7 +622,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
           defaultValue={formState.name}
         />
       </label>
-      <label {...stylex.props(styles.text)}>
+      <label {...stylex.props(styles.fieldLabel)}>
         Author
         <TextInput
           placeholder="Author"
@@ -630,7 +630,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
           onChange={handleChange("author")}
         />
       </label>
-      <label {...stylex.props(styles.text)}>
+      <label {...stylex.props(styles.fieldLabel)}>
         Time
         <TextInput
           placeholder="1 hour"
@@ -638,7 +638,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
           onChange={handleChange("time")}
         />
       </label>
-      <label {...stylex.props(styles.text)}>
+      <label {...stylex.props(styles.fieldLabel)}>
         Servings
         <TextInput
           placeholder="4 to 6 servings"
@@ -647,7 +647,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
           name="servings"
         />
       </label>
-      <label {...stylex.props(styles.text)}>
+      <label {...stylex.props(styles.fieldLabel)}>
         From
         <TextInput
           placeholder="http://example.com/dumpling-soup"
@@ -656,7 +656,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
           name="source"
         />
       </label>
-      <div {...stylex.props(styles.text)}>
+      <div {...stylex.props(styles.fieldLabel)}>
         Tags
         <TagEditor
           tags={formState.tags ?? []}
@@ -665,10 +665,10 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
           }}
         />
       </div>
-      <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.editorActions)}>
         <Button
           size="small"
-          xstyle={styles.recipeEditorButton}
+          xstyle={styles.editorButton}
           type="button"
           onClick={props.onClose}
         >
@@ -689,7 +689,7 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
 
 function HeaderImgUploader({ children }: { children: React.ReactNode }) {
   return (
-    <div {...stylex.props(styles.headerImgUploaderRoot)} children={children} />
+    <div {...stylex.props(styles.headerImageUploader)} children={children} />
   )
 }
 
@@ -822,7 +822,7 @@ function RecipePresence({
       document.removeEventListener("visibilitychange", listener)
     }
   }, [avatarUrl, channel.skip, updateStatus])
-  return <div {...stylex.props(styles.recipePresenceRoot)}>{peers}</div>
+  return <div {...stylex.props(styles.presence)}>{peers}</div>
 }
 
 function RecipeInfo(props: {
@@ -840,9 +840,12 @@ function RecipeInfo(props: {
   return (
     <>
       <div
-        {...stylex.props(styles.column, inlineLayout && styles.inlineLayout)}
+        {...stylex.props(
+          styles.recipeInfo,
+          inlineLayout && styles.inlineLayout,
+        )}
       >
-        <div {...stylex.props(styles.recipeInfoRow)}>
+        <div {...stylex.props(styles.actionsBar)}>
           <div {...stylex.props(styles.titleActions)}>
             <RecipeTitleDropdown
               recipeIsArchived={props.recipe.archived_at != null}
@@ -858,7 +861,7 @@ function RecipeInfo(props: {
             />
 
             <Button
-              xstyle={styles.recipeInfoButton}
+              xstyle={styles.favoriteButton}
               onClick={() => {
                 updateRecipe.mutate({
                   update: { user_favorite: !props.recipe.user_favorite },
@@ -869,8 +872,8 @@ function RecipeInfo(props: {
               {props.recipe.user_favorite ? (
                 <Heart
                   size={18}
-                  fill="rgb(255, 48, 64"
-                  stroke={"rgb(255, 48, 64"}
+                  fill={palette.favorite}
+                  stroke={palette.favorite}
                 />
               ) : (
                 <Heart size={18} />
@@ -889,12 +892,10 @@ function RecipeInfo(props: {
         ) : (
           <>
             <div {...stylex.props(styles.titleRow)}>
-              <div {...stylex.props(styles.recipeInfoColumn)}>
-                <div {...stylex.props(styles.recipeInfoContainer)}>
-                  {props.recipe.name}
-                </div>
+              <div {...stylex.props(styles.titleColumn)}>
+                <div {...stylex.props(styles.title)}>{props.recipe.name}</div>
                 {notEmpty(props.recipe.author) && (
-                  <div {...stylex.props(styles.container)}>
+                  <div {...stylex.props(styles.selectableText)}>
                     By{" "}
                     <Link
                       to={{
@@ -1055,9 +1056,7 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
   if (maybeRecipe.isError) {
     return (
       <NavPage title="Recipe not found">
-        <div {...stylex.props(styles.recipeDetailPageInnerText)}>
-          recipe not found
-        </div>
+        <div {...stylex.props(styles.notFound)}>recipe not found</div>
       </NavPage>
     )
   }
@@ -1098,7 +1097,7 @@ export function RecipeDetailPageInner(props: IRecipeProps) {
           <Button
             size="small"
             type="button"
-            xstyle={styles.recipeDetailPageInnerButton}
+            xstyle={styles.exitEditButton}
             aria-label="exit edit mode"
             onClick={toggleEditMode}
           >
