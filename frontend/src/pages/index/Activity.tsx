@@ -100,7 +100,7 @@ function CommentPhotos({
   return (
     <div className="isolate flex gap-1">
       {attachments.slice(0, MAX_PHOTOS).map((x, i) => (
-        <div key={x.id} className="relative w-8">
+        <div key={x.id} className="relative w-7">
           <FilePreview
             src={x.url}
             backgroundUrl={x.backgroundUrl}
