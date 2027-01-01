@@ -26,6 +26,7 @@ import { recipeURL } from "@/urls"
 const MAX_ROWS = 8
 const MAX_COMMENTS = 2
 const MAX_RECIPES = 3
+const MAX_PHOTOS = 4
 
 const ROW_CSS = "relative isolate flex flex-col gap-0.5 [word-break:break-word]"
 const ROW_TARGET_CSS =
@@ -64,6 +65,41 @@ function UserNames({ users }: { users: readonly ActivityUser[] }) {
   )
 }
 
+function CommentPhotos({
+  attachments,
+}: {
+  attachments: ActivityComment["attachments"]
+}) {
+  const isFull = attachments.length >= MAX_PHOTOS
+  const hiddenPhotos = attachments.length - MAX_PHOTOS
+  return (
+    <div
+      className={clx(
+        "isolate gap-1",
+        isFull
+          ? "grid grid-cols-[repeat(4,minmax(0,100px))]"
+          : "flex flex-wrap",
+      )}
+    >
+      {attachments.slice(0, MAX_PHOTOS).map((x, i) => (
+        <div key={x.id} className="relative">
+          <FilePreview
+            src={x.url}
+            backgroundUrl={x.backgroundUrl}
+            contentType={x.contentType}
+            fill={isFull}
+          />
+          {hiddenPhotos > 0 && i === MAX_PHOTOS - 1 && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/50 text-xl font-medium text-white">
+              +{hiddenPhotos}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Comment({
   comment,
   recipe,
@@ -92,16 +128,7 @@ function Comment({
         </div>
       )}
       {comment.attachments.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {comment.attachments.slice(0, 2).map((x) => (
-            <FilePreview
-              key={x.id}
-              src={x.url}
-              backgroundUrl={x.backgroundUrl}
-              contentType={x.contentType}
-            />
-          ))}
-        </div>
+        <CommentPhotos attachments={comment.attachments} />
       )}
     </div>
   )
