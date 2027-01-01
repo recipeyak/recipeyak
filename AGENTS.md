@@ -33,4 +33,19 @@ https://cooking.nytimes.com/recipes/1025009-lasagna-soup.
 ```shell
 (cd backend && ./s/test)
 (cd frontend && ./s/test)
+(cd apple && ./s/test)
 ```
+
+## Apple apps
+
+Requires Xcode 27. Debug builds use the local servers at
+http://localhost:5173, and release builds use https://recipeyak.com. To use
+another server, pass `RECIPEYAK_URL=...` to `./s/build`.
+
+```shell
+(cd apple && ./s/build && ./s/lint)
+```
+
+`./s/build` doesn't sign, so it only checks that the apps compile. The app and
+its extensions share the session in the keychain, which needs a signed build.
+Run the RecipeYak scheme from Xcode for that.

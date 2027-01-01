@@ -1,0 +1,742 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0896393E7B6DEC72A1E9588C = {
+			isa = PBXBuildFile;
+			fileRef = D7600C206E455F196B7F6613;
+			platformFilters = (
+				macos,
+			);
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		303BCCB0E1F35E70A115144F = {
+			isa = PBXBuildFile;
+			fileRef = 3137140BFA8FCE729A2B7DE5;
+			platformFilters = (
+				macos,
+			);
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		4E45D05EB2E0719D30E2FC58 = {
+			isa = PBXBuildFile;
+			fileRef = A163CCB1FB82B424CF3F4D98;
+		};
+		71FC62D982C9BCDB1D849A67 = {
+			isa = PBXBuildFile;
+			fileRef = A163CCB1FB82B424CF3F4D98;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		595A144127BC137D15585564 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 26F19BA31114F9E66509FC94;
+			remoteInfo = ShareExtension;
+		};
+		DAA567840CA85E73EC3157BC = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = F8499AE5957A544CA4864399;
+			remoteInfo = SafariExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		269605D45C104F12CBCDC8FB = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0896393E7B6DEC72A1E9588C,
+				303BCCB0E1F35E70A115144F,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		3137140BFA8FCE729A2B7DE5 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = ShareExtension.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		86B3BC083DF59791BE56CFAE = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = RecipeYak.entitlements;
+			sourceTree = "<group>";
+		};
+		A163CCB1FB82B424CF3F4D98 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.javascript;
+			name = capture.js;
+			path = "../page-capture/capture.js";
+			sourceTree = "<group>";
+		};
+		A2CFF02378C827B11C79EA36 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = RecipeYak.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		D7600C206E455F196B7F6613 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = SafariExtension.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E1E1371E6BCEF64DE68C946F = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = Tests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		23356B29EFFA6BDDDF5805B9 = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				preprocess.js,
+			);
+			target = 26F19BA31114F9E66509FC94;
+		};
+		E209B20A99D84CD9A83B6127 = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F8499AE5957A544CA4864399;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		2951ECBC7F3C2792B382B0FD = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		54EB1E7DB862BE9556552B55 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShareExtension;
+			sourceTree = "<group>";
+			exceptions = (
+				23356B29EFFA6BDDDF5805B9,
+			);
+		};
+		8596B50A41A56B200B0C8826 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		AD735352E4FE8FE0803C143C = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		E3E1912C458393D64536BA54 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SafariExtension;
+			sourceTree = "<group>";
+			exceptions = (
+				E209B20A99D84CD9A83B6127,
+			);
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		24FCF50719A74A193C3CE57A = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4875B126A233A0B193BF9205 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95E1ECB94F19A525312B736B = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F34F1AC466B49F4629B4D433 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		068F80C7519D0528FB08E821 = {
+			isa = PBXGroup;
+			children = (
+				A2CFF02378C827B11C79EA36,
+				D7600C206E455F196B7F6613,
+				3137140BFA8FCE729A2B7DE5,
+				E1E1371E6BCEF64DE68C946F,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FAD58DE7366495DB4650CFEF = {
+			isa = PBXGroup;
+			children = (
+				AD735352E4FE8FE0803C143C,
+				E3E1912C458393D64536BA54,
+				54EB1E7DB862BE9556552B55,
+				2951ECBC7F3C2792B382B0FD,
+				8596B50A41A56B200B0C8826,
+				A163CCB1FB82B424CF3F4D98,
+				86B3BC083DF59791BE56CFAE,
+				068F80C7519D0528FB08E821,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		26F19BA31114F9E66509FC94 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6C44971B68BA59FE21E4B790;
+			buildPhases = (
+				757351A6E9E69CED9175BE0E,
+				24FCF50719A74A193C3CE57A,
+				1966DD2C241C9E60A52089CE,
+				3205C0DED576131EA255AD2B,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				54EB1E7DB862BE9556552B55,
+				2951ECBC7F3C2792B382B0FD,
+			);
+			name = ShareExtension;
+			productName = ShareExtension;
+			productReference = 3137140BFA8FCE729A2B7DE5;
+			productType = "com.apple.product-type.app-extension";
+		};
+		4FCD408831B263E14860F914 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A71E7C36CDDD76CE41FFD05;
+			buildPhases = (
+				BD644C4A6D67FCEC6CD85B89,
+				4875B126A233A0B193BF9205,
+				FAD5B36B576B82DE70111FCF,
+				269605D45C104F12CBCDC8FB,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8D17E655586120AA059C0B20,
+				BD129FCB97278FAF584314B5,
+			);
+			fileSystemSynchronizedGroups = (
+				AD735352E4FE8FE0803C143C,
+				2951ECBC7F3C2792B382B0FD,
+			);
+			name = RecipeYak;
+			productName = RecipeYak;
+			productReference = A2CFF02378C827B11C79EA36;
+			productType = "com.apple.product-type.application";
+		};
+		EEE05E71EBECD490CC188A5A = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 75C84D313035BE6F65CC15BF;
+			buildPhases = (
+				8EB483FDEA5F54FEF72A7BA9,
+				F34F1AC466B49F4629B4D433,
+				B160EF18BD08228B9435A906,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8596B50A41A56B200B0C8826,
+				2951ECBC7F3C2792B382B0FD,
+			);
+			name = Tests;
+			productName = Tests;
+			productReference = E1E1371E6BCEF64DE68C946F;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F8499AE5957A544CA4864399 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7847E1E532543F642A1ECF48;
+			buildPhases = (
+				0B5A7BEB64E409D03B471946,
+				95E1ECB94F19A525312B736B,
+				04A7404DC0519E09BF4B7A61,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E3E1912C458393D64536BA54,
+				2951ECBC7F3C2792B382B0FD,
+			);
+			name = SafariExtension;
+			productName = SafariExtension;
+			productReference = D7600C206E455F196B7F6613;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = DA005C88CE6BD7CF5F607F0E;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FAD58DE7366495DB4650CFEF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 068F80C7519D0528FB08E821;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4FCD408831B263E14860F914,
+				F8499AE5957A544CA4864399,
+				26F19BA31114F9E66509FC94,
+				EEE05E71EBECD490CC188A5A,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		04A7404DC0519E09BF4B7A61 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E45D05EB2E0719D30E2FC58,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1966DD2C241C9E60A52089CE = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B160EF18BD08228B9435A906 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				71FC62D982C9BCDB1D849A67,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAD5B36B576B82DE70111FCF = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3205C0DED576131EA255AD2B = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Build page.js";
+			inputPaths = (
+				"$(SRCROOT)/../page-capture/capture.js",
+				"$(SRCROOT)/ShareExtension/preprocess.js",
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/page.js",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cat \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_INPUT_FILE_1\" > \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0B5A7BEB64E409D03B471946 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		757351A6E9E69CED9175BE0E = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8EB483FDEA5F54FEF72A7BA9 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD644C4A6D67FCEC6CD85B89 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8D17E655586120AA059C0B20 = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = F8499AE5957A544CA4864399;
+			targetProxy = DAA567840CA85E73EC3157BC;
+		};
+		BD129FCB97278FAF584314B5 = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = 26F19BA31114F9E66509FC94;
+			targetProxy = 595A144127BC137D15585564;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0BE88F1B11E34FC57EEEB5F9 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RecipeYak.entitlements;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SKIP_INSTALL = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RecipeYak;
+				INFOPLIST_FILE = SafariExtension/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app.safari;
+			};
+			name = Debug;
+		};
+		0CA1C12165B974F699E1FD16 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RecipeYak.entitlements;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SKIP_INSTALL = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RecipeYak;
+				INFOPLIST_FILE = SafariExtension/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app.safari;
+			};
+			name = Release;
+		};
+		6EE72A3A231EBEC82FE65478 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RecipeYak.entitlements;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SKIP_INSTALL = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RecipeYak;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app.share;
+			};
+			name = Debug;
+		};
+		7A3E63A72106614A7A8F59AB = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CX6JQEJBQT;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+				RECIPEYAK_URL = "https://recipeyak.com";
+			};
+			name = Release;
+		};
+		7B27B068DDFAD3CAE4A09634 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RecipeYak.entitlements;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SKIP_INSTALL = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RecipeYak;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app.share;
+			};
+			name = Release;
+		};
+		BE2041A4A29101DCA5587C14 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RecipeYak.entitlements;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = RecipeYak;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.food-and-drink";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app;
+				PRODUCT_NAME = RecipeYak;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CE0C556CE590FC3A22A654FB = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RecipeYak.entitlements;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = RecipeYak;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.food-and-drink";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app;
+				PRODUCT_NAME = RecipeYak;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E4DE7A65BCB5212CCD78607C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
+		E601F81C5C4E632A5B95F86B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipeyak.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		FD7E4D21FFDF940543A1256D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CX6JQEJBQT;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				RECIPEYAK_URL = "http://localhost:5173";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1A71E7C36CDDD76CE41FFD05 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE0C556CE590FC3A22A654FB,
+				BE2041A4A29101DCA5587C14,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6C44971B68BA59FE21E4B790 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6EE72A3A231EBEC82FE65478,
+				7B27B068DDFAD3CAE4A09634,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		75C84D313035BE6F65CC15BF = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E601F81C5C4E632A5B95F86B,
+				E4DE7A65BCB5212CCD78607C,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7847E1E532543F642A1ECF48 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0BE88F1B11E34FC57EEEB5F9,
+				0CA1C12165B974F699E1FD16,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DA005C88CE6BD7CF5F607F0E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD7E4D21FFDF940543A1256D,
+				7A3E63A72106614A7A8F59AB,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

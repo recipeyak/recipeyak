@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+main() {
+  cd "$(dirname "$0")/.."
+  xcodebuild test -quiet -project RecipeYak.xcodeproj -scheme Tests \
+    -destination "platform=macOS,arch=$(uname -m)" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= "$@"
+}
+
+main "$@"

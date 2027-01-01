@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+main() {
+  cd "$(dirname "$0")/.."
+  for platform in macOS "iOS Simulator"; do
+    xcodebuild build -quiet -project RecipeYak.xcodeproj -scheme RecipeYak \
+      -destination "generic/platform=$platform" CODE_SIGNING_ALLOWED=NO "$@"
+  done
+}
+
+main "$@"
