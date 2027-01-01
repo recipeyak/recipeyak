@@ -11,7 +11,7 @@ import { Loader } from "@/components/Loader"
 import { NavPage } from "@/components/Page"
 import { pathProfileById } from "@/paths"
 import { useUserById } from "@/queries/useUserById"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -32,8 +32,8 @@ const styles = stylex.create({
     alignItems: "center",
   },
   heading: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
   stats: {
     display: "flex",

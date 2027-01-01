@@ -13,6 +13,7 @@ import { pathSchedule } from "@/paths"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { addQueryParams } from "@/querystring"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -36,8 +37,8 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
   content: {
     display: "flex",

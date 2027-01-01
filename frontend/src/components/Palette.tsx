@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { forwardRef } from "react"
 
 import { SearchInput } from "@/components/SearchInput"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -49,8 +49,8 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     paddingBlock: "5px",
     paddingRight: "0.5rem",
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     color: colors.text,
     outlineWidth: "2px",
     outlineStyle: "solid",

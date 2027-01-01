@@ -10,7 +10,7 @@ import { CustomHighlight } from "@/components/CustomHighlight"
 import { Image } from "@/components/Image"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { breakpoints } from "@/tokens.stylex"
+import { breakpoints, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -48,8 +48,8 @@ const styles = stylex.create({
   },
   author: {
     display: "block",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
 })
 

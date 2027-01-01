@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 
 import { Button } from "@/components/Buttons"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   page: {
@@ -25,8 +26,8 @@ const styles = stylex.create({
     textAlign: "center",
   },
   title: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
     fontWeight: 500,
   },
   link: {

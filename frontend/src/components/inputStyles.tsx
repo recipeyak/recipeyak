@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors, shadows } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   input: {
@@ -18,8 +18,8 @@ const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: "5px",
     verticalAlign: "top",
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     color: colors.text,
     boxShadow: shadows.input,
     transitionProperty: "border-color,box-shadow",

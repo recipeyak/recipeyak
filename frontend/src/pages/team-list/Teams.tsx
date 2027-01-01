@@ -14,13 +14,13 @@ import {
 import { formatHumanDateTime } from "@/date"
 import { pathTeamDetail } from "@/paths"
 import { useTeamList } from "@/queries/useTeamList"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
     alignSelf: "center",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
 })

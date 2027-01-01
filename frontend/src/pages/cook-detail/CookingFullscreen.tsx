@@ -12,15 +12,15 @@ import { useCookChecklistUpdate } from "@/queries/useCookChecklistUpdate"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { notEmpty } from "@/text"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
 
 const styles = stylex.create({
   sectionTitle: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 700,
   },
   label: {
@@ -100,8 +100,8 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
     paddingBottom: "0.5rem",
-    fontSize: "1.125rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.lg,
+    lineHeight: lineHeights.lg,
   },
   recipeTitle: {
     fontFamily: "Georgia,serif",

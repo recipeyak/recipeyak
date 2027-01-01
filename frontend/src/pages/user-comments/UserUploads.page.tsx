@@ -9,13 +9,13 @@ import { NavPage } from "@/components/Page"
 import { ProfilePageContainer } from "@/pages/profile/Profile.page"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useUserUploadsList } from "@/queries/useUserUploadsList"
-import { breakpoints } from "@/tokens.stylex"
+import { breakpoints, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
   heading: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
   root: {
     marginInline: { default: "-0.75rem", [breakpoints.sm]: 0 },

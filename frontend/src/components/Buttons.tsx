@@ -9,7 +9,13 @@ import { Link } from "react-router-dom"
 
 import { assertNever } from "@/assert"
 import { focusVisibleStyles } from "@/components/ButtonStyles"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  fontSizes,
+  lineHeights,
+  palette,
+} from "@/tokens.stylex"
 
 const styles = stylex.create({
   normalDisabled: {
@@ -80,11 +86,11 @@ const styles = stylex.create({
     backgroundColor: palette.imageControl,
   },
   sizeSmall: {
-    fontSize: "0.75rem",
+    fontSize: fontSizes.xs,
   },
   sizeLarge: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
   base: {
     position: "relative",
@@ -101,7 +107,7 @@ const styles = stylex.create({
     paddingInline: "0.75rem",
     textAlign: "center",
     verticalAlign: "top",
-    fontSize: "0.875rem",
+    fontSize: fontSizes.sm,
     lineHeight: 1.5,
     fontWeight: 500,
     textDecorationLine: "none",

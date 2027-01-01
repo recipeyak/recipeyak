@@ -18,6 +18,7 @@ import { ThemePicker } from "@/pages/settings/ThemePicker"
 import { useUploadCreate } from "@/queries/useUploadCreate"
 import { cacheUpsertUser, useUserFetch } from "@/queries/useUserFetch"
 import { toast } from "@/toast"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   page: {
@@ -28,8 +29,8 @@ const styles = stylex.create({
     gap: "1rem",
   },
   title: {
-    fontSize: "1.875rem",
-    lineHeight: "2.25rem",
+    fontSize: fontSizes["3xl"],
+    lineHeight: lineHeights["3xl"],
   },
   sections: {
     display: "flex",

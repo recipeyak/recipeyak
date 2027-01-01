@@ -12,7 +12,7 @@ import { useScheduledRecipeSettingsRegenerateLink } from "@/queries/useScheduled
 import { useScheduledRecipeSettingsUpdate } from "@/queries/useScheduledRecipeSettingsUpdate"
 import { useTeamList } from "@/queries/useTeamList"
 import { useUserUpdate } from "@/queries/useUserUpdate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { useTeamId } from "@/useTeamId"
 
 const styles = stylex.create({
@@ -32,8 +32,8 @@ const styles = stylex.create({
     fontWeight: 500,
   },
   description: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
   calendarFeed: {
     display: "flex",

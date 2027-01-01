@@ -7,7 +7,7 @@ import { RadioButton } from "@/components/RadioButton"
 import { TextInput } from "@/components/TextInput"
 import { ROLES } from "@/pages/team-invite/teamConstants"
 import { useTeamCreate } from "@/queries/useTeamCreate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   page: {
@@ -15,8 +15,8 @@ const styles = stylex.create({
     maxWidth: "800px",
   },
   title: {
-    fontSize: "2.25rem",
-    lineHeight: "2.5rem",
+    fontSize: fontSizes["4xl"],
+    lineHeight: lineHeights["4xl"],
   },
   label: {
     marginBottom: "0.75rem",
@@ -27,8 +27,8 @@ const styles = stylex.create({
     marginLeft: "0.5rem",
   },
   sectionTitle: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
   emailsInput: {
     marginBottom: "1rem",
@@ -42,8 +42,8 @@ const styles = stylex.create({
     marginRight: "0.5rem",
   },
   levelName: {
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     fontWeight: 500,
   },
   levelDescription: {

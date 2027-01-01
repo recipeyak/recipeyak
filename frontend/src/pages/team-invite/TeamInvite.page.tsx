@@ -9,7 +9,7 @@ import { TextInput } from "@/components/TextInput"
 import { ROLES } from "@/pages/team-invite/teamConstants"
 import { useTeam } from "@/queries/useTeamFetch"
 import { useTeamInviteCreate } from "@/queries/useTeamInviteCreate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { teamURL } from "@/urls"
 
 const styles = stylex.create({
@@ -20,8 +20,8 @@ const styles = stylex.create({
   title: {
     padding: "1rem",
     textAlign: "center",
-    fontSize: "2.25rem",
-    lineHeight: "2.5rem",
+    fontSize: fontSizes["4xl"],
+    lineHeight: lineHeights["4xl"],
     fontWeight: 500,
   },
   section: {
@@ -31,8 +31,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
   },
   sectionTitle: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
   textInput: {
     marginBottom: "1rem",
@@ -46,8 +46,8 @@ const styles = stylex.create({
     marginRight: "0.5rem",
   },
   levelName: {
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     fontWeight: 500,
   },
   levelDescription: {

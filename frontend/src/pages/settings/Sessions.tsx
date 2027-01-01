@@ -17,7 +17,7 @@ import { formatDistanceToNow } from "@/date"
 import { useSessionDelete } from "@/queries/useSessionDelete"
 import { useSessionDeleteAll } from "@/queries/useSessionDeleteAll"
 import { ISession, useSessionList } from "@/queries/useSessionList"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -45,8 +45,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
   },
   label: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
     fontWeight: 700,
   },
   button: {

@@ -1,13 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
     paddingBottom: "0.25rem",
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     fontWeight: 500,
   },
   sectionContainer: {
@@ -18,8 +18,8 @@ const styles = stylex.create({
     borderColor: colors.border,
     backgroundColor: colors.backgroundCalendarDay,
     padding: "0.75rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     maxWidth: { default: null, [breakpoints.sm]: "350px" },
   },
 })

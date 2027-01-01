@@ -10,6 +10,7 @@ import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome } from "@/paths"
 import { useAuthPasswordChange } from "@/queries/useAuthPasswordChange"
 import { toast } from "@/toast"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
@@ -18,8 +19,8 @@ const styles = stylex.create({
     maxWidth: "400px",
   },
   title: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
   },
   fields: {
     display: "flex",

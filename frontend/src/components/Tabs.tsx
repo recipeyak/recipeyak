@@ -1,6 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
+import { fontSizes, lineHeights } from "@/tokens.stylex"
+
 const styles = stylex.create({
   root: {
     display: "flex",
@@ -9,8 +11,8 @@ const styles = stylex.create({
   tab: {
     display: "flex",
     paddingBottom: "0.25rem",
-    fontSize: "1.125rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.lg,
+    lineHeight: lineHeights.lg,
     fontWeight: 500,
     textUnderlineOffset: "4px",
   },

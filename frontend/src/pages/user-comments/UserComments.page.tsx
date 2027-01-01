@@ -7,12 +7,13 @@ import { NavPage } from "@/components/Page"
 import { ProfilePageContainer } from "@/pages/profile/Profile.page"
 import { Note } from "@/pages/recipe-detail/Notes"
 import { useUserCommentsList } from "@/queries/useUserCommentsList"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
   heading: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
   comments: {
     display: "flex",
@@ -25,8 +26,8 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   recipeName: {
-    fontSize: "1.125rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.lg,
+    lineHeight: lineHeights.lg,
   },
 })
 

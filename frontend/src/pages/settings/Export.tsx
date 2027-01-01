@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Download } from "lucide-react"
 
 import { pathRecipesExportJson, pathRecipesExportYaml } from "@/paths"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   link: {
@@ -24,8 +24,8 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   label: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
     fontWeight: 700,
   },
   links: {

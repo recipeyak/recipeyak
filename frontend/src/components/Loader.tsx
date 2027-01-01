@@ -1,11 +1,11 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   loading: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   center: {

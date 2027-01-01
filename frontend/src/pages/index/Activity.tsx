@@ -22,7 +22,7 @@ import { RecipeSlide } from "@/pages/index/RecipeSlide"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
 import { pathProfileById } from "@/paths"
 import { useActivityList } from "@/queries/useActivityList"
-import { colors, palette } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights, palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -68,8 +68,8 @@ const styles = stylex.create({
     justifyContent: "center",
     borderRadius: "0.375rem",
     backgroundColor: palette.imageOverlay,
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 500,
     color: "white",
   },
@@ -125,8 +125,8 @@ const styles = stylex.create({
     paddingInline: 0,
     paddingBlock: "0.25rem",
     textAlign: "left",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 500,
     color: colors.textMuted,
   },
@@ -142,8 +142,8 @@ const styles = stylex.create({
     gap: "0.75rem",
   },
   title: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 500,
   },
   dayRows: {

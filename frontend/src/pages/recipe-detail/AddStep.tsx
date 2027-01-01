@@ -5,7 +5,7 @@ import { Button } from "@/components/Buttons"
 import { BetterLabel } from "@/components/Label"
 import { Textarea } from "@/components/Textarea"
 import { useStepCreate } from "@/queries/useStepCreate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -14,8 +14,8 @@ const styles = stylex.create({
     gap: "0.5rem",
   },
   error: {
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     color: colors.danger,
   },
   actions: {

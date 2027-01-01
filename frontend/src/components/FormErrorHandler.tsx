@@ -1,13 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
     marginTop: "0.25rem",
     display: "block",
-    fontSize: "0.75rem",
-    lineHeight: "1rem",
+    fontSize: fontSizes.xs,
+    lineHeight: lineHeights.xs,
     color: colors.danger,
   },
 })

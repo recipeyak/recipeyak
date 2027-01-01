@@ -5,6 +5,7 @@ import { NavPage } from "@/components/Page"
 import { Invites } from "@/pages/team-list/Invites"
 import { TeamsList } from "@/pages/team-list/Teams"
 import { pathTeamCreate } from "@/paths"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   page: {
@@ -25,8 +26,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
   },
   title: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
 })
 

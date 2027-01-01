@@ -12,7 +12,7 @@ import { AuthPage } from "@/components/Page"
 import { TOO_MANY_ATTEMPTS } from "@/http"
 import { useAuthPasswordReset } from "@/queries/useAuthPasswordReset"
 import { toast } from "@/toast"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
@@ -24,8 +24,8 @@ const styles = stylex.create({
     color: colors.text,
   },
   title: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
     fontWeight: 500,
   },
   fields: {

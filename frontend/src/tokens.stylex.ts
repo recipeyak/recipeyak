@@ -91,3 +91,25 @@ export const shadows = stylex.defineConsts({
   popover:
     "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
 })
+
+export const fontSizes = stylex.defineConsts({
+  xs: "0.75rem",
+  sm: "0.875rem",
+  base: "1rem",
+  lg: "1.125rem",
+  xl: "1.25rem",
+  "2xl": "1.5rem",
+  "3xl": "1.875rem",
+  "4xl": "2.25rem",
+})
+
+export const lineHeights = stylex.defineConsts({
+  xs: "1rem",
+  sm: "1.25rem",
+  base: "1.5rem",
+  lg: "1.75rem",
+  xl: "1.75rem",
+  "2xl": "2rem",
+  "3xl": "2.25rem",
+  "4xl": "2.5rem",
+})

@@ -24,7 +24,13 @@ import { useCalendars } from "@/queries/useCalendarsFetch"
 import { ScheduledRecipe } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { removeQueryParams, setQueryParams } from "@/querystring"
-import { breakpoints, colors, shadows } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  fontSizes,
+  lineHeights,
+  shadows,
+} from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
@@ -36,8 +42,8 @@ const styles = stylex.create({
     display: { default: "none", [breakpoints.md]: "grid" },
     gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
     gap: "0.25rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
   weekday: {
     fontWeight: 600,

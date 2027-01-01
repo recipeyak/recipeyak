@@ -19,7 +19,7 @@ import {
 } from "@/paths"
 import { useAuthLogout } from "@/queries/useAuthLogout"
 import { useTeam } from "@/queries/useTeamFetch"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { notUndefined } from "@/typeguard"
 import { useMedia } from "@/useMedia"
 import { useSentryFeedback } from "@/useSentryFeedback"
@@ -45,8 +45,8 @@ const styles = stylex.create({
     paddingBottom: "0.25rem",
   },
   userInfoDetail: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
   divider: {
     marginBlock: "0.25rem",

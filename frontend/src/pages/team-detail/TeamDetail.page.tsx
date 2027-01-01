@@ -16,6 +16,7 @@ import { Members } from "@/pages/team-detail/Members"
 import { useTeamDelete } from "@/queries/useTeamDelete"
 import { useTeam } from "@/queries/useTeamFetch"
 import { useTeamUpdate } from "@/queries/useTeamUpdate"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 import { teamSettingsURL, teamURL } from "@/urls"
 
 const styles = stylex.create({
@@ -43,8 +44,8 @@ const styles = stylex.create({
   title: {
     padding: "0.75rem",
     textAlign: "center",
-    fontSize: "2.25rem",
-    lineHeight: "2.5rem",
+    fontSize: fontSizes["4xl"],
+    lineHeight: lineHeights["4xl"],
     fontWeight: 500,
   },
 })

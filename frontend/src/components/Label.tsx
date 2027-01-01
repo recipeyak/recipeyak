@@ -1,11 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
 import { ForwardedRef, forwardRef } from "react"
 
+import { fontSizes, lineHeights } from "@/tokens.stylex"
+
 const styles = stylex.create({
   label: {
     display: "block",
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     fontWeight: 600,
   },
   betterLabel: {

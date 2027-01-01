@@ -22,7 +22,7 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { useSectionCreate } from "@/queries/useSectionCreate"
 import { useSectionDelete } from "@/queries/useSectionDelete"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
@@ -54,8 +54,8 @@ const styles = stylex.create({
     userSelect: "text",
     alignItems: "flex-start",
     justifyContent: "space-between",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 700,
   },
   dragging: {

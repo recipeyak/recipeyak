@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -11,8 +11,8 @@ const styles = stylex.create({
     maxWidth: "max-content",
     borderRadius: "0.375rem",
     verticalAlign: "top",
-    fontSize: "0.75rem",
-    lineHeight: "1rem",
+    fontSize: fontSizes.xs,
+    lineHeight: lineHeights.xs,
     "::after": {
       content: "' '",
       pointerEvents: "none",
@@ -51,7 +51,7 @@ const styles = stylex.create({
     paddingRight: "2.5em",
     paddingBlock: "calc(0.375em - 1px)",
     verticalAlign: "top",
-    fontSize: "0.75rem",
+    fontSize: fontSizes.xs,
     lineHeight: 1.5,
     fontWeight: 600,
     color: colors.text,

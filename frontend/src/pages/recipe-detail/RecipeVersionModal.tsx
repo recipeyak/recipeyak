@@ -18,7 +18,13 @@ import { Modal } from "@/components/Modal"
 import { formatAbsoluteDateTime, formatHumanDate } from "@/date"
 import { RecipeFetchResponse } from "@/queries/useRecipeFetch"
 import { urlToDomain } from "@/text"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  fontSizes,
+  lineHeights,
+  palette,
+} from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
 const styles = stylex.create({
@@ -70,8 +76,8 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   stepTitle: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 600,
   },
   stepDiffText: {
@@ -79,8 +85,8 @@ const styles = stylex.create({
   },
   ingredientDiff: {
     paddingTop: "0.25rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 600,
   },
   imageDiff: {

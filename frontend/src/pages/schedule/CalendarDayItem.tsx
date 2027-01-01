@@ -7,7 +7,7 @@ import { Image } from "@/components/Image"
 import { isInsideChangeWindow } from "@/date"
 import { DragDrop } from "@/dragDrop"
 import { ScheduledRecipeEditModal } from "@/pages/schedule/ScheduledRecipeEditModal"
-import { palette } from "@/tokens.stylex"
+import { fontSizes, palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
@@ -44,7 +44,7 @@ const styles = stylex.create({
     WebkitLineClamp: 3,
     textOverflow: "ellipsis",
     overflowWrap: "break-word",
-    fontSize: "0.875rem",
+    fontSize: fontSizes.sm,
     lineHeight: 1.25,
     fontWeight: 600,
   },

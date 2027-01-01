@@ -9,7 +9,14 @@ import { Button } from "@/components/Buttons"
 import { findReaction } from "@/pages/recipe-detail/reactionUtils"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
-import { breakpoints, colors, palette, shadows } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  fontSizes,
+  lineHeights,
+  palette,
+  shadows,
+} from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
 
 const styles = stylex.create({
@@ -61,8 +68,8 @@ const styles = stylex.create({
   root: {
     display: { default: "flex", [breakpoints.print]: "none" },
     alignItems: "center",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   reaction: {

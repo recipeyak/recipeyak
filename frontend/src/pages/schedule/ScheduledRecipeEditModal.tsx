@@ -23,7 +23,7 @@ import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeDelete } from "@/queries/useScheduledRecipeDelete"
 import { useScheduledRecipeUpdate } from "@/queries/useScheduledRecipeUpdate"
 import { toast } from "@/toast"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -41,7 +41,7 @@ const styles = stylex.create({
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
-    fontSize: "1.125rem",
+    fontSize: fontSizes.lg,
     lineHeight: 1.25,
   },
   archived: {
@@ -53,8 +53,8 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   createdBy: {
@@ -62,8 +62,8 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: "0.375rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   content: {
@@ -103,8 +103,8 @@ const styles = stylex.create({
     color: colors.text,
   },
   mutedText: {
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   reschedule: {
@@ -140,8 +140,8 @@ const styles = stylex.create({
     gap: "0.25rem",
     borderColor: "transparent",
     backgroundColor: "transparent",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 400,
     color: { default: colors.textMuted, ":hover": colors.danger },
   },

@@ -12,7 +12,7 @@ import { pathRecipesList } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useOnClickOutside } from "@/useOnClickOutside"
 
@@ -51,8 +51,8 @@ const styles = stylex.create({
   },
   resultAuthor: {
     flexGrow: 1,
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
   footer: {
     display: "flex",

@@ -13,7 +13,7 @@ import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome, pathLogin } from "@/paths"
 import { useAuthPasswordResetConfirm } from "@/queries/useAuthPasswordResetConfirm"
 import { toast } from "@/toast"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   panel: {
@@ -23,8 +23,8 @@ const styles = stylex.create({
     color: colors.text,
   },
   title: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
   },
   actions: {
     display: "flex",

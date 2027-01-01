@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Button } from "@/components/Buttons"
 import { SearchIcon } from "@/components/SearchPalette"
 import { isInputFocused } from "@/input"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, palette } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 import { useMedia } from "@/useMedia"
 
@@ -34,7 +34,7 @@ const styles = stylex.create({
     borderRadius: "0.375rem",
     textAlign: "center",
     verticalAlign: "top",
-    fontSize: "1rem",
+    fontSize: fontSizes.base,
     lineHeight: 1.5,
     fontWeight: 400,
     color: colors.text,

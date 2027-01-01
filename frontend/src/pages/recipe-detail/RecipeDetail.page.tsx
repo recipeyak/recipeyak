@@ -49,7 +49,13 @@ import { useRecipeViewCreate } from "@/queries/useRecipeViewCreate"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
 import { useUserFetch } from "@/queries/useUserFetch"
 import { notEmpty } from "@/text"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  fontSizes,
+  lineHeights,
+  palette,
+} from "@/tokens.stylex"
 import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
@@ -118,8 +124,8 @@ const styles = stylex.create({
     borderRadius: "0.25rem",
     backgroundColor: colors.backgroundCard,
     padding: "0.5rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     opacity: 1,
   },
   presence: {
@@ -204,8 +210,8 @@ const styles = stylex.create({
     right: 0,
     marginRight: { default: "0.5rem", [breakpoints.sm]: 0 },
     textAlign: "right",
-    fontSize: "0.75rem",
-    lineHeight: "1rem",
+    fontSize: fontSizes.xs,
+    lineHeight: lineHeights.xs,
     fontWeight: 500,
     color: colors.textMuted,
   },

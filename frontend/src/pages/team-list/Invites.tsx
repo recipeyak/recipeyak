@@ -19,7 +19,7 @@ import { pathProfileById, pathTeamDetail } from "@/paths"
 import { useInviteAccept } from "@/queries/useInviteAccept"
 import { useInviteDecline } from "@/queries/useInviteDecline"
 import { useInviteList } from "@/queries/useInviteList"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -30,8 +30,8 @@ const styles = stylex.create({
   },
   noInvites: {
     alignSelf: "center",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   link: {

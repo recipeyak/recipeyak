@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes } from "@/tokens.stylex"
 
 const styles = stylex.create({
   tag: {
@@ -12,7 +12,7 @@ const styles = stylex.create({
     borderRadius: "290486px",
     backgroundColor: colors.backgroundCard,
     paddingInline: "0.875em",
-    fontSize: "0.75rem",
+    fontSize: fontSizes.xs,
     lineHeight: 1.5,
     color: colors.text,
   },

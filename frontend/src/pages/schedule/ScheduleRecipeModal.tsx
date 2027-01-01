@@ -21,7 +21,7 @@ import { Modal } from "@/components/Modal"
 import { toISODateString } from "@/date"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { colors, palette } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -59,7 +59,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     paddingInline: "0.75rem",
     paddingBlock: "0.5rem",
-    fontSize: "1rem",
+    fontSize: fontSizes.base,
     lineHeight: "1.25rem",
     color: colors.text,
     outlineWidth: "2px",
@@ -96,8 +96,8 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderColor: colors.border,
     backgroundColor: colors.backgroundCard,
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     boxShadow:
       "0 0 0 0px #fff, 0 0 0 calc(1px + 0px) rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
   },
@@ -162,8 +162,8 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
   form: {
     display: "flex",

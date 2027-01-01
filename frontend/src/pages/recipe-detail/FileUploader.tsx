@@ -5,7 +5,7 @@ import { Button } from "@/components/Buttons"
 import { Modal } from "@/components/Modal"
 import { RotatingLoader } from "@/components/RoatingLoader"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
-import { colors, palette } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   button: {
@@ -85,8 +85,8 @@ const styles = stylex.create({
     backgroundColor: colors.backgroundCard,
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 500,
     color: colors.textMuted,
   },

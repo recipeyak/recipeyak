@@ -5,7 +5,7 @@ import { RecipeListItem } from "@/pages/recipe-list/RecipeItem"
 import { pathRecipeAdd } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { breakpoints } from "@/tokens.stylex"
+import { breakpoints, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -34,8 +34,8 @@ const styles = stylex.create({
     display: "flex",
     flexWrap: "wrap",
     columnGap: "0.5rem",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
   },
 })
 

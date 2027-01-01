@@ -7,7 +7,7 @@ import { NavPage } from "@/components/Page"
 import { TextInput } from "@/components/TextInput"
 import { errorMessage } from "@/http"
 import { useRecipeCreate } from "@/queries/useRecipeCreate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -35,8 +35,8 @@ const styles = stylex.create({
   title: {
     marginBlock: "0.5rem",
     textAlign: "left",
-    fontSize: "1.125rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.lg,
+    lineHeight: lineHeights.lg,
     fontWeight: 500,
   },
   formDivider: {

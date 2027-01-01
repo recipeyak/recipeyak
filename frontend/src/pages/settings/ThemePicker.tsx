@@ -7,7 +7,7 @@ import { Select } from "@/components/Select"
 import { useUserUpdate } from "@/queries/useUserUpdate"
 import { themeSet } from "@/theme"
 import { Theme, THEME_IDS, THEME_META, ThemeMode } from "@/themeConstants"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { useUserTheme } from "@/useUserTheme"
 
 const styles = stylex.create({
@@ -56,8 +56,8 @@ const styles = stylex.create({
     alignItems: "flex-start",
   },
   heading: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
   },
   options: {
     display: "flex",

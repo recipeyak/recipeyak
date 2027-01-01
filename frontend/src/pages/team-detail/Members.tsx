@@ -21,14 +21,14 @@ import { pathProfileById, pathTeamInvite } from "@/paths"
 import { useTeamMemberDelete } from "@/queries/useTeamMemberDelete"
 import { useTeamMembersList } from "@/queries/useTeamMembersList"
 import { useTeamMemberUpdate } from "@/queries/useTeamMemberUpdate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
 
 const styles = stylex.create({
   title: {
     textAlign: "center",
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
     fontWeight: 700,
     color: colors.textMuted,
   },
@@ -58,8 +58,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
   },
   membersTitle: {
-    fontSize: "1.5rem",
-    lineHeight: "2rem",
+    fontSize: fontSizes["2xl"],
+    lineHeight: lineHeights["2xl"],
   },
 })
 

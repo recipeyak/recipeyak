@@ -6,7 +6,7 @@ import { CheckBox } from "@/components/Checkbox"
 import { TextInput } from "@/components/TextInput"
 import { AddSectionForm } from "@/pages/recipe-detail/AddSectionForm"
 import { useIngredientCreate } from "@/queries/useIngredientCreate"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   fields: {
@@ -24,8 +24,8 @@ const styles = stylex.create({
     width: "66.666667%",
   },
   error: {
-    fontSize: "1rem",
-    lineHeight: "1.5rem",
+    fontSize: fontSizes.base,
+    lineHeight: lineHeights.base,
     color: colors.danger,
   },
   label: {

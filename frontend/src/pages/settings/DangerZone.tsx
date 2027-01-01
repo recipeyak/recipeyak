@@ -12,6 +12,7 @@ import { errorMessage, errorStatus } from "@/http"
 import { pathLogin } from "@/paths"
 import { useUserDelete } from "@/queries/useUserDelete"
 import { toast } from "@/toast"
+import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -21,8 +22,8 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   label: {
-    fontSize: "1.25rem",
-    lineHeight: "1.75rem",
+    fontSize: fontSizes.xl,
+    lineHeight: lineHeights.xl,
     fontWeight: 700,
   },
   dialogContent: {

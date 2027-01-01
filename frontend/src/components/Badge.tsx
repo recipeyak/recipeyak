@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { palette } from "@/tokens.stylex"
+import { fontSizes, lineHeights, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -10,8 +10,8 @@ const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: 0,
     textAlign: "center",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
+    fontSize: fontSizes.sm,
+    lineHeight: lineHeights.sm,
     fontWeight: 500,
   },
   success: {
