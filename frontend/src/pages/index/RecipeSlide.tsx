@@ -19,18 +19,20 @@ export type Recipe = {
 export function RecipeSlide({
   recipe: r,
   to = recipeURL(r.id, r.name),
+  imageSize = 48,
   className,
 }: {
   recipe: Recipe
   to?: string
+  imageSize?: 40 | 48
   className?: string
 }) {
   return (
     <Link to={to} className={className}>
       <div className="flex items-center gap-2">
         <Image
-          width={48}
-          height={48}
+          width={imageSize}
+          height={imageSize}
           size="small"
           grayscale={!!r.archivedAt}
           sources={r.primaryImage}

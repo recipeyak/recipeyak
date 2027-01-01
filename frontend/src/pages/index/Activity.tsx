@@ -145,14 +145,15 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
   const hiddenComments = comments.length - MAX_COMMENTS
   return (
     <div className={ROW_CSS}>
+      <div className={clx("pb-1", QUIET_CSS)}>
+        <UserNames users={users} /> {row.verb}
+      </div>
       <RecipeSlide
         recipe={recipe}
         to={url}
+        imageSize={40}
         className={clx("pb-1.5", ROW_TARGET_CSS)}
       />
-      <div className={QUIET_CSS}>
-        <UserNames users={users} /> {row.verb}
-      </div>
       {comments.slice(-MAX_COMMENTS).map((comment) => (
         <Comment
           key={comment.id}
@@ -179,10 +180,14 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
   const Chevron = isExpanded ? ChevronDown : ChevronRight
   return (
     <div className={ROW_CSS}>
+      <div className={clx("pb-1", QUIET_CSS)}>
+        <UserNames users={users} /> {row.verb}
+      </div>
       {visibleRecipes.map((recipe) => (
         <RecipeSlide
           key={recipe.id}
           recipe={recipe}
+          imageSize={40}
           className={clx("pb-1.5", ABOVE_ROW_TARGET_CSS)}
         />
       ))}
@@ -204,9 +209,6 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
           <Chevron size={14} />
         </Button>
       )}
-      <div className={QUIET_CSS}>
-        <UserNames users={users} /> {row.verb}
-      </div>
     </div>
   )
 }
