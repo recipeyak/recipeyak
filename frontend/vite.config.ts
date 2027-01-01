@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 
 import { faviconsPlugin } from "@darkobits/vite-plugin-favicons"
+import stylex from "@stylexjs/unplugin"
 import react from "@vitejs/plugin-react"
 import { createHash } from "crypto"
 import fs from "fs"
@@ -43,6 +44,9 @@ function apiSchemaHash(): string {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    stylex.vite({
+      aliases: { "@/*": [path.resolve(import.meta.dirname, "./src/*")] },
+    }),
     react({ compiler: true }),
     faviconsPlugin({
       icons: {

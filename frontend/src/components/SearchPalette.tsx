@@ -1,10 +1,10 @@
+import * as stylex from "@stylexjs/stylex"
 import { clamp } from "lodash-es"
 import { useRef } from "react"
 import { useFocusVisible } from "react-aria"
 import { Link, useHistory } from "react-router-dom"
 
 import { isMobile } from "@/browser"
-import { clx } from "@/classnames"
 import { CustomHighlight } from "@/components/CustomHighlight"
 import { Image } from "@/components/Image"
 import { Palette } from "@/components/Palette"
@@ -12,19 +12,72 @@ import { pathRecipesList } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
+import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useOnClickOutside } from "@/useOnClickOutside"
+import { XStyle } from "@/xstyle"
 
-const stylesSuggestion =
-  "px-1 py-[0.125rem] overflow-x-hidden whitespace-nowrap text-ellipsis"
+const styles = stylex.create({
+  suggestion: {
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    paddingInline: "0.25rem",
+    paddingBlock: "0.125rem",
+  },
+  currentSelection: {
+    borderRadius: "0.375rem",
+    backgroundColor: colors.borderSelectedDay,
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "pre",
+  },
+  container: {
+    flexGrow: 0,
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "pre",
+  },
+  archivedat: {
+    textDecorationLine: "line-through",
+  },
+  searchPaletteContainer: {
+    flexGrow: 1,
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+  searchPaletteRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    borderTopWidth: "1px",
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+    borderLeftWidth: 0,
+    borderStyle: "solid",
+    borderColor: colors.border,
+    paddingBlock: "0.25rem",
+  },
+  text: {
+    color: colors.textMuted,
+  },
+})
 
 type Hits = NonNullable<ResponseFromUse<typeof useSearchRecipes>>["hits"]
 
 export function SearchIcon({
-  className,
+  xstyle,
   size = 16,
 }: {
-  className?: string
+  xstyle?: XStyle
   size?: number
 }) {
   return (
@@ -38,7 +91,7 @@ export function SearchIcon({
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      {...stylex.props(xstyle)}
     >
       <circle cx="11" cy="11" r="8" />
       <path d="m21 21-4.3-4.3" />
@@ -141,11 +194,9 @@ export function SearchPalette({
       <Link
         key={hit.id}
         to={recipeURL(hit.id, hit.name)}
-        className={clx(
-          stylesSuggestion,
-          isCurrentSelection &&
-            !isMobile() &&
-            "rounded-md bg-[--color-border-selected-day]",
+        {...stylex.props(
+          styles.suggestion,
+          isCurrentSelection && !isMobile() && styles.currentSelection,
         )}
         onClick={() => {
           onClose()
@@ -155,7 +206,7 @@ export function SearchPalette({
           e.dataTransfer.effectAllowed = "copyMove"
         }}
       >
-        <div className="flex items-center gap-2">
+        <div {...stylex.props(styles.row)}>
           <Image
             width={40}
             height={40}
@@ -169,17 +220,17 @@ export function SearchPalette({
             }
             rounded
           />
-          <div className="flex flex-col overflow-x-hidden text-ellipsis whitespace-pre">
+          <div {...stylex.props(styles.column)}>
             <div
-              className={clx(
-                "grow-0 overflow-x-hidden text-ellipsis whitespace-pre",
-                hit.archived_at != null && "line-through",
+              {...stylex.props(
+                styles.container,
+                hit.archived_at != null && styles.archivedat,
               )}
             >
               <CustomHighlight hit={hit} attribute="name" />{" "}
             </div>
             {hit.author && (
-              <div className="grow text-sm">
+              <div {...stylex.props(styles.searchPaletteContainer)}>
                 <CustomHighlight hit={hit} attribute="author" />
               </div>
             )}
@@ -199,13 +250,8 @@ export function SearchPalette({
       onKeyDown={handleSearchKeydown}
       suggestions={suggestions}
       footer={
-        <div
-          className={clx(
-            "flex justify-between border-[0] border-t border-solid border-[--color-border] py-1",
-            stylesSuggestion,
-          )}
-        >
-          <span className="text-[--color-text-muted]">results: {hitCount}</span>
+        <div {...stylex.props(styles.searchPaletteRow, styles.suggestion)}>
+          <span {...stylex.props(styles.text)}>results: {hitCount}</span>
           <Link
             to={{
               pathname: pathRecipesList({}),

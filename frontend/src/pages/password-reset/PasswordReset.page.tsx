@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { AxiosError } from "axios"
 import React, { useState } from "react"
 import { Link } from "react-router-dom"
@@ -11,6 +12,33 @@ import { AuthPage } from "@/components/Page"
 import { TOO_MANY_ATTEMPTS } from "@/http"
 import { useAuthPasswordReset } from "@/queries/useAuthPasswordReset"
 import { toast } from "@/toast"
+import { breakpoints, colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
+    backgroundColor: colors.background,
+    padding: "0.75rem",
+    color: colors.text,
+  },
+  title: {
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+    fontWeight: 500,
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+})
 
 function formatError(error: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions
@@ -68,15 +96,12 @@ export function PasswordResetPage() {
 
   return (
     <AuthPage title="Password Reset">
-      <form
-        onSubmit={handleReset}
-        className="flex flex-col rounded-none bg-[--color-background] p-3 text-[--color-text] sm:rounded-md"
-      >
-        <h1 className="text-xl font-medium">Password Reset</h1>
+      <form onSubmit={handleReset} {...stylex.props(styles.form)}>
+        <h1 {...stylex.props(styles.title)}>Password Reset</h1>
 
         <FormErrorHandler error={errors.nonFieldErrors} />
 
-        <div className="flex flex-col gap-2">
+        <div {...stylex.props(styles.column)}>
           <div>
             <Label>Email</Label>
             <EmailInput
@@ -92,7 +117,7 @@ export function PasswordResetPage() {
             <FormErrorHandler error={errors.email} />
           </div>
 
-          <div className="flex items-center justify-between">
+          <div {...stylex.props(styles.row)}>
             <Button loading={resetPassword.isPending} type="submit">
               Send Reset Email
             </Button>

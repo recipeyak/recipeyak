@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   addDays,
   eachDayOfInterval,
@@ -18,21 +19,55 @@ import { Recipe, RecipeSlide } from "@/pages/index/RecipeSlide"
 import { pathSchedule } from "@/paths"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
+import { colors } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useUser } from "@/useUser"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+  },
+  container: {
+    marginRight: "0.5rem",
+    minWidth: "2.5rem",
+    textAlign: "right",
+    fontSize: "14px",
+    fontWeight: 700,
+  },
+  column: {
+    display: "flex",
+    flexGrow: 1,
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  text: {
+    color: colors.textMuted,
+  },
+  schedulePreviewColumn: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  row: {
+    marginTop: "0.5rem",
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    justifyContent: "center",
+    gap: "1rem",
+  },
+})
 
 function ScheduledRecipe(props: {
   readonly day: string
   readonly recipes: Recipe[]
 }) {
   return (
-    <div className="flex">
-      <div className="mr-2 min-w-[2.5rem] text-right text-[14px] font-bold">
-        {props.day}
-      </div>
-      <div className="flex grow flex-col gap-1">
+    <div {...stylex.props(styles.root)}>
+      <div {...stylex.props(styles.container)}>{props.day}</div>
+      <div {...stylex.props(styles.column)}>
         {props.recipes.length === 0 ? (
-          <div className="text-[--color-text-muted]">—</div>
+          <div {...stylex.props(styles.text)}>—</div>
         ) : null}
         {props.recipes.map((x) => (
           <RecipeSlide key={x.id} recipe={x} />
@@ -116,7 +151,7 @@ function SchedulePreview() {
       <Link to={pathSchedule({})}>
         <SectionTitle>Schedule</SectionTitle>
       </Link>
-      <div className="flex flex-col gap-2">
+      <div {...stylex.props(styles.schedulePreviewColumn)}>
         {scheduledRecipes?.map((x) => (
           <ScheduledRecipe key={x.day} day={x.day} recipes={x.recipes} />
         ))}
@@ -131,7 +166,7 @@ function RecentlyViewed() {
   return (
     <SectionContainer>
       <SectionTitle>Recently Viewed</SectionTitle>
-      <div className="flex flex-col gap-2">
+      <div {...stylex.props(styles.schedulePreviewColumn)}>
         {recipes.isError ? (
           <div>error loading</div>
         ) : recipes.data == null ? (
@@ -151,7 +186,7 @@ export const UserHome = () => {
   return (
     <TeamChannelProvider kind="calendar" id={user.calendarID}>
       <NavPage title="Home">
-        <div className="mt-2 flex flex-wrap items-start justify-center gap-4">
+        <div {...stylex.props(styles.row)}>
           <SchedulePreview />
 
           <RecentlyViewed />

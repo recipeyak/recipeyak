@@ -1,6 +1,38 @@
+import * as stylex from "@stylexjs/stylex"
 import { Download } from "lucide-react"
 
 import { pathRecipesExportJson, pathRecipesExportYaml } from "@/paths"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  link: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.5rem",
+    fontWeight: 500,
+  },
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  label: {
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+    fontWeight: 700,
+  },
+  row: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 function ExportLink({
   href,
@@ -10,10 +42,7 @@ function ExportLink({
   children: React.ReactNode
 }) {
   return (
-    <a
-      href={href}
-      className="flex items-center gap-2 rounded-md border border-solid border-[--color-border] bg-[--color-background-card] px-3 py-2 font-medium"
-    >
+    <a href={href} {...stylex.props(styles.link)}>
       <Download size={20} />
       <span>{children}</span>
     </a>
@@ -22,9 +51,9 @@ function ExportLink({
 
 export function Export() {
   return (
-    <div className="flex flex-col gap-1">
-      <label className="text-xl font-bold">Export</label>
-      <div className="flex gap-2">
+    <div {...stylex.props(styles.root)}>
+      <label {...stylex.props(styles.label)}>Export</label>
+      <div {...stylex.props(styles.row)}>
         <ExportLink href={pathRecipesExportYaml({})}>recipes.yaml</ExportLink>
         <ExportLink href={pathRecipesExportJson({})}>recipes.json</ExportLink>
       </div>

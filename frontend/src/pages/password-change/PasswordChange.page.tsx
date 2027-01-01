@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { AxiosError } from "axios"
 import React, { useState } from "react"
 import { useHistory } from "react-router"
@@ -9,6 +10,26 @@ import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome } from "@/paths"
 import { useAuthPasswordChange } from "@/queries/useAuthPasswordChange"
 import { toast } from "@/toast"
+
+const styles = stylex.create({
+  form: {
+    marginInline: "auto",
+    marginBlock: 0,
+    maxWidth: "400px",
+  },
+  title: {
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+  },
+  button: {
+    width: "100%",
+  },
+})
 
 function formatError(error: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions
@@ -57,9 +78,9 @@ export function PasswordChangePage() {
 
   return (
     <NavPage title="Password Change">
-      <form onSubmit={handleSubmit} className="mx-auto my-0 max-w-[400px]">
-        <h2 className="text-xl">Password Change</h2>
-        <div className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
+        <h2 {...stylex.props(styles.title)}>Password Change</h2>
+        <div {...stylex.props(styles.column)}>
           <div>
             <Label htmlFor="oldPassword">Current Password</Label>
             <PasswordInput
@@ -101,7 +122,7 @@ export function PasswordChangePage() {
           <Button
             variant="primary"
             type="submit"
-            className="w-full"
+            xstyle={styles.button}
             loading={passwordChange.isPending}
           >
             Update Password

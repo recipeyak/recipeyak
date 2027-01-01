@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import React, { useRef, useState } from "react"
 import { Link, useHistory } from "react-router-dom"
@@ -19,6 +20,29 @@ import {
   pathSignup,
 } from "@/paths"
 import { useAuthSignup } from "@/queries/useAuthSignup"
+import { breakpoints, colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  container: {
+    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
+    backgroundColor: colors.background,
+    padding: "0.75rem",
+    color: colors.text,
+  },
+  link: {
+    textDecorationLine: "none",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+})
 
 function formatError(error: unknown) {
   if (error == null) {
@@ -75,21 +99,21 @@ export function SignupPage() {
 
   return (
     <AuthPage title="Sign Up">
-      <div className="rounded-none bg-[--color-background] p-3 text-[--color-text] sm:rounded-md">
+      <div {...stylex.props(styles.container)}>
         <Tabs>
           <Tab>
-            <Link to={pathLogin({})} className="no-underline">
+            <Link to={pathLogin({})} {...stylex.props(styles.link)}>
               Login
             </Link>
           </Tab>
           <Tab isActive>
-            <Link to={pathSignup({})} className="no-underline">
+            <Link to={pathSignup({})} {...stylex.props(styles.link)}>
               Sign Up
             </Link>
           </Tab>
         </Tabs>
 
-        <form onSubmit={handleSignup} className="flex flex-col gap-2">
+        <form onSubmit={handleSignup} {...stylex.props(styles.form)}>
           <div>
             <Label>Email</Label>
             <EmailInput
@@ -134,7 +158,7 @@ export function SignupPage() {
 
           <FormErrorHandler error={errors != null ? [errors] : null} />
 
-          <div className="flex items-center justify-between">
+          <div {...stylex.props(styles.row)}>
             <Button
               variant="primary"
               type="submit"

@@ -1,8 +1,23 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useState } from "react"
 
 import { Button } from "@/components/Buttons"
 import { TextInput } from "@/components/TextInput"
 import { useSectionCreate } from "@/queries/useSectionCreate"
+
+const styles = stylex.create({
+  container: {
+    marginBlock: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    justifyContent: "space-between",
+  },
+  addSectionFormRow: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 export function AddSectionForm({
   toggleShowAddSection,
@@ -37,7 +52,7 @@ export function AddSectionForm({
   const addDisabled = section === ""
   return (
     <form onSubmit={handleSubmit}>
-      <div className="my-2">
+      <div {...stylex.props(styles.container)}>
         <TextInput
           autoCapitalize="none"
           onChange={(e) => {
@@ -49,11 +64,11 @@ export function AddSectionForm({
           name="section title"
         />
       </div>
-      <div className="flex justify-between">
+      <div {...stylex.props(styles.row)}>
         <Button size="small" type="button" onClick={toggleShowAddSection}>
           Switch to Ingredient
         </Button>
-        <div className="flex gap-2">
+        <div {...stylex.props(styles.addSectionFormRow)}>
           <Button onClick={onCancel} size="small" type="button">
             Cancel
           </Button>

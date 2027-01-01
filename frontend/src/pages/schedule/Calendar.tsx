@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { addWeeks, endOfWeek, startOfWeek, subWeeks } from "date-fns"
 import eachDayOfInterval from "date-fns/eachDayOfInterval"
 import format from "date-fns/format"
@@ -9,7 +10,6 @@ import { useEffect, useState } from "react"
 import { Dialog, DialogTrigger, Popover } from "react-aria-components"
 import { useHistory, useLocation } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { Modal } from "@/components/Modal"
 import { Select } from "@/components/Select"
@@ -24,14 +24,100 @@ import { useCalendars } from "@/queries/useCalendarsFetch"
 import { ScheduledRecipe } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { removeQueryParams, setQueryParams } from "@/querystring"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useGlobalEvent } from "@/useGlobalEvent"
+
+const styles = stylex.create({
+  text: {
+    display: { default: "none", [breakpoints.sm]: "inline" },
+  },
+  root: {
+    display: { default: "none", [breakpoints.md]: "grid" },
+    gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+    gap: "0.25rem",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+  weekdaysText: {
+    fontWeight: 600,
+  },
+  error: {
+    margin: "auto",
+  },
+  weeks: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    height: "100%",
+    flexGrow: 1,
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  week: {
+    display: "flex",
+    height: { default: "100%", [breakpoints.md]: "33.333333%" },
+    flexShrink: 0,
+    flexDirection: { default: "column", [breakpoints.md]: "row" },
+    gap: "0.25rem",
+  },
+  desktopWeek: {
+    display: { default: "none", [breakpoints.md]: "flex" },
+  },
+  button: {
+    gap: "0.5rem",
+  },
+  shoppingListButtonText: {
+    display: { default: "none", [breakpoints.sm]: "block" },
+  },
+  row: {
+    display: "flex",
+  },
+  calendarPicker: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+    borderRadius: "0.25rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    padding: "1rem",
+    boxShadow:
+      "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
+  },
+  navRoot: {
+    display: "flex",
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  navDates: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.25rem",
+  },
+  navActions: {
+    display: "flex",
+    gap: "0.25rem",
+  },
+  container: {
+    marginBottom: "0.25rem",
+    marginTop: "0.5rem",
+    display: { default: "none", [breakpoints.md]: "block" },
+  },
+  calendarRoot: {
+    display: "flex",
+    flexGrow: 1,
+    flexDirection: "column",
+    gap: { default: "0.5rem", [breakpoints.md]: 0 },
+  },
+})
 
 function CalTitle({ dayTs }: { readonly dayTs: number }) {
   return (
     <div>
       <span>{format(dayTs, "MMM d")}</span>
-      <span className="hidden sm:inline"> | {format(dayTs, "yyyy")}</span>
+      <span {...stylex.props(styles.text)}> | {format(dayTs, "yyyy")}</span>
     </div>
   )
 }
@@ -41,9 +127,9 @@ type IDays = Record<string, ScheduledRecipe[] | undefined>
 function Weekdays() {
   const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   return (
-    <div className="hidden grid-cols-7 gap-1 text-sm md:grid">
+    <div {...stylex.props(styles.root)}>
       {weekDays.map((x) => (
-        <div className="font-semibold" key={x}>
+        <div key={x} {...stylex.props(styles.weekdaysText)}>
           {x}
         </div>
       ))}
@@ -62,24 +148,23 @@ interface IDaysProps {
 
 function Days({ start, end, isError, days }: IDaysProps) {
   if (isError) {
-    return <div className="m-auto">error fetching calendar</div>
+    return <div {...stylex.props(styles.error)}>error fetching calendar</div>
   }
 
   return (
-    <div className="mb-2 flex h-full grow flex-col gap-1">
+    <div {...stylex.props(styles.weeks)}>
       {chunk(eachDayOfInterval({ start, end }), WEEK_DAYS).map((dates, idx) => {
         const firstDay = first(dates)
-        const weekContainerCss = clx(
-          "flex h-full shrink-0 flex-col gap-1 md:h-1/3 md:flex-row",
-          // Hide the first and last weeks on mobile
-          (idx === 0 || idx === 2) && "hidden md:flex",
-        )
+        const weekContainerCss = [
+          styles.week,
+          (idx === 0 || idx === 2) && styles.desktopWeek,
+        ]
         if (firstDay == null) {
-          return <div key={idx} className={weekContainerCss} />
+          return <div key={idx} {...stylex.props(weekContainerCss)} />
         }
         const week = String(startOfWeek(firstDay))
         return (
-          <div key={week} className={weekContainerCss}>
+          <div key={week} {...stylex.props(weekContainerCss)}>
             {dates.map((date) => {
               const scheduledRecipes = days[toISODateString(date)] || []
               return (
@@ -157,15 +242,15 @@ function ShoppingListButton() {
       <Button
         size="small"
         data-testid="open shopping list modal"
-        className="gap-2"
+        xstyle={styles.button}
       >
-        <span className="hidden sm:block">Shop</span>
+        <span {...stylex.props(styles.shoppingListButtonText)}>Shop</span>
         <ShopIcon />
       </Button>
       <Modal
         title="Shopping List"
         children={
-          <div className="flex">
+          <div {...stylex.props(styles.row)}>
             <ShoppingList />
           </div>
         }
@@ -195,8 +280,8 @@ function ScheduleButton() {
         }
       }}
     >
-      <Button size="small" className="gap-2">
-        <span className="hidden sm:block">Schedule</span>
+      <Button size="small" xstyle={styles.button}>
+        <span {...stylex.props(styles.shoppingListButtonText)}>Schedule</span>
         <Plus />
       </Button>
       <ScheduleRecipeModal />
@@ -213,7 +298,7 @@ function CalendarPickerPopoverContent({
 }) {
   const [calendar, setCalendar] = useState<number | null>(0)
   return (
-    <Dialog className="flex flex-col gap-2 rounded border border-solid border-[--color-border] bg-[--color-background-card] p-4 shadow-lg">
+    <Dialog {...stylex.props(styles.calendarPicker)}>
       <Select
         onChange={(e) => {
           setCalendar(Number(e.target.value))
@@ -258,8 +343,10 @@ function CalendarPicker() {
 
   return (
     <DialogTrigger>
-      <Button size="small" className="gap-2">
-        <span className="hidden sm:block">{pinnedCalendar.name}</span>
+      <Button size="small" xstyle={styles.button}>
+        <span {...stylex.props(styles.shoppingListButtonText)}>
+          {pinnedCalendar.name}
+        </span>
         <CalendarIcon size={16} />
       </Button>
       <Popover>
@@ -276,14 +363,14 @@ function CalendarPicker() {
 
 function Nav({ dayTs, onPrev, onNext, onCurrent }: INavProps) {
   return (
-    <div className="flex shrink-0 items-center justify-between">
-      <div className="flex items-center gap-1">
+    <div {...stylex.props(styles.navRoot)}>
+      <div {...stylex.props(styles.navDates)}>
         <CalTitle dayTs={dayTs} />
         <ShoppingListButton />
         <ScheduleButton />
         <CalendarPicker />
       </div>
-      <div className="flex gap-1">
+      <div {...stylex.props(styles.navActions)}>
         <Button size="small" onClick={onPrev} aria-label="previous week">
           {"←"}
         </Button>
@@ -316,7 +403,7 @@ function HelpPrompt() {
   return (
     <>
       <div
-        className="mb-1 mt-2 hidden md:block"
+        {...stylex.props(styles.container)}
         onClick={() => {
           setShow(true)
         }}
@@ -382,7 +469,7 @@ export function Calendar() {
   })
 
   return (
-    <div className="flex grow flex-col gap-2 md:gap-0">
+    <div {...stylex.props(styles.calendarRoot)}>
       <Nav
         dayTs={startOfWeekMs}
         onNext={nextPage}

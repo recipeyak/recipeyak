@@ -1,9 +1,77 @@
-import { clx } from "@/classnames"
+import * as stylex from "@stylexjs/stylex"
+
 import { Button } from "@/components/Buttons"
 import { SearchIcon } from "@/components/SearchPalette"
 import { isInputFocused } from "@/input"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 import { useMedia } from "@/useMedia"
+
+const styles = stylex.create({
+  root: {
+    gridColumnStart: 2,
+    gridColumnEnd: 3,
+    display: "flex",
+    width: { default: null, [breakpoints.sm]: "100%" },
+  },
+  text: {
+    display: { default: "none", [breakpoints.sm]: "block" },
+  },
+  button: {
+    position: "relative",
+    display: { default: "inline-flex", [breakpoints.print]: "none" },
+    width: "100%",
+    cursor: {
+      default: "pointer",
+      ":disabled": "default",
+      [breakpoints.sm]: "text",
+    },
+    userSelect: "none",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: "0.5rem",
+    whiteSpace: "nowrap",
+    borderRadius: "0.375rem",
+    textAlign: "center",
+    verticalAlign: "top",
+    fontSize: "1rem",
+    lineHeight: 1.5,
+    fontWeight: 400,
+    color: { default: colors.text, ":hover": colors.linkHover },
+    textDecorationLine: "none",
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: {
+      default: "transparent",
+      ":focus-within": "rgb(47,129,247)",
+    },
+    outlineOffset: "-1px",
+    transitionProperty: "background-color",
+    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionDuration: "75ms",
+  },
+  inputButton: {
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: {
+      default: colors.backgroundCard,
+      ":hover": colors.backgroundCalendarDay,
+    },
+    paddingLeft: "0.5rem",
+    paddingRight: "0.75rem",
+    paddingBlock: "5px",
+  },
+  compactButton: {
+    borderStyle: "none",
+    backgroundColor: {
+      default: "inherit",
+      ":hover": colors.backgroundCalendarDay,
+    },
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+  },
+})
 
 export function NavRecipeSearch({
   size,
@@ -26,7 +94,7 @@ export function NavRecipeSearch({
   const isSmallerOrGreater = useMedia("(min-width: 640px)")
 
   return (
-    <div className="col-start-2 col-end-3 flex sm:w-full">
+    <div {...stylex.props(styles.root)}>
       <Button
         ref={triggerRef}
         onKeyDown={(e) => {
@@ -66,17 +134,14 @@ export function NavRecipeSearch({
         children={
           <>
             <SearchIcon size={size} />
-            <span className="hidden sm:block">Press / to search</span>
+            <span {...stylex.props(styles.text)}>Press / to search</span>
           </>
         }
         variant="nostyle"
-        className={clx(
-          "relative inline-flex w-full !cursor-pointer select-none items-center !justify-start gap-2 whitespace-nowrap rounded-md text-center align-top text-base font-normal leading-[1.5] text-[--color-text] no-underline outline-none -outline-offset-1 transition-[background-color] duration-75 focus-within:outline focus-within:outline-[2px] focus-within:outline-[rgb(47,129,247)] disabled:cursor-default print:!hidden sm:!cursor-text",
-          isSmallerOrGreater
-            ? "border border-solid border-[--color-border] bg-[--color-background-card] px-2 py-[5px] !pr-3"
-            : "cursor-pointer border-none bg-inherit px-2 py-1",
-          "hover:bg-[--color-background-calendar-day] hover:text-[--color-link-hover]",
-        )}
+        xstyle={[
+          styles.button,
+          isSmallerOrGreater ? styles.inputButton : styles.compactButton,
+        ]}
       />
     </div>
   )

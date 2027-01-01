@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import { AxiosError } from "axios"
 import { Location } from "history"
@@ -15,6 +16,29 @@ import { TextInput } from "@/components/TextInput"
 import { TOO_MANY_ATTEMPTS } from "@/http"
 import { pathLogin, pathPasswordReset, pathSignup } from "@/paths"
 import { useAuthLogin } from "@/queries/useAuthLogin"
+import { breakpoints, colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  container: {
+    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
+    backgroundColor: colors.background,
+    padding: "0.75rem",
+    color: colors.text,
+  },
+  link: {
+    textDecorationLine: "none",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.75rem",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+})
 
 function formatError(error: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions
@@ -69,21 +93,21 @@ export function LoginPage() {
 
   return (
     <AuthPage title="Login">
-      <div className="rounded-none bg-[--color-background] p-3 text-[--color-text] sm:rounded-md">
+      <div {...stylex.props(styles.container)}>
         <Tabs>
           <Tab isActive>
-            <Link to={pathLogin({})} className="no-underline">
+            <Link to={pathLogin({})} {...stylex.props(styles.link)}>
               Login
             </Link>
           </Tab>
           <Tab isActive={false}>
-            <Link to={pathSignup({})} className="no-underline">
+            <Link to={pathSignup({})} {...stylex.props(styles.link)}>
               Sign Up
             </Link>
           </Tab>
         </Tabs>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
           <div>
             <Label htmlFor="email">Email</Label>
             <TextInput
@@ -114,7 +138,7 @@ export function LoginPage() {
             <FormErrorHandler error={errors?.nonFieldErrors} />
           </div>
 
-          <div className="flex items-center justify-between">
+          <div {...stylex.props(styles.row)}>
             <Button
               variant="primary"
               type="submit"

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   Archive,
   ArchiveRestore,
@@ -27,7 +28,36 @@ import { useRecipeDelete } from "@/queries/useRecipeDelete"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { useRecipeUpdate } from "@/queries/useRecipeUpdate"
 import { toast } from "@/toast"
+import { colors } from "@/tokens.stylex"
 import { cookDetailURL, recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  menu: {
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  divider: {
+    marginBlock: "0.25rem",
+    height: "1px",
+    backgroundColor: colors.border,
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  recipeTitleDropdownRow: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 type RecentSchedule = Recipe["recentSchedules"][number]
 type Ingredient = Recipe["ingredients"][number]
@@ -205,7 +235,7 @@ export function RecipeTitleDropdown({
       </Button>
       <MenuPopover>
         <Menu
-          className="outline-none"
+          {...stylex.props(styles.menu)}
           onAction={(key) => {
             const metadata = menuItems.find((x) => x.id === key)
             if (metadata && "label" in metadata) {
@@ -224,13 +254,13 @@ export function RecipeTitleDropdown({
                 <Separator
                   id={menuItem.id}
                   key={menuItem.id}
-                  className="my-1 h-[1px] bg-[--color-border]"
+                  {...stylex.props(styles.divider)}
                 />
               )
             }
             return (
               <MenuItem id={menuItem.id} key={menuItem.id} href={menuItem.to}>
-                <div className="flex items-center gap-2">
+                <div {...stylex.props(styles.row)}>
                   {menuItem.icon}
                   {menuItem.label}
                 </div>
@@ -244,9 +274,9 @@ export function RecipeTitleDropdown({
         isOpen={isDeleteModalOpen}
         onOpenChange={setIsDeleteModalOpen}
       >
-        <div className="flex flex-col gap-2">
+        <div {...stylex.props(styles.column)}>
           <div>Are you sure you want to delete this recipe?</div>
-          <div className="flex gap-2">
+          <div {...stylex.props(styles.recipeTitleDropdownRow)}>
             <Button>Cancel</Button>
             <Button
               variant="danger"
@@ -265,9 +295,9 @@ export function RecipeTitleDropdown({
         isOpen={isArchiveModalOpen}
         onOpenChange={setIsArchiveModalOpen}
       >
-        <div className="flex flex-col gap-2">
+        <div {...stylex.props(styles.column)}>
           <div>Are you sure you want to archive this recipe?</div>
-          <div className="flex gap-2">
+          <div {...stylex.props(styles.recipeTitleDropdownRow)}>
             <Button
               onClick={() => {
                 setIsArchiveModalOpen(false)

@@ -1,28 +1,64 @@
-import { assertNever } from "@/assert"
-import { clx } from "@/classnames"
-import { formatImg } from "@/url"
+import * as stylex from "@stylexjs/stylex"
 
-const avatarCss =
-  "max-h-none rounded-full object-cover bg-[--color-background-empty-image] print:!hidden"
+import { assertNever } from "@/assert"
+import { breakpoints, colors } from "@/tokens.stylex"
+import { formatImg } from "@/url"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  avatar: {
+    maxHeight: "none",
+    borderRadius: "9999px",
+    backgroundColor: colors.backgroundEmptyImage,
+    objectFit: "cover",
+    display: { default: null, [breakpoints.print]: "none" },
+  },
+  size20: {
+    height: "20px",
+    width: "20px",
+    minWidth: "20px",
+  },
+  size30: {
+    height: "30px",
+    width: "30px",
+    minWidth: "30px",
+  },
+  size72: {
+    height: "70px",
+    width: "70px",
+    minWidth: "70px",
+  },
+  size96: {
+    height: "96px",
+    width: "96px",
+    minWidth: "96px",
+  },
+  clickable: {
+    cursor: "pointer",
+  },
+  grayscale: {
+    filter: "grayscale(100%)",
+  },
+})
 
 function UserProfileImage({
   onClick,
   tabIndex,
-  className,
+  xstyle,
   size,
   alt,
   src,
 }: {
   onClick: (() => void) | undefined
   tabIndex?: number
-  className?: string
+  xstyle?: XStyle
   size: 20 | 30 | 72 | 96
   src: string
   alt: string
 }) {
   return (
     <img
-      className={clx(className, getAvatarCss(size))}
+      {...stylex.props(getAvatarStyles(size), xstyle)}
       onClick={onClick}
       tabIndex={tabIndex}
       width={size}
@@ -36,36 +72,36 @@ function UserProfileImage({
 function UserProfileImagePlaceholder({
   onClick,
   tabIndex,
-  className,
+  xstyle,
   size,
 }: {
   onClick: (() => void) | undefined
   tabIndex?: number
-  className?: string
+  xstyle?: XStyle
   size: 20 | 30 | 72 | 96
 }) {
   return (
     <div
-      className={clx(className, getAvatarCss(size))}
+      {...stylex.props(getAvatarStyles(size), xstyle)}
       onClick={onClick}
       tabIndex={tabIndex}
     />
   )
 }
 
-function getAvatarCss(size: 20 | 30 | 72 | 96) {
-  return clx(
-    avatarCss,
+function getAvatarStyles(size: 20 | 30 | 72 | 96) {
+  return [
+    styles.avatar,
     size === 20
-      ? "h-[20px] w-[20px] min-w-[20px]"
+      ? styles.size20
       : size === 30
-        ? "h-[30px] w-[30px] min-w-[30px]"
+        ? styles.size30
         : size === 72
-          ? "h-[70px] w-[70px] min-w-[70px]"
+          ? styles.size72
           : size === 96
-            ? "h-[96px] w-[96px] min-w-[96px]"
+            ? styles.size96
             : assertNever(size),
-  )
+  ]
 }
 
 export function Avatar({
@@ -74,20 +110,21 @@ export function Avatar({
   tabIndex,
   grayscale,
   size = 30,
+  xstyle,
 }: {
   avatarURL: string | null
   onClick?: () => void
   tabIndex?: number
   size?: 20 | 30 | 72 | 96
   grayscale?: boolean
+  xstyle?: XStyle
 }) {
-  const cls = clx(onClick != null && "cursor-pointer")
   if (avatarURL == null) {
     return (
       <UserProfileImagePlaceholder
         size={size}
         onClick={onClick}
-        className={clx(grayscale && "grayscale")}
+        xstyle={[grayscale && styles.grayscale, xstyle]}
         tabIndex={tabIndex}
       />
     )
@@ -99,7 +136,11 @@ export function Avatar({
       src={avatarURL}
       alt="avatar"
       tabIndex={tabIndex}
-      className={clx(cls, grayscale && "grayscale")}
+      xstyle={[
+        onClick != null && styles.clickable,
+        grayscale && styles.grayscale,
+        xstyle,
+      ]}
     />
   )
 }

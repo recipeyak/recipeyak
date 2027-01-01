@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import { AxiosError } from "axios"
 import React, { useState } from "react"
@@ -12,6 +13,24 @@ import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome, pathLogin } from "@/paths"
 import { useAuthPasswordResetConfirm } from "@/queries/useAuthPasswordResetConfirm"
 import { toast } from "@/toast"
+import { breakpoints, colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  container: {
+    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
+    backgroundColor: colors.background,
+    padding: "0.75rem",
+    color: colors.text,
+  },
+  title: {
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+  },
+  row: {
+    display: "flex",
+    justifyContent: "space-between",
+  },
+})
 
 type RouteProps = RouteComponentProps<{ uid: string; token: string }>
 
@@ -86,9 +105,9 @@ export function PasswordResetConfirmPage(props: RouteProps) {
 
   return (
     <AuthPage title="Password Reset">
-      <div className="rounded-none bg-[--color-background] p-3 text-[--color-text] sm:rounded-md">
+      <div {...stylex.props(styles.container)}>
         <form onSubmit={handleReset}>
-          <h1 className="text-xl">Password Reset Confirmation</h1>
+          <h1 {...stylex.props(styles.title)}>Password Reset Confirmation</h1>
 
           <FormErrorHandler error={errors.nonFieldErrors} />
 
@@ -117,7 +136,7 @@ export function PasswordResetConfirmPage(props: RouteProps) {
             <FormErrorHandler error={errors.newPassword2} />
           </div>
 
-          <div className="flex justify-between">
+          <div {...stylex.props(styles.row)}>
             <Button
               variant="primary"
               loading={resetPassword.isPending}

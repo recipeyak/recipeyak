@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 import { Link, RouteComponentProps } from "react-router-dom"
 
@@ -8,7 +9,54 @@ import { TextInput } from "@/components/TextInput"
 import { ROLES } from "@/pages/team-invite/teamConstants"
 import { useTeam } from "@/queries/useTeamFetch"
 import { useTeamInviteCreate } from "@/queries/useTeamInviteCreate"
+import { colors } from "@/tokens.stylex"
 import { teamURL } from "@/urls"
+
+const styles = stylex.create({
+  container: {
+    marginInline: "auto",
+    maxWidth: "800px",
+  },
+  title: {
+    padding: "1rem",
+    textAlign: "center",
+    fontSize: "2.25rem",
+    lineHeight: "2.5rem",
+    fontWeight: 500,
+  },
+  section: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  teamInvitePageTitle: {
+    fontSize: "1.5rem",
+    lineHeight: "2rem",
+  },
+  textInput: {
+    marginBottom: "1rem",
+  },
+  label: {
+    display: "flex",
+    alignItems: "center",
+    paddingBottom: "1rem",
+  },
+  radioButton: {
+    marginRight: "0.5rem",
+  },
+  levelName: {
+    fontSize: "1rem",
+    lineHeight: "1.5rem",
+    fontWeight: 500,
+  },
+  text: {
+    color: colors.textMuted,
+  },
+  teamInvitePageText: {
+    marginBottom: "0.5rem",
+  },
+})
 
 interface ITeamInviteProps extends RouteComponentProps<{ teamId: string }> {}
 
@@ -28,16 +76,16 @@ export function TeamInvitePage(props: ITeamInviteProps) {
 
   return (
     <NavPage title="Team Invite">
-      <div className="mx-auto max-w-[800px]">
+      <div {...stylex.props(styles.container)}>
         <Link to={teamURL(id, teamInfo.data.name)}>
-          <h1 className="p-4 text-center text-4xl font-medium">
-            {teamInfo.data.name}
-          </h1>
+          <h1 {...stylex.props(styles.title)}>{teamInfo.data.name}</h1>
         </Link>
 
         {/* oxlint-disable-next-line react/forbid-elements */}
-        <section className="mb-2 flex items-center justify-between">
-          <h2 className="text-2xl">Invite Team Members</h2>
+        <section {...stylex.props(styles.section)}>
+          <h2 {...stylex.props(styles.teamInvitePageTitle)}>
+            Invite Team Members
+          </h2>
         </section>
         <form
           action=""
@@ -58,7 +106,7 @@ export function TeamInvitePage(props: ITeamInviteProps) {
           }}
         >
           <TextInput
-            className="mb-4"
+            xstyle={styles.textInput}
             value={emails}
             name="emails"
             onChange={(e) => {
@@ -67,9 +115,9 @@ export function TeamInvitePage(props: ITeamInviteProps) {
             placeholder="emails seperated by commas • j@example.com,hey@example.com"
           />
           {ROLES.map((role, index) => (
-            <label key={index} className="flex items-center pb-4">
+            <label key={index} {...stylex.props(styles.label)}>
               <RadioButton
-                className="mr-2"
+                xstyle={styles.radioButton}
                 name="level"
                 checked={level === role.value}
                 value={role.value}
@@ -79,16 +127,16 @@ export function TeamInvitePage(props: ITeamInviteProps) {
                 }}
               />
               <div>
-                <h4 className="text-base font-medium">{role.name}</h4>
+                <h4 {...stylex.props(styles.levelName)}>{role.name}</h4>
 
                 {/* oxlint-disable-next-line react/forbid-elements */}
-                <p className="text-[--color-text-muted]">{role.description}</p>
+                <p {...stylex.props(styles.text)}>{role.description}</p>
               </div>
             </label>
           ))}
 
           {/* oxlint-disable-next-line react/forbid-elements */}
-          <p className="mb-2">
+          <p {...stylex.props(styles.teamInvitePageText)}>
             {/* oxlint-disable-next-line react/forbid-elements */}
             <b>Note:</b> Users without an account will be sent an email asking
             to create one.

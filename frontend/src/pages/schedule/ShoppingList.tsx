@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { UseQueryResult } from "@tanstack/react-query"
 import { addWeeks, parseISO, startOfToday } from "date-fns"
 import format from "date-fns/format"
@@ -9,7 +10,6 @@ import React, { useEffect, useRef, useState } from "react"
 import { useHistory } from "react-router"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { DateInput } from "@/components/DateInput"
 import { toISODateString } from "@/date"
@@ -23,7 +23,78 @@ import { removeQueryParams, setQueryParams } from "@/querystring"
 import { ingredientByNameAlphabetical } from "@/sorters"
 import { normalizeUnitsFracs } from "@/text"
 import { toast } from "@/toast"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  root: {
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+  shoppingListListRoot: {
+    maxHeight: "425px",
+    minHeight: "74px",
+    overflowY: "auto",
+    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    padding: "0.75rem",
+    color: colors.text,
+  },
+  pending: {
+    opacity: 0.7,
+  },
+  text: {
+    textAlign: "center",
+  },
+  container: {
+    cursor: "auto",
+    userSelect: "text",
+  },
+  recipeAccordianRoot: {
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+  },
+  row: {
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  recipeAccordianText: {
+    fontWeight: 500,
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  link: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+  },
+  shoppingListRoot: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  shoppingListRow: {
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  title: {
+    fontSize: "1rem",
+    lineHeight: "1.5rem",
+  },
+})
 
 const selectElementText = (el: Element) => {
   const sel = window.getSelection()
@@ -81,7 +152,7 @@ function ShoppingListItem({
 
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <section className="text-sm" key={name + units}>
+    <section key={name + units} {...stylex.props(styles.root)}>
       {units} {name}
     </section>
   )
@@ -108,19 +179,24 @@ const ShoppingListList = React.forwardRef<
 
   return (
     <div
-      className={clx(
-        "max-h-[425px] min-h-[74px] overflow-y-auto rounded-none border-[1px] border-solid border-[--color-border] bg-[--color-background-card] p-3 text-[--color-text] sm:rounded-md",
-        props.items.isPending || props.items.isRefetching ? "opacity-70" : "",
+      {...stylex.props(
+        styles.shoppingListListRoot,
+        props.items.isPending || props.items.isRefetching
+          ? styles.pending
+          : null,
       )}
     >
       {props.items.isPending ? (
-        <div className="text-center" data-testid="shopping list items loading">
+        <div
+          {...stylex.props(styles.text)}
+          data-testid="shopping list items loading"
+        >
           loading...
         </div>
       ) : (
         <div
           ref={ref}
-          className="cursor-auto select-text"
+          {...stylex.props(styles.container)}
           data-testid="shopping-list-items"
         >
           {groups.map(([groupName, values], groupIndex) => {
@@ -166,9 +242,9 @@ function RecipeAccordian({
 }) {
   const [show, setShow] = useState(false)
   return (
-    <div className="flex flex-col justify-between">
-      <div className="flex w-full items-center justify-between">
-        <div className="font-medium">
+    <div {...stylex.props(styles.recipeAccordianRoot)}>
+      <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.recipeAccordianText)}>
           {recipes?.length ?? "-"}{" "}
           {recipes?.length === 1 ? "recipe" : "recipes"}
         </div>
@@ -182,13 +258,13 @@ function RecipeAccordian({
         </Button>
       </div>
       {show && (
-        <div className="flex flex-col">
+        <div {...stylex.props(styles.column)}>
           {recipes?.map((r) => {
             return (
               <Link
                 key={r.scheduledRecipeId}
                 to={recipeURL(r.recipeId, r.recipeName)}
-                className="line-clamp-1 text-ellipsis"
+                {...stylex.props(styles.link)}
               >
                 {r.recipeName}
               </Link>
@@ -254,15 +330,15 @@ function ShoppingList() {
   const recipes = shoppingList.data?.recipes ?? null
 
   return (
-    <div className="flex w-full flex-col gap-1">
-      <div className="flex w-full flex-col gap-1">
-        <div className="flex w-full items-center gap-2">
+    <div {...stylex.props(styles.shoppingListRoot)}>
+      <div {...stylex.props(styles.shoppingListRoot)}>
+        <div {...stylex.props(styles.shoppingListRow)}>
           <DateInput
             onChange={handleSetStartDay}
             placeholder="from"
             value={formatMonth(startDay)}
           />
-          <h2 className="text-base">→</h2>
+          <h2 {...stylex.props(styles.title)}>→</h2>
           <DateInput
             onChange={handleSetEndDay}
             placeholder="to"

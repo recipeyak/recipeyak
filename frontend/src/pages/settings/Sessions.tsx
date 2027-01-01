@@ -1,7 +1,7 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
 import { assertNever } from "@/assert"
-import { clx } from "@/classnames"
 import { Badge } from "@/components/Badge"
 import { Button } from "@/components/Buttons"
 import { Loader } from "@/components/Loader"
@@ -17,6 +17,42 @@ import { formatDistanceToNow } from "@/date"
 import { useSessionDelete } from "@/queries/useSessionDelete"
 import { useSessionDeleteAll } from "@/queries/useSessionDeleteAll"
 import { ISession, useSessionList } from "@/queries/useSessionList"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    color: colors.textMuted,
+  },
+  sessionListRoot: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  notAll: {
+    maxHeight: "280px",
+  },
+  cell: {
+    gap: "0.5rem",
+  },
+  sessionsRoot: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  label: {
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+    fontWeight: 700,
+  },
+  button: {
+    marginBottom: "0.5rem",
+  },
+})
 
 function getDeviceEmoji(kind: ISession["device"]["kind"]): string | null {
   switch (kind) {
@@ -86,9 +122,7 @@ function SessionList() {
   }
 
   if (sessions.isError) {
-    return (
-      <div className="text-[--color-text-muted]">Failure fetching sessions</div>
-    )
+    return <div {...stylex.props(styles.root)}>Failure fetching sessions</div>
   }
 
   const columns = [
@@ -111,8 +145,8 @@ function SessionList() {
   ]
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Table label="sessions" className={clx(!showAll && "max-h-[280px]")}>
+    <div {...stylex.props(styles.sessionListRoot)}>
+      <Table label="sessions" xstyle={!showAll && styles.notAll}>
         <TableHeader columns={columns}>
           {(column) => {
             return <Column isRowHeader>{column.name}</Column>
@@ -138,7 +172,7 @@ function SessionList() {
                     }
                     case "lastUsed": {
                       return (
-                        <Cell className="gap-2">
+                        <Cell xstyle={styles.cell}>
                           <div>
                             {formatDistanceToNow(
                               new Date(session.last_activity),
@@ -179,12 +213,12 @@ function SessionList() {
 export default function Sessions() {
   const sessonsDeleteAll = useSessionDeleteAll()
   return (
-    <div className="flex flex-col">
-      <div className="flex items-center justify-between">
-        <label className="text-xl font-bold">Sessions</label>
+    <div {...stylex.props(styles.sessionsRoot)}>
+      <div {...stylex.props(styles.row)}>
+        <label {...stylex.props(styles.label)}>Sessions</label>
         <Button
           size="small"
-          className="mb-2"
+          xstyle={styles.button}
           onClick={() => {
             sessonsDeleteAll.mutate()
           }}

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   Cell as AriaCell,
   CellProps,
@@ -9,22 +10,87 @@ import {
   TableHeader as AriaTableHeader,
 } from "react-aria-components"
 
-import { clx } from "@/classnames"
+import { colors } from "@/tokens.stylex"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  root: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    paddingInline: "1rem",
+    paddingBlock: "0.5rem",
+    verticalAlign: "middle",
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineWidth: { default: null, ":focus-visible": "2px" },
+    outlineOffset: { default: null, ":focus-visible": "-4px" },
+    outlineColor: { default: null, ":focus-visible": "#475569" },
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+  },
+  tableRoot: {
+    position: "relative",
+    width: "100%",
+    overflow: "auto",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCalendarDay,
+    boxShadow:
+      "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+  },
+  table: {
+    borderCollapse: "separate",
+    borderSpacing: 0,
+  },
+  columnRoot: {
+    position: "sticky",
+    top: 0,
+    cursor: "default",
+    whiteSpace: "nowrap",
+    borderTopWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: "1px",
+    borderLeftWidth: 0,
+    borderStyle: "solid",
+    borderColor: colors.border,
+    padding: 0,
+    textAlign: "left",
+    fontWeight: 700,
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: { default: "transparent", ":focus-visible": "#475569" },
+    outlineOffset: { default: "2px", ":focus-visible": "-4px" },
+    borderTopLeftRadius: { default: null, ":first-child": "0.375rem" },
+    borderTopRightRadius: { default: null, ":last-child": "0.375rem" },
+  },
+  container: {
+    paddingBlock: "0.25rem",
+    paddingLeft: "1rem",
+  },
+  rowRoot: {
+    cursor: "default",
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: { default: "transparent", ":focus-visible": "#475569" },
+    outlineOffset: { default: "2px", ":focus-visible": "-4px" },
+  },
+})
 
 export function Cell({
   children,
-  className,
+  xstyle,
   ...rest
 }: Omit<CellProps, "children" | "className"> & {
   children: React.ReactNode
-  className?: string
+  xstyle?: XStyle
 }) {
   return (
-    <AriaCell
-      className="group-selected:focus-visible:outline-white truncate px-4 py-2 align-middle focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-slate-600"
-      {...rest}
-    >
-      <div className={clx("flex items-center", className)}>{children}</div>
+    <AriaCell {...stylex.props(styles.root)} {...rest}>
+      <div {...stylex.props(styles.row, xstyle)}>{children}</div>
     </AriaCell>
   )
 }
@@ -32,26 +98,17 @@ export function Cell({
 export function Table({
   label,
   children,
-  className,
+  xstyle,
   ...rest
 }: {
   label: string
   children: React.ReactNode
   ["data-testid"]?: string
-  className?: string
+  xstyle?: XStyle
 }) {
   return (
-    <div
-      className={clx(
-        "relative w-full overflow-auto rounded-md border border-solid border-[--color-border] bg-[--color-background-calendar-day] shadow",
-        className,
-      )}
-      {...rest}
-    >
-      <AriaTable
-        aria-label={label}
-        className="border-separate border-spacing-0"
-      >
+    <div {...stylex.props(styles.tableRoot, xstyle)} {...rest}>
+      <AriaTable aria-label={label} {...stylex.props(styles.table)}>
         {children}
       </AriaTable>
     </div>
@@ -69,20 +126,12 @@ export function Column({
   children: React.ReactNode
 }) {
   return (
-    <AriaColumn
-      isRowHeader={isRowHeader}
-      className="sticky top-0 cursor-default whitespace-nowrap border-0 border-b border-solid border-[--color-border] p-0 text-left font-bold outline-none first:rounded-tl-md last:rounded-tr-md focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-slate-600"
-    >
-      <div className="py-1 pl-4">{children}</div>
+    <AriaColumn isRowHeader={isRowHeader} {...stylex.props(styles.columnRoot)}>
+      <div {...stylex.props(styles.container)}>{children}</div>
     </AriaColumn>
   )
 }
 
 export function Row<T extends object>(props: Omit<RowProps<T>, "className">) {
-  return (
-    <AriaRow<T>
-      className="cursor-default outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-slate-600"
-      {...props}
-    />
-  )
+  return <AriaRow<T> {...stylex.props(styles.rowRoot)} {...props} />
 }

@@ -1,5 +1,6 @@
 import "yet-another-react-lightbox/styles.css"
 
+import * as stylex from "@stylexjs/stylex"
 import { ChevronLeft, ChevronRight, Share, Star, X } from "lucide-react"
 import React from "react"
 import Lightbox, {
@@ -9,22 +10,97 @@ import Lightbox, {
 } from "yet-another-react-lightbox"
 import Zoom from "yet-another-react-lightbox/plugins/zoom"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { buildGallerySrcSetUrls, formatImg } from "@/url"
 import { useGlobalEvent } from "@/useGlobalEvent"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  root: {
+    margin: "auto",
+    height: "100%",
+  },
+  photoLayer: {
+    position: "absolute",
+    inset: 0,
+    height: "100%",
+    width: "100%",
+    objectFit: "contain",
+  },
+  notSmallLoaded: {
+    filter: "blur(6px)",
+  },
+  notLargeReady: {
+    opacity: 0,
+  },
+  row: {
+    position: "relative",
+    display: "flex",
+    height: "100%",
+    width: "100%",
+  },
+  column: {
+    pointerEvents: "none",
+    position: "absolute",
+    top: 0,
+    display: "grid",
+    height: "100%",
+    width: "100%",
+    flexDirection: "column",
+    padding: "0.5rem",
+  },
+  galleryRow: {
+    gridColumnStart: 1,
+    gridColumnEnd: -1,
+    gridRowStart: 1,
+    gridRowEnd: -1,
+    marginBottom: "auto",
+    display: "flex",
+    width: "100%",
+    justifyContent: "space-between",
+  },
+  galleryButton: {
+    marginRight: "auto",
+  },
+  link: {
+    pointerEvents: "auto",
+    marginLeft: "auto",
+    borderRadius: "0.375rem",
+    borderStyle: "none",
+    paddingInline: "0.75rem",
+    paddingBlock: "calc(0.375em - 1px)",
+    color: "white",
+    boxShadow: "none",
+    backdropFilter: "blur(10px)",
+    backgroundColor: "rgba(0,0,0,0.46)",
+  },
+  galleryGalleryButton: {
+    marginLeft: "0.5rem",
+  },
+  navigationRow: {
+    marginBlock: "auto",
+    display: "flex",
+    width: "100%",
+    justifyContent: "space-between",
+    gridRowStart: 1,
+    gridColumnStart: 1,
+  },
+  nextButton: {
+    marginLeft: "auto",
+  },
+})
 
 function GalleryButton({
   children,
-  className,
+  xstyle,
   onClick,
 }: {
   children: React.ReactNode
-  className?: string
+  xstyle?: XStyle
   onClick?: () => void
 }) {
   return (
-    <Button onClick={onClick} variant="gradient" className={className}>
+    <Button onClick={onClick} variant="gradient" xstyle={xstyle}>
       {children}
     </Button>
   )
@@ -50,8 +126,6 @@ declare module "yet-another-react-lightbox" {
 }
 
 const TAP_DISTANCE_PX = 10
-
-const PHOTO_LAYER_CLASS = "absolute inset-0 h-full w-full object-contain"
 
 function Photo({
   url,
@@ -85,11 +159,7 @@ function Photo({
     return (
       // tried using <embed /> but it would fail to load the pdf after the
       // dom node was unmounted and remounted
-      <iframe
-        src={url}
-        className="m-auto h-full [@media(pointer:coarse)]:pointer-events-none"
-        scrolling={"no"}
-      />
+      <iframe src={url} {...stylex.props(styles.root)} scrolling={"no"} />
     )
   }
 
@@ -98,12 +168,15 @@ function Photo({
       {!isLargeReady && backgroundUrl != null && (
         <img
           alt=""
-          className={clx(PHOTO_LAYER_CLASS, !isSmallLoaded && "blur-[6px]")}
+          {...stylex.props(
+            styles.photoLayer,
+            !isSmallLoaded && styles.notSmallLoaded,
+          )}
           src={backgroundUrl}
         />
       )}
       <img
-        className={PHOTO_LAYER_CLASS}
+        {...stylex.props(styles.photoLayer)}
         loading="eager"
         decoding="sync"
         src={formatImg(url)}
@@ -114,7 +187,10 @@ function Photo({
       {loadLarge && (
         <img
           alt=""
-          className={clx(PHOTO_LAYER_CLASS, !isLargeReady && "opacity-0")}
+          {...stylex.props(
+            styles.photoLayer,
+            !isLargeReady && styles.notLargeReady,
+          )}
           loading="eager"
           decoding="sync"
           src={formatImg(url)}
@@ -184,7 +260,6 @@ export const Gallery = ({
     <Lightbox
       open
       close={onClose}
-      className="[&.yarl\_\_portal\_open]:transition-none"
       index={index}
       slides={slides}
       plugins={[Zoom]}
@@ -225,7 +300,7 @@ export const Gallery = ({
         slide: ({ slide, offset, zoom = 1 }) =>
           slide.type === "photo" ? (
             <div
-              className="relative flex h-full w-full"
+              {...stylex.props(styles.row)}
               aria-label="view other image"
               onPointerDown={(e) => {
                 pointerStart.current = { x: e.clientX, y: e.clientY }
@@ -242,30 +317,33 @@ export const Gallery = ({
             </div>
           ) : null,
         controls: () => (
-          <div className="pointer-events-none absolute top-0 grid h-full w-full flex-col p-2">
-            <div className="col-span-full row-span-full mb-auto flex w-full justify-between">
-              <GalleryButton className="mr-auto" onClick={onStar}>
+          <div {...stylex.props(styles.column)}>
+            <div {...stylex.props(styles.galleryRow)}>
+              <GalleryButton xstyle={styles.galleryButton} onClick={onStar}>
                 <Star color={starColor} fill={starColor} />
               </GalleryButton>
               <a
                 target="_blank"
                 rel="noopener noreferrer"
                 href={current.url}
-                className="pointer-events-auto ml-auto rounded-md !border-none px-3 py-[calc(0.375em-1px)] text-white !shadow-none backdrop-blur-[10px] [background-color:rgba(0,0,0,0.46)]"
+                {...stylex.props(styles.link)}
               >
                 <Share />
               </a>
-              <GalleryButton className="ml-2" onClick={onClose}>
+              <GalleryButton
+                xstyle={styles.galleryGalleryButton}
+                onClick={onClose}
+              >
                 <X />
               </GalleryButton>
             </div>
-            <div className="my-auto flex w-full justify-between [grid-area:1/1]">
+            <div {...stylex.props(styles.navigationRow)}>
               {hasPrevious && (
                 <GalleryButton
                   onClick={() => {
                     controller.current?.prev()
                   }}
-                  className="mr-auto"
+                  xstyle={styles.galleryButton}
                 >
                   <ChevronLeft />
                 </GalleryButton>
@@ -275,7 +353,7 @@ export const Gallery = ({
                   onClick={() => {
                     controller.current?.next()
                   }}
-                  className="ml-auto"
+                  xstyle={styles.nextButton}
                 >
                   <ChevronRight />
                 </GalleryButton>

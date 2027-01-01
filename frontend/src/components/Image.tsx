@@ -1,8 +1,52 @@
+import * as stylex from "@stylexjs/stylex"
 import { useRef } from "react"
 
-import { clx } from "@/classnames"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { formatImg, formatImgSmall } from "@/url"
 import { useIntersectionObserver } from "@/useIntersectionObserver"
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    backgroundColor: colors.backgroundEmptyImage,
+  },
+  rounded: {
+    borderRadius: "0.375rem",
+  },
+  roundDesktop: {
+    borderRadius: { default: null, [breakpoints.sm]: "0.375rem" },
+  },
+  image: {
+    position: "absolute",
+    zIndex: 1,
+    height: "100%",
+    width: "100%",
+    objectFit: "cover",
+  },
+  grayscale: {
+    filter: "grayscale(100%)",
+  },
+  background: {
+    position: "absolute",
+    inset: 0,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundImage: "var(--backgroundImage)",
+  },
+  blur: {
+    "::after": {
+      content: "''",
+      pointerEvents: "none",
+      position: "absolute",
+      height: "100%",
+      width: "100%",
+      backdropFilter: "blur(6px)",
+    },
+  },
+  blurRounded: {
+    "::after": { borderRadius: "0.375rem" },
+  },
+})
 
 export function Image({
   sources,
@@ -66,7 +110,7 @@ export function Image({
       onClick={onClick}
       // oxlint-disable-next-line local/no-restricted-syntax
       style={{
-        // TODO: could use css variables and a tailwind class
+        // TODO: could use css variables and a stylex class
         ...(width != null
           ? {
               minWidth: width,
@@ -82,10 +126,10 @@ export function Image({
               height: "100%",
             }),
       }}
-      className={clx(
-        "relative bg-[--color-background-empty-image]",
-        rounded && "rounded-md",
-        roundDesktop && "sm:rounded-md",
+      {...stylex.props(
+        styles.root,
+        roundDesktop && styles.roundDesktop,
+        rounded && styles.rounded,
       )}
       aria-label={rest.ariaLabel}
     >
@@ -96,11 +140,11 @@ export function Image({
             loading={loading}
             // set key to forcefull replace DOM node.
             key={formatSource(sources.url ?? "")}
-            className={clx(
-              "absolute z-[1] h-full w-full object-cover",
-              rounded && "rounded-md",
-              roundDesktop && "sm:rounded-md",
-              grayscale && "grayscale",
+            {...stylex.props(
+              styles.image,
+              roundDesktop && styles.roundDesktop,
+              rounded && styles.rounded,
+              grayscale && styles.grayscale,
             )}
           />
           <div
@@ -113,18 +157,15 @@ export function Image({
                 ? `url(${sources.backgroundUrl})`
                 : undefined,
             }}
-            className={clx(
-              "absolute bottom-0 left-0 right-0 top-0 bg-cover bg-center",
-              // kind of tricky: https://stackoverflow.com/a/70810692/3720597
-              "bg-[image:--backgroundImage]",
-              rounded && "rounded-md",
-              roundDesktop && "sm:rounded-md",
-              grayscale && "grayscale",
-              blur !== "none" &&
-                "after:pointer-events-none after:absolute after:h-full after:w-full after:backdrop-blur-[6px] after:content-['']",
+            {...stylex.props(
+              styles.background,
+              roundDesktop && styles.roundDesktop,
+              rounded && styles.rounded,
+              grayscale && styles.grayscale,
+              blur !== "none" && styles.blur,
               blur !== "none" &&
                 (rounded || roundDesktop) &&
-                "after:rounded-md",
+                styles.blurRounded,
             )}
           />
         </>

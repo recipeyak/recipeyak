@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import React from "react"
 import { DialogTrigger } from "react-aria-components"
@@ -11,7 +12,70 @@ import { useScheduledRecipeSettingsRegenerateLink } from "@/queries/useScheduled
 import { useScheduledRecipeSettingsUpdate } from "@/queries/useScheduledRecipeSettingsUpdate"
 import { useTeamList } from "@/queries/useTeamList"
 import { useUserUpdate } from "@/queries/useUserUpdate"
+import { colors } from "@/tokens.stylex"
 import { useTeamId } from "@/useTeamId"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.25rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+  },
+  text: {
+    fontWeight: 500,
+  },
+  changeTeamText: {
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+  changeTeamColumn: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.5rem",
+  },
+  link: {
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "0.5rem",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.25rem",
+    fontWeight: 500,
+  },
+  row: {
+    display: "flex",
+    width: "100%",
+    gap: "0.5rem",
+  },
+  button: {
+    width: "100%",
+  },
+  dialogContent: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  changeTeamRow: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 function CalendarIcon({ size }: { size: number }) {
   return (
@@ -63,9 +127,9 @@ export function ChangeTeam() {
   const scheduleSettingsUpdate = useScheduledRecipeSettingsUpdate()
   const settings = useScheduledRecipeSettingsFetch()
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div {...stylex.props(styles.root)}>
       <BetterLabel>Team</BetterLabel>
-      <div className="flex flex-col items-start gap-2">
+      <div {...stylex.props(styles.column)}>
         <div>
           <Select
             onChange={onChange}
@@ -82,10 +146,10 @@ export function ChangeTeam() {
           </Select>
         </div>
 
-        <div className="flex flex-col items-start gap-1">
+        <div {...stylex.props(styles.root)}>
           <div>
-            <div className="font-medium">iCalendar Feed</div>
-            <div className="text-sm">
+            <div {...stylex.props(styles.text)}>iCalendar Feed</div>
+            <div {...stylex.props(styles.changeTeamText)}>
               Sync the team's schedule with your calendar.
             </div>
           </div>
@@ -103,26 +167,26 @@ export function ChangeTeam() {
             // Apple
             // webcal://cdn.celtics.com/schedule/ics/2023_celtics_full.ics
             <>
-              <div className="flex w-full flex-col items-center justify-between gap-2">
+              <div {...stylex.props(styles.changeTeamColumn)}>
                 <a
                   href={settings.data.calendarLink}
-                  className="flex w-full items-center justify-center gap-2 rounded-md border border-solid border-[--color-border] bg-[--color-background-card] px-3 py-1 font-medium"
+                  {...stylex.props(styles.link)}
                 >
                   <CalendarIcon size={18} />
                   <span>Add to Calendar</span>
                 </a>
-                <div className="flex w-full gap-2">
+                <div {...stylex.props(styles.row)}>
                   <DialogTrigger>
-                    <Button size="small" className="w-full">
+                    <Button size="small" xstyle={styles.button}>
                       Reset
                     </Button>
                     <Modal title="Reset Calendar Link">
                       {({ close }) => (
-                        <div className="flex flex-col gap-2">
+                        <div {...stylex.props(styles.dialogContent)}>
                           <div>
                             Are you sure you want to reset the calendar link?
                           </div>
-                          <div className="flex gap-2">
+                          <div {...stylex.props(styles.changeTeamRow)}>
                             <Button onClick={close}>Cancel</Button>
                             <Button
                               variant="danger"
@@ -144,7 +208,7 @@ export function ChangeTeam() {
                   </DialogTrigger>
                   <Button
                     size="small"
-                    className="w-full"
+                    xstyle={styles.button}
                     onClick={() => {
                       scheduleSettingsUpdate.mutate({
                         update: { syncEnabled: false },

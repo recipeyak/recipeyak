@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   CornerRightDown,
   CornerRightUp,
@@ -11,7 +12,6 @@ import { Menu, MenuTrigger, Separator } from "react-aria-components"
 import { useDrag, useDrop } from "react-dnd"
 
 import { isMobile } from "@/browser"
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { CheckBox } from "@/components/Checkbox"
 import { MenuItem } from "@/components/MenuItem"
@@ -24,6 +24,76 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { useIngredientDelete } from "@/queries/useIngredientDelete"
 import { useIngredientUpdate } from "@/queries/useIngredientUpdate"
 import { useSectionCreate } from "@/queries/useSectionCreate"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  form: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    flexDirection: "row",
+    gap: "0.5rem",
+  },
+  textInput: {
+    width: "33.333333%",
+  },
+  ingredientTextInput: {
+    width: "66.666667%",
+  },
+  descriptionInput: {
+    gridColumnStart: 1,
+    gridColumnEnd: -1,
+  },
+  label: {
+    display: "flex",
+    cursor: "pointer",
+    alignItems: "center",
+  },
+  checkBox: {
+    marginRight: "0.5rem",
+  },
+  ingredientRow: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    justifyContent: "flex-end",
+  },
+  editActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  editing: {
+    cursor: "pointer",
+  },
+  dragging: {
+    opacity: 0,
+  },
+  item: {
+    display: "flex",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: "0.25rem",
+  },
+  menu: {
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  divider: {
+    marginBlock: "0.25rem",
+    height: "1px",
+    backgroundColor: colors.border,
+  },
+})
 
 const emptyField = ({
   quantity,
@@ -144,9 +214,9 @@ export function Ingredient(props: {
   }
 
   const inner = editing ? (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-2">
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-row gap-2">
+    <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
+      <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.row)}>
           <TextInput
             autoCapitalize="none"
             onChange={(e) => {
@@ -154,7 +224,7 @@ export function Ingredient(props: {
             }}
             autoFocus
             value={quantity}
-            className="!w-1/3"
+            xstyle={styles.textInput}
             placeholder="3 lbs"
           />
 
@@ -164,7 +234,7 @@ export function Ingredient(props: {
               setName(e.target.value)
             }}
             value={name}
-            className="!w-2/3"
+            xstyle={styles.ingredientTextInput}
             placeholder="tomato"
           />
         </div>
@@ -175,24 +245,24 @@ export function Ingredient(props: {
             setDescription(e.target.value)
           }}
           value={description}
-          className="col-span-full"
+          xstyle={styles.descriptionInput}
           placeholder="diced at 3cm in width"
         />
       </div>
 
-      <label className="flex cursor-pointer items-center">
+      <label {...stylex.props(styles.label)}>
         <CheckBox
           onChange={() => {
             setOptional((prev) => !prev)
           }}
           checked={optional}
-          className="mr-2"
+          xstyle={styles.checkBox}
         />
         Optional
       </label>
 
-      <div className="mb-2 flex justify-end">
-        <div className="flex gap-2">
+      <div {...stylex.props(styles.ingredientRow)}>
+        <div {...stylex.props(styles.editActions)}>
           <Button type="reset" onClick={handleCancelButton} size="small">
             Cancel
           </Button>
@@ -222,10 +292,10 @@ export function Ingredient(props: {
   return (
     <li
       ref={props.isEditing && dragAndDropEnabled ? ref : undefined}
-      className={clx(
-        props.isEditing && "cursor-pointer",
-        isDragging && "opacity-0",
-        "flex items-start justify-between gap-1",
+      {...stylex.props(
+        props.isEditing && styles.editing,
+        isDragging && styles.dragging,
+        styles.item,
       )}
     >
       {inner}
@@ -437,7 +507,7 @@ function IngredientEditMenu({
       <MoreButton />
       <MenuPopover>
         <Menu
-          className="outline-none"
+          {...stylex.props(styles.menu)}
           onAction={(actionId) => {
             const action = actions.find(
               (x) => x.type === "action" && x.id === actionId,
@@ -452,7 +522,7 @@ function IngredientEditMenu({
               return (
                 <Separator
                   key={"sep" + idx}
-                  className="my-1 h-[1px] bg-[--color-border]"
+                  {...stylex.props(styles.divider)}
                 />
               )
             } else {

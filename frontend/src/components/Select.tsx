@@ -1,4 +1,63 @@
+import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
+
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-block",
+    height: "2.25em",
+    maxWidth: "max-content",
+    borderRadius: "0.375rem",
+    verticalAlign: "top",
+    fontSize: "0.75rem",
+    lineHeight: "1rem",
+    "::after": {
+      content: "' '",
+      pointerEvents: "none",
+      position: "absolute",
+      right: "1.125em",
+      top: "50%",
+      zIndex: 4,
+      marginTop: "-0.375em",
+      display: "block",
+      height: "0.5em",
+      width: "0.5em",
+      transform: "rotate(-45deg)",
+      borderTopWidth: 0,
+      borderRightWidth: 0,
+      borderBottomWidth: "1px",
+      borderLeftWidth: "1px",
+      borderStyle: "solid",
+      borderColor: colors.accent,
+    },
+  },
+  select: {
+    position: "relative",
+    display: "block",
+    height: "2.25em",
+    maxWidth: "100%",
+    cursor: "pointer",
+    appearance: "none",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingLeft: "calc(0.625em - 1px)",
+    paddingRight: "2.5em",
+    paddingBlock: "calc(0.375em - 1px)",
+    verticalAlign: "top",
+    fontSize: "0.75rem",
+    lineHeight: 1.5,
+    fontWeight: 600,
+    color: colors.text,
+    boxShadow: "none",
+  },
+})
 
 export function Select(props: {
   id?: string
@@ -8,12 +67,9 @@ export function Select(props: {
   children?: React.ReactNode
 }) {
   return (
-    <div className="relative inline-block h-[2.25em] max-w-max rounded-md align-top text-xs after:pointer-events-none after:absolute after:right-[1.125em] after:top-[50%] after:z-[4] after:mt-[-0.375em] after:block after:h-[0.5em] after:w-[0.5em] after:-rotate-45 after:border after:border-r-0 after:border-t-0 after:border-solid after:border-[--color-accent] after:content-['_']">
+    <div {...stylex.props(styles.root)}>
       {/* oxlint-disable-next-line react/forbid-elements */}
-      <select
-        {...props}
-        className="relative block h-[2.25em] max-w-full cursor-pointer appearance-none items-center justify-start rounded-md border border-solid border-[--color-border] bg-[--color-background-card] px-[calc(0.625em-1px)] py-[calc(0.375em-1px)] pr-[2.5em] align-top text-xs font-semibold leading-[1.5] text-[--color-text] shadow-none hover:border-[--color-border] focus:border-[--color-border] active:border-[--color-border]"
-      />
+      <select {...props} {...stylex.props(styles.select)} />
     </div>
   )
 }

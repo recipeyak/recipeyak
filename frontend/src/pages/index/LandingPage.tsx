@@ -1,7 +1,7 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { Footer } from "@/components/Footer"
@@ -13,35 +13,140 @@ import landingImg from "@/static/images/pages/schedule.png"
 import searchImg from "@/static/images/pages/search.png"
 import shopImg from "@/static/images/pages/shop.png"
 import teamImg from "@/static/images/pages/team.png"
+import { breakpoints, colors } from "@/tokens.stylex"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    marginInline: "auto",
+    marginBlock: 0,
+    maxWidth: "1024px",
+  },
+  featuresContainerRoot: {
+    backgroundColor: colors.primary,
+    padding: "1rem",
+    color: "white",
+  },
+  subtitle: {
+    fontSize: { default: "3rem", [breakpoints.md]: "4.5rem" },
+    fontWeight: 700,
+    textAlign: { default: null, [breakpoints.md]: "left" },
+  },
+  list: {
+    display: "grid",
+    gap: "1rem",
+  },
+  item: {
+    display: "flex",
+    gap: "2rem",
+    fontSize: "2rem",
+  },
+  text: {
+    alignSelf: "center",
+    width: { default: null, [breakpoints.md]: "50%" },
+  },
+  image: {
+    boxShadow:
+      "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+  },
+  oddFeature: {
+    flexWrap: { default: "wrap-reverse", [breakpoints.md]: "nowrap" },
+  },
+  evenFeature: {
+    flexWrap: { default: "wrap", [breakpoints.md]: "nowrap" },
+  },
+  howItWorksContainerRoot: {
+    paddingInline: "1rem",
+    paddingTop: "1rem",
+  },
+  homeContainer: {
+    display: "grid",
+  },
+  howItWorksContainerList: {
+    display: "grid",
+    gap: "2rem",
+  },
+  container: {
+    width: { default: null, [breakpoints.md]: "50%" },
+  },
+  link: {
+    textDecorationLine: "underline",
+  },
+  nav: {
+    display: { default: "flex", [breakpoints.print]: "none" },
+    height: "3.5rem",
+    flexShrink: 0,
+    justifyContent: "space-between",
+    gap: "0.25rem",
+    paddingBottom: "0.25rem",
+    paddingLeft: "0.25rem",
+    paddingRight: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  landingPageText: {
+    fontSize: "1.5rem",
+    lineHeight: "2rem",
+  },
+  landingPageRow: {
+    display: "flex",
+    justifySelf: "end",
+  },
+  landingPageHomeContainer: {
+    display: "grid",
+    gap: "1rem",
+    paddingInline: "1rem",
+    paddingBottom: "1rem",
+  },
+  section: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    justifyContent: "center",
+  },
+  title: {
+    maxWidth: "900px",
+    textAlign: "center",
+    fontSize: "4rem",
+    lineHeight: "4rem",
+  },
+  button: {
+    justifySelf: "center",
+  },
+  landingPageSection: {
+    backgroundImage: `linear-gradient(to bottom, ${colors.background} 50%, ${colors.primary} 50%)`,
+    paddingInline: "1rem",
+    paddingTop: "1rem",
+  },
+  landingPageButton: {
+    marginBottom: "0.5rem",
+    marginTop: "1rem",
+    justifySelf: "center",
+  },
+})
 
 const isOdd = (i: number) => i % 2 !== 0
 
-const styles = {
-  subtitle: "text-[3rem] font-bold md:text-left md:text-[4.5rem]",
-} as const
-
 function HomeContainer({
   children,
-  className,
+  xstyle,
 }: {
   children: React.ReactNode
-  className?: string
+  xstyle?: XStyle
 }) {
-  return (
-    <div
-      className={clx("relative mx-auto my-0 max-w-[1024px]", className)}
-      children={children}
-    />
-  )
+  return <div {...stylex.props(styles.root, xstyle)} children={children} />
 }
 
 function FeaturesContainer({ children }: { children: JSX.Element[] }) {
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <section className="bg-[--color-primary] p-4 text-white">
+    <section {...stylex.props(styles.featuresContainerRoot)}>
       <HomeContainer>
-        <h2 className={styles.subtitle}>Features</h2>
-        <ul className="grid gap-4">{children}</ul>
+        <h2 {...stylex.props(styles.subtitle)}>Features</h2>
+        <ul {...stylex.props(styles.list)}>{children}</ul>
       </HomeContainer>
     </section>
   )
@@ -55,25 +160,20 @@ interface IFeatureProps {
 
 function FeatureGrid({
   children,
-  className,
+  xstyle,
 }: {
   children: React.ReactNode
-  className: string
+  xstyle: XStyle
 }) {
-  return (
-    <li
-      className={clx("flex gap-8 text-[2rem]", className)}
-      children={children}
-    />
-  )
+  return <li {...stylex.props(styles.item, xstyle)} children={children} />
 }
 
 function Feature({ text, imageURL, index }: IFeatureProps) {
   // oxlint-disable-next-line react/forbid-elements
-  const description = <p className={`self-center md:w-1/2`}>{text}</p>
+  const description = <p {...stylex.props(styles.text)}>{text}</p>
   const image = (
-    <div className="self-center md:w-1/2">
-      <img className="shadow" src={imageURL} alt="" />
+    <div {...stylex.props(styles.text)}>
+      <img {...stylex.props(styles.image)} src={imageURL} alt="" />
     </div>
   )
 
@@ -83,11 +183,7 @@ function Feature({ text, imageURL, index }: IFeatureProps) {
   return (
     <FeatureGrid
       key={text}
-      className={
-        isOdd(index)
-          ? "flex-wrap-reverse md:flex-nowrap"
-          : "flex-wrap md:flex-nowrap"
-      }
+      xstyle={isOdd(index) ? styles.oddFeature : styles.evenFeature}
     >
       {first}
       {second}
@@ -101,10 +197,10 @@ interface IHowItWorksContainerProps {
 function HowItWorksContainer({ children }: IHowItWorksContainerProps) {
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <section className="px-4 pt-4">
-      <HomeContainer className="grid">
-        <h2 className={styles.subtitle}>How it works</h2>
-        <ol className="grid gap-8">{children}</ol>
+    <section {...stylex.props(styles.howItWorksContainerRoot)}>
+      <HomeContainer xstyle={styles.homeContainer}>
+        <h2 {...stylex.props(styles.subtitle)}>How it works</h2>
+        <ol {...stylex.props(styles.howItWorksContainerList)}>{children}</ol>
       </HomeContainer>
     </section>
   )
@@ -117,9 +213,9 @@ interface IHowToProps {
 
 function HowTo({ content, index, imageURL }: IHowToProps) {
   return (
-    <FeatureGrid key={imageURL} className={"flex-wrap md:flex-nowrap"}>
+    <FeatureGrid key={imageURL} xstyle={styles.evenFeature}>
       {/* oxlint-disable-next-line react/forbid-elements */}
-      <p className="self-center md:w-1/2">
+      <p {...stylex.props(styles.text)}>
         {/* oxlint-disable-next-line react/forbid-elements */}
         <b>
           {index + 1}
@@ -127,8 +223,8 @@ function HowTo({ content, index, imageURL }: IHowToProps) {
         </b>
         {content}
       </p>
-      <div className="md:w-1/2">
-        <img className="shadow" src={imageURL} alt="" />
+      <div {...stylex.props(styles.container)}>
+        <img {...stylex.props(styles.image)} src={imageURL} alt="" />
       </div>
     </FeatureGrid>
   )
@@ -154,7 +250,7 @@ const howToSteps = [
     text: (
       <span>
         After logging in, add your recipes via the{" "}
-        <Link className="underline" to={pathRecipeAdd({})}>
+        <Link {...stylex.props(styles.link)} to={pathRecipeAdd({})}>
           add recipe
         </Link>{" "}
         form.
@@ -191,22 +287,22 @@ const howToSteps = [
 export const LandingPage = () => {
   return (
     <>
-      <nav className="flex h-[3.5rem] shrink-0 justify-between gap-1 pb-1 pl-1 pr-2 print:!hidden">
-        <div className="flex items-center justify-start">
+      <nav {...stylex.props(styles.nav)}>
+        <div {...stylex.props(styles.row)}>
           <NavLink to={pathHome({})}>
-            <span className="text-2xl">Recipe Yak</span>
+            <span {...stylex.props(styles.landingPageText)}>Recipe Yak</span>
           </NavLink>
         </div>
-        <div className="flex justify-self-end">
+        <div {...stylex.props(styles.landingPageRow)}>
           <NavLink to={pathLogin({})}>Login</NavLink>
           <NavLink to={pathSignup({})}>Signup</NavLink>
         </div>
       </nav>
       <ErrorBoundary>
-        <HomeContainer className="grid gap-4 px-4 pb-4">
+        <HomeContainer xstyle={styles.landingPageHomeContainer}>
           {/* oxlint-disable-next-line react/forbid-elements */}
-          <section className="mb-2 flex justify-center">
-            <h1 className="max-w-[900px] text-center text-[4rem] leading-[4rem]">
+          <section {...stylex.props(styles.section)}>
+            <h1 {...stylex.props(styles.title)}>
               A place to store, share, and create recipes
             </h1>
           </section>
@@ -214,16 +310,16 @@ export const LandingPage = () => {
             to={pathSignup({})}
             variant="primary"
             size="large"
-            className="justify-self-center"
+            xstyle={styles.button}
           >
             Create Account
           </Button>
         </HomeContainer>
 
         {/* oxlint-disable-next-line react/forbid-elements */}
-        <section className="bg-gradient-to-b from-[--color-background] from-50% to-[--color-primary] to-50% px-4 pt-4">
+        <section {...stylex.props(styles.landingPageSection)}>
           <HomeContainer>
-            <img className="shadow" src={landingImg} alt="" />
+            <img {...stylex.props(styles.image)} src={landingImg} alt="" />
           </HomeContainer>
         </section>
         <FeaturesContainer>
@@ -240,7 +336,7 @@ export const LandingPage = () => {
             to={pathSignup({})}
             variant="primary"
             size="large"
-            className="mb-2 mt-4 justify-self-center"
+            xstyle={styles.landingPageButton}
           >
             Create Account
           </Button>

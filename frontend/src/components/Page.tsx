@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -8,6 +9,48 @@ import { Helmet } from "@/components/Helmet"
 import { Navbar } from "@/components/Nav"
 import { SearchPalette } from "@/components/SearchPalette"
 import { pathHome } from "@/paths"
+import { breakpoints, colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  authBackground: {
+    backgroundColor: colors.primary,
+  },
+  navbar: {
+    order: { default: 4, [breakpoints.sm]: 1 },
+  },
+  container: {
+    order: 2,
+    width: "100%",
+    paddingInline: "0.75rem",
+    paddingBottom: "0.75rem",
+    paddingTop: 0,
+    color: { default: null, [breakpoints.print]: "black" },
+  },
+  footer: {
+    order: 3,
+  },
+  root: {
+    marginInline: "auto",
+    display: "flex",
+    minWidth: "min(400px,100% - 2rem)",
+    maxWidth: "min(400px,100% - 2rem)",
+    flexDirection: "column",
+  },
+  link: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingInline: 0,
+    paddingBottom: "0.75rem",
+    fontSize: "2rem",
+    fontWeight: 400,
+    color: "white",
+    textDecorationLine: "none",
+  },
+  text: {
+    fontWeight: 500,
+  },
+})
 
 const ContainerBase = ({
   children,
@@ -55,7 +98,7 @@ const ContainerBase = ({
       )}
       <ErrorBoundary>{children}</ErrorBoundary>
       <Navbar
-        className="order-4 sm:order-1"
+        xstyle={styles.navbar}
         includeSearch={includeSearch}
         triggerRef={triggerRef}
         setShowRecipeSearch={setShowRecipeSearch}
@@ -66,10 +109,10 @@ const ContainerBase = ({
 
 const Container = ({ children }: { children: React.ReactNode }) => (
   <>
-    <div className="order-2 w-full px-3 pb-3 pt-0 print:!text-black">
+    <div {...stylex.props(styles.container)}>
       <ErrorBoundary>{children}</ErrorBoundary>
     </div>
-    <Footer className="order-3" />
+    <Footer xstyle={styles.footer} />
   </>
 )
 
@@ -102,30 +145,23 @@ export function NavPage({
 
 export function AuthPage(props: { children: React.ReactNode; title: string }) {
   useEffect(() => {
-    const el = document.querySelector("html")
-    if (el) {
-      el.classList.add("bg-[--color-primary]")
-    }
+    const classNames =
+      stylex.props(styles.authBackground).className?.split(" ") ?? []
+    document.documentElement.classList.add(...classNames)
 
     return () => {
-      const el2 = document.querySelector("html")
-      if (el2) {
-        el2.classList.remove("bg-[--color-primary]")
-      }
+      document.documentElement.classList.remove(...classNames)
     }
   }, [])
 
   return (
     <div
       // 2 rem is roughly the padding we want on the side of the panel
-      className="mx-auto flex min-w-[min(400px,100%-2rem)] max-w-[min(400px,100%-2rem)] flex-col"
+      {...stylex.props(styles.root)}
     >
       <Helmet title={props.title} />
-      <Link
-        to={pathHome({})}
-        className="flex items-center justify-center px-0 pb-3 text-[2rem] font-normal text-white no-underline"
-      >
-        <span className="font-medium">Recipe Yak</span>
+      <Link to={pathHome({})} {...stylex.props(styles.link)}>
+        <span {...stylex.props(styles.text)}>Recipe Yak</span>
       </Link>
       {props.children}
     </div>

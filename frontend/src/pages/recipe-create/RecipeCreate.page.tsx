@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useState } from "react"
 import { useHistory } from "react-router"
 
@@ -6,7 +7,43 @@ import { NavPage } from "@/components/Page"
 import { TextInput } from "@/components/TextInput"
 import { errorMessage } from "@/http"
 import { useRecipeCreate } from "@/queries/useRecipeCreate"
+import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  text: {
+    textAlign: "left",
+    fontSize: "14px",
+    fontWeight: 500,
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  container: {
+    marginBottom: "0.25rem",
+    textAlign: "left",
+    color: colors.danger,
+  },
+  recipeCreatePageColumn: {
+    marginInline: "auto",
+    maxWidth: "500px",
+    flexDirection: "column",
+    textAlign: "center",
+  },
+  title: {
+    marginBlock: "0.5rem",
+    textAlign: "left",
+    fontSize: "1.125rem",
+    lineHeight: "1.75rem",
+    fontWeight: 500,
+  },
+  recipeCreatePageContainer: {
+    marginTop: "0.5rem",
+    textAlign: "center",
+  },
+})
 
 function CreateFromURLForm() {
   const [url, setUrl] = useState("")
@@ -28,8 +65,8 @@ function CreateFromURLForm() {
   }
   return (
     <form onSubmit={handleImport}>
-      <div className="text-left text-[14px] font-medium">URL</div>
-      <div className="flex flex-col gap-2">
+      <div {...stylex.props(styles.text)}>URL</div>
+      <div {...stylex.props(styles.column)}>
         <TextInput
           placeholder="https://cooking.nytimes.com..."
           name="recipe url"
@@ -48,7 +85,7 @@ function CreateFromURLForm() {
         </Button>
       </div>
       {recipeCreate.isError ? (
-        <div className="mb-1 text-left text-[--color-danger]">
+        <div {...stylex.props(styles.container)}>
           Error: {errorMessage(recipeCreate.error) ?? "something went wrong."}
         </div>
       ) : null}
@@ -79,8 +116,8 @@ function CreateManuallyForm() {
   }
   return (
     <form onSubmit={handleManualAdd}>
-      <div className="text-left text-[14px] font-medium">Title</div>
-      <div className="flex flex-col gap-2">
+      <div {...stylex.props(styles.text)}>Title</div>
+      <div {...stylex.props(styles.column)}>
         <TextInput
           placeholder="Butternutt Squash Soup"
           name="recipe url"
@@ -90,7 +127,7 @@ function CreateManuallyForm() {
           }}
         />
         {recipeCreate.isError ? (
-          <div className="mb-1 text-left text-[--color-danger]">
+          <div {...stylex.props(styles.container)}>
             Error:
             {errorMessage(recipeCreate.error) ??
               (recipeCreate.error instanceof Error
@@ -109,10 +146,10 @@ function CreateManuallyForm() {
 export function RecipeCreatePage() {
   return (
     <NavPage title="Add Recipe">
-      <div className="mx-auto max-w-[500px] flex-col text-center">
-        <h1 className="my-2 text-left text-lg font-medium">Add Recipe</h1>
+      <div {...stylex.props(styles.recipeCreatePageColumn)}>
+        <h1 {...stylex.props(styles.title)}>Add Recipe</h1>
         <CreateFromURLForm />
-        <div className="mt-2 text-center">or</div>
+        <div {...stylex.props(styles.recipeCreatePageContainer)}>or</div>
         <CreateManuallyForm />
       </div>
     </NavPage>

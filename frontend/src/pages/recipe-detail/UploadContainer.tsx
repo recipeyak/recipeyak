@@ -1,3 +1,12 @@
+import * as stylex from "@stylexjs/stylex"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+  },
+})
+
 export function UploadContainer({
   addFiles,
   children,
@@ -7,7 +16,7 @@ export function UploadContainer({
 }) {
   return (
     <div
-      className="flex flex-col"
+      {...stylex.props(styles.root)}
       onDragOver={(event) => {
         event.dataTransfer.dropEffect = "copy"
       }}

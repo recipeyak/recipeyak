@@ -1,5 +1,52 @@
-import { clx } from "@/classnames"
+import * as stylex from "@stylexjs/stylex"
+
+import { breakpoints, colors } from "@/tokens.stylex"
 import { formatImg } from "@/url"
+
+const styles = stylex.create({
+  root: {
+    display: { default: "grid", [breakpoints.print]: "none" },
+    borderRadius: "0.375rem",
+    backgroundColor: colors.backgroundEmptyImage,
+  },
+  image: {
+    zIndex: 10,
+    borderRadius: "0.375rem",
+    objectFit: "cover",
+    gridRowStart: 1,
+    gridColumnStart: 1,
+  },
+  loading: {
+    filter: "grayscale(100%)",
+  },
+  fill: {
+    aspectRatio: "1 / 1",
+    width: "100%",
+  },
+  thumbnail: {
+    height: "100px",
+    width: "100px",
+  },
+  background: {
+    position: "relative",
+    borderRadius: "0.375rem",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+    objectFit: "cover",
+    gridRowStart: 1,
+    gridColumnStart: 1,
+    "::after": {
+      content: "''",
+      pointerEvents: "none",
+      position: "absolute",
+      height: "100%",
+      width: "100%",
+      borderRadius: "0.375rem",
+      backdropFilter: "blur(6px)",
+    },
+  },
+})
 
 export function FilePreview({
   src,
@@ -16,18 +63,11 @@ export function FilePreview({
   fill?: boolean
   onClick?: () => void
 }) {
-  const sizeCss = fill ? "aspect-square w-full" : "h-[100px] w-[100px]"
+  const sizeStyle = fill ? styles.fill : styles.thumbnail
   return (
-    <div
-      className="grid rounded-md bg-[--color-background-empty-image] print:!hidden"
-      onClick={onClick}
-    >
+    <div {...stylex.props(styles.root)} onClick={onClick}>
       <img
-        className={clx(
-          "z-10 rounded-md object-cover [grid-area:1/1]",
-          sizeCss,
-          isLoading && "grayscale",
-        )}
+        {...stylex.props(styles.image, sizeStyle, isLoading && styles.loading)}
         loading="lazy"
         src={contentType.startsWith("image/") ? formatImg(src) : src}
       />
@@ -38,10 +78,7 @@ export function FilePreview({
             // TODO: could use a css var
             backgroundImage: `url(${backgroundUrl})`,
           }}
-          className={clx(
-            "relative rounded-md bg-cover bg-center bg-no-repeat object-cover [grid-area:1/1] after:pointer-events-none after:absolute after:h-full after:w-full after:rounded-md after:backdrop-blur-[6px] after:content-['']",
-            sizeCss,
-          )}
+          {...stylex.props(styles.background, sizeStyle)}
         />
       )}
     </div>

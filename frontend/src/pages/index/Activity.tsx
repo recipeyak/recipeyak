@@ -1,9 +1,9 @@
+import * as stylex from "@stylexjs/stylex"
 import { parseISO } from "date-fns"
 import { ChevronDown, ChevronRight } from "lucide-react"
 import React, { useState } from "react"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/Buttons"
 import { Loader } from "@/components/Loader"
@@ -22,18 +22,142 @@ import { RecipeSlide } from "@/pages/index/RecipeSlide"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
 import { pathProfileById } from "@/paths"
 import { useActivityList } from "@/queries/useActivityList"
+import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  overlappingAvatar: {
+    marginLeft: "-0.375rem",
+  },
+  medium: {
+    fontWeight: 500,
+  },
+  aboveRowTarget: {
+    position: "relative",
+    zIndex: 3,
+  },
+  byline: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.375rem",
+    paddingBottom: "0.25rem",
+  },
+  quiet: {
+    fontSize: "0.85rem",
+    color: colors.textMuted,
+  },
+  avatars: {
+    display: "flex",
+    flexShrink: 0,
+  },
+  photoRow: {
+    isolation: "isolate",
+    display: "flex",
+    gap: "0.25rem",
+  },
+  photo: {
+    position: "relative",
+    width: "1.75rem",
+  },
+  hiddenPhotoCount: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 20,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: "0.375rem",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    fontWeight: 500,
+    color: "white",
+  },
+  comment: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.375rem",
+  },
+  commentLink: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 1,
+  },
+  commentText: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+  },
+  firstComment: {
+    marginTop: "-0.125rem",
+  },
+  textAbovePhotos: {
+    marginBottom: "-0.125rem",
+  },
+  row: {
+    position: "relative",
+    isolation: "isolate",
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.125rem",
+    wordBreak: "break-word",
+  },
+  recipe: {
+    paddingBottom: "0.25rem",
+  },
+  rowTarget: {
+    "::after": {
+      content: "''",
+      position: "absolute",
+      inset: "-0.5rem",
+      zIndex: 2,
+    },
+  },
+  addedRecipe: {
+    paddingBottom: "0.375rem",
+  },
+  showMore: {
+    position: "static",
+    cursor: "pointer",
+    borderStyle: "none",
+    backgroundColor: "inherit",
+    paddingInline: 0,
+    paddingBlock: "0.25rem",
+    textAlign: "left",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    fontWeight: 500,
+    color: colors.textMuted,
+  },
+  days: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+    paddingTop: "0.25rem",
+  },
+  day: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.75rem",
+  },
+  title: {
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    fontWeight: 500,
+  },
+  dayRows: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: "1rem",
+  },
+})
 
 const MAX_ROWS = 8
 const MAX_COMMENTS = 2
 const MAX_RECIPES = 3
 const MAX_PHOTOS = 4
-
-const ROW_CSS = "relative isolate flex flex-col gap-0.5 [word-break:break-word]"
-const ROW_TARGET_CSS =
-  "after:absolute after:-inset-2 after:z-[2] after:content-['']"
-const ABOVE_ROW_TARGET_CSS = "relative z-[3]"
-const QUIET_CSS = "text-[0.85rem] text-[--color-text-muted] [&_a]:text-inherit"
 
 function noteURL(recipe: ActivityRecipe, noteId: number) {
   return `${recipeURL(recipe.id, recipe.name)}#note-${noteId}`
@@ -42,7 +166,7 @@ function noteURL(recipe: ActivityRecipe, noteId: number) {
 function UserLink({ user }: { user: ActivityUser }) {
   return (
     <Link
-      className={clx("font-medium", ABOVE_ROW_TARGET_CSS)}
+      {...stylex.props(styles.medium, styles.aboveRowTarget)}
       to={pathProfileById({ userId: user.id.toString() })}
     >
       {user.name}
@@ -52,7 +176,7 @@ function UserLink({ user }: { user: ActivityUser }) {
 
 function UserNames({ users }: { users: readonly ActivityUser[] }) {
   if (users.length === 0) {
-    return <span className="font-medium">Someone</span>
+    return <span {...stylex.props(styles.medium)}>Someone</span>
   }
   return (
     <>
@@ -74,13 +198,18 @@ function Byline({
   verb: string
 }) {
   return (
-    <div className={clx("flex items-center gap-1.5 pb-1", QUIET_CSS)}>
-      <div className="flex shrink-0 -space-x-1.5" aria-hidden>
+    <div {...stylex.props(styles.byline, styles.quiet)}>
+      <div {...stylex.props(styles.avatars)} aria-hidden>
         {users.length === 0 ? (
           <Avatar avatarURL={null} size={20} />
         ) : (
-          users.map((user) => (
-            <Avatar key={user.id} avatarURL={user.avatar_url} size={20} />
+          users.map((user, i) => (
+            <Avatar
+              key={user.id}
+              avatarURL={user.avatar_url}
+              size={20}
+              xstyle={i > 0 && styles.overlappingAvatar}
+            />
           ))
         )}
       </div>
@@ -98,9 +227,9 @@ function CommentPhotos({
 }) {
   const hiddenPhotos = attachments.length - MAX_PHOTOS
   return (
-    <div className="isolate flex gap-1">
+    <div {...stylex.props(styles.photoRow)}>
       {attachments.slice(0, MAX_PHOTOS).map((x, i) => (
-        <div key={x.id} className="relative w-7">
+        <div key={x.id} {...stylex.props(styles.photo)}>
           <FilePreview
             src={x.url}
             backgroundUrl={x.backgroundUrl}
@@ -108,7 +237,7 @@ function CommentPhotos({
             fill
           />
           {hiddenPhotos > 0 && i === MAX_PHOTOS - 1 && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/50 text-sm font-medium text-white">
+            <div {...stylex.props(styles.hiddenPhotoCount)}>
               +{hiddenPhotos}
             </div>
           )}
@@ -132,26 +261,32 @@ function Comment({
   const hasText = comment.text.trim() !== ""
   const hasPhotos = comment.attachments.length > 0
   return (
-    <div className={clx("flex flex-col gap-1.5", ABOVE_ROW_TARGET_CSS)}>
+    <div {...stylex.props(styles.comment, styles.aboveRowTarget)}>
       <Link
         to={noteURL(recipe, comment.id)}
         aria-label={`View comment on ${recipe.name}`}
-        className="absolute inset-0 z-[1]"
+        {...stylex.props(styles.commentLink)}
       />
       {(hasText || showName) && (
         <div
-          className={clx(
-            "line-clamp-2 [&_a]:relative [&_a]:z-[2]",
-            isFirst && "-mt-0.5",
-            hasPhotos && "-mb-0.5",
+          {...stylex.props(
+            styles.commentText,
+            isFirst && styles.firstComment,
+            hasPhotos && styles.textAbovePhotos,
           )}
         >
           {showName && comment.createdBy != null && (
             <>
-              <span className="font-medium">{comment.createdBy.name}</span>{" "}
+              <span {...stylex.props(styles.medium)}>
+                {comment.createdBy.name}
+              </span>{" "}
             </>
           )}
-          {hasText && <Markdown inline>{comment.text}</Markdown>}
+          {hasText && (
+            <Markdown inline raisedLinks>
+              {comment.text}
+            </Markdown>
+          )}
         </div>
       )}
       {hasPhotos && <CommentPhotos attachments={comment.attachments} />}
@@ -169,13 +304,13 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
     users.length > 1 || comments.some((c) => c.createdBy?.id !== users[0]?.id)
   const hiddenComments = comments.length - MAX_COMMENTS
   return (
-    <div className={ROW_CSS}>
+    <div {...stylex.props(styles.row)}>
       <Byline users={users} verb={row.verb} />
       <RecipeSlide
         recipe={recipe}
         to={url}
         imageSize={40}
-        className={clx("pb-1", ROW_TARGET_CSS)}
+        xstyle={[styles.recipe, styles.rowTarget]}
       />
       {comments.slice(-MAX_COMMENTS).map((comment, i) => (
         <Comment
@@ -187,7 +322,7 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
         />
       ))}
       {hiddenComments > 0 && (
-        <div className={QUIET_CSS}>
+        <div {...stylex.props(styles.quiet)}>
           {hiddenComments} more {hiddenComments === 1 ? "comment" : "comments"}
         </div>
       )}
@@ -203,24 +338,21 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
     isCollapsible && !isExpanded ? recipes.slice(0, MAX_RECIPES) : recipes
   const Chevron = isExpanded ? ChevronDown : ChevronRight
   return (
-    <div className={ROW_CSS}>
+    <div {...stylex.props(styles.row)}>
       <Byline users={users} verb={row.verb} />
       {visibleRecipes.map((recipe) => (
         <RecipeSlide
           key={recipe.id}
           recipe={recipe}
           imageSize={40}
-          className={clx("pb-1.5", ABOVE_ROW_TARGET_CSS)}
+          xstyle={[styles.addedRecipe, styles.aboveRowTarget]}
         />
       ))}
       {isCollapsible && (
         <Button
           variant="nostyle"
           aria-expanded={isExpanded}
-          className={clx(
-            "!static !cursor-pointer border-none bg-inherit !px-0 !py-1 text-left !text-sm font-medium !text-[--color-text-muted]",
-            !isExpanded && ROW_TARGET_CSS,
-          )}
+          xstyle={[styles.showMore, !isExpanded && styles.rowTarget]}
           onClick={() => {
             setIsExpanded((x) => !x)
           }}
@@ -237,15 +369,15 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
 
 function ActivityDays({ rows }: { rows: readonly ActivityRow[] }) {
   return (
-    <div className="flex flex-col gap-4 pt-1">
+    <div {...stylex.props(styles.days)}>
       {groupRowsByDay(rows.slice(0, MAX_ROWS)).map((day) => (
-        <div key={day.date} className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">
+        <div key={day.date} {...stylex.props(styles.day)}>
+          <h2 {...stylex.props(styles.title)}>
             <time dateTime={day.date}>
               {formatHumanDay(parseISO(day.date))}
             </time>
           </h2>
-          <div className="flex flex-col items-stretch gap-4">
+          <div {...stylex.props(styles.dayRows)}>
             {day.rows.map((row) => {
               switch (row.type) {
                 case "recipe":

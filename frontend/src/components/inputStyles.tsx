@@ -1,8 +1,39 @@
-import { clx } from "@/classnames"
+import * as stylex from "@stylexjs/stylex"
 
-export const inputStyles = (props: { error?: boolean; className?: string }) =>
-  clx(
-    "relative z-[1] w-full appearance-none items-center justify-start rounded-md border border-solid border-[--color-border] bg-[--color-background-card] px-2 py-[5px] align-top text-base text-[--color-text] shadow-none transition-[border-color,box-shadow] duration-200 [box-shadow:inset_0_1px_2px_rgba(10,10,10,0.1)] placeholder:text-[--color-input-placeholder]",
-    props.error && "border-[--color-danger]",
-    props.className,
-  )
+import { colors } from "@/tokens.stylex"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  input: {
+    position: "relative",
+    zIndex: 1,
+    width: "100%",
+    appearance: "none",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.5rem",
+    paddingBlock: "5px",
+    verticalAlign: "top",
+    fontSize: "1rem",
+    lineHeight: "1.5rem",
+    color: colors.text,
+    boxShadow: "inset 0 1px 2px rgba(10,10,10,0.1)",
+    transitionProperty: "border-color,box-shadow",
+    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionDuration: "200ms",
+    "::placeholder": { color: colors.inputPlaceholder },
+  },
+  error: {
+    borderColor: colors.danger,
+  },
+})
+
+export const inputStyles = (props: {
+  error?: boolean
+  xstyle?: XStyle
+}): XStyle => [styles.input, props.error && styles.error, props.xstyle]

@@ -1,4 +1,5 @@
 import { Hit } from "@algolia/client-search"
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 import { useFocusVisible } from "react-aria"
 import {
@@ -12,7 +13,6 @@ import {
   Popover,
 } from "react-aria-components"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { CustomHighlight } from "@/components/CustomHighlight"
 import { DateInput } from "@/components/DateInput"
@@ -21,6 +21,174 @@ import { Modal } from "@/components/Modal"
 import { toISODateString } from "@/date"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    width: "100%",
+  },
+  label: {
+    cursor: "default",
+    fontWeight: 500,
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  recipeSelectRoot: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  group: {
+    display: "flex",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+  },
+  input: {
+    width: "100%",
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "0%",
+    borderRadius: "0.375rem",
+    borderStyle: "none",
+    backgroundColor: "transparent",
+    paddingInline: "0.75rem",
+    paddingBlock: "0.5rem",
+    fontSize: "1rem",
+    lineHeight: "1.25rem",
+    color: colors.text,
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "-1px",
+    "::placeholder": { color: colors.inputPlaceholder },
+  },
+  focusVisible: {
+    outlineColor: {
+      default: "transparent",
+      ":focus-within": "rgb(47,129,247)",
+    },
+  },
+  button: {
+    display: "flex",
+    alignItems: "center",
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
+    borderTopRightRadius: "0.375rem",
+    borderBottomRightRadius: "0.375rem",
+    borderTopWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+    borderLeftWidth: "1px",
+    borderStyle: "solid",
+    paddingInline: "0.75rem",
+  },
+  popover: {
+    width: "var(--trigger-width)",
+    overflow: "auto",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    fontSize: "1rem",
+    lineHeight: "1.5rem",
+    boxShadow:
+      "0 0 0 0px #fff, 0 0 0 calc(1px + 0px) rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
+  },
+  listBox: {
+    maxHeight: "375px",
+    padding: "0.25rem",
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  userItemRoot: {
+    display: "flex",
+    cursor: "default",
+    userSelect: "none",
+    alignItems: "center",
+    gap: "0.5rem",
+    padding: "0.25rem",
+  },
+  text: {
+    display: "flex",
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "0%",
+    alignItems: "center",
+    gap: "0.75rem",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    fontWeight: 400,
+  },
+  userItemFocusVisible: {
+    borderRadius: "0.375rem",
+    outlineStyle: "solid",
+    outlineWidth: "3px",
+    outlineColor: "rgb(47,129,247)",
+  },
+  userItemText: {
+    display: "flex",
+    width: "1.25rem",
+    alignItems: "center",
+  },
+  recipeItemRoot: {
+    display: "flex",
+    cursor: "pointer",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  container: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+  },
+  archived: {
+    textDecorationLine: "line-through",
+  },
+  recipeItemContainer: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+  form: {
+    display: "flex",
+    height: "100%",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+  },
+  scheduleRecipeModalLabel: {
+    fontWeight: 500,
+  },
+  scheduleRecipeModalRow: {
+    marginTop: "auto",
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  scheduleRecipeModalButton: {
+    flexGrow: 1,
+  },
+  scheduleRecipeModalText: {
+    color: "#fb7185",
+  },
+})
 
 const CheckIcon = () => (
   <svg
@@ -52,9 +220,9 @@ function RecipeSelect({
 
   if (value != null) {
     return (
-      <div className="w-full">
-        <label className="cursor-default font-medium">Recipe</label>
-        <div className="flex items-center justify-between">
+      <div {...stylex.props(styles.root)}>
+        <label {...stylex.props(styles.label)}>Recipe</label>
+        <div {...stylex.props(styles.row)}>
           <RecipeItem
             key={value.id}
             sources={value.primary_image}
@@ -77,7 +245,7 @@ function RecipeSelect({
 
   return (
     <ComboBox
-      className="group flex w-full flex-col gap-1"
+      {...stylex.props(styles.recipeSelectRoot)}
       inputValue={query}
       onInputChange={setQuery}
       items={hits}
@@ -87,27 +255,20 @@ function RecipeSelect({
         onSelect(item)
       }}
     >
-      <Label className="cursor-default font-medium">Recipe</Label>
+      <Label {...stylex.props(styles.label)}>Recipe</Label>
 
-      <Group className="flex rounded-md border border-solid border-[--color-border]">
+      <Group {...stylex.props(styles.group)}>
         <Input
           className={() =>
-            clx(
-              "w-full flex-1 rounded-md border-none bg-transparent px-3 py-2 text-base leading-5 text-[--color-text] outline-none -outline-offset-1 placeholder:text-[--color-input-placeholder]",
-              isFocusVisible &&
-                "focus-within:outline focus-within:outline-[2px] focus-within:outline-[rgb(47,129,247)]",
-            )
+            stylex.props(styles.input, isFocusVisible && styles.focusVisible)
+              .className ?? ""
           }
           placeholder={"search recipes"}
         />
-        <Button className="flex items-center rounded-l-none rounded-r-md border-0 border-l border-solid px-3 transition">
-          ▼
-        </Button>
+        <Button xstyle={styles.button}>▼</Button>
       </Group>
-      <Popover className="w-[--trigger-width] overflow-auto rounded-md border border-solid border-[--color-border] bg-[--color-background-card] text-base shadow-lg ring-1 ring-black/5">
-        <ListBox<
-          (typeof hits)[number]
-        > className="max-h-[375px] p-1 outline-none">
+      <Popover {...stylex.props(styles.popover)}>
+        <ListBox<(typeof hits)[number]> {...stylex.props(styles.listBox)}>
           {(hit) => {
             return (
               <UserItem textValue={hit.name}>
@@ -130,24 +291,20 @@ function RecipeSelect({
 
 function UserItem(props: ListBoxItemProps & { children: React.ReactNode }) {
   return (
-    <ListBoxItem
-      {...props}
-      className="group flex cursor-default select-none items-center gap-2 p-1"
-    >
+    <ListBoxItem {...props} {...stylex.props(styles.userItemRoot)}>
       {({ isSelected, isFocusVisible }) => {
         return (
           <>
             <span
-              className={clx(
-                "group-selected:font-medium flex flex-1 items-center gap-3 truncate font-normal",
-                isFocusVisible &&
-                  "rounded-md outline outline-[3px] outline-[rgb(47,129,247)]",
+              {...stylex.props(
+                styles.text,
+                isFocusVisible && styles.userItemFocusVisible,
               )}
             >
               {props.children}
             </span>
             {isSelected && (
-              <span className="flex w-5 items-center">
+              <span {...stylex.props(styles.userItemText)}>
                 <CheckIcon />
               </span>
             )}
@@ -178,7 +335,7 @@ function RecipeItem({
 }) {
   return (
     <div
-      className="flex cursor-pointer items-center gap-2"
+      {...stylex.props(styles.recipeItemRoot)}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
@@ -199,15 +356,10 @@ function RecipeItem({
         width={40}
       />
       <div>
-        <div
-          className={clx(
-            "line-clamp-1 text-ellipsis",
-            archived && "line-through",
-          )}
-        >
+        <div {...stylex.props(styles.container, archived && styles.archived)}>
           {hit ? <CustomHighlight hit={hit} attribute="name" /> : name}
         </div>
-        <div className="line-clamp-1 text-ellipsis text-sm">
+        <div {...stylex.props(styles.recipeItemContainer)}>
           {hit ? <CustomHighlight hit={hit} attribute="author" /> : author}
         </div>
       </div>
@@ -258,7 +410,7 @@ export function ScheduleRecipeModal({
       onOpenChange={onOpenChange}
       children={({ close }) => (
         <form
-          className="flex h-full flex-col items-start gap-2"
+          {...stylex.props(styles.form)}
           onSubmit={(e) => {
             e.preventDefault()
             if (selectedItem == null) {
@@ -278,8 +430,11 @@ export function ScheduleRecipeModal({
         >
           <RecipeSelect onSelect={setSelectedItem} value={selectedItem} />
 
-          <label className="flex w-full flex-col gap-1">
-            <label className="font-medium" htmlFor="schedule-data">
+          <label {...stylex.props(styles.recipeSelectRoot)}>
+            <label
+              {...stylex.props(styles.scheduleRecipeModalLabel)}
+              htmlFor="schedule-data"
+            >
               Date
             </label>
             <DateInput
@@ -289,12 +444,20 @@ export function ScheduleRecipeModal({
             />
           </label>
 
-          <div className="mt-auto flex w-full items-center gap-2">
-            <Button className="grow" variant="primary" type="submit">
+          <div {...stylex.props(styles.scheduleRecipeModalRow)}>
+            <Button
+              xstyle={styles.scheduleRecipeModalButton}
+              variant="primary"
+              type="submit"
+            >
               Schedule
             </Button>
           </div>
-          {formError && <div className="text-rose-400">{formError}</div>}
+          {formError && (
+            <div {...stylex.props(styles.scheduleRecipeModalText)}>
+              {formError}
+            </div>
+          )}
         </form>
       )}
     />

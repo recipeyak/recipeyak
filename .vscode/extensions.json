@@ -10,7 +10,6 @@
     "chdsbd.githubinator",
     "charliermarsh.ruff",
     "redhat.vscode-yaml",
-    "bradlc.vscode-tailwindcss",
     "matangover.mypy"
   ]
 }

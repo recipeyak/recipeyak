@@ -1,4 +1,42 @@
+import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
+
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    cursor: "pointer",
+    borderStyle: "none",
+    backgroundColor: "unset",
+    padding: 0,
+    boxShadow: "none",
+  },
+  container: {
+    borderRadius: "9999px",
+    backgroundColor: colors.backgroundCard,
+    padding: "0.25rem",
+    color: colors.text,
+  },
+  modalCloseButtonRoot: {
+    position: "relative",
+    display: "flex",
+    width: "30px",
+    height: "30px",
+    flexShrink: 0,
+    cursor: "pointer",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: "9999px",
+    borderStyle: "none",
+    backgroundColor: {
+      default: colors.normalHoverBg,
+      ":hover": colors.normalActiveBg,
+    },
+    padding: 0,
+    color: { default: colors.textMuted, ":hover": colors.text },
+    "::before": { content: "''", position: "absolute", inset: "-7px" },
+  },
+})
 
 export function CloseButton({ onClose }: { onClose?: () => void }) {
   return (
@@ -11,9 +49,9 @@ export function CloseButton({ onClose }: { onClose?: () => void }) {
       type="button"
       onClick={onClose}
       data-testid="close modal"
-      className="cursor-pointer !border-none bg-[unset] p-0 !shadow-none"
+      {...stylex.props(styles.root)}
     >
-      <div className="rounded-full bg-[--color-background-card] p-1 text-[--color-text]">
+      <div {...stylex.props(styles.container)}>
         <X size={14} strokeWidth={3} />
       </div>
     </button>
@@ -32,7 +70,7 @@ export function ModalCloseButton({ onClose }: { onClose?: () => void }) {
       onClick={onClose}
       data-testid="close modal"
       aria-label="Close"
-      className="relative flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[--color-normal-hover-bg] p-0 text-[--color-text-muted] before:absolute before:inset-[-7px] before:content-[''] hover:bg-[--color-normal-active-bg] hover:text-[--color-text]"
+      {...stylex.props(styles.modalCloseButtonRoot)}
     >
       <X size={16} strokeWidth={2.5} />
     </button>

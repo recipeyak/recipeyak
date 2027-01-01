@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { DialogTrigger } from "react-aria-components"
 import { Link } from "react-router-dom"
 
@@ -20,7 +21,47 @@ import { pathProfileById, pathTeamInvite } from "@/paths"
 import { useTeamMemberDelete } from "@/queries/useTeamMemberDelete"
 import { useTeamMembersList } from "@/queries/useTeamMembersList"
 import { useTeamMemberUpdate } from "@/queries/useTeamMemberUpdate"
+import { colors } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
+
+const styles = stylex.create({
+  title: {
+    textAlign: "center",
+    fontSize: "1.5rem",
+    lineHeight: "2rem",
+    fontWeight: 700,
+    color: colors.textMuted,
+  },
+  text: {
+    textAlign: "center",
+  },
+  link: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  membersListText: {
+    fontWeight: 500,
+  },
+  membersRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  membersTitle: {
+    fontSize: "1.5rem",
+    lineHeight: "2rem",
+  },
+})
 
 function MembersList({
   teamId,
@@ -46,10 +87,8 @@ function MembersList({
   if (members.length === 0) {
     return (
       <div>
-        <h1 className="text-center text-2xl font-bold text-[--color-text-muted]">
-          No Team Members
-        </h1>
-        <div className="text-center">Add one via the Invite button</div>
+        <h1 {...stylex.props(styles.title)}>No Team Members</h1>
+        <div {...stylex.props(styles.text)}>Add one via the Invite button</div>
       </div>
     )
   }
@@ -93,7 +132,7 @@ function MembersList({
                   return (
                     <Cell>
                       <Link
-                        className="flex items-center gap-2"
+                        {...stylex.props(styles.link)}
                         to={pathProfileById({
                           userId: member.user.id.toString(),
                         })}
@@ -116,12 +155,12 @@ function MembersList({
                             {member.user.id === userId ? "Leave" : "Remove"}
                           </Button>
                           <Modal title="Delete Note">
-                            <div className="flex flex-col gap-2">
+                            <div {...stylex.props(styles.column)}>
                               <div>
                                 Are you sure you want to remove this member:{" "}
                                 {member.user.name}?
                               </div>
-                              <div className="flex gap-2">
+                              <div {...stylex.props(styles.row)}>
                                 <Button>Cancel</Button>
                                 <Button
                                   variant="danger"
@@ -165,7 +204,9 @@ function MembersList({
                           <option value="contributor">Contributor</option>
                         </Select>
                       ) : (
-                        <div className="font-medium">{member.level}</div>
+                        <div {...stylex.props(styles.membersListText)}>
+                          {member.level}
+                        </div>
                       )}
                     </Cell>
                   )
@@ -184,9 +225,9 @@ function MembersList({
 export function Members({ teamId }: { teamId: number }) {
   const teamMembers = useTeamMembersList({ teamId })
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl">Members</h2>
+    <div {...stylex.props(styles.column)}>
+      <div {...stylex.props(styles.membersRow)}>
+        <h2 {...stylex.props(styles.membersTitle)}>Members</h2>
         <Button
           variant="primary"
           to={pathTeamInvite({ teamId: teamId.toString() })}

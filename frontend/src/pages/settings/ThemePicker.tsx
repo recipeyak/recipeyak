@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
 import { BetterLabel } from "@/components/Label"
@@ -6,7 +7,82 @@ import { Select } from "@/components/Select"
 import { useUserUpdate } from "@/queries/useUserUpdate"
 import { themeSet } from "@/theme"
 import { Theme, THEME_IDS, THEME_META, ThemeMode } from "@/themeConstants"
+import { colors } from "@/tokens.stylex"
 import { useUserTheme } from "@/useUserTheme"
+
+const styles = stylex.create({
+  label: {
+    display: "flex",
+    maxWidth: "250px",
+    cursor: "pointer",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCalendarDay,
+  },
+  row: {
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    gap: "0.25rem",
+    borderTopWidth: "1px",
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+    borderLeftWidth: 0,
+    borderStyle: "solid",
+    borderColor: colors.border,
+    paddingBlock: "0.5rem",
+    paddingInline: "0.75rem",
+  },
+  radioButton: {
+    marginRight: "0.25rem",
+  },
+  text: {
+    fontWeight: 500,
+  },
+  icon: {
+    width: "100%",
+    borderTopLeftRadius: "0.375rem",
+    borderTopRightRadius: "0.375rem",
+    borderBottomRightRadius: 0,
+    borderBottomLeftRadius: 0,
+  },
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+  betterLabel: {
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  mode: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  singleTheme: {
+    marginBlock: "0.5rem",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.75rem",
+  },
+  syncedThemes: {
+    display: "flex",
+    columnGap: "1.25rem",
+  },
+  grid: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+})
 
 function ThemeList(props: { value: Theme; onChange: (value: Theme) => void }) {
   return (
@@ -14,20 +90,17 @@ function ThemeList(props: { value: Theme; onChange: (value: Theme) => void }) {
       {THEME_IDS.map((themeId) => {
         const theme = THEME_META[themeId]
         return (
-          <label
-            key={themeId}
-            className="flex max-w-[250px] cursor-pointer flex-col items-start rounded-md border border-solid border-[--color-border] bg-[--color-background-calendar-day]"
-          >
+          <label key={themeId} {...stylex.props(styles.label)}>
             <RecipeDetailSkeleton fgFill={theme.fgFill} bgFill={theme.bgFill} />
-            <div className="flex w-full items-center gap-1 border-[0] border-t border-solid border-[--color-border] p-2 px-3">
+            <div {...stylex.props(styles.row)}>
               <RadioButton
-                className="mr-1"
+                xstyle={styles.radioButton}
                 checked={themeId === props.value}
                 onClick={() => {
                   props.onChange(themeId)
                 }}
               />
-              <span className="font-medium">{theme.displayName}</span>
+              <span {...stylex.props(styles.text)}>{theme.displayName}</span>
             </div>
           </label>
         )
@@ -49,7 +122,7 @@ const RecipeDetailSkeleton = ({
     // TODO: not sure this is doing anything
     preserveAspectRatio="slice xMidYMid"
     fill="none"
-    className="w-full rounded-md rounded-b-[0]"
+    {...stylex.props(styles.icon)}
   >
     <path fill={bgFill} d="M0 0h270v168H0z" />
     <path
@@ -85,11 +158,11 @@ export function ThemePicker() {
   }
 
   return (
-    <div className="flex flex-col items-start">
-      <BetterLabel className="text-xl">Theme</BetterLabel>
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col">
-          <BetterLabel htmlFor="theme_mode" className="font-medium">
+    <div {...stylex.props(styles.root)}>
+      <BetterLabel xstyle={styles.betterLabel}>Theme</BetterLabel>
+      <div {...stylex.props(styles.column)}>
+        <div {...stylex.props(styles.mode)}>
+          <BetterLabel htmlFor="theme_mode" xstyle={styles.text}>
             Mode
           </BetterLabel>
           <Select
@@ -107,7 +180,7 @@ export function ThemePicker() {
         </div>
 
         {formState.mode === "single" && (
-          <div className="my-2 flex flex-wrap gap-3">
+          <div {...stylex.props(styles.singleTheme)}>
             <ThemeList
               value={formState.day}
               onChange={(day) => {
@@ -121,8 +194,8 @@ export function ThemePicker() {
           </div>
         )}
         {formState.mode === "sync_with_system" && (
-          <div className="flex space-x-5">
-            <div className="grid gap-2">
+          <div {...stylex.props(styles.syncedThemes)}>
+            <div {...stylex.props(styles.grid)}>
               <BetterLabel>Day Theme</BetterLabel>
 
               <ThemeList
@@ -136,7 +209,7 @@ export function ThemePicker() {
                 }}
               />
             </div>
-            <div className="grid gap-2">
+            <div {...stylex.props(styles.grid)}>
               <BetterLabel>Night Theme</BetterLabel>
 
               <ThemeList

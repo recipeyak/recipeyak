@@ -29,6 +29,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+import * as stylex from "@stylexjs/stylex"
 import {
   CornerRightDown,
   CornerRightUp,
@@ -44,7 +45,6 @@ import { useFocusVisible } from "react-aria"
 import { Menu, MenuTrigger, PressEvent, Separator } from "react-aria-components"
 import { useDrag, useDrop } from "react-dnd"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { focusVisibleStyles } from "@/components/ButtonStyles"
 import { BetterLabel } from "@/components/Label"
@@ -56,6 +56,69 @@ import { DragDrop, handleDndHover } from "@/dragDrop"
 import { useStepCreate } from "@/queries/useStepCreate"
 import { useStepDelete } from "@/queries/useStepDelete"
 import { useStepUpdate } from "@/queries/useStepUpdate"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    cursor: "pointer",
+    borderRadius: "0.25rem",
+    borderStyle: "none",
+    backgroundColor: "unset",
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  ellipsis: {
+    color: colors.text,
+  },
+  stepRoot: {
+    marginBottom: "0.75rem",
+  },
+  dragging: {
+    opacity: 0,
+  },
+  row: {
+    display: "flex",
+    justifyContent: "space-between",
+  },
+  stepRow: {
+    display: "flex",
+    alignItems: "center",
+  },
+  gripVertical: {
+    marginLeft: "-0.25rem",
+    cursor: "move",
+    paddingRight: "0.25rem",
+  },
+  menu: {
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  divider: {
+    marginBlock: "0.25rem",
+    height: "1px",
+    backgroundColor: colors.border,
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  stepBodyRow: {
+    display: "flex",
+    justifyContent: "flex-end",
+  },
+  editActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  editingEnabled: {
+    cursor: "pointer",
+  },
+})
 
 export function MoreButton() {
   // We don't want focus rings to appear on non-keyboard devices like iOS, so
@@ -65,12 +128,9 @@ export function MoreButton() {
     <Button
       size="small"
       variant="nostyle"
-      className={clx(
-        "cursor-pointer rounded border-none bg-[unset] outline-none",
-        focusVisibleStyles(isFocusVisible),
-      )}
+      xstyle={[styles.root, focusVisibleStyles(isFocusVisible)]}
     >
-      <Ellipsis className="text-[--color-text]" size={20} />
+      <Ellipsis {...stylex.props(styles.ellipsis)} size={20} />
     </Button>
   )
 }
@@ -138,12 +198,12 @@ export function Step({
   return (
     <div
       ref={isEditing ? ref : undefined}
-      className={clx("mb-3", isDragging && "opacity-0")}
+      {...stylex.props(styles.stepRoot, isDragging && styles.dragging)}
     >
-      <div className="flex justify-between">
-        <div className="flex items-center">
+      <div {...stylex.props(styles.row)}>
+        <div {...stylex.props(styles.stepRow)}>
           {isEditing && (
-            <GripVertical size={18} className="-ml-1 cursor-move pr-1" />
+            <GripVertical size={18} {...stylex.props(styles.gripVertical)} />
           )}
           <BetterLabel
             ref={isEditing ? dragRef : undefined}
@@ -319,7 +379,7 @@ function StepEditMenu({
       <MoreButton />
       <MenuPopover>
         <Menu
-          className="outline-none"
+          {...stylex.props(styles.menu)}
           onAction={(actionId) => {
             const action = actions.find(
               (x) => x.type === "action" && x.id === actionId,
@@ -334,7 +394,7 @@ function StepEditMenu({
               return (
                 <Separator
                   key={"sep" + idx}
-                  className="my-1 h-[1px] bg-[--color-border]"
+                  {...stylex.props(styles.divider)}
                 />
               )
             } else {
@@ -414,7 +474,7 @@ function StepBody({
   }
 
   const inner = isEditingStep ? (
-    <form className="flex flex-col gap-2">
+    <form {...stylex.props(styles.form)}>
       <Textarea
         autoFocus
         onChange={(e) => {
@@ -432,8 +492,8 @@ function StepBody({
         placeholder="Add you text here"
         name="text"
       />
-      <div className="flex justify-end">
-        <div className="flex gap-2">
+      <div {...stylex.props(styles.stepBodyRow)}>
+        <div {...stylex.props(styles.editActions)}>
           <Button size="small" onClick={handleCancel}>
             Cancel
           </Button>
@@ -452,5 +512,9 @@ function StepBody({
     <StepView text={text} />
   )
 
-  return <div className={clx(editingEnabled && "cursor-pointer")}>{inner}</div>
+  return (
+    <div {...stylex.props(editingEnabled && styles.editingEnabled)}>
+      {inner}
+    </div>
+  )
 }

@@ -8,9 +8,6 @@
   "bracketSpacing": true,
   "printWidth": 80,
   "sortPackageJson": false,
-  "sortTailwindcss": {
-    "functions": ["clx", "clsx", "classNames", "cls", "className"]
-  },
   "ignorePatterns": ["build/", "dist/", "coverage/"],
   "sortImports": {
     "groups": [

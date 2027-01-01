@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["import", "typescript", "react"],
-  "jsPlugins": ["./oxlint-plugin.js", "eslint-plugin-tailwindcss"],
+  "jsPlugins": ["./oxlint-plugin.js", "@stylexjs/eslint-plugin"],
   "categories": {
     "correctness": "off"
   },
@@ -17,8 +17,7 @@
     "build/",
     "oxlint-plugin.js",
     "vite.config.ts",
-    "vitest-setup.ts",
-    "tailwind.config.js"
+    "vitest-setup.ts"
   ],
   "rules": {
     "no-debugger": "error",
@@ -38,14 +37,6 @@
       {
         "selector": "JSXAttribute[name.name='style'][value.type='JSXExpressionContainer'][value.expression.type='ObjectExpression'][value.expression.properties.length=0]",
         "message": "Avoid empty style={{}}."
-      },
-      {
-        "selector": "Literal[value=/var\\(--.*]/]",
-        "message": "Use tailwind css variable shorthand instead. eg. text-[--color-primary] instead of text-[var(--color-primary)]"
-      },
-      {
-        "selector": "JSXAttribute[name.name='className'][value.value='']",
-        "message": "Avoid empty className=\"\"."
       },
       {
         "selector": "JSXAttribute[name.name='style'][value.type='JSXExpressionContainer'][value.expression.type='ObjectExpression']",
@@ -203,24 +194,8 @@
     ],
     "react/no-danger": "error",
     "eqeqeq": ["error", "smart"],
-    "tailwindcss/enforces-negative-arbitrary-values": "error",
-    "tailwindcss/enforces-shorthand": "error",
-    "tailwindcss/migration-from-tailwind-2": "error",
-    "tailwindcss/no-custom-classname": [
-      "error",
-      {
-        "callees": [
-          "classnames",
-          "clsx",
-          "ctl",
-          "cva",
-          "tv",
-          "clx",
-          "cls",
-          "classNames"
-        ]
-      }
-    ],
-    "tailwindcss/no-contradicting-classname": "error"
+    "@stylexjs/valid-styles": "error",
+    "@stylexjs/no-unused": "error",
+    "@stylexjs/valid-shorthands": "error"
   }
 }

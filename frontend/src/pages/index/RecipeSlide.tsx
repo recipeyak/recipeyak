@@ -1,8 +1,40 @@
+import * as stylex from "@stylexjs/stylex"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Image } from "@/components/Image"
 import { recipeURL } from "@/urls"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  row: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  column: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+  },
+  container: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+  },
+  archivedAt: {
+    textDecorationLine: "line-through",
+  },
+  recipeSlideContainer: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+    fontSize: "0.875em",
+  },
+})
 
 export type Recipe = {
   readonly id: number | string
@@ -20,16 +52,16 @@ export function RecipeSlide({
   recipe: r,
   to = recipeURL(r.id, r.name),
   imageSize = 48,
-  className,
+  xstyle,
 }: {
   recipe: Recipe
   to?: string
   imageSize?: 40 | 48
-  className?: string
+  xstyle?: XStyle
 }) {
   return (
-    <Link to={to} className={className}>
-      <div className="flex items-center gap-2">
+    <Link to={to} {...stylex.props(xstyle)}>
+      <div {...stylex.props(styles.row)}>
         <Image
           width={imageSize}
           height={imageSize}
@@ -38,18 +70,16 @@ export function RecipeSlide({
           sources={r.primaryImage}
           rounded
         />
-        <div className="flex w-full flex-col">
+        <div {...stylex.props(styles.column)}>
           <div
-            className={clx(
-              "line-clamp-1 text-ellipsis",
-              r.archivedAt != null && "line-through",
+            {...stylex.props(
+              styles.container,
+              r.archivedAt != null && styles.archivedAt,
             )}
           >
             {r.name}
           </div>
-          <div className="line-clamp-1 text-ellipsis text-[0.875em]">
-            {r.author}
-          </div>
+          <div {...stylex.props(styles.recipeSlideContainer)}>{r.author}</div>
         </div>
       </div>
     </Link>

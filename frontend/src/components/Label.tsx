@@ -1,6 +1,23 @@
+import * as stylex from "@stylexjs/stylex"
 import { ForwardedRef, forwardRef } from "react"
 
-import { clx } from "@/classnames"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  label: {
+    display: "block",
+    fontSize: "1rem",
+    lineHeight: "1.5rem",
+    fontWeight: 600,
+  },
+  betterLabelLabel: {
+    marginRight: "0.75rem",
+    fontWeight: 700,
+  },
+  cursor: {
+    cursor: "move",
+  },
+})
 
 export function Label({
   children,
@@ -12,7 +29,7 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className="block text-base font-semibold"
+      {...stylex.props(styles.label)}
       children={children}
     />
   )
@@ -23,20 +40,24 @@ export const BetterLabel = forwardRef(
     {
       children,
       cursor,
-      className,
+      xstyle,
       ...props
     }: {
       htmlFor?: string
       children: React.ReactNode
       cursor?: "move"
-      className?: string
+      xstyle?: XStyle
     },
     ref: ForwardedRef<HTMLLabelElement>,
   ) => {
     return (
       <label
         ref={ref}
-        className={clx("mr-3 font-bold", cursor && "cursor-move", className)}
+        {...stylex.props(
+          styles.betterLabelLabel,
+          cursor && styles.cursor,
+          xstyle,
+        )}
         children={children}
         {...props}
       />

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { LocationDescriptor } from "history"
 import * as React from "react"
 import { ForwardedRef, forwardRef, useRef } from "react"
@@ -7,8 +8,109 @@ import { Button as AriaButton, PressEvent } from "react-aria-components"
 import { Link } from "react-router-dom"
 
 import { assertNever } from "@/assert"
-import { clx } from "@/classnames"
 import { focusVisibleStyles } from "@/components/ButtonStyles"
+import { breakpoints, colors } from "@/tokens.stylex"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  normalDisabled: {
+    borderColor: colors.normalDisabledBorder,
+    backgroundColor: colors.normalDisabledBg,
+    color: colors.normalDisabledText,
+  },
+  normalPressed: {
+    borderColor: colors.normalActiveBorder,
+    backgroundColor: colors.normalActiveBg,
+    color: colors.normalActiveText,
+  },
+  normalHovered: {
+    borderColor: colors.normalHoverBorder,
+    backgroundColor: colors.normalHoverBg,
+    color: colors.normalHoverText,
+  },
+  normal: {
+    borderColor: colors.normalDefaultBorder,
+    backgroundColor: colors.normalDefaultBg,
+    color: colors.normalDefaultText,
+  },
+  primaryDisabled: {
+    borderColor: colors.primaryDisabledBorder,
+    backgroundColor: colors.primaryDisabledBg,
+    color: colors.primaryDisabledText,
+  },
+  primaryPressed: {
+    borderColor: colors.primaryActiveBorder,
+    backgroundColor: colors.primaryActiveBg,
+    color: colors.primaryActiveText,
+  },
+  primaryHovered: {
+    borderColor: colors.primaryHoverBorder,
+    backgroundColor: colors.primaryHoverBg,
+    color: colors.primaryHoverText,
+  },
+  primary: {
+    borderColor: colors.primaryDefaultBorder,
+    backgroundColor: colors.primaryDefaultBg,
+    color: colors.primaryDefaultText,
+  },
+  dangerDisabled: {
+    borderColor: colors.dangerDisabledBorder,
+    backgroundColor: colors.dangerDisabledBg,
+    color: colors.dangerDisabledText,
+  },
+  dangerHovered: {
+    borderColor: colors.dangerHoverBorder,
+    backgroundColor: colors.dangerHoverBg,
+    color: colors.dangerHoverText,
+  },
+  dangerPressed: {
+    borderColor: colors.dangerActiveBorder,
+    backgroundColor: colors.dangerActiveBg,
+  },
+  danger: {
+    borderColor: colors.dangerDefaultBorder,
+    backgroundColor: colors.dangerDefaultBg,
+    color: colors.dangerDefaultText,
+  },
+  gradient: {
+    pointerEvents: "auto",
+    borderStyle: "none",
+    color: "white",
+    boxShadow: "none",
+    backdropFilter: "blur(10px)",
+    backgroundColor: "rgba(0,0,0,0.46)",
+  },
+  sizeSmall: {
+    fontSize: "0.75rem",
+  },
+  sizeLarge: {
+    fontSize: "1.5rem",
+    lineHeight: "2rem",
+  },
+  base: {
+    position: "relative",
+    display: { default: "inline-flex", [breakpoints.print]: "none" },
+    cursor: { default: "pointer", ":disabled": "default" },
+    userSelect: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    whiteSpace: "nowrap",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    paddingBlock: "0.25rem",
+    paddingInline: "0.75rem",
+    textAlign: "center",
+    verticalAlign: "top",
+    fontSize: "0.875rem",
+    lineHeight: 1.5,
+    fontWeight: 500,
+    textDecorationLine: "none",
+    transitionProperty: "border-color,background-color",
+    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionDuration: "75ms",
+  },
+})
 
 type Variant = "primary" | "danger" | "gradient" | "nostyle" | undefined
 type Size = "normal" | "small" | "large"
@@ -18,70 +120,66 @@ function getVariantStyles(
   isHovered: boolean,
   isPressed: boolean,
   isDisabled: boolean,
-): string {
+): XStyle {
   switch (variant) {
     case undefined: {
       if (isDisabled) {
-        return "border-[--color-normal-disabled-border] bg-[--color-normal-disabled-bg] text-[--color-normal-disabled-text]"
+        return styles.normalDisabled
       }
       if (isPressed) {
-        return "border-[--color-normal-active-border] bg-[--color-normal-active-bg] text-[--color-normal-active-text]"
+        return styles.normalPressed
       }
       if (isHovered) {
-        return "border-[--color-normal-hover-border] bg-[--color-normal-hover-bg] text-[--color-normal-hover-text]"
+        return styles.normalHovered
       }
-      return "border-[--color-normal-default-border] bg-[--color-normal-default-bg] text-[--color-normal-default-text]"
+      return styles.normal
     }
     case "primary": {
       if (isDisabled) {
-        return "border-[--color-primary-disabled-border] bg-[--color-primary-disabled-bg] text-[--color-primary-disabled-text]"
+        return styles.primaryDisabled
       }
       if (isPressed) {
-        return "border-[--color-primary-active-border] bg-[--color-primary-active-bg] text-[--color-primary-active-text]"
+        return styles.primaryPressed
       }
       if (isHovered) {
-        return "border-[--color-primary-hover-border] bg-[--color-primary-hover-bg] text-[--color-primary-hover-text]"
+        return styles.primaryHovered
       }
-      return "border-[--color-primary-default-border] bg-[--color-primary-default-bg] text-[--color-primary-default-text]"
+      return styles.primary
     }
     case "danger": {
       if (isDisabled) {
-        return "border-[--color-danger-disabled-border] bg-[--color-danger-disabled-bg] text-[--color-danger-disabled-text]"
+        return styles.dangerDisabled
       }
       if (isHovered) {
-        return "border-[--color-danger-hover-border] bg-[--color-danger-hover-bg] text-[--color-danger-hover-text]"
+        return styles.dangerHovered
       }
       if (isPressed) {
-        return "border-[--color-danger-active-border] bg-[--color-danger-active-bg]"
+        return styles.dangerPressed
       }
-      return "border-[--color-danger-default-border] bg-[--color-danger-default-bg] text-[--color-danger-default-text]"
+      return styles.danger
     }
     case "gradient":
-      return "pointer-events-auto !border-none text-white !shadow-none backdrop-blur-[10px] ![background-color:rgba(0,0,0,0.46)]"
+      return styles.gradient
     default:
       assertNever(variant)
   }
 }
 
-function getSizeStyles(size: Size): string {
+function getSizeStyles(size: Size): XStyle {
   switch (size) {
     case "normal":
-      return "text-base"
+      return null
     case "small":
-      return "text-xs"
+      return styles.sizeSmall
     case "large":
-      return "!text-2xl"
+      return styles.sizeLarge
     default:
       assertNever(size)
   }
 }
 
-function getBaseStyles(size: Size, isFocusVisible: boolean): string {
-  return clx(
-    "relative inline-flex cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-md border border-solid p-0 px-3 py-1 text-center align-top text-sm font-medium leading-[1.5] no-underline transition-[border-color,background-color] duration-75 disabled:cursor-default print:!hidden",
-    focusVisibleStyles(isFocusVisible),
-    getSizeStyles(size),
-  )
+function getBaseStyles(size: Size, isFocusVisible: boolean): XStyle {
+  return [styles.base, focusVisibleStyles(isFocusVisible), getSizeStyles(size)]
 }
 
 function getButtonStyles({
@@ -98,14 +196,14 @@ function getButtonStyles({
   isHovered: boolean
   isPressed: boolean
   isDisabled: boolean
-}) {
+}): XStyle {
   if (variant === "nostyle") {
-    return ""
+    return null
   }
-  return clx(
+  return [
     getBaseStyles(size, isFocusVisible),
     getVariantStyles(variant, isHovered, isPressed, isDisabled),
-  )
+  ]
 }
 
 function LinkButton({
@@ -113,7 +211,7 @@ function LinkButton({
   to,
   variant,
   size,
-  className,
+  xstyle,
   children,
   active,
   ...props
@@ -123,7 +221,7 @@ function LinkButton({
   variant: Variant
   size: Size
   active: boolean
-  className: string | undefined
+  xstyle: XStyle | undefined
   children: React.ReactNode
   style?: React.CSSProperties | undefined
 }) {
@@ -148,8 +246,7 @@ function LinkButton({
       {...hoverProps}
       to={to}
       ref={linkRef}
-      className={clx(
-        className,
+      {...stylex.props(
         getButtonStyles({
           variant,
           size,
@@ -158,6 +255,7 @@ function LinkButton({
           isPressed: isLinkPressed || active,
           isDisabled: disabled ?? false,
         }),
+        xstyle,
       )}
     >
       {children}
@@ -169,7 +267,7 @@ export const Button = forwardRef(
   (
     {
       loading,
-      className,
+      xstyle,
       size = "normal",
       children,
       variant,
@@ -180,7 +278,7 @@ export const Button = forwardRef(
     }: {
       size?: "small" | "normal" | "large"
       style?: React.CSSProperties
-      className?: string
+      xstyle?: XStyle
       "aria-label"?: string
       active?: boolean
       children: React.ReactNode
@@ -211,7 +309,7 @@ export const Button = forwardRef(
           variant={variant}
           active={isActive}
           size={size}
-          className={className}
+          xstyle={xstyle}
           children={children}
         />
       )
@@ -228,8 +326,7 @@ export const Button = forwardRef(
         isDisabled={loading || disabled}
         type={type ?? "button"}
         className={(p) =>
-          clx(
-            className,
+          stylex.props(
             getButtonStyles({
               variant,
               size,
@@ -238,7 +335,8 @@ export const Button = forwardRef(
               isPressed: p.isPressed || isActive,
               isDisabled: p.isDisabled,
             }),
-          )
+            xstyle,
+          ).className ?? ""
         }
       >
         {children}

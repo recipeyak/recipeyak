@@ -1,14 +1,56 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useState } from "react"
 import { useDrag, useFocusVisible } from "react-aria"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Image } from "@/components/Image"
 import { isInsideChangeWindow } from "@/date"
 import { DragDrop } from "@/dragDrop"
 import { ScheduledRecipeEditModal } from "@/pages/schedule/ScheduledRecipeEditModal"
 import { recipeURL } from "@/urls"
 import { useGlobalEvent } from "@/useGlobalEvent"
+
+const styles = stylex.create({
+  visible: {
+    visibility: "visible",
+  },
+  notVisible: {
+    visibility: "hidden",
+  },
+  link: {
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    gap: "0.5rem",
+    borderRadius: "0.375rem",
+  },
+  focusVisible: {
+    outlineStyle: { default: null, ":focus-visible": "solid" },
+    outlineWidth: { default: null, ":focus-visible": "2px" },
+    outlineOffset: { default: null, ":focus-visible": "-2px" },
+    outlineColor: { default: null, ":focus-visible": "rgb(47,129,247)" },
+  },
+  notFocusVisible: {
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  container: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 3,
+    textOverflow: "ellipsis",
+    overflowWrap: "break-word",
+    fontSize: "0.875rem",
+    lineHeight: 1.25,
+    fontWeight: 600,
+  },
+  archived: {
+    textDecorationLine: "line-through",
+  },
+})
 
 interface ICalendarItemProps {
   readonly remove: () => void
@@ -88,15 +130,14 @@ export function CalendarItem({
       <li
         ref={ref}
         {...dragProps}
-        className={clx(visibility === "visible" ? "visible" : "invisible")}
+        {...stylex.props(
+          visibility === "visible" ? styles.visible : styles.notVisible,
+        )}
       >
         <Link
-          className={clx(
-            "flex w-full items-center gap-2 rounded-md",
-            // only want to show focus outline on devices with a keyboard aka not most phones
-            isFocusVisible
-              ? "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[rgb(47,129,247)]"
-              : "outline-none",
+          {...stylex.props(
+            styles.link,
+            isFocusVisible ? styles.focusVisible : styles.notFocusVisible,
           )}
           to={recipeURL(recipeID, recipeName)}
           onClick={(e) => {
@@ -115,12 +156,7 @@ export function CalendarItem({
             grayscale={archived}
             rounded
           />
-          <div
-            className={clx(
-              "line-clamp-3 text-ellipsis break-words text-sm font-semibold leading-tight",
-              archived && "line-through",
-            )}
-          >
+          <div {...stylex.props(styles.container, archived && styles.archived)}>
             {recipeName}
           </div>
         </Link>

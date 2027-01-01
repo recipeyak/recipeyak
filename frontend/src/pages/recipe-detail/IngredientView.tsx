@@ -1,14 +1,36 @@
+import * as stylex from "@stylexjs/stylex"
 import { GripVertical } from "lucide-react"
 import { DragElementWrapper, DragSourceOptions } from "react-dnd"
 
-import { clx } from "@/classnames"
+import { bakingStyles } from "@/components/bakingStyles"
 import { Markdown } from "@/components/Markdown"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { normalizeUnitsFracs } from "@/text"
-import {
-  THEME_CSS_BAKING_POWDER,
-  THEME_CSS_BAKING_SODA,
-} from "@/themeConstants"
+import { breakpoints, colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  markdown: {
+    fontWeight: 500,
+  },
+  text: {
+    color: { default: colors.textMuted, [breakpoints.print]: "black" },
+  },
+  root: {
+    display: "flex",
+    cursor: "auto",
+    userSelect: "text",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.25rem",
+    whiteSpace: "pre-wrap",
+    paddingBottom: "0.5rem",
+    lineHeight: "1.25rem",
+  },
+  gripVertical: {
+    flexShrink: 0,
+    cursor: "move",
+  },
+})
 
 type Ingredient = Recipe["ingredients"][number]
 interface IIngredientVIewProps {
@@ -34,26 +56,20 @@ export function IngredientViewContent({
   const isBakingPowder = name.toLocaleLowerCase() === "baking powder"
   return (
     <>
-      <Markdown inline className="font-medium">
+      <Markdown inline xstyle={styles.markdown}>
         {quantity}
       </Markdown>{" "}
       <Markdown
         inline
-        className={clx(
-          isBakingSoda && THEME_CSS_BAKING_SODA,
-          isBakingPowder && THEME_CSS_BAKING_POWDER,
-        )}
+        xstyle={[
+          isBakingSoda && bakingStyles.soda,
+          isBakingPowder && bakingStyles.powder,
+        ]}
       >
         {name}
       </Markdown>
       <Markdown inline>{description}</Markdown>{" "}
-      {optional ? (
-        <span className="text-[--color-text-muted] print:!text-black">
-          [optional]
-        </span>
-      ) : (
-        ""
-      )}
+      {optional ? <span {...stylex.props(styles.text)}>[optional]</span> : ""}
     </>
   )
 }
@@ -68,12 +84,14 @@ export default function IngredientView({
 }: IIngredientVIewProps & { isEditing: boolean }) {
   return (
     <div
-      className="flex cursor-auto select-text items-center justify-between gap-1 whitespace-pre-wrap pb-2 leading-5"
+      {...stylex.props(styles.root)}
       ref={(el) => {
         dragRef?.(el)
       }}
     >
-      {isEditing && <GripVertical size={18} className="shrink-0 cursor-move" />}
+      {isEditing && (
+        <GripVertical size={18} {...stylex.props(styles.gripVertical)} />
+      )}
       <span>
         <IngredientViewContent
           quantity={quantity}

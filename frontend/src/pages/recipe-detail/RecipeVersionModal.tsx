@@ -6,26 +6,169 @@ import {
   DIFF_INSERT,
   makeDiff,
 } from "@sanity/diff-match-patch"
+import * as stylex from "@stylexjs/stylex"
 import { isSameYear, parseISO } from "date-fns"
 import { clamp, sortBy } from "lodash-es"
 import { useState } from "react"
 
 import { assertNever } from "@/assert"
-import { clx } from "@/classnames"
 import { Avatar } from "@/components/Avatar"
 import { Image } from "@/components/Image"
 import { Modal } from "@/components/Modal"
 import { formatAbsoluteDateTime, formatHumanDate } from "@/date"
 import { RecipeFetchResponse } from "@/queries/useRecipeFetch"
 import { urlToDomain } from "@/text"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
+const styles = stylex.create({
+  root: {
+    backgroundColor: "#f26f6fad",
+  },
+  insRoot: {
+    backgroundColor: "#5ede7aa9",
+    textDecorationLine: "none",
+  },
+  archivedAtDiffRoot: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  container: {
+    paddingInline: "0.25rem",
+    fontWeight: 500,
+  },
+  added: {
+    backgroundColor: "#5ede7aa9",
+  },
+  removed: {
+    backgroundColor: "#f26f6fad",
+    textDecorationLine: "line-through",
+  },
+  nameDiffRoot: {
+    fontFamily: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+    fontSize: "2.5rem",
+    lineHeight: "2.5rem",
+  },
+  fieldRoot: {
+    display: "flex",
+    wordBreak: "break-word",
+  },
+  fieldContainer: {
+    width: "90px",
+    minWidth: "90px",
+    fontWeight: 600,
+  },
+  stepsDiffContainer: {
+    paddingTop: "0.25rem",
+    fontWeight: 600,
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  text: {
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    fontWeight: 600,
+  },
+  stepDiffText: {
+    maxWidth: "max-content",
+  },
+  ingredientsDiffContainer: {
+    paddingTop: "0.25rem",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    fontWeight: 600,
+  },
+  imageDiffRoot: {
+    margin: "0.25rem",
+    height: "100px",
+    width: "100px",
+    minWidth: "max-content",
+    flexShrink: 0,
+    borderRadius: "0.125rem",
+    backgroundColor: colors.backgroundEmptyImage,
+  },
+  after: {
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "2px",
+    outlineColor: "#5ede7aa9",
+  },
+  before: {
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "2px",
+    outlineColor: "#f26f6fad",
+  },
+  recipeViewRoot: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "0%",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.5rem",
+  },
+  sideBySideDiffRoot: {
+    display: "flex",
+    height: "100%",
+    flexGrow: 1,
+    flexDirection: { default: "column", [breakpoints.md]: "row" },
+    gap: "1rem",
+    overflowY: { default: null, [breakpoints.md]: "auto" },
+  },
+  versionListRoot: {
+    flexGrow: 1,
+    height: { default: null, [breakpoints.md]: "100%" },
+    minWidth: { default: null, [breakpoints.md]: "350px" },
+    maxWidth: { default: null, [breakpoints.md]: "350px" },
+  },
+  versionListContainer: {
+    cursor: "pointer",
+    borderRadius: "0.125rem",
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+  },
+  idx: {
+    backgroundColor: "#374151",
+  },
+  versionListRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  versionListText: {
+    fontWeight: 500,
+  },
+  recipeVersionDiffRoot: {
+    marginTop: "2.5rem",
+    textAlign: "center",
+  },
+  versionDiffLayout: {
+    display: "flex",
+    height: "100%",
+    width: "100%",
+    flexWrap: { default: "wrap", [breakpoints.md]: "nowrap" },
+    gap: "0.5rem",
+    overflowY: { default: "auto", [breakpoints.md]: "unset" },
+  },
+  recipeVersionModalContainer: {
+    paddingLeft: "0.5rem",
+  },
+})
+
 function Del({ children }: { children: React.ReactNode }) {
-  return <del className="bg-[#f26f6fad]">{children}</del>
+  return <del {...stylex.props(styles.root)}>{children}</del>
 }
 
 function Ins({ children }: { children: React.ReactNode }) {
-  return <ins className="bg-[#5ede7aa9] no-underline">{children}</ins>
+  return <ins {...stylex.props(styles.insRoot)}>{children}</ins>
 }
 
 type FieldDiff<T> = {
@@ -72,14 +215,12 @@ function ArchivedAtDiff({
   }
 
   return (
-    <div className="mb-2 flex items-center justify-center">
+    <div {...stylex.props(styles.archivedAtDiffRoot)}>
       <div
-        className={clx(
-          "px-1 font-medium",
-          action === "added" && type === "after" && "bg-[#5ede7aa9]",
-          action === "removed" &&
-            type === "before" &&
-            "bg-[#f26f6fad] line-through",
+        {...stylex.props(
+          styles.container,
+          action === "added" && type === "after" && styles.added,
+          action === "removed" && type === "before" && styles.removed,
         )}
       >
         Archived {<DiffToText diffs={diffs} type={type} />}
@@ -132,7 +273,7 @@ function NameDiff({
 }) {
   const diffs = createDiff(diff.fromValue, diff.toValue)
   return (
-    <div className="font-serif text-[2.5rem] leading-10">
+    <div {...stylex.props(styles.nameDiffRoot)}>
       <DiffToText diffs={diffs} type={type} />
     </div>
   )
@@ -210,9 +351,8 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex [word-break:break-word]">
-      <div className="w-[90px] min-w-[90px] font-semibold">{label}</div>{" "}
-      {children}
+    <div {...stylex.props(styles.fieldRoot)}>
+      <div {...stylex.props(styles.fieldContainer)}>{label}</div> {children}
     </div>
   )
 }
@@ -289,16 +429,16 @@ function StepsDiff({
 
   return (
     <>
-      <div className="pt-1 font-semibold">Preparation</div>
-      <div className="flex flex-col gap-1">
+      <div {...stylex.props(styles.stepsDiffContainer)}>Preparation</div>
+      <div {...stylex.props(styles.column)}>
         {stepsToWorkWith.map((step, index) => {
           const before = stepsBeforeMapping.get(step.id + step.position)
           const after = stepsAfterMapping.get(step.id + step.position)
           const diffs = createDiff(before, after)
           return (
             <div key={index}>
-              <div className="text-sm font-semibold">Step {index + 1}</div>
-              <div className={clx("max-w-[max-content]")}>
+              <div {...stylex.props(styles.text)}>Step {index + 1}</div>
+              <div {...stylex.props(styles.stepDiffText)}>
                 <DiffToText diffs={diffs} type={type} />
               </div>
             </div>
@@ -357,7 +497,7 @@ function IngredientsDiff({
 
   return (
     <>
-      <div className="pt-1 font-semibold">Ingredients</div>
+      <div {...stylex.props(styles.stepsDiffContainer)}>Ingredients</div>
       <div>
         {sortBy(ingredientsToWorkWith, (x) => x.position).map((i, index) => {
           const before = ingredientsBeforeMapping.get(
@@ -374,12 +514,12 @@ function IngredientsDiff({
           return (
             <div
               key={index}
-              className={clx("max-w-[max-content]")}
+              {...stylex.props(styles.stepDiffText)}
               data-meta-id={i.id + i.type + i.position}
               data-pos-id={i.position}
             >
               {ingredient?.type === "section" ? (
-                <div className="pt-1 text-sm font-semibold">
+                <div {...stylex.props(styles.ingredientsDiffContainer)}>
                   <DiffToText diffs={diffs} type={type} />
                 </div>
               ) : (
@@ -409,14 +549,14 @@ function ImageDiff({
   const image = type === "before" ? diff.fromValue : diff.toValue
   return (
     <div
-      className={clx(
-        "m-1 h-[100px] w-[100px] min-w-[max-content] shrink-0 rounded-sm bg-[--color-background-empty-image]",
+      {...stylex.props(
+        styles.imageDiffRoot,
         type === "after" &&
           diff.toValue?.id !== diff.fromValue?.id &&
-          "outline outline-2 outline-offset-2 outline-[#5ede7aa9]",
+          styles.after,
         type === "before" &&
           diff.toValue?.id !== diff.fromValue?.id &&
-          "outline outline-2 outline-offset-2 outline-[#f26f6fad]",
+          styles.before,
       )}
     >
       <Image
@@ -455,14 +595,14 @@ function RecipeView({
   type: "before" | "after"
 }) {
   if (recipeVersion == null) {
-    return <div className="flex-1" />
+    return <div {...stylex.props(styles.recipeViewRoot)} />
   }
   return (
-    <div className="flex-1">
+    <div {...stylex.props(styles.recipeViewRoot)}>
       <ArchivedAtDiff diff={diffMap.archived_at} type={type} />
       <NameDiff diff={diffMap.name} type={type} />
       <AuthorDiff diff={diffMap.author} type={type} />
-      <div className="flex items-center justify-between gap-2">
+      <div {...stylex.props(styles.row)}>
         <div>
           <SourceDiff diff={diffMap.source} type={type} />
           <TimeDiff diff={diffMap.time} type={type} />
@@ -544,7 +684,7 @@ function SideBySideDiff({
 }) {
   const [prev, cur, diffMapping] = getVersions(currentVersion, versions)
   return (
-    <div className="flex h-full grow flex-col gap-4 md:flex-row md:overflow-y-auto">
+    <div {...stylex.props(styles.sideBySideDiffRoot)}>
       {/* in a side by side diff, we show the deleted changes on the left side (previous version), and the added changes on the right side (current version) */}
       <RecipeView recipeVersion={prev} diffs={diffMapping} type={"before"} />
       <RecipeView recipeVersion={cur} diffs={diffMapping} type={"after"} />
@@ -571,24 +711,26 @@ function VersionList({
   setCurrentVersion: (_: number) => void
 }) {
   return (
-    <div className="grow md:h-full md:min-w-[350px] md:max-w-[350px]">
+    <div {...stylex.props(styles.versionListRoot)}>
       {versions.map((change, idx) => (
         <div
           key={change.id}
-          className={clx(
-            "cursor-pointer rounded-sm px-2 py-1",
-            idx === currentVersion && "bg-gray-700",
+          {...stylex.props(
+            styles.versionListContainer,
+            idx === currentVersion && styles.idx,
           )}
           onPointerDown={() => {
             setCurrentVersion(idx)
           }}
         >
-          <div className="flex items-center gap-2">
+          <div {...stylex.props(styles.versionListRow)}>
             <VersionCreatedTimestamp createdAt={change.created_at} />
           </div>
-          <div className="flex items-center gap-2">
+          <div {...stylex.props(styles.versionListRow)}>
             <Avatar avatarURL={change.actor?.avatar_url ?? null} size={20} />
-            <div className="font-medium">{change.actor?.name ?? "User"}</div>
+            <div {...stylex.props(styles.versionListText)}>
+              {change.actor?.name ?? "User"}
+            </div>
           </div>
         </div>
       ))}
@@ -614,10 +756,14 @@ function RecipeVersionDiff({ versions }: { versions: Versions }) {
     },
   })
   if (versions.length === 0) {
-    return <div className="mt-10 text-center">No versions found</div>
+    return (
+      <div {...stylex.props(styles.recipeVersionDiffRoot)}>
+        No versions found
+      </div>
+    )
   }
   return (
-    <div className="flex h-full w-full flex-wrap gap-2 overflow-y-auto md:flex-nowrap md:[overflow-y:unset]">
+    <div {...stylex.props(styles.versionDiffLayout)}>
       <VersionList
         currentVersion={currentVersion}
         versions={versions}
@@ -639,7 +785,11 @@ export function RecipeVersionModal({
 }) {
   return (
     <Modal
-      title={<div className="pl-2">Version History</div>}
+      title={
+        <div {...stylex.props(styles.recipeVersionModalContainer)}>
+          Version History
+        </div>
+      }
       isOpen={isOpen}
       full
       onOpenChange={onOpenChange}

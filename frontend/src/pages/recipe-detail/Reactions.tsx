@@ -1,15 +1,108 @@
+import * as stylex from "@stylexjs/stylex"
 import orderBy from "lodash-es/orderBy"
 import groupBy from "lodash/groupBy"
 import { Smile } from "lucide-react"
 import { useState } from "react"
 import { Dialog, DialogTrigger, Popover } from "react-aria-components"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { findReaction } from "@/pages/recipe-detail/reactionUtils"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  button: {
+    display: "inline-block",
+    cursor: "pointer",
+    borderRadius: "12px",
+    borderStyle: "none",
+    backgroundColor: colors.backgroundCard,
+    padding: 0,
+    lineHeight: 0,
+    color: colors.text,
+  },
+  smile: {
+    color: colors.text,
+  },
+  dialog: {
+    display: "flex",
+    gap: "0.25rem",
+    borderRadius: "3px",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+    boxShadow:
+      "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "transparent",
+    outlineOffset: "2px",
+  },
+  reactionPopoverButton: {
+    height: "32px",
+    width: "32px",
+    cursor: "pointer",
+    borderRadius: "3px",
+    borderStyle: "none",
+    padding: "4px",
+    textAlign: "center",
+    fontSize: "16px",
+  },
+  pickerSelected: {
+    backgroundColor: "hsla(0,0%,0%,0.04)",
+  },
+  pickerUnselected: {
+    backgroundColor: colors.backgroundCard,
+  },
+  root: {
+    display: { default: "flex", [breakpoints.print]: "none" },
+    alignItems: "center",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    color: colors.textMuted,
+  },
+  row: {
+    marginRight: "0.5rem",
+    display: "inline-flex",
+    borderRadius: "15px",
+    backgroundColor: colors.backgroundCard,
+    paddingLeft: "0.3rem",
+    paddingRight: "0.5rem",
+    paddingBlock: 0,
+    textAlign: "center",
+    color: colors.textMuted,
+  },
+  reacted: {
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+  },
+  notReacted: {
+    margin: "1px",
+  },
+  notReadonly: {
+    cursor: "pointer",
+  },
+  reactionEmoji: {
+    display: "flex",
+    height: "24px",
+    width: "24px",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  reactionCount: {
+    marginLeft: "0.2rem",
+    display: "flex",
+    height: "24px",
+    alignItems: "center",
+  },
+})
 
 type Reaction = PickVariant<
   Recipe["timelineItems"][number],
@@ -52,7 +145,7 @@ function reactionTitle(reactions: Reaction[]): string {
 export function ReactionPopover(props: {
   onPick: (_: ReactionType) => void
   reactions: readonly Reaction[]
-  className?: string
+  xstyle?: XStyle
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const userId = useUserId()
@@ -61,18 +154,12 @@ export function ReactionPopover(props: {
       <Button
         variant="nostyle"
         aria-label="open reactions"
-        className={clx(
-          "inline-block cursor-pointer rounded-[12px] border-none bg-[--color-background-card] p-0 leading-[0] text-[--color-text]",
-          props.className,
-        )}
+        xstyle={[styles.button, props.xstyle]}
       >
-        <Smile className="text-[--color-text]" size={14} />
+        <Smile {...stylex.props(styles.smile)} size={14} />
       </Button>
       <Popover placement="top">
-        <Dialog
-          aria-label="reactions"
-          className="flex gap-1 rounded-[3px] border border-solid border-[--color-border] bg-[--color-background-card] px-2 py-1 shadow outline-none"
-        >
+        <Dialog aria-label="reactions" {...stylex.props(styles.dialog)}>
           {REACTION_EMOJIS.map((emoji) => (
             <Button
               key={emoji}
@@ -82,12 +169,12 @@ export function ReactionPopover(props: {
                 props.onPick(emoji)
                 setIsOpen(false)
               }}
-              className={clx(
-                "h-[32px] w-[32px] cursor-pointer rounded-[3px] border-none p-[4px] text-center text-[16px]",
+              xstyle={[
+                styles.reactionPopoverButton,
                 findReaction(props.reactions, emoji, userId ?? 0) != null
-                  ? "bg-[hsla(0,0%,0%,0.04)]"
-                  : "bg-[--color-background-card]",
-              )}
+                  ? styles.pickerSelected
+                  : styles.pickerUnselected,
+              ]}
             >
               {emoji}
             </Button>
@@ -115,7 +202,7 @@ export function ReactionsFooter(props: {
       (x) => orderBy(x.reactions, (reaction) => reaction.created)[0],
     )
   return (
-    <div className="flex items-center text-sm text-[--color-text-muted] print:!hidden">
+    <div {...stylex.props(styles.root)}>
       {groupedReactions.map(({ emoji, reactions }) => (
         <div
           key={emoji}
@@ -126,21 +213,17 @@ export function ReactionsFooter(props: {
             }
             props.onClick(emoji)
           }}
-          className={clx(
-            "mr-2 inline-flex rounded-[15px] bg-[--color-background-card] px-[0.3rem] py-0 pr-2 text-center text-[--color-text-muted]",
+          {...stylex.props(
+            styles.row,
             reactions.find((reaction) => reaction.user.id === props.userId) !=
               null
-              ? "border border-solid border-[--color-border]"
-              : "m-[1px]",
-            !props.readonly && "cursor-pointer",
+              ? styles.reacted
+              : styles.notReacted,
+            !props.readonly && styles.notReadonly,
           )}
         >
-          <div className="flex h-[24px] w-[24px] items-center justify-center">
-            {emoji}
-          </div>
-          <div className="ml-[0.2rem] flex h-[24px] items-center">
-            {reactions.length}
-          </div>
+          <div {...stylex.props(styles.reactionEmoji)}>{emoji}</div>
+          <div {...stylex.props(styles.reactionCount)}>{reactions.length}</div>
         </div>
       ))}
       {!props.readonly && groupedReactions.length > 0 && (

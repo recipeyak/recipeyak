@@ -1,8 +1,20 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
 import { CloseButton } from "@/components/CloseButton"
 import { Tag } from "@/components/Tag"
 import { TextInput } from "@/components/TextInput"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  textInput: {
+    maxWidth: "200px",
+  },
+})
 
 export function TagEditor({
   tags,
@@ -26,7 +38,7 @@ export function TagEditor({
     setNewTag("")
   }
   return (
-    <div className="flex items-center gap-2">
+    <div {...stylex.props(styles.root)}>
       {tags?.map((tag) => (
         <Tag fontWeight="normal" key={tag}>
           {tag}{" "}
@@ -38,7 +50,7 @@ export function TagEditor({
         </Tag>
       ))}
       <TextInput
-        className="max-w-[200px]"
+        xstyle={styles.textInput}
         placeholder="new tag"
         value={newTag}
         onChange={(e) => {

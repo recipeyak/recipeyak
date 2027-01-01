@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { omit } from "lodash-es"
 import { Root } from "mdast"
 import { findAndReplace } from "mdast-util-find-and-replace"
@@ -8,13 +9,55 @@ import remarkBreaks from "remark-breaks"
 import remarkGfm from "remark-gfm"
 import smartypants from "remark-smartypants"
 
-import { clx } from "@/classnames"
+import { bakingStyles } from "@/components/bakingStyles"
 import * as settings from "@/settings"
 import { normalizeUnitsFracs } from "@/text"
-import {
-  THEME_CSS_BAKING_POWDER,
-  THEME_CSS_BAKING_SODA,
-} from "@/themeConstants"
+import { colors } from "@/tokens.stylex"
+import { XStyle } from "@/xstyle"
+
+const styles = stylex.create({
+  link: {
+    textDecorationLine: { default: "underline", ":hover": "none" },
+  },
+  raisedLink: {
+    position: "relative",
+    zIndex: 2,
+  },
+  list: {
+    marginBottom: "0.5rem",
+    listStylePosition: "inside",
+    listStyleType: "disc",
+  },
+  renderOlList: {
+    marginBottom: "0.5rem",
+    listStylePosition: "inside",
+    listStyleType: "decimal",
+  },
+  item: {
+    marginBottom: { default: "0.25rem", ":last-child": 0 },
+  },
+  text: {
+    marginBottom: { default: "0.5rem", ":last-child": 0 },
+  },
+  blockquote: {
+    marginBottom: "0.5rem",
+    borderTopWidth: 0,
+    borderBottomWidth: 0,
+    borderLeftWidth: "3px",
+    borderRightWidth: 0,
+    borderStyle: "solid",
+    borderLeftColor: colors.border,
+    paddingLeft: "0.5rem",
+  },
+  root: {
+    cursor: "auto",
+    userSelect: "text",
+    wordBreak: "break-word",
+  },
+  inline: {
+    display: "inline",
+  },
+})
 
 const ALLOWED_MARKDOWN_TYPES = [
   "text",
@@ -36,14 +79,17 @@ const ALLOWED_MARKDOWN_TYPES = [
 // layout changing
 const ALLOWED_INLINE_MARKDOWN_TYPES = ["text", "a", "em", "strong", "s"]
 
-function renderA({
-  href,
-  ...props
-}: React.DetailedHTMLProps<
+type AnchorProps = React.DetailedHTMLProps<
   React.AnchorHTMLAttributes<HTMLAnchorElement>,
   HTMLAnchorElement
->) {
-  const linkCss = "underline hover:no-underline"
+>
+
+function MarkdownLink({
+  href,
+  raised = false,
+  ...props
+}: AnchorProps & { raised?: boolean }) {
+  const linkStyles = [styles.link, raised && styles.raisedLink]
   if (href?.startsWith(settings.DOMAIN)) {
     // If someone has pasted a raw RecipeYak link, simplify it, otherwise use
     // the actual children which is the `name` in markdown, i.e., [name](url)
@@ -59,11 +105,21 @@ function renderA({
         >)}
         to={to}
         children={children}
-        className={linkCss}
+        {...stylex.props(linkStyles)}
       />
     )
   }
-  return <a {...omit(props, "node")} href={href} className={linkCss} />
+  return (
+    <a {...omit(props, "node")} href={href} {...stylex.props(linkStyles)} />
+  )
+}
+
+function renderA(props: AnchorProps) {
+  return <MarkdownLink {...props} />
+}
+
+function renderRaisedA(props: AnchorProps) {
+  return <MarkdownLink {...props} raised />
 }
 
 function renderUl({
@@ -76,7 +132,7 @@ function renderUl({
   return (
     // avoid serializing react markdown node prop that gets passed down
     // aka avoid [object Object] in the DOM
-    <ul {...omit(props, "node")} className="mb-2 list-inside list-disc">
+    <ul {...omit(props, "node")} {...stylex.props(styles.list)}>
       {children}
     </ul>
   )
@@ -90,7 +146,7 @@ function renderOl({
   HTMLOListElement
 >) {
   return (
-    <ol {...omit(props, "node")} className="mb-2 list-inside list-decimal">
+    <ol {...omit(props, "node")} {...stylex.props(styles.renderOlList)}>
       {children}
     </ol>
   )
@@ -104,7 +160,7 @@ function renderLi({
   HTMLLIElement
 >) {
   return (
-    <li {...omit(props, "node")} className="mb-1 last:mb-0">
+    <li {...omit(props, "node")} {...stylex.props(styles.item)}>
       {children}
     </li>
   )
@@ -119,7 +175,7 @@ function renderP({
 >) {
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <p {...omit(props, "node")} className="mb-2 last:mb-0">
+    <p {...omit(props, "node")} {...stylex.props(styles.text)}>
       {children}
     </p>
   )
@@ -133,10 +189,7 @@ function renderBlockQuote({
   HTMLQuoteElement
 >) {
   return (
-    <blockquote
-      {...omit(props, "node")}
-      className="mb-2 border-y-0 border-l-[3px] border-r-0 border-solid border-l-[--color-border] pl-2"
-    >
+    <blockquote {...omit(props, "node")} {...stylex.props(styles.blockquote)}>
       {children}
     </blockquote>
   )
@@ -152,6 +205,8 @@ const renderers = {
   blockquote: renderBlockQuote,
 }
 
+const raisedLinkRenderers = { ...renderers, a: renderRaisedA }
+
 function remarkHighlightBakingSodaAndPowder() {
   return (tree: Root): undefined => {
     findAndReplace(tree, [
@@ -162,17 +217,16 @@ function remarkHighlightBakingSodaAndPowder() {
         // https://github.com/rhysd/remark-emoji/blob/e4b9918ede15cddd6316f410cc53b83ed9afe549/index.js#L22-L37
         //
         // We need to dupe the value otherwise it doesn't typecheck, runtime seems fine
-        const cls =
-          value === "baking soda"
-            ? THEME_CSS_BAKING_SODA
-            : THEME_CSS_BAKING_POWDER
+        const { className } = stylex.props(
+          value === "baking soda" ? bakingStyles.soda : bakingStyles.powder,
+        )
         return {
           type: "text",
           value,
           data: {
             hName: "span",
             hProperties: {
-              class: cls,
+              class: className,
             },
             hChildren: [{ type: "text", value }],
           },
@@ -185,11 +239,13 @@ function remarkHighlightBakingSodaAndPowder() {
 function MarkdownInner({
   children: text,
   inline,
-  className,
+  raisedLinks,
+  xstyle,
 }: {
   children: string
   inline?: boolean
-  className?: string
+  raisedLinks?: boolean
+  xstyle?: XStyle
 }) {
   const allowedElements = inline
     ? ALLOWED_INLINE_MARKDOWN_TYPES
@@ -221,18 +277,14 @@ function MarkdownInner({
         remarkHighlightBakingSodaAndPowder,
       ]}
       children={normalizeUnitsFracs(text)}
-      components={renderers}
+      components={raisedLinks ? raisedLinkRenderers : renderers}
       unwrapDisallowed
     />
   )
   return (
     <div
       children={markdown}
-      className={clx(
-        "cursor-auto select-text [word-break:break-word]",
-        inline && "inline",
-        className,
-      )}
+      {...stylex.props(styles.root, inline && styles.inline, xstyle)}
     />
   )
 }

@@ -1,6 +1,7 @@
 import "@/components/scss/main.scss"
 
 import * as Sentry from "@sentry/react"
+import * as stylex from "@stylexjs/stylex"
 import { useIsRestoring } from "@tanstack/react-query"
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
 import { AblyProvider } from "ably/react"
@@ -80,7 +81,16 @@ import {
 } from "@/settings"
 import { themeSet } from "@/theme"
 import { Toaster } from "@/toast"
+import { colors } from "@/tokens.stylex"
 import { useUserTheme } from "@/useUserTheme"
+
+const styles = stylex.create({
+  toast: {
+    borderColor: `${colors.border} !important`,
+    backgroundColor: `${colors.backgroundCard} !important`,
+    color: `${colors.text} !important`,
+  },
+})
 
 const history = createBrowserHistory()
 const BaseRoute = Sentry.withSentryRouting(RRBaseRoute)
@@ -362,8 +372,7 @@ function App() {
                   <Toaster
                     toastOptions={{
                       position: "bottom-center",
-                      className:
-                        "!bg-[--color-background-card] !text-[--color-text] !border-[--color-border]",
+                      className: stylex.props(styles.toast).className,
                     }}
                   />
                   <AppRouter />

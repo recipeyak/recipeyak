@@ -1,4 +1,26 @@
-import { clx } from "@/classnames"
+import * as stylex from "@stylexjs/stylex"
+
+const styles = stylex.create({
+  root: {
+    borderRadius: "1.5rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    paddingInline: "0.5rem",
+    paddingBlock: 0,
+    textAlign: "center",
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+    fontWeight: 500,
+  },
+  success: {
+    borderColor: "#16a34a",
+    color: "#22c55e",
+  },
+  error: {
+    borderColor: "#dc2626",
+    color: "#ef4444",
+  },
+})
 
 export function Badge({
   status,
@@ -9,10 +31,10 @@ export function Badge({
 }) {
   return (
     <div
-      className={clx(
-        "rounded-3xl border border-solid px-2 py-0 text-center text-sm font-medium",
-        status === "success" && "border-green-600 text-green-500",
-        status === "error" && "border-red-600 text-red-500",
+      {...stylex.props(
+        styles.root,
+        status === "success" && styles.success,
+        status === "error" && styles.error,
       )}
     >
       {children}

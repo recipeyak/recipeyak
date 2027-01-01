@@ -1,13 +1,30 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
-import { clx } from "@/classnames"
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    gap: "0.75rem",
+  },
+  tabRoot: {
+    display: "flex",
+    paddingBottom: "0.25rem",
+    fontSize: "1.125rem",
+    lineHeight: "1.75rem",
+    fontWeight: 500,
+    textUnderlineOffset: "4px",
+  },
+  active: {
+    textDecorationLine: "underline",
+  },
+})
 
 interface ITabsProps {
   readonly children: React.ReactElement<ITabProps>[]
 }
 
 export function Tabs({ children }: ITabsProps) {
-  return <div className="flex gap-3">{children}</div>
+  return <div {...stylex.props(styles.root)}>{children}</div>
 }
 
 interface ITabProps {
@@ -19,10 +36,7 @@ interface ITabProps {
 export function Tab({ isActive, children, onClick }: ITabProps) {
   return (
     <div
-      className={clx(
-        "flex pb-1 text-lg font-medium underline-offset-4",
-        isActive && "underline",
-      )}
+      {...stylex.props(styles.tabRoot, isActive && styles.active)}
       onClick={onClick}
     >
       {children}

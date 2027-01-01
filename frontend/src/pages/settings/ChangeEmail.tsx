@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
 import { Button } from "@/components/Buttons"
@@ -7,6 +8,33 @@ import { TextInput } from "@/components/TextInput"
 import { errorMessage } from "@/http"
 import { useAuthEmailChange } from "@/queries/useAuthEmailChange"
 import { toast } from "@/toast"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  column: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+  changeEmailColumn: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.25rem",
+  },
+  editForm: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  row: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 export function ChangeEmail(props: { email: string }) {
   const requestEmailChange = useAuthEmailChange()
@@ -20,7 +48,7 @@ export function ChangeEmail(props: { email: string }) {
   }
   return (
     <form
-      className="flex flex-col"
+      {...stylex.props(styles.root)}
       onSubmit={(e) => {
         e.preventDefault()
         requestEmailChange.mutate(
@@ -46,11 +74,11 @@ export function ChangeEmail(props: { email: string }) {
         )
       }}
     >
-      <div className="flex flex-col items-start">
+      <div {...stylex.props(styles.column)}>
         <BetterLabel>Email</BetterLabel>
-        <div className="flex flex-col items-start gap-1">
+        <div {...stylex.props(styles.changeEmailColumn)}>
           {isEditing ? (
-            <div className="flex flex-col gap-2">
+            <div {...stylex.props(styles.editForm)}>
               <TextInput
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
@@ -84,7 +112,7 @@ export function ChangeEmail(props: { email: string }) {
             <span>{props.email}</span>
           )}
           {isEditing ? (
-            <div className="flex gap-2">
+            <div {...stylex.props(styles.row)}>
               <Button
                 disabled={requestEmailChange.isPending}
                 size="small"

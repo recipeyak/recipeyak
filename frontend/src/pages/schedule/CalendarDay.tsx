@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { isSameDay, parseISO } from "date-fns"
 import endOfDay from "date-fns/endOfDay"
 import format from "date-fns/format"
@@ -10,7 +11,6 @@ import { mergeProps, useDrop } from "react-aria"
 import { useLocation } from "react-router"
 
 import { assertNever } from "@/assert"
-import { clx } from "@/classnames"
 import { isInsideChangeWindow, toISODateString } from "@/date"
 import { DragDrop } from "@/dragDrop"
 import {
@@ -23,14 +23,63 @@ import {
 } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeDelete } from "@/queries/useScheduledRecipeDelete"
 import { useScheduledRecipeUpdate } from "@/queries/useScheduledRecipeUpdate"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
+
+const styles = stylex.create({
+  root: {
+    display: { default: "block", [breakpoints.md]: "none" },
+  },
+  text: {
+    marginInline: "0.25rem",
+  },
+  titleRoot: {
+    display: "flex",
+    fontSize: "14px",
+  },
+  calendarDayRoot: {
+    display: "flex",
+    flexShrink: 0,
+    flexGrow: 1,
+    flexBasis: 0,
+    flexDirection: "column",
+    borderWidth: "2px",
+    borderStyle: "solid",
+    borderColor: "transparent",
+    backgroundColor: colors.backgroundCalendarDay,
+    padding: "0.25rem",
+    transitionProperty: "background-color,border",
+    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionDuration: "75ms",
+    wordBreak: "break-word",
+  },
+  selectedDay: {
+    borderRadius: "0.375rem",
+    borderWidth: "2px",
+    borderStyle: "solid",
+    borderColor: colors.borderSelectedDay,
+  },
+  today: {
+    borderBottomWidth: "2px",
+    borderStyle: "solid",
+    borderBottomColor: colors.accent,
+  },
+  list: {
+    display: "flex",
+    height: "100%",
+    flexDirection: "column",
+    gap: "0.75rem",
+    overflowY: "auto",
+    paddingInline: "0.25rem",
+  },
+})
 
 function DayOfWeek({ date }: { date: Date }) {
   const dayOfWeek = format(date, "E")
   return (
-    <div className="block md:hidden">
+    <div {...stylex.props(styles.root)}>
       <span>{dayOfWeek}</span>
-      <span className="mx-1">∙</span>
+      <span {...stylex.props(styles.text)}>∙</span>
     </div>
   )
 }
@@ -38,7 +87,7 @@ function DayOfWeek({ date }: { date: Date }) {
 const Title = ({ date }: { readonly date: Date }) => {
   const dateFmtText = isFirstDayOfMonth(date) ? "MMM d" : "d"
   return (
-    <div className="flex text-[14px]">
+    <div {...stylex.props(styles.titleRoot)}>
       <DayOfWeek date={date} />
       <span>{format(date, dateFmtText)}</span>
     </div>
@@ -149,16 +198,14 @@ export function CalendarDay({
     <div
       {...mergeProps(dropProps, dropCreateProps)}
       ref={ref}
-      className={clx(
-        "flex shrink-0 grow basis-0 flex-col border-2 border-solid border-transparent bg-[--color-background-calendar-day] p-1 transition-[background-color,border] duration-75 [word-break:break-word]",
-        isSelectedDay &&
-          // Could avoid the important here if we were using stylex
-          "rounded-md border-2 border-solid !border-[--color-border-selected-day]",
-        isToday && "border-b-2 border-solid border-b-[--color-accent]",
+      {...stylex.props(
+        styles.calendarDayRoot,
+        isSelectedDay && styles.selectedDay,
+        isToday && !isSelectedDay && styles.today,
       )}
     >
       <Title date={date} />
-      <ul className="flex h-full flex-col gap-3 overflow-y-auto px-1">
+      <ul {...stylex.props(styles.list)}>
         {scheduled.map((x) => (
           <CalendarItem
             key={x.id}

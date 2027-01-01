@@ -1,11 +1,16 @@
+import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
+
+import { XStyle } from "@/xstyle"
 
 interface ITypelessInput extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "type"
-> {}
+  "type" | "className"
+> {
+  xstyle?: XStyle
+}
 
-export function CheckBox(props: ITypelessInput) {
+export function CheckBox({ xstyle, ...props }: ITypelessInput) {
   // oxlint-disable-next-line react/forbid-elements
-  return <input {...props} type="checkbox" />
+  return <input {...props} {...stylex.props(xstyle)} type="checkbox" />
 }

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import produce from "immer"
 import { FileTrigger } from "react-aria-components"
@@ -18,6 +19,37 @@ import { useUploadCreate } from "@/queries/useUploadCreate"
 import { cacheUpsertUser, useUserFetch } from "@/queries/useUserFetch"
 import { toast } from "@/toast"
 
+const styles = stylex.create({
+  column: {
+    marginInline: "auto",
+    display: "flex",
+    maxWidth: "800px",
+    flexDirection: "column",
+    gap: "1rem",
+  },
+  title: {
+    fontSize: "1.875rem",
+    lineHeight: "2.25rem",
+  },
+  settingsPageColumn: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+  },
+  avatarColumn: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  accountFields: {
+    display: "flex",
+    maxWidth: "400px",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+})
+
 export function SettingsPage() {
   const userInfo = useUserFetch()
   const queryClient = useQueryClient()
@@ -33,11 +65,11 @@ export function SettingsPage() {
 
   return (
     <NavPage title="Settings">
-      <div className="mx-auto flex max-w-[800px] flex-col gap-4">
-        <h1 className="text-3xl">Settings</h1>
+      <div {...stylex.props(styles.column)}>
+        <h1 {...stylex.props(styles.title)}>Settings</h1>
 
-        <div className="flex flex-col items-start gap-2">
-          <div className="flex flex-col gap-2">
+        <div {...stylex.props(styles.settingsPageColumn)}>
+          <div {...stylex.props(styles.avatarColumn)}>
             <Avatar avatarURL={userInfo.data.avatar_url} size={72} />
             <FileTrigger
               acceptedFileTypes={["image/jpeg", "image/png"]}
@@ -86,7 +118,7 @@ export function SettingsPage() {
             </FileTrigger>
           </div>
 
-          <div className="flex max-w-[400px] flex-col gap-2">
+          <div {...stylex.props(styles.accountFields)}>
             <ChangeEmail email={userInfo.data.email} />
             <ChangeName initialValue={userInfo.data.name} />
             <ChangeTeam />
