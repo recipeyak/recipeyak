@@ -96,27 +96,19 @@ function CommentPhotos({
 }: {
   attachments: ActivityComment["attachments"]
 }) {
-  const isFull = attachments.length >= MAX_PHOTOS
   const hiddenPhotos = attachments.length - MAX_PHOTOS
   return (
-    <div
-      className={clx(
-        "isolate gap-1",
-        isFull
-          ? "grid grid-cols-[repeat(4,minmax(0,100px))]"
-          : "flex flex-wrap",
-      )}
-    >
+    <div className="isolate flex gap-1">
       {attachments.slice(0, MAX_PHOTOS).map((x, i) => (
-        <div key={x.id} className="relative">
+        <div key={x.id} className="relative w-7">
           <FilePreview
             src={x.url}
             backgroundUrl={x.backgroundUrl}
             contentType={x.contentType}
-            fill={isFull}
+            fill
           />
           {hiddenPhotos > 0 && i === MAX_PHOTOS - 1 && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/50 text-xl font-medium text-white">
+            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/50 text-sm font-medium text-white">
               +{hiddenPhotos}
             </div>
           )}
@@ -130,21 +122,30 @@ function Comment({
   comment,
   recipe,
   showName,
+  isFirst,
 }: {
   comment: ActivityComment
   recipe: ActivityRecipe
   showName: boolean
+  isFirst: boolean
 }) {
   const hasText = comment.text.trim() !== ""
+  const hasPhotos = comment.attachments.length > 0
   return (
-    <div className={clx("flex flex-col gap-1", ABOVE_ROW_TARGET_CSS)}>
+    <div className={clx("flex flex-col gap-1.5", ABOVE_ROW_TARGET_CSS)}>
       <Link
         to={noteURL(recipe, comment.id)}
         aria-label={`View comment on ${recipe.name}`}
         className="absolute inset-0 z-[1]"
       />
       {(hasText || showName) && (
-        <div className="line-clamp-2 [&_a]:relative [&_a]:z-[2]">
+        <div
+          className={clx(
+            "line-clamp-2 [&_a]:relative [&_a]:z-[2]",
+            isFirst && "-mt-0.5",
+            hasPhotos && "-mb-0.5",
+          )}
+        >
           {showName && comment.createdBy != null && (
             <>
               <span className="font-medium">{comment.createdBy.name}</span>{" "}
@@ -153,9 +154,7 @@ function Comment({
           {hasText && <Markdown inline>{comment.text}</Markdown>}
         </div>
       )}
-      {comment.attachments.length > 0 && (
-        <CommentPhotos attachments={comment.attachments} />
-      )}
+      {hasPhotos && <CommentPhotos attachments={comment.attachments} />}
     </div>
   )
 }
@@ -176,14 +175,15 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
         recipe={recipe}
         to={url}
         imageSize={40}
-        className={clx("pb-1.5", ROW_TARGET_CSS)}
+        className={clx("pb-1", ROW_TARGET_CSS)}
       />
-      {comments.slice(-MAX_COMMENTS).map((comment) => (
+      {comments.slice(-MAX_COMMENTS).map((comment, i) => (
         <Comment
           key={comment.id}
           comment={comment}
           recipe={recipe}
           showName={showNames}
+          isFirst={i === 0}
         />
       ))}
       {hiddenComments > 0 && (
