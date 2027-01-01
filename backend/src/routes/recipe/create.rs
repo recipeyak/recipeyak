@@ -76,14 +76,15 @@ pub async fn create_view(
         .await?
         .ok_or_else(|| ApiError::bad_request("unknown_team", "Unknown Team"))?;
 
-    let recipe_id = match (params.from_url, params.html, params.name) {
-        (Some(url), html, _) => import(&state, &user, team_id, &url, html).await?,
-        (None, Some(_), _) => {
-            return Err(ApiError::validation("from_url is required with html"));
-        }
-        (None, None, Some(name)) => create(&state, &user, team_id, &name).await?,
+    let recipe_id = if let Some(url) = params.from_url {
+        import(&state, &user, team_id, &url, params.html).await?
+    } else if params.html.is_some() {
+        return Err(ApiError::validation("from_url is required with html"));
+    } else if let Some(name) = params.name {
+        create(&state, &user, team_id, &name).await?
+    } else {
         // Django 500s
-        (None, None, None) => return Err(ApiError::validation("name or from_url is required")),
+        return Err(ApiError::validation("name or from_url is required"));
     };
 
     let db = state.pool.get().await?;
