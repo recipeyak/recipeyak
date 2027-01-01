@@ -14,13 +14,12 @@ import {
 import { formatHumanDateTime } from "@/date"
 import { pathTeamDetail } from "@/paths"
 import { useTeamList } from "@/queries/useTeamList"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
     alignSelf: "center",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
 })
@@ -36,7 +35,7 @@ export function TeamsList() {
   }
 
   if (teams.data.length === 0) {
-    return <div {...stylex.props(styles.root)}>No teams.</div>
+    return <div {...stylex.props(text.sm, styles.root)}>No teams.</div>
   }
 
   const columns = [

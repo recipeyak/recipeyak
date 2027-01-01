@@ -22,15 +22,12 @@ import {
 import { removeQueryParams, setQueryParams } from "@/querystring"
 import { ingredientByNameAlphabetical } from "@/sorters"
 import { normalizeUnitsFracs } from "@/text"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  root: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
-  },
   items: {
     maxHeight: "425px",
     minHeight: "74px",
@@ -90,10 +87,6 @@ const styles = stylex.create({
     alignItems: "center",
     gap: "0.5rem",
   },
-  title: {
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
-  },
 })
 
 const selectElementText = (el: Element) => {
@@ -152,7 +145,7 @@ function ShoppingListItem({
 
   return (
     // oxlint-disable-next-line react/forbid-elements
-    <section key={name + units} {...stylex.props(styles.root)}>
+    <section key={name + units} {...stylex.props(text.sm)}>
       {units} {name}
     </section>
   )
@@ -338,7 +331,7 @@ function ShoppingList() {
             placeholder="from"
             value={formatMonth(startDay)}
           />
-          <h2 {...stylex.props(styles.title)}>→</h2>
+          <h2 {...stylex.props(text.base)}>→</h2>
           <DateInput
             onChange={handleSetEndDay}
             placeholder="to"

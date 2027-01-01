@@ -19,7 +19,8 @@ import {
 } from "@/paths"
 import { useAuthLogout } from "@/queries/useAuthLogout"
 import { useTeam } from "@/queries/useTeamFetch"
-import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { notUndefined } from "@/typeguard"
 import { useMedia } from "@/useMedia"
 import { useSentryFeedback } from "@/useSentryFeedback"
@@ -43,10 +44,6 @@ const styles = stylex.create({
   },
   userInfo: {
     paddingBottom: "0.25rem",
-  },
-  userInfoDetail: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
   divider: {
     marginBlock: "0.25rem",
@@ -182,10 +179,8 @@ function UserDropdown() {
             <div {...stylex.props(styles.userInfo)}>
               <span>{user.name ?? user.email}</span>
               <span> · </span>
-              <span {...stylex.props(styles.userInfoDetail)}>
-                {team.data?.name}
-              </span>
-              <div {...stylex.props(styles.userInfoDetail)}>{user.email}</div>
+              <span {...stylex.props(text.sm)}>{team.data?.name}</span>
+              <div {...stylex.props(text.sm)}>{user.email}</div>
             </div>
           </MenuItem>
           <Separator {...stylex.props(styles.divider)} />

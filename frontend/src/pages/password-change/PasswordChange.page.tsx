@@ -9,18 +9,14 @@ import { NavPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome } from "@/paths"
 import { useAuthPasswordChange } from "@/queries/useAuthPasswordChange"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
     marginInline: "auto",
     marginBlock: 0,
     maxWidth: "400px",
-  },
-  title: {
-    fontSize: fontSizes.xl,
-    lineHeight: lineHeights.xl,
   },
   fields: {
     display: "flex",
@@ -80,7 +76,7 @@ export function PasswordChangePage() {
   return (
     <NavPage title="Password Change">
       <form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
-        <h2 {...stylex.props(styles.title)}>Password Change</h2>
+        <h2 {...stylex.props(text.xl)}>Password Change</h2>
         <div {...stylex.props(styles.fields)}>
           <div>
             <Label htmlFor="oldPassword">Current Password</Label>

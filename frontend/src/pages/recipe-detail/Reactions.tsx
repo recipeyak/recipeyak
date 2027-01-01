@@ -9,14 +9,8 @@ import { Button } from "@/components/Buttons"
 import { findReaction } from "@/pages/recipe-detail/reactionUtils"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
-import {
-  breakpoints,
-  colors,
-  fontSizes,
-  lineHeights,
-  palette,
-  shadows,
-} from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors, palette, shadows } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
 
 const styles = stylex.create({
@@ -68,8 +62,6 @@ const styles = stylex.create({
   root: {
     display: { default: "flex", [breakpoints.print]: "none" },
     alignItems: "center",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   reaction: {
@@ -207,7 +199,7 @@ export function ReactionsFooter(props: {
       (x) => orderBy(x.reactions, (reaction) => reaction.created)[0],
     )
   return (
-    <div {...stylex.props(styles.root)}>
+    <div {...stylex.props(text.sm, styles.root)}>
       {groupedReactions.map(({ emoji, reactions }) => (
         <div
           key={emoji}

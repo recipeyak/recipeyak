@@ -5,7 +5,8 @@ import { Button } from "@/components/Buttons"
 import { Modal } from "@/components/Modal"
 import { RotatingLoader } from "@/components/RoatingLoader"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
-import { colors, fontSizes, lineHeights, palette } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   button: {
@@ -85,8 +86,6 @@ const styles = stylex.create({
     backgroundColor: colors.backgroundCard,
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 500,
     color: colors.textMuted,
   },
@@ -223,7 +222,7 @@ export function FileUploader({
           ))}
         </div>
       )}
-      <label {...stylex.props(styles.label)}>
+      <label {...stylex.props(text.sm, styles.label)}>
         {/* oxlint-disable-next-line react/forbid-elements */}
         <input
           type="file"

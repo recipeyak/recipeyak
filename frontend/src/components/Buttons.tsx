@@ -9,13 +9,8 @@ import { Link } from "react-router-dom"
 
 import { assertNever } from "@/assert"
 import { focusVisibleStyles } from "@/components/ButtonStyles"
-import {
-  breakpoints,
-  colors,
-  fontSizes,
-  lineHeights,
-  palette,
-} from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors, fontSizes, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   normalDisabled: {
@@ -87,10 +82,6 @@ const styles = stylex.create({
   },
   sizeSmall: {
     fontSize: fontSizes.xs,
-  },
-  sizeLarge: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
   },
   base: {
     position: "relative",
@@ -177,7 +168,7 @@ function getSizeStyles(size: Size): stylex.StyleXStyles {
     case "small":
       return styles.sizeSmall
     case "large":
-      return styles.sizeLarge
+      return text["2xl"]
     default:
       assertNever(size)
   }

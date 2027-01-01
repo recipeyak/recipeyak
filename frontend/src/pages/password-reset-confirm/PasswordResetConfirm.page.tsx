@@ -12,8 +12,9 @@ import { AuthPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome, pathLogin } from "@/paths"
 import { useAuthPasswordResetConfirm } from "@/queries/useAuthPasswordResetConfirm"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   panel: {
@@ -21,10 +22,6 @@ const styles = stylex.create({
     backgroundColor: colors.background,
     padding: "0.75rem",
     color: colors.text,
-  },
-  title: {
-    fontSize: fontSizes.xl,
-    lineHeight: lineHeights.xl,
   },
   actions: {
     display: "flex",
@@ -107,7 +104,7 @@ export function PasswordResetConfirmPage(props: RouteProps) {
     <AuthPage title="Password Reset">
       <div {...stylex.props(styles.panel)}>
         <form onSubmit={handleReset}>
-          <h1 {...stylex.props(styles.title)}>Password Reset Confirmation</h1>
+          <h1 {...stylex.props(text.xl)}>Password Reset Confirmation</h1>
 
           <FormErrorHandler error={errors.nonFieldErrors} />
 

@@ -1,12 +1,10 @@
 import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 
 const styles = stylex.create({
   title: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
     fontWeight: 700,
   },
 })
@@ -18,5 +16,7 @@ export function SectionTitle({
   children: React.ReactNode
   xstyle?: stylex.StyleXStyles
 }) {
-  return <h2 {...stylex.props(styles.title, xstyle)}>{children}</h2>
+  return (
+    <h2 {...stylex.props(text["2xl"], styles.title, xstyle)}>{children}</h2>
+  )
 }

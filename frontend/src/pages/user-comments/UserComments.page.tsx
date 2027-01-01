@@ -7,14 +7,10 @@ import { NavPage } from "@/components/Page"
 import { ProfilePageContainer } from "@/pages/profile/Profile.page"
 import { Note } from "@/pages/recipe-detail/Notes"
 import { useUserCommentsList } from "@/queries/useUserCommentsList"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  heading: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
-  },
   comments: {
     display: "flex",
     flexDirection: "column",
@@ -24,10 +20,6 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: "0.25rem",
-  },
-  recipeName: {
-    fontSize: fontSizes.lg,
-    lineHeight: lineHeights.lg,
   },
 })
 
@@ -54,7 +46,7 @@ export function UserCommentsPage(
 
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Comments">
-      <span {...stylex.props(styles.heading)}>Comments</span>
+      <span {...stylex.props(text["2xl"])}>Comments</span>
       <div {...stylex.props(styles.comments)}>
         {comments.data?.comments.map((comment) => (
           <div key={comment.note.id} {...stylex.props(styles.comment)}>
@@ -64,9 +56,7 @@ export function UserCommentsPage(
                 `#note-${comment.note.id}`
               }
             >
-              <div {...stylex.props(styles.recipeName)}>
-                {comment.recipe.name}
-              </div>
+              <div {...stylex.props(text.lg)}>{comment.recipe.name}</div>
             </Link>
             <Note
               note={comment.note}

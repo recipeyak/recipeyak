@@ -2,7 +2,8 @@ import * as stylex from "@stylexjs/stylex"
 import { forwardRef } from "react"
 
 import { SearchInput } from "@/components/SearchInput"
-import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -49,8 +50,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     paddingBlock: "5px",
     paddingRight: "0.5rem",
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     color: colors.text,
     outlineWidth: "2px",
     outlineStyle: "solid",
@@ -117,7 +116,7 @@ export const Palette = forwardRef(
             <SearchInput
               value={value}
               autoFocus
-              xstyle={styles.searchInput}
+              xstyle={[text.base, styles.searchInput]}
               placeholder=""
               onChange={(e) => {
                 onChange(e)

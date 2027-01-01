@@ -9,14 +9,11 @@ import { NavPage } from "@/components/Page"
 import { ProfilePageContainer } from "@/pages/profile/Profile.page"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useUserUploadsList } from "@/queries/useUserUploadsList"
-import { breakpoints, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  heading: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
-  },
   root: {
     marginInline: { default: "-0.75rem", [breakpoints.sm]: 0 },
     display: "flex",
@@ -77,7 +74,7 @@ export function UserUploadsPage(
 
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Uploads">
-      <span {...stylex.props(styles.heading)} ref={ref}>
+      <span {...stylex.props(text["2xl"])} ref={ref}>
         Photos
       </span>
       <ImageGrid

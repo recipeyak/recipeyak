@@ -22,7 +22,8 @@ import { RecipeSlide } from "@/pages/index/RecipeSlide"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
 import { pathProfileById } from "@/paths"
 import { useActivityList } from "@/queries/useActivityList"
-import { colors, fontSizes, lineHeights, palette } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors, palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -68,8 +69,6 @@ const styles = stylex.create({
     justifyContent: "center",
     borderRadius: "0.375rem",
     backgroundColor: palette.imageOverlay,
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 500,
     color: "white",
   },
@@ -125,8 +124,6 @@ const styles = stylex.create({
     paddingInline: 0,
     paddingBlock: "0.25rem",
     textAlign: "left",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 500,
     color: colors.textMuted,
   },
@@ -142,8 +139,6 @@ const styles = stylex.create({
     gap: "0.75rem",
   },
   title: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 500,
   },
   dayRows: {
@@ -237,7 +232,7 @@ function CommentPhotos({
             fill
           />
           {hiddenPhotos > 0 && i === MAX_PHOTOS - 1 && (
-            <div {...stylex.props(styles.hiddenPhotoCount)}>
+            <div {...stylex.props(text.sm, styles.hiddenPhotoCount)}>
               +{hiddenPhotos}
             </div>
           )}
@@ -352,7 +347,7 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
         <Button
           variant="nostyle"
           aria-expanded={isExpanded}
-          xstyle={[styles.showMore, !isExpanded && styles.rowTarget]}
+          xstyle={[text.sm, styles.showMore, !isExpanded && styles.rowTarget]}
           onClick={() => {
             setIsExpanded((x) => !x)
           }}
@@ -372,7 +367,7 @@ function ActivityDays({ rows }: { rows: readonly ActivityRow[] }) {
     <div {...stylex.props(styles.days)}>
       {groupRowsByDay(rows.slice(0, MAX_ROWS)).map((day) => (
         <div key={day.date} {...stylex.props(styles.day)}>
-          <h2 {...stylex.props(styles.title)}>
+          <h2 {...stylex.props(text.sm, styles.title)}>
             <time dateTime={day.date}>
               {formatHumanDay(parseISO(day.date))}
             </time>

@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { fontSizes, lineHeights, palette } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -10,8 +11,6 @@ const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: 0,
     textAlign: "center",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 500,
   },
   success: {
@@ -34,6 +33,7 @@ export function Badge({
   return (
     <div
       {...stylex.props(
+        text.sm,
         styles.root,
         status === "success" && styles.success,
         status === "error" && styles.error,

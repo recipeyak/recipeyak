@@ -7,16 +7,13 @@ import { RadioButton } from "@/components/RadioButton"
 import { TextInput } from "@/components/TextInput"
 import { ROLES } from "@/pages/team-invite/teamConstants"
 import { useTeamCreate } from "@/queries/useTeamCreate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   page: {
     marginInline: "auto",
     maxWidth: "800px",
-  },
-  title: {
-    fontSize: fontSizes["4xl"],
-    lineHeight: lineHeights["4xl"],
   },
   label: {
     marginBottom: "0.75rem",
@@ -25,10 +22,6 @@ const styles = stylex.create({
   },
   textInput: {
     marginLeft: "0.5rem",
-  },
-  sectionTitle: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
   },
   emailsInput: {
     marginBottom: "1rem",
@@ -42,8 +35,6 @@ const styles = stylex.create({
     marginRight: "0.5rem",
   },
   levelName: {
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     fontWeight: 500,
   },
   levelDescription: {
@@ -68,7 +59,7 @@ export function TeamCreatePage() {
   return (
     <NavPage title="Create a Team">
       <div {...stylex.props(styles.page)}>
-        <h1 {...stylex.props(styles.title)}>Create Team</h1>
+        <h1 {...stylex.props(text["4xl"])}>Create Team</h1>
         <form action="" onSubmit={handleSubmit}>
           <label {...stylex.props(styles.label)}>
             Name
@@ -84,7 +75,7 @@ export function TeamCreatePage() {
           </label>
 
           <div>
-            <h2 {...stylex.props(styles.sectionTitle)}>Invite Team Members</h2>
+            <h2 {...stylex.props(text["2xl"])}>Invite Team Members</h2>
 
             <TextInput
               xstyle={styles.emailsInput}
@@ -108,7 +99,7 @@ export function TeamCreatePage() {
                   }}
                 />
                 <div>
-                  <h4 {...stylex.props(styles.levelName)}>{name}</h4>
+                  <h4 {...stylex.props(text.base, styles.levelName)}>{name}</h4>
 
                   {/* oxlint-disable-next-line react/forbid-elements */}
                   <p {...stylex.props(styles.levelDescription)}>

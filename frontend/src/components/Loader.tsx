@@ -1,11 +1,10 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   loading: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   center: {
@@ -21,6 +20,7 @@ export function Loader({ align = "center" }: { align?: "center" | "left" }) {
     // oxlint-disable-next-line react/forbid-elements
     <p
       {...stylex.props(
+        text.sm,
         styles.loading,
         align === "center" && styles.center,
         align === "left" && styles.left,

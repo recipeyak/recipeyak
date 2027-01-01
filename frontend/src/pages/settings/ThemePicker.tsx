@@ -5,9 +5,10 @@ import { BetterLabel } from "@/components/Label"
 import { RadioButton } from "@/components/RadioButton"
 import { Select } from "@/components/Select"
 import { useUserUpdate } from "@/queries/useUserUpdate"
+import { text } from "@/textStyles"
 import { themeSet } from "@/theme"
 import { Theme, THEME_IDS, THEME_META, ThemeMode } from "@/themeConstants"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { colors } from "@/tokens.stylex"
 import { useUserTheme } from "@/useUserTheme"
 
 const styles = stylex.create({
@@ -54,10 +55,6 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-  },
-  heading: {
-    fontSize: fontSizes.xl,
-    lineHeight: lineHeights.xl,
   },
   options: {
     display: "flex",
@@ -161,7 +158,7 @@ export function ThemePicker() {
 
   return (
     <div {...stylex.props(styles.root)}>
-      <BetterLabel xstyle={styles.heading}>Theme</BetterLabel>
+      <BetterLabel xstyle={text.xl}>Theme</BetterLabel>
       <div {...stylex.props(styles.options)}>
         <div {...stylex.props(styles.mode)}>
           <BetterLabel htmlFor="theme_mode" xstyle={styles.optionName}>

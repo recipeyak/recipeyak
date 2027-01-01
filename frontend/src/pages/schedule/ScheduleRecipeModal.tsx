@@ -21,7 +21,8 @@ import { Modal } from "@/components/Modal"
 import { toISODateString } from "@/date"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { colors, fontSizes, lineHeights, palette } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors, fontSizes, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -96,8 +97,6 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderColor: colors.border,
     backgroundColor: colors.backgroundCard,
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     boxShadow:
       "0 0 0 0px #fff, 0 0 0 calc(1px + 0px) rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
   },
@@ -162,8 +161,6 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
   form: {
     display: "flex",
@@ -267,7 +264,7 @@ function RecipeSelect({
         />
         <Button xstyle={styles.button}>▼</Button>
       </Group>
-      <Popover {...stylex.props(styles.popover)}>
+      <Popover {...stylex.props(text.base, styles.popover)}>
         <ListBox<(typeof hits)[number]> {...stylex.props(styles.listBox)}>
           {(hit) => {
             return (
@@ -359,7 +356,7 @@ function RecipeItem({
         <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {hit ? <CustomHighlight hit={hit} attribute="name" /> : name}
         </div>
-        <div {...stylex.props(styles.recipeAuthor)}>
+        <div {...stylex.props(text.sm, styles.recipeAuthor)}>
           {hit ? <CustomHighlight hit={hit} attribute="author" /> : author}
         </div>
       </div>

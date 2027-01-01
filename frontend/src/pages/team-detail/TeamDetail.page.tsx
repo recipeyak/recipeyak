@@ -16,7 +16,7 @@ import { Members } from "@/pages/team-detail/Members"
 import { useTeamDelete } from "@/queries/useTeamDelete"
 import { useTeam } from "@/queries/useTeamFetch"
 import { useTeamUpdate } from "@/queries/useTeamUpdate"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 import { teamSettingsURL, teamURL } from "@/urls"
 
 const styles = stylex.create({
@@ -44,8 +44,6 @@ const styles = stylex.create({
   title: {
     padding: "0.75rem",
     textAlign: "center",
-    fontSize: fontSizes["4xl"],
-    lineHeight: lineHeights["4xl"],
     fontWeight: 500,
   },
 })
@@ -142,7 +140,9 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
       <div {...stylex.props(styles.page)}>
         <Helmet title="Team" />
         <div>
-          <h1 {...stylex.props(styles.title)}>{teamInfo.data.name}</h1>
+          <h1 {...stylex.props(text["4xl"], styles.title)}>
+            {teamInfo.data.name}
+          </h1>
         </div>
         <Tabs>
           <Tab isActive={!isSettings}>

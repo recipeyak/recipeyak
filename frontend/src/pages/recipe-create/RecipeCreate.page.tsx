@@ -7,7 +7,8 @@ import { NavPage } from "@/components/Page"
 import { TextInput } from "@/components/TextInput"
 import { errorMessage } from "@/http"
 import { useRecipeCreate } from "@/queries/useRecipeCreate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -35,8 +36,6 @@ const styles = stylex.create({
   title: {
     marginBlock: "0.5rem",
     textAlign: "left",
-    fontSize: fontSizes.lg,
-    lineHeight: lineHeights.lg,
     fontWeight: 500,
   },
   formDivider: {
@@ -147,7 +146,7 @@ export function RecipeCreatePage() {
   return (
     <NavPage title="Add Recipe">
       <div {...stylex.props(styles.page)}>
-        <h1 {...stylex.props(styles.title)}>Add Recipe</h1>
+        <h1 {...stylex.props(text.lg, styles.title)}>Add Recipe</h1>
         <CreateFromURLForm />
         <div {...stylex.props(styles.formDivider)}>or</div>
         <CreateManuallyForm />

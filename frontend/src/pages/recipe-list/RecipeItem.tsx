@@ -10,7 +10,8 @@ import { CustomHighlight } from "@/components/CustomHighlight"
 import { Image } from "@/components/Image"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { breakpoints, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -48,8 +49,6 @@ const styles = stylex.create({
   },
   author: {
     display: "block",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
 })
 
@@ -130,7 +129,7 @@ export const RecipeListItem = memo(function RecipeListItem({
           <CustomHighlight attribute="name" hit={hit} />
         </div>
         {hit.author && (
-          <div {...stylex.props(styles.author)}>
+          <div {...stylex.props(text.sm, styles.author)}>
             <CustomHighlight attribute="author" hit={hit} />
           </div>
         )}

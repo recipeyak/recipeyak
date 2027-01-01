@@ -12,7 +12,8 @@ import { pathRecipesList } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useOnClickOutside } from "@/useOnClickOutside"
 
@@ -51,8 +52,6 @@ const styles = stylex.create({
   },
   resultAuthor: {
     flexGrow: 1,
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
   footer: {
     display: "flex",
@@ -229,7 +228,7 @@ export function SearchPalette({
               <CustomHighlight hit={hit} attribute="name" />{" "}
             </div>
             {hit.author && (
-              <div {...stylex.props(styles.resultAuthor)}>
+              <div {...stylex.props(text.sm, styles.resultAuthor)}>
                 <CustomHighlight hit={hit} attribute="author" />
               </div>
             )}

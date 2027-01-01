@@ -1,7 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors, fontSizes } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -11,8 +12,6 @@ const styles = stylex.create({
     maxWidth: "max-content",
     borderRadius: "0.375rem",
     verticalAlign: "top",
-    fontSize: fontSizes.xs,
-    lineHeight: lineHeights.xs,
     "::after": {
       content: "' '",
       pointerEvents: "none",
@@ -67,7 +66,7 @@ export function Select(props: {
   children?: React.ReactNode
 }) {
   return (
-    <div {...stylex.props(styles.root)}>
+    <div {...stylex.props(text.xs, styles.root)}>
       {/* oxlint-disable-next-line react/forbid-elements */}
       <select {...props} {...stylex.props(styles.select)} />
     </div>

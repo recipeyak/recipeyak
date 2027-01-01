@@ -9,7 +9,8 @@ import { TextInput } from "@/components/TextInput"
 import { ROLES } from "@/pages/team-invite/teamConstants"
 import { useTeam } from "@/queries/useTeamFetch"
 import { useTeamInviteCreate } from "@/queries/useTeamInviteCreate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 import { teamURL } from "@/urls"
 
 const styles = stylex.create({
@@ -20,8 +21,6 @@ const styles = stylex.create({
   title: {
     padding: "1rem",
     textAlign: "center",
-    fontSize: fontSizes["4xl"],
-    lineHeight: lineHeights["4xl"],
     fontWeight: 500,
   },
   section: {
@@ -29,10 +28,6 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-  sectionTitle: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
   },
   textInput: {
     marginBottom: "1rem",
@@ -46,8 +41,6 @@ const styles = stylex.create({
     marginRight: "0.5rem",
   },
   levelName: {
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     fontWeight: 500,
   },
   levelDescription: {
@@ -78,12 +71,14 @@ export function TeamInvitePage(props: ITeamInviteProps) {
     <NavPage title="Team Invite">
       <div {...stylex.props(styles.page)}>
         <Link to={teamURL(id, teamInfo.data.name)}>
-          <h1 {...stylex.props(styles.title)}>{teamInfo.data.name}</h1>
+          <h1 {...stylex.props(text["4xl"], styles.title)}>
+            {teamInfo.data.name}
+          </h1>
         </Link>
 
         {/* oxlint-disable-next-line react/forbid-elements */}
         <section {...stylex.props(styles.section)}>
-          <h2 {...stylex.props(styles.sectionTitle)}>Invite Team Members</h2>
+          <h2 {...stylex.props(text["2xl"])}>Invite Team Members</h2>
         </section>
         <form
           action=""
@@ -125,7 +120,9 @@ export function TeamInvitePage(props: ITeamInviteProps) {
                 }}
               />
               <div>
-                <h4 {...stylex.props(styles.levelName)}>{role.name}</h4>
+                <h4 {...stylex.props(text.base, styles.levelName)}>
+                  {role.name}
+                </h4>
 
                 {/* oxlint-disable-next-line react/forbid-elements */}
                 <p {...stylex.props(styles.levelDescription)}>

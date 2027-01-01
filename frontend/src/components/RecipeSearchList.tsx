@@ -5,7 +5,8 @@ import { RecipeListItem } from "@/pages/recipe-list/RecipeItem"
 import { pathRecipeAdd } from "@/paths"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
-import { breakpoints, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -34,8 +35,6 @@ const styles = stylex.create({
     display: "flex",
     flexWrap: "wrap",
     columnGap: "0.5rem",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
 })
 
@@ -107,7 +106,7 @@ export function Matches({
   showArchived: boolean
 }) {
   return (
-    <div {...stylex.props(styles.matches)}>
+    <div {...stylex.props(text.sm, styles.matches)}>
       <span>matches: {nbHits}</span>{" "}
       <span>{showArchived && <>(archived: {archivedCount})</>}</span>
     </div>

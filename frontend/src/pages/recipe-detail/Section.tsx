@@ -22,7 +22,8 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { useSectionCreate } from "@/queries/useSectionCreate"
 import { useSectionDelete } from "@/queries/useSectionDelete"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
@@ -54,8 +55,6 @@ const styles = stylex.create({
     userSelect: "text",
     alignItems: "flex-start",
     justifyContent: "space-between",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 700,
   },
   dragging: {
@@ -210,7 +209,7 @@ export function Section({
   return (
     <li
       ref={editingEnabled ? ref : undefined}
-      {...stylex.props(styles.item, isDragging && styles.dragging)}
+      {...stylex.props(text.sm, styles.item, isDragging && styles.dragging)}
     >
       {inner}
       {editingEnabled && (

@@ -1,13 +1,11 @@
 import * as stylex from "@stylexjs/stylex"
 import { ForwardedRef, forwardRef } from "react"
 
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 
 const styles = stylex.create({
   label: {
     display: "block",
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     fontWeight: 600,
   },
   betterLabel: {
@@ -29,7 +27,7 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      {...stylex.props(styles.label)}
+      {...stylex.props(text.base, styles.label)}
       children={children}
     />
   )

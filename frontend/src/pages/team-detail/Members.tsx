@@ -21,14 +21,13 @@ import { pathProfileById, pathTeamInvite } from "@/paths"
 import { useTeamMemberDelete } from "@/queries/useTeamMemberDelete"
 import { useTeamMembersList } from "@/queries/useTeamMembersList"
 import { useTeamMemberUpdate } from "@/queries/useTeamMemberUpdate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
 
 const styles = stylex.create({
   title: {
     textAlign: "center",
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
     fontWeight: 700,
     color: colors.textMuted,
   },
@@ -57,10 +56,6 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  membersTitle: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
-  },
 })
 
 function MembersList({
@@ -87,7 +82,7 @@ function MembersList({
   if (members.length === 0) {
     return (
       <div>
-        <h1 {...stylex.props(styles.title)}>No Team Members</h1>
+        <h1 {...stylex.props(text["2xl"], styles.title)}>No Team Members</h1>
         <div {...stylex.props(styles.noMembers)}>
           Add one via the Invite button
         </div>
@@ -229,7 +224,7 @@ export function Members({ teamId }: { teamId: number }) {
   return (
     <div {...stylex.props(styles.stack)}>
       <div {...stylex.props(styles.header)}>
-        <h2 {...stylex.props(styles.membersTitle)}>Members</h2>
+        <h2 {...stylex.props(text["2xl"])}>Members</h2>
         <Button
           variant="primary"
           to={pathTeamInvite({ teamId: teamId.toString() })}

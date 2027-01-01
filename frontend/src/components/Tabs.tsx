@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 
 const styles = stylex.create({
   root: {
@@ -11,8 +11,6 @@ const styles = stylex.create({
   tab: {
     display: "flex",
     paddingBottom: "0.25rem",
-    fontSize: fontSizes.lg,
-    lineHeight: lineHeights.lg,
     fontWeight: 500,
     textUnderlineOffset: "4px",
   },
@@ -38,7 +36,7 @@ interface ITabProps {
 export function Tab({ isActive, children, onClick }: ITabProps) {
   return (
     <div
-      {...stylex.props(styles.tab, isActive && styles.active)}
+      {...stylex.props(text.lg, styles.tab, isActive && styles.active)}
       onClick={onClick}
     >
       {children}

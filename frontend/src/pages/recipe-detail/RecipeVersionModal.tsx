@@ -18,13 +18,8 @@ import { Modal } from "@/components/Modal"
 import { formatAbsoluteDateTime, formatHumanDate } from "@/date"
 import { RecipeFetchResponse } from "@/queries/useRecipeFetch"
 import { urlToDomain } from "@/text"
-import {
-  breakpoints,
-  colors,
-  fontSizes,
-  lineHeights,
-  palette,
-} from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
 const styles = stylex.create({
@@ -76,8 +71,6 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   stepTitle: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 600,
   },
   stepDiffText: {
@@ -85,8 +78,6 @@ const styles = stylex.create({
   },
   ingredientDiff: {
     paddingTop: "0.25rem",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 600,
   },
   imageDiff: {
@@ -443,7 +434,9 @@ function StepsDiff({
           const diffs = createDiff(before, after)
           return (
             <div key={index}>
-              <div {...stylex.props(styles.stepTitle)}>Step {index + 1}</div>
+              <div {...stylex.props(text.sm, styles.stepTitle)}>
+                Step {index + 1}
+              </div>
               <div {...stylex.props(styles.stepDiffText)}>
                 <DiffToText diffs={diffs} type={type} />
               </div>
@@ -525,7 +518,7 @@ function IngredientsDiff({
               data-pos-id={i.position}
             >
               {ingredient?.type === "section" ? (
-                <div {...stylex.props(styles.ingredientDiff)}>
+                <div {...stylex.props(text.sm, styles.ingredientDiff)}>
                   <DiffToText diffs={diffs} type={type} />
                 </div>
               ) : (

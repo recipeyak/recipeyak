@@ -5,7 +5,8 @@ import { Button } from "@/components/Buttons"
 import { BetterLabel } from "@/components/Label"
 import { Textarea } from "@/components/Textarea"
 import { useStepCreate } from "@/queries/useStepCreate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -14,8 +15,6 @@ const styles = stylex.create({
     gap: "0.5rem",
   },
   error: {
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     color: colors.danger,
   },
   actions: {
@@ -83,7 +82,7 @@ function AddStep({ recipeId, onCancel, index, position }: IAddStepProps) {
         />
         {addStep.error ? (
           // oxlint-disable-next-line react/forbid-elements
-          <p {...stylex.props(styles.error)}>A step is required</p>
+          <p {...stylex.props(text.base, styles.error)}>A step is required</p>
         ) : null}
       </div>
       <div {...stylex.props(styles.actions)}>

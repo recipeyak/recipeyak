@@ -22,8 +22,9 @@ import { NoteTimeStamp } from "@/pages/recipe-detail/NoteTimestamp"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeDelete } from "@/queries/useScheduledRecipeDelete"
 import { useScheduledRecipeUpdate } from "@/queries/useScheduledRecipeUpdate"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { colors, fontSizes } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -53,8 +54,6 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   createdBy: {
@@ -62,8 +61,6 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: "0.375rem",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   content: {
@@ -103,8 +100,6 @@ const styles = stylex.create({
     color: colors.text,
   },
   mutedText: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   reschedule: {
@@ -140,8 +135,6 @@ const styles = stylex.create({
     gap: "0.25rem",
     borderColor: "transparent",
     backgroundColor: "transparent",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 400,
     color: { default: colors.textMuted, ":hover": colors.danger },
   },
@@ -192,9 +185,9 @@ function RecipeItem({
         <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {name}
         </div>
-        <div {...stylex.props(styles.author)}>{author}</div>
+        <div {...stylex.props(text.sm, styles.author)}>{author}</div>
         {createdBy != null && (
-          <div {...stylex.props(styles.createdBy)}>
+          <div {...stylex.props(text.sm, styles.createdBy)}>
             <Avatar avatarURL={createdBy.avatar_url} size={20} />
             <span>
               {createdBy.name} · <NoteTimeStamp created={createdAt} />
@@ -318,7 +311,7 @@ function DateOption({
     >
       <span {...stylex.props(styles.optionLabel)}>{label}</span>
       {detail != null && (
-        <span {...stylex.props(styles.mutedText)}>{detail}</span>
+        <span {...stylex.props(text.sm, styles.mutedText)}>{detail}</span>
       )}
     </Button>
   )
@@ -356,7 +349,7 @@ function RescheduleSection({
   ]
   return (
     <div {...stylex.props(styles.reschedule)}>
-      <div {...stylex.props(styles.mutedText)}>Move to</div>
+      <div {...stylex.props(text.sm, styles.mutedText)}>Move to</div>
       <div {...stylex.props(styles.grid)}>
         {options.map(({ label, on }) => {
           return (
@@ -486,7 +479,7 @@ function RemoveButton({
   return (
     <Button
       size="normal"
-      xstyle={styles.removeButton}
+      xstyle={[text.sm, styles.removeButton]}
       onClick={() => {
         scheduledRecipeDelete.mutate({ scheduledRecipeId: scheduledId })
         onClose()

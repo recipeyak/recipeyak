@@ -49,13 +49,8 @@ import { useRecipeViewCreate } from "@/queries/useRecipeViewCreate"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
 import { useUserFetch } from "@/queries/useUserFetch"
 import { notEmpty } from "@/text"
-import {
-  breakpoints,
-  colors,
-  fontSizes,
-  lineHeights,
-  palette,
-} from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors, palette } from "@/tokens.stylex"
 import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
@@ -124,8 +119,6 @@ const styles = stylex.create({
     borderRadius: "0.25rem",
     backgroundColor: colors.backgroundCard,
     padding: "0.5rem",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     opacity: 1,
   },
   presence: {
@@ -210,8 +203,6 @@ const styles = stylex.create({
     right: 0,
     marginRight: { default: "0.5rem", [breakpoints.sm]: 0 },
     textAlign: "right",
-    fontSize: fontSizes.xs,
-    lineHeight: lineHeights.xs,
     fontWeight: 500,
     color: colors.textMuted,
   },
@@ -695,7 +686,10 @@ function RecipeEditor(props: { recipe: Recipe; onClose: () => void }) {
 
 function HeaderImgUploader({ children }: { children: React.ReactNode }) {
   return (
-    <div {...stylex.props(styles.headerImageUploader)} children={children} />
+    <div
+      {...stylex.props(text.sm, styles.headerImageUploader)}
+      children={children}
+    />
   )
 }
 
@@ -989,7 +983,7 @@ function RecipeInfo(props: {
               ariaLabel="open primary image"
             />
             {props.recipe.primaryImage?.author != null && (
-              <div {...stylex.props(styles.imageAuthor)}>
+              <div {...stylex.props(text.xs, styles.imageAuthor)}>
                 {props.recipe.primaryImage.author}
               </div>
             )}

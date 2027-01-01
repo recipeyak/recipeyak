@@ -5,7 +5,7 @@ import { NavPage } from "@/components/Page"
 import { Invites } from "@/pages/team-list/Invites"
 import { TeamsList } from "@/pages/team-list/Teams"
 import { pathTeamCreate } from "@/paths"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 
 const styles = stylex.create({
   page: {
@@ -25,10 +25,6 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  title: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
-  },
 })
 
 export function TeamListPage() {
@@ -37,7 +33,7 @@ export function TeamListPage() {
       <div {...stylex.props(styles.page)}>
         <div {...stylex.props(styles.section)}>
           <div {...stylex.props(styles.sectionHeader)}>
-            <h2 {...stylex.props(styles.title)}>Teams</h2>
+            <h2 {...stylex.props(text["2xl"])}>Teams</h2>
             <Button to={pathTeamCreate({})}>Create a Team</Button>
           </div>
 
@@ -45,7 +41,7 @@ export function TeamListPage() {
         </div>
 
         <div {...stylex.props(styles.section)}>
-          <h2 {...stylex.props(styles.title)}>Invites</h2>
+          <h2 {...stylex.props(text["2xl"])}>Invites</h2>
           <Invites />
         </div>
       </div>

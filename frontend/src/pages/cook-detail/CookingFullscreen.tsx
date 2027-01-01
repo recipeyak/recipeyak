@@ -12,15 +12,14 @@ import { useCookChecklistUpdate } from "@/queries/useCookChecklistUpdate"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { notEmpty } from "@/text"
-import { breakpoints, colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
 
 const styles = stylex.create({
   sectionTitle: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     fontWeight: 700,
   },
   label: {
@@ -100,8 +99,6 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
     paddingBottom: "0.5rem",
-    fontSize: fontSizes.lg,
-    lineHeight: lineHeights.lg,
   },
   recipeTitle: {
     fontFamily: "Georgia,serif",
@@ -169,7 +166,7 @@ function Ingredients({
           return (
             <div
               key={`section-${ingredientOrSection.item.id}`}
-              {...stylex.props(styles.sectionTitle)}
+              {...stylex.props(text.sm, styles.sectionTitle)}
             >
               {ingredientOrSection.item.title}
             </div>
@@ -312,7 +309,7 @@ export function CookingFullscreen({
   return (
     <div {...stylex.props(styles.root)}>
       <div {...stylex.props(styles.scrollArea)}>
-        <div {...stylex.props(styles.content)}>
+        <div {...stylex.props(text.lg, styles.content)}>
           <div>
             <Button to={recipeURL(recipeId, recipeName)}>
               ← Return to Recipe

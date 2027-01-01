@@ -19,7 +19,8 @@ import { pathProfileById, pathTeamDetail } from "@/paths"
 import { useInviteAccept } from "@/queries/useInviteAccept"
 import { useInviteDecline } from "@/queries/useInviteDecline"
 import { useInviteList } from "@/queries/useInviteList"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -30,8 +31,6 @@ const styles = stylex.create({
   },
   noInvites: {
     alignSelf: "center",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
     color: colors.textMuted,
   },
   link: {
@@ -97,7 +96,11 @@ export function Invites() {
   }
 
   if (invites.data.length === 0) {
-    return <div {...stylex.props(styles.noInvites)}>No new notifications.</div>
+    return (
+      <div {...stylex.props(text.sm, styles.noInvites)}>
+        No new notifications.
+      </div>
+    )
   }
 
   const columns = [

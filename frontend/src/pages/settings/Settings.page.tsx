@@ -17,8 +17,8 @@ import Sessions from "@/pages/settings/Sessions"
 import { ThemePicker } from "@/pages/settings/ThemePicker"
 import { useUploadCreate } from "@/queries/useUploadCreate"
 import { cacheUpsertUser, useUserFetch } from "@/queries/useUserFetch"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   page: {
@@ -27,10 +27,6 @@ const styles = stylex.create({
     maxWidth: "800px",
     flexDirection: "column",
     gap: "1rem",
-  },
-  title: {
-    fontSize: fontSizes["3xl"],
-    lineHeight: lineHeights["3xl"],
   },
   sections: {
     display: "flex",
@@ -67,7 +63,7 @@ export function SettingsPage() {
   return (
     <NavPage title="Settings">
       <div {...stylex.props(styles.page)}>
-        <h1 {...stylex.props(styles.title)}>Settings</h1>
+        <h1 {...stylex.props(text["3xl"])}>Settings</h1>
 
         <div {...stylex.props(styles.sections)}>
           <div {...stylex.props(styles.avatarColumn)}>

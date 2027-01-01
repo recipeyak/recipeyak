@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 
 import { Button } from "@/components/Buttons"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 
 const styles = stylex.create({
   page: {
@@ -26,8 +26,6 @@ const styles = stylex.create({
     textAlign: "center",
   },
   title: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
     fontWeight: 500,
   },
   link: {
@@ -55,7 +53,7 @@ export function ErrorBoundary({ children }: { children?: React.ReactNode }) {
         <div {...stylex.props(styles.page)}>
           <div {...stylex.props(styles.panel)}>
             <div {...stylex.props(styles.message)}>
-              <h1 {...stylex.props(styles.title)}>Recipe Yak</h1>
+              <h1 {...stylex.props(text["2xl"], styles.title)}>Recipe Yak</h1>
               <div>Something's gone wrong.</div>
               <div>
                 Try to navigating{" "}

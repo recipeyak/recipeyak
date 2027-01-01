@@ -2,7 +2,8 @@ import * as stylex from "@stylexjs/stylex"
 import { Download } from "lucide-react"
 
 import { pathRecipesExportJson, pathRecipesExportYaml } from "@/paths"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   link: {
@@ -24,8 +25,6 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   label: {
-    fontSize: fontSizes.xl,
-    lineHeight: lineHeights.xl,
     fontWeight: 700,
   },
   links: {
@@ -52,7 +51,7 @@ function ExportLink({
 export function Export() {
   return (
     <div {...stylex.props(styles.root)}>
-      <label {...stylex.props(styles.label)}>Export</label>
+      <label {...stylex.props(text.xl, styles.label)}>Export</label>
       <div {...stylex.props(styles.links)}>
         <ExportLink href={pathRecipesExportYaml({})}>recipes.yaml</ExportLink>
         <ExportLink href={pathRecipesExportJson({})}>recipes.json</ExportLink>

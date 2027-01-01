@@ -1,13 +1,12 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
     marginTop: "0.25rem",
     display: "block",
-    fontSize: fontSizes.xs,
-    lineHeight: lineHeights.xs,
     color: colors.danger,
   },
 })
@@ -21,7 +20,7 @@ export const FormErrorHandler = ({ error }: IFormErrorHandlerProps) => {
     return null
   }
   return (
-    <div {...stylex.props(styles.root)}>
+    <div {...stylex.props(text.xs, styles.root)}>
       <ul>
         {error.map((e) => (
           <li key={String(e)}>{String(e)}</li>

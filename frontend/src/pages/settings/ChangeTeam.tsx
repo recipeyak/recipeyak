@@ -12,7 +12,8 @@ import { useScheduledRecipeSettingsRegenerateLink } from "@/queries/useScheduled
 import { useScheduledRecipeSettingsUpdate } from "@/queries/useScheduledRecipeSettingsUpdate"
 import { useTeamList } from "@/queries/useTeamList"
 import { useUserUpdate } from "@/queries/useUserUpdate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 import { useTeamId } from "@/useTeamId"
 
 const styles = stylex.create({
@@ -30,10 +31,6 @@ const styles = stylex.create({
   },
   heading: {
     fontWeight: 500,
-  },
-  description: {
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
   calendarFeed: {
     display: "flex",
@@ -149,7 +146,7 @@ export function ChangeTeam() {
         <div {...stylex.props(styles.root)}>
           <div>
             <div {...stylex.props(styles.heading)}>iCalendar Feed</div>
-            <div {...stylex.props(styles.description)}>
+            <div {...stylex.props(text.sm)}>
               Sync the team's schedule with your calendar.
             </div>
           </div>

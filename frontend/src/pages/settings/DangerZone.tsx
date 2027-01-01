@@ -11,8 +11,8 @@ import { TextInput } from "@/components/TextInput"
 import { errorMessage, errorStatus } from "@/http"
 import { pathLogin } from "@/paths"
 import { useUserDelete } from "@/queries/useUserDelete"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -22,8 +22,6 @@ const styles = stylex.create({
     gap: "0.25rem",
   },
   label: {
-    fontSize: fontSizes.xl,
-    lineHeight: lineHeights.xl,
     fontWeight: 700,
   },
   dialogContent: {
@@ -61,7 +59,7 @@ export function DangerZone() {
   const [value, setValue] = useState("")
   return (
     <div {...stylex.props(styles.root)}>
-      <label {...stylex.props(styles.label)}>Danger Zone</label>
+      <label {...stylex.props(text.xl, styles.label)}>Danger Zone</label>
       <DialogTrigger>
         <Button size="small" variant="danger">
           Permanently Delete My Account

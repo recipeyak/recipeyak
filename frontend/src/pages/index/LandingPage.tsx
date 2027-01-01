@@ -13,13 +13,8 @@ import landingImg from "@/static/images/pages/schedule.png"
 import searchImg from "@/static/images/pages/search.png"
 import shopImg from "@/static/images/pages/shop.png"
 import teamImg from "@/static/images/pages/team.png"
-import {
-  breakpoints,
-  colors,
-  fontSizes,
-  lineHeights,
-  shadows,
-} from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -91,10 +86,6 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-start",
-  },
-  brand: {
-    fontSize: fontSizes["2xl"],
-    lineHeight: lineHeights["2xl"],
   },
   authLinks: {
     display: "flex",
@@ -294,7 +285,7 @@ export const LandingPage = () => {
       <nav {...stylex.props(styles.nav)}>
         <div {...stylex.props(styles.navInner)}>
           <NavLink to={pathHome({})}>
-            <span {...stylex.props(styles.brand)}>Recipe Yak</span>
+            <span {...stylex.props(text["2xl"])}>Recipe Yak</span>
           </NavLink>
         </div>
         <div {...stylex.props(styles.authLinks)}>

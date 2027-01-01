@@ -24,13 +24,8 @@ import { useCalendars } from "@/queries/useCalendarsFetch"
 import { ScheduledRecipe } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
 import { removeQueryParams, setQueryParams } from "@/querystring"
-import {
-  breakpoints,
-  colors,
-  fontSizes,
-  lineHeights,
-  shadows,
-} from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { breakpoints, colors, shadows } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
@@ -42,8 +37,6 @@ const styles = stylex.create({
     display: { default: "none", [breakpoints.md]: "grid" },
     gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
     gap: "0.25rem",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
   weekday: {
     fontWeight: 600,
@@ -132,7 +125,7 @@ type IDays = Record<string, ScheduledRecipe[] | undefined>
 function Weekdays() {
   const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   return (
-    <div {...stylex.props(styles.root)}>
+    <div {...stylex.props(text.sm, styles.root)}>
       {weekDays.map((x) => (
         <div key={x} {...stylex.props(styles.weekday)}>
           {x}

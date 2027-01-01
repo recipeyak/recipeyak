@@ -6,7 +6,8 @@ import { CheckBox } from "@/components/Checkbox"
 import { TextInput } from "@/components/TextInput"
 import { AddSectionForm } from "@/pages/recipe-detail/AddSectionForm"
 import { useIngredientCreate } from "@/queries/useIngredientCreate"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   fields: {
@@ -24,8 +25,6 @@ const styles = stylex.create({
     width: "66.666667%",
   },
   error: {
-    fontSize: fontSizes.base,
-    lineHeight: lineHeights.base,
     color: colors.danger,
   },
   label: {
@@ -139,7 +138,7 @@ function AddIngredientForm({
           />
           {createIngredient.isError ? (
             // oxlint-disable-next-line react/forbid-elements
-            <p {...stylex.props(styles.error)}>
+            <p {...stylex.props(text.base, styles.error)}>
               A recipe needs at least one ingredient
             </p>
           ) : null}

@@ -13,7 +13,7 @@ import { pathSchedule } from "@/paths"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { addQueryParams } from "@/querystring"
-import { fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
 
 const styles = stylex.create({
   root: {
@@ -37,8 +37,6 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.sm,
   },
   content: {
     display: "flex",
@@ -98,7 +96,7 @@ function RecipeItem({
         <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {name}
         </div>
-        <div {...stylex.props(styles.recipeAuthor)}>{author}</div>
+        <div {...stylex.props(text.sm, styles.recipeAuthor)}>{author}</div>
       </div>
     </div>
   )

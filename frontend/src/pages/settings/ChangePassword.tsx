@@ -3,7 +3,8 @@ import { Link } from "react-router-dom"
 
 import { BetterLabel } from "@/components/Label"
 import { pathPassword } from "@/paths"
-import { colors, fontSizes, lineHeights } from "@/tokens.stylex"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -20,8 +21,6 @@ const styles = stylex.create({
     backgroundColor: colors.backgroundCard,
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
-    fontSize: fontSizes.xs,
-    lineHeight: lineHeights.xs,
     fontWeight: 500,
   },
 })
@@ -30,7 +29,7 @@ export function ChangePassword() {
   return (
     <div {...stylex.props(styles.root)}>
       <BetterLabel>Password</BetterLabel>
-      <Link to={pathPassword({})} {...stylex.props(styles.link)}>
+      <Link to={pathPassword({})} {...stylex.props(text.xs, styles.link)}>
         Change password
       </Link>
     </div>
