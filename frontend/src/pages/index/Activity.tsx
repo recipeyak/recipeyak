@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Link } from "react-router-dom"
 
 import { clx } from "@/classnames"
+import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/Buttons"
 import { Loader } from "@/components/Loader"
 import { Markdown } from "@/components/Markdown"
@@ -62,6 +63,31 @@ function UserNames({ users }: { users: readonly ActivityUser[] }) {
         </React.Fragment>
       ))}
     </>
+  )
+}
+
+function Byline({
+  users,
+  verb,
+}: {
+  users: readonly ActivityUser[]
+  verb: string
+}) {
+  return (
+    <div className={clx("flex items-center gap-1.5 pb-1", QUIET_CSS)}>
+      <div className="flex shrink-0 -space-x-1.5" aria-hidden>
+        {users.length === 0 ? (
+          <Avatar avatarURL={null} size={20} />
+        ) : (
+          users.map((user) => (
+            <Avatar key={user.id} avatarURL={user.avatar_url} size={20} />
+          ))
+        )}
+      </div>
+      <div>
+        <UserNames users={users} /> {verb}
+      </div>
+    </div>
   )
 }
 
@@ -145,9 +171,7 @@ function RecipeRow({ row }: { row: Extract<ActivityRow, { type: "recipe" }> }) {
   const hiddenComments = comments.length - MAX_COMMENTS
   return (
     <div className={ROW_CSS}>
-      <div className={clx("pb-1", QUIET_CSS)}>
-        <UserNames users={users} /> {row.verb}
-      </div>
+      <Byline users={users} verb={row.verb} />
       <RecipeSlide
         recipe={recipe}
         to={url}
@@ -180,9 +204,7 @@ function AddedRow({ row }: { row: Extract<ActivityRow, { type: "added" }> }) {
   const Chevron = isExpanded ? ChevronDown : ChevronRight
   return (
     <div className={ROW_CSS}>
-      <div className={clx("pb-1", QUIET_CSS)}>
-        <UserNames users={users} /> {row.verb}
-      </div>
+      <Byline users={users} verb={row.verb} />
       {visibleRecipes.map((recipe) => (
         <RecipeSlide
           key={recipe.id}
