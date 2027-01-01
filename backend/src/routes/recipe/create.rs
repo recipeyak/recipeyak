@@ -29,6 +29,8 @@ use crate::scrape::{Page, ScrapeError, Scraper};
 use crate::serializers::recipe::Recipe;
 use crate::versioning::save_recipe_version;
 
+pub const MAX_BODY: usize = 10 * 1024 * 1024;
+
 #[serde_as]
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
@@ -38,6 +40,9 @@ pub struct RecipeCreateParams {
     #[serde_as(as = "Option<Trim>")]
     #[schema(required = false)]
     from_url: Option<String>,
+    #[serde(default)]
+    #[schema(required = false)]
+    html: Option<String>,
     #[serde(default)]
     #[serde_as(as = "Option<Trim>")]
     #[schema(required = false)]
@@ -71,11 +76,14 @@ pub async fn create_view(
         .await?
         .ok_or_else(|| ApiError::bad_request("unknown_team", "Unknown Team"))?;
 
-    let recipe_id = match (params.from_url, params.name) {
-        (Some(url), _) => import(&state, &user, team_id, &url).await?,
-        (None, Some(name)) => create(&state, &user, team_id, &name).await?,
+    let recipe_id = match (params.from_url, params.html, params.name) {
+        (Some(url), html, _) => import(&state, &user, team_id, &url, html).await?,
+        (None, Some(_), _) => {
+            return Err(ApiError::validation("from_url is required with html"));
+        }
+        (None, None, Some(name)) => create(&state, &user, team_id, &name).await?,
         // Django 500s
-        (None, None) => return Err(ApiError::validation("name or from_url is required")),
+        (None, None, None) => return Err(ApiError::validation("name or from_url is required")),
     };
 
     let db = state.pool.get().await?;
@@ -151,9 +159,18 @@ struct Image {
 
 /// Creates a recipe from another site's, or finds the one that was already
 /// imported from there.
-async fn import(state: &AppState, user: &User, team_id: i32, url: &str) -> Result<i32, ApiError> {
+async fn import(
+    state: &AppState,
+    user: &User,
+    team_id: i32,
+    url: &str,
+    html: Option<String>,
+) -> Result<i32, ApiError> {
     let scraper = Scraper::new(state.config.scrape_private_addresses)?;
-    let page = scraper.page(url).await?;
+    let page = match html {
+        Some(html) => Page::from_html(url, html).await?,
+        None => scraper.page(url).await?,
+    };
 
     let source = &page.recipe.canonical_url;
     let existing = recipe_id_by_source()
