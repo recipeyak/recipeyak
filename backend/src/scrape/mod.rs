@@ -31,6 +31,31 @@ pub struct Page {
     pub recipe: ExtractedRecipe,
 }
 
+impl Page {
+    pub async fn from_html(url: &str, html: String) -> Result<Self, ScrapeError> {
+        let url = parse_url(url)
+            .filter(|url| matches!(url.scheme(), "http" | "https"))
+            .ok_or(ScrapeError::InvalidUrl)?;
+        Self::parse(url, html.into_bytes()).await
+    }
+
+    async fn parse(url: Url, body: Vec<u8>) -> Result<Self, ScrapeError> {
+        // Parsing a large page takes long enough to hold up other requests.
+        tokio::task::spawn_blocking(move || {
+            // Postgres can't store NUL.
+            let html = String::from_utf8_lossy(&body).replace('\0', "");
+            let recipe = extract_recipe(&html, &url).ok_or(ScrapeError::NoRecipe)?;
+            Ok(Page {
+                url: url.into(),
+                html,
+                recipe,
+            })
+        })
+        .await
+        .map_err(|err| ScrapeError::Internal(err.into()))?
+    }
+}
+
 #[derive(Debug)]
 pub enum ScrapeError {
     InvalidUrl,
@@ -60,19 +85,7 @@ impl Scraper {
     pub async fn page(&self, url: &str) -> Result<Page, ScrapeError> {
         let url = parse_url(url).ok_or(ScrapeError::InvalidUrl)?;
         let body = self.fetcher.get(&url, PAGE_TIMEOUT).await?;
-        // Parsing a large page takes long enough to hold up other requests.
-        tokio::task::spawn_blocking(move || {
-            // Postgres can't store NUL.
-            let html = String::from_utf8_lossy(&body.bytes).replace('\0', "");
-            let recipe = extract_recipe(&html, &url).ok_or(ScrapeError::NoRecipe)?;
-            Ok(Page {
-                url: url.into(),
-                html,
-                recipe,
-            })
-        })
-        .await
-        .map_err(|err| ScrapeError::Internal(err.into()))?
+        Page::parse(url, body.bytes).await
     }
 
     /// Downloads the largest of the images. A recipe is still worth importing

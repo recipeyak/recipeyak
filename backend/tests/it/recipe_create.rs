@@ -3,7 +3,8 @@
 use std::sync::{Arc, Mutex};
 
 use crate::common::{
-    Account, TestApp, TestDb, create_account, create_recipe, create_team, execute, login, query_one,
+    Account, TestApp, TestDb, count, create_account, create_recipe, create_team, execute, login,
+    query_one,
 };
 use axum::Router;
 use axum::body::Bytes;
@@ -15,6 +16,31 @@ use serde_json::{Value, json};
 type Uploads = Arc<Mutex<Vec<(String, Bytes)>>>;
 
 const URL: &str = "/api/v1/recipes/";
+
+const PIE: &str = r#"<link rel="canonical" href="/pie">
+<meta property="og:image" content="/small.jpg">
+<script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    "name": "Apple Pie Recipe",
+    "author": {"@type": "Person", "name": "Ann"},
+    "recipeYield": "8",
+    "totalTime": "PT1H30M",
+    "image": ["/missing.jpg", "/large.jpg"],
+    "recipeIngredient": ["2 cups flour, sifted", "6 apples"],
+    "recipeInstructions": [
+        {"@type": "HowToStep", "text": "Mix."},
+        {"@type": "HowToStep", "text": "Bake."}
+    ]
+}</script>
+<div class="wprm-recipe-ingredient-group">
+    <h4 class="wprm-recipe-group-name">Crust</h4>
+    <li class="wprm-recipe-ingredient">2 cups flour, sifted</li>
+</div>
+<div class="wprm-recipe-ingredient-group">
+    <h4 class="wprm-recipe-group-name">Filling</h4>
+    <li class="wprm-recipe-ingredient">6 apples</li>
+</div>"#;
 
 /// A recipe site that's also the S3 its images are uploaded to.
 struct FakeSite {
@@ -45,33 +71,7 @@ async fn respond(
     }
     let image = |body: &'static str| ([(header::CONTENT_TYPE, "image/jpeg")], body).into_response();
     match uri.path() {
-        "/pie" => Html(
-            r#"<link rel="canonical" href="/pie">
-            <meta property="og:image" content="/small.jpg">
-            <script type="application/ld+json">{
-                "@context": "https://schema.org",
-                "@type": "Recipe",
-                "name": "Apple Pie Recipe",
-                "author": {"@type": "Person", "name": "Ann"},
-                "recipeYield": "8",
-                "totalTime": "PT1H30M",
-                "image": ["/missing.jpg", "/large.jpg"],
-                "recipeIngredient": ["2 cups flour, sifted", "6 apples"],
-                "recipeInstructions": [
-                    {"@type": "HowToStep", "text": "Mix."},
-                    {"@type": "HowToStep", "text": "Bake."}
-                ]
-            }</script>
-            <div class="wprm-recipe-ingredient-group">
-                <h4 class="wprm-recipe-group-name">Crust</h4>
-                <li class="wprm-recipe-ingredient">2 cups flour, sifted</li>
-            </div>
-            <div class="wprm-recipe-ingredient-group">
-                <h4 class="wprm-recipe-group-name">Filling</h4>
-                <li class="wprm-recipe-ingredient">6 apples</li>
-            </div>"#,
-        )
-        .into_response(),
+        "/pie" => Html(PIE).into_response(),
         "/redirect" => (StatusCode::FOUND, [(header::LOCATION, "/pie?ref=1")]).into_response(),
         "/loop" => (StatusCode::FOUND, [(header::LOCATION, "/loop")]).into_response(),
         "/about" => Html("<title>About us</title>").into_response(),
@@ -202,6 +202,96 @@ async fn does_not_import_twice() {
     assert_eq!(response.status, StatusCode::OK);
     assert_eq!(response.json()["name"], "Ours");
     assert!(site.uploads.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn imports_from_html_without_fetching_the_page() {
+    let (db, account, site, app) = setup().await;
+    let url = format!("{}/missing", site.url);
+    let response = app
+        .post(
+            URL,
+            json!({"team": account.team_id, "from_url": url, "html": format!("\0{PIE}")}),
+        )
+        .await;
+    assert_eq!(response.status, StatusCode::OK);
+    let recipe = response.json();
+    assert_eq!(recipe["name"], "Apple Pie");
+    assert_eq!(recipe["source"], format!("{}/pie", site.url));
+    assert_eq!(
+        pluck(&recipe["sections"], &["title"]),
+        json!([["Crust"], ["Filling"]])
+    );
+    assert_eq!(
+        pluck(&recipe["steps"], &["text"]),
+        json!([["Mix."], ["Bake."]])
+    );
+
+    let row = query_one(&db, "SELECT url, html FROM scrape", &[]).await;
+    assert_eq!(row.get::<_, String>(0), url);
+    assert_eq!(row.get::<_, String>(1), PIE);
+    let uploads = site.uploads.lock().unwrap();
+    assert_eq!(uploads.len(), 1);
+    assert_eq!(uploads[0].1, "much larger");
+}
+
+#[tokio::test]
+async fn does_not_import_html_twice() {
+    let (db, account, site, app) = setup().await;
+    let params = json!({
+        "team": account.team_id,
+        "from_url": format!("{}/missing", site.url),
+        "html": PIE,
+    });
+    let first = app.post(URL, params.clone()).await;
+    assert_eq!(first.status, StatusCode::OK);
+    let second = app.post(URL, params).await;
+    assert_eq!(second.status, StatusCode::OK);
+    assert_eq!(second.json()["id"], first.json()["id"]);
+    assert_eq!(count(&db, "SELECT count(*) FROM core_recipe", &[]).await, 1);
+}
+
+#[tokio::test]
+async fn reports_html_it_cannot_import() {
+    let (db, account, _site, app) = setup().await;
+    let no_recipe = "<title>About us</title>";
+    for (params, code) in [
+        (
+            json!({"from_url": "https://example.com/about", "html": no_recipe}),
+            "invalid_url",
+        ),
+        (
+            json!({"from_url": "file:///pie.html", "html": PIE}),
+            "invalid_url",
+        ),
+        (json!({"html": PIE}), "validation_error"),
+        (json!({"html": PIE, "name": "Pie"}), "validation_error"),
+    ] {
+        let mut body = params.clone();
+        body["team"] = json!(account.team_id);
+        let response = app.post(URL, body).await;
+        assert_eq!(response.status, StatusCode::BAD_REQUEST, "{params}");
+        assert_eq!(response.json()["error"]["code"], code, "{params}");
+    }
+    assert_eq!(count(&db, "SELECT count(*) FROM core_recipe", &[]).await, 0);
+}
+
+#[tokio::test]
+async fn limits_html_size() {
+    let (_db, account, site, app) = setup().await;
+    let post = async |padding: usize| {
+        let html = format!("{PIE}<!--{}-->", "a".repeat(padding));
+        app.post(
+            URL,
+            json!({"team": account.team_id, "from_url": format!("{}/missing", site.url), "html": html}),
+        )
+        .await
+    };
+    assert_eq!(post(3 * 1024 * 1024).await.status, StatusCode::OK);
+
+    let response = post(10 * 1024 * 1024).await;
+    assert_eq!(response.status, StatusCode::BAD_REQUEST);
+    assert_eq!(response.json()["error"]["code"], "validation_error");
 }
 
 #[tokio::test]
