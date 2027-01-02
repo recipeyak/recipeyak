@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { Link } from "react-router-dom"
 
 import { assertNever } from "@/assert"
@@ -13,6 +14,15 @@ import {
 import { formatHumanDateTime } from "@/date"
 import { pathTeamDetail } from "@/paths"
 import { useTeamList } from "@/queries/useTeamList"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    alignSelf: "center",
+    color: colors.textMuted,
+  },
+})
 
 export function TeamsList() {
   const teams = useTeamList()
@@ -25,11 +35,7 @@ export function TeamsList() {
   }
 
   if (teams.data.length === 0) {
-    return (
-      <div className="self-center text-sm text-[--color-text-muted]">
-        No teams.
-      </div>
-    )
+    return <div {...stylex.props(text.sm, styles.root)}>No teams.</div>
   }
 
   const columns = [

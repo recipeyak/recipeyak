@@ -1,9 +1,51 @@
+import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import { useEffect, useRef } from "react"
 // oxlint-disable-next-line no-restricted-imports
 import TextareaAutosize from "react-textarea-autosize"
 
-import { clx } from "@/classnames"
+import { text } from "@/textStyles"
+import { colors, durations, shadows } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    zIndex: 1,
+    display: "block",
+    width: "100%",
+    minWidth: "100%",
+    maxWidth: "100%",
+    resize: "vertical",
+    appearance: "none",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.5rem",
+    color: colors.text,
+    boxShadow: shadows.input,
+    transitionProperty: "border-color,box-shadow",
+    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionDuration: durations.fast,
+    "::placeholder": { color: colors.inputPlaceholder },
+  },
+  error: {
+    borderColor: colors.danger,
+  },
+  notMinimized: {
+    maxHeight: "600px",
+    minHeight: "120px",
+    lineHeight: 1.5,
+  },
+  bottomFlat: {
+    borderBottomRightRadius: "unset",
+    borderBottomLeftRadius: "unset",
+  },
+})
 
 /** only run the function once on mount */
 function useOnMount(cb: () => void) {
@@ -61,11 +103,12 @@ export function Textarea({
       spellCheck
       {...props}
       ref={ref}
-      className={clx(
-        "relative z-[1] block w-full min-w-full max-w-full resize-y appearance-none items-center justify-start rounded-md border border-solid border-[--color-border] bg-[--color-background-card] px-3 py-2 text-base text-[--color-text] shadow-none transition-[border-color,box-shadow] duration-200 [box-shadow:inset_0_1px_2px_rgba(10,10,10,0.1)] placeholder:text-[--color-input-placeholder]",
-        isError && "border-[--color-danger]",
-        !minimized && "max-h-[600px] min-h-[120px] leading-[1.5]",
-        bottomFlat && "rounded-b-[unset]",
+      {...stylex.props(
+        text.base,
+        styles.root,
+        isError && styles.error,
+        !minimized && styles.notMinimized,
+        bottomFlat && styles.bottomFlat,
       )}
     />
   )

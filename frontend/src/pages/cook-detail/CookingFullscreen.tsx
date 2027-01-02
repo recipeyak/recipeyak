@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { usePresence } from "ably/react"
 import { useState } from "react"
 
@@ -11,9 +12,130 @@ import { useCookChecklistUpdate } from "@/queries/useCookChecklistUpdate"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { notEmpty } from "@/text"
+import { text } from "@/textStyles"
+import { breakpoints, colors, fonts, fontSizes } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
+
+const styles = stylex.create({
+  sectionTitle: {
+    fontWeight: 700,
+  },
+  label: {
+    display: "flex",
+    minHeight: "44px",
+    width: "100%",
+    cursor: "pointer",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+    paddingBlock: "0.25rem",
+    fontSize: "18px",
+  },
+  input: {
+    marginTop: "0.25rem",
+    height: "1.25rem",
+    width: "1.25rem",
+    flexShrink: 0,
+    accentColor: colors.primary,
+  },
+  done: {
+    userSelect: "text",
+    color: colors.textMuted,
+    textDecorationLine: "line-through",
+  },
+  notDone: {
+    userSelect: "text",
+  },
+  step: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.125rem",
+    paddingBottom: "1rem",
+    fontSize: "18px",
+  },
+  selectedStep: {
+    fontWeight: 500,
+  },
+  stepLabel: {
+    fontSize: fontSizes.sm,
+    fontWeight: 500,
+    textUnderlineOffset: "0.25rem",
+  },
+  selectedStepLabel: {
+    textDecorationLine: "underline",
+  },
+  tab: {
+    fontSize: "18px",
+    fontWeight: 500,
+    textUnderlineOffset: "0.25rem",
+  },
+  source: {
+    display: "flex",
+    gap: "0.25rem",
+    fontSize: fontSizes.sm,
+  },
+  root: {
+    position: "fixed",
+    insetInline: 0,
+    bottom: { default: "3.5rem", [breakpoints.sm]: 0 },
+    top: 0,
+    zIndex: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.background,
+  },
+  scrollArea: {
+    height: "100%",
+    overflow: "auto",
+    paddingInline: "1.25rem",
+  },
+  content: {
+    marginInline: "auto",
+    marginTop: "0.5rem",
+    display: "flex",
+    minWidth: "min(600px,100%)",
+    maxWidth: "1000px",
+    flexDirection: "column",
+    gap: "0.5rem",
+    paddingBottom: "0.5rem",
+  },
+  recipeTitle: {
+    fontFamily: fonts.serif,
+    fontSize: "2rem",
+    lineHeight: "1em",
+    cursor: "auto",
+    userSelect: "text",
+  },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "repeat(1, minmax(0, 1fr))",
+      [breakpoints.md]: "minmax(350px,3fr) 5fr",
+    },
+    gap: "0.5rem",
+  },
+  tabBar: {
+    position: "sticky",
+    insetInline: 0,
+    bottom: 0,
+    zIndex: 20,
+    display: "flex",
+    justifyContent: "space-around",
+  },
+  tabs: {
+    display: "flex",
+    alignItems: "center",
+    gap: "1rem",
+    borderRadius: "0.25rem",
+    borderWidth: "thin",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    paddingInline: "1rem",
+    paddingBlock: "0.25rem",
+  },
+})
 
 type Ingredient = Recipe["ingredients"][number]
 type Step = Recipe["steps"][number]
@@ -44,7 +166,7 @@ function Ingredients({
           return (
             <div
               key={`section-${ingredientOrSection.item.id}`}
-              className="text-sm font-bold"
+              {...stylex.props(text.sm, styles.sectionTitle)}
             >
               {ingredientOrSection.item.title}
             </div>
@@ -57,9 +179,7 @@ function Ingredients({
           <label
             key={`ingredient-${i.id}`}
             htmlFor={`ingredient-${i.id}`}
-            // oxlint-disable-next-line local/no-restricted-syntax
-            style={{ fontSize: "18px" }}
-            className="flex min-h-[44px] w-full cursor-pointer items-start gap-2 py-1"
+            {...stylex.props(styles.label)}
           >
             {/* oxlint-disable-next-line react/forbid-elements */}
             <input
@@ -72,15 +192,9 @@ function Ingredients({
                   ingredientId: i.id,
                 })
               }}
-              className="mt-1 h-5 w-5 shrink-0 accent-[--color-primary]"
+              {...stylex.props(styles.input)}
             />
-            <span
-              className={
-                isDone
-                  ? "select-text text-[--color-text-muted] line-through"
-                  : "select-text"
-              }
-            >
+            <span {...stylex.props(isDone ? styles.done : styles.notDone)}>
               <IngredientViewContent
                 quantity={i.quantity}
                 description={i.description}
@@ -106,23 +220,13 @@ function Steps({ steps }: { steps: readonly Step[] }) {
             onClick={() => {
               setSelectedStep(i.id)
             }}
-            // oxlint-disable-next-line local/no-restricted-syntax
-            style={{
-              fontSize: "18px",
-              gap: "0.125rem",
-              fontWeight: isSelected ? "500" : undefined,
-              paddingBottom: "1rem",
-            }}
-            className="flex flex-col"
+            {...stylex.props(styles.step, isSelected && styles.selectedStep)}
           >
             <div
-              // oxlint-disable-next-line local/no-restricted-syntax
-              style={{
-                fontSize: "14px",
-                fontWeight: isSelected ? "font-bold" : "500",
-                textDecoration: isSelected ? "underline" : undefined,
-                textUnderlineOffset: "0.25rem",
-              }}
+              {...stylex.props(
+                styles.stepLabel,
+                isSelected && styles.selectedStepLabel,
+              )}
             >
               Step {idx + 1}
             </div>
@@ -165,15 +269,7 @@ function TabAnchor({
   href: string
 }) {
   return (
-    <a
-      // oxlint-disable-next-line local/no-restricted-syntax
-      style={{
-        textUnderlineOffset: "0.25rem",
-        fontWeight: "500",
-        fontSize: "18px",
-      }}
-      href={href}
-    >
+    <a href={href} {...stylex.props(styles.tab)}>
       {children}
     </a>
   )
@@ -211,36 +307,20 @@ export function CookingFullscreen({
     active?: boolean
   }>(channel, { avatarUrl, active: true })
   return (
-    <div className="fixed inset-x-0 bottom-[3.5rem] top-0 z-20 items-center justify-center bg-[--color-background] sm:bottom-0">
-      <div
-        className="px-5"
-        // oxlint-disable-next-line local/no-restricted-syntax
-        style={{
-          overflow: "auto",
-          height: "100%",
-        }}
-      >
-        <div className="mx-auto mt-2 flex min-w-[min(600px,100%)] max-w-[1000px] flex-col gap-2 pb-2 text-lg">
+    <div {...stylex.props(styles.root)}>
+      <div {...stylex.props(styles.scrollArea)}>
+        <div {...stylex.props(text.lg, styles.content)}>
           <div>
             <Button to={recipeURL(recipeId, recipeName)}>
               ← Return to Recipe
             </Button>
           </div>
 
-          <div
-            id="ingredients"
-            className="cursor-auto select-text"
-            // oxlint-disable-next-line local/no-restricted-syntax
-            style={{
-              fontSize: "2rem",
-              lineHeight: "1em",
-              fontFamily: "Georgia,serif",
-            }}
-          >
+          <div id="ingredients" {...stylex.props(styles.recipeTitle)}>
             {recipeName}
           </div>
 
-          <div className="grid grid-cols-1 gap-2 md:[grid-template-columns:minmax(350px,3fr)_5fr]">
+          <div {...stylex.props(styles.grid)}>
             <Ingredients
               ingredients={ingredients}
               sections={sections}
@@ -253,14 +333,13 @@ export function CookingFullscreen({
             <Notes notes={notes} recipeId={recipeId} />
           </div>
           {notEmpty(recipeSource) && (
-            // oxlint-disable-next-line local/no-restricted-syntax
-            <div style={{ fontSize: "14px", display: "flex", gap: "0.25rem" }}>
+            <div {...stylex.props(styles.source)}>
               <div>from</div>
               <RecipeSource source={recipeSource} />
             </div>
           )}
-          <div className="sticky inset-x-0 bottom-0 z-20 flex justify-around">
-            <div className="flex items-center gap-4 rounded border-[thin] border-solid border-[--color-border] bg-[--color-background] px-4 py-1">
+          <div {...stylex.props(styles.tabBar)}>
+            <div {...stylex.props(styles.tabs)}>
               <TabAnchor href="#ingredients">ingredients</TabAnchor>
               <TabAnchor href="#steps">steps</TabAnchor>
               <TabAnchor href="#notes">notes</TabAnchor>

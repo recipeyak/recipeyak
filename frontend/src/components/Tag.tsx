@@ -1,4 +1,29 @@
-import { clx } from "@/classnames"
+import * as stylex from "@stylexjs/stylex"
+
+import { colors, fontSizes } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  tag: {
+    display: "inline-flex",
+    height: "2em",
+    alignItems: "center",
+    justifyContent: "center",
+    whiteSpace: "nowrap",
+    borderRadius: "9999px",
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.875em",
+    fontSize: fontSizes.xs,
+    lineHeight: 1.5,
+    color: colors.text,
+  },
+  normalWeight: {
+    fontWeight: 400,
+  },
+  selectable: {
+    cursor: "auto",
+    userSelect: "text",
+  },
+})
 
 export function Tag({
   children,
@@ -11,10 +36,10 @@ export function Tag({
 }) {
   return (
     <span
-      className={clx(
-        "inline-flex h-[2em] items-center justify-center whitespace-nowrap rounded-[290486px] bg-[--color-background-card] px-[0.875em] text-xs leading-[1.5] text-[--color-text]",
-        fontWeight && "font-normal",
-        selectable && "!cursor-auto !select-text",
+      {...stylex.props(
+        styles.tag,
+        fontWeight && styles.normalWeight,
+        selectable && styles.selectable,
       )}
     >
       {children}

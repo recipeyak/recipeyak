@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useState } from "react"
 
 import { Button } from "@/components/Buttons"
@@ -6,6 +7,43 @@ import { RadioButton } from "@/components/RadioButton"
 import { TextInput } from "@/components/TextInput"
 import { ROLES } from "@/pages/team-invite/teamConstants"
 import { useTeamCreate } from "@/queries/useTeamCreate"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  page: {
+    marginInline: "auto",
+    maxWidth: "800px",
+  },
+  label: {
+    marginBottom: "0.75rem",
+    display: "flex",
+    alignItems: "center",
+  },
+  textInput: {
+    marginLeft: "0.5rem",
+  },
+  emailsInput: {
+    marginBottom: "1rem",
+  },
+  levelOption: {
+    display: "flex",
+    alignItems: "center",
+    paddingBottom: "1rem",
+  },
+  radioButton: {
+    marginRight: "0.5rem",
+  },
+  levelName: {
+    fontWeight: 500,
+  },
+  levelDescription: {
+    color: colors.textMuted,
+  },
+  note: {
+    marginBottom: "0.5rem",
+  },
+})
 
 export function TeamCreatePage() {
   const [name, setName] = useState("")
@@ -20,27 +58,27 @@ export function TeamCreatePage() {
 
   return (
     <NavPage title="Create a Team">
-      <div className="mx-auto max-w-[800px]">
-        <h1 className="text-4xl">Create Team</h1>
+      <div {...stylex.props(styles.page)}>
+        <h1 {...stylex.props(text["4xl"])}>Create Team</h1>
         <form action="" onSubmit={handleSubmit}>
-          <label className="mb-3 flex items-center">
+          <label {...stylex.props(styles.label)}>
             Name
             <TextInput
               value={name}
               onChange={(e) => {
                 setName(e.target.value)
               }}
-              className="ml-2"
+              xstyle={styles.textInput}
               placeholder="A Great Team Name"
               name="name"
             />
           </label>
 
           <div>
-            <h2 className="text-2xl">Invite Team Members</h2>
+            <h2 {...stylex.props(text["2xl"])}>Invite Team Members</h2>
 
             <TextInput
-              className="mb-4"
+              xstyle={styles.emailsInput}
               value={emails}
               name="emails"
               onChange={(e) => {
@@ -49,9 +87,9 @@ export function TeamCreatePage() {
               placeholder="emails seperated by commas • j@example.com,hey@example.com"
             />
             {ROLES.map(({ name, value, description }, id) => (
-              <label key={id} className="flex items-center pb-4">
+              <label key={id} {...stylex.props(styles.levelOption)}>
                 <RadioButton
-                  className="mr-2"
+                  xstyle={styles.radioButton}
                   name="level"
                   checked={level === value}
                   value={value}
@@ -61,14 +99,16 @@ export function TeamCreatePage() {
                   }}
                 />
                 <div>
-                  <h4 className="text-base font-medium">{name}</h4>
+                  <h4 {...stylex.props(text.base, styles.levelName)}>{name}</h4>
 
                   {/* oxlint-disable-next-line react/forbid-elements */}
-                  <p className="text-[--color-text-muted]">{description}</p>
+                  <p {...stylex.props(styles.levelDescription)}>
+                    {description}
+                  </p>
                 </div>
               </label>
             ))}
-            <div className="mb-2">
+            <div {...stylex.props(styles.note)}>
               {/* oxlint-disable-next-line react/forbid-elements */}
               <b>Note:</b> Users without an account will be sent an email asking
               to create one.

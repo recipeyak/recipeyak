@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { AxiosError } from "axios"
 import React, { useState } from "react"
 import { Link } from "react-router-dom"
@@ -10,7 +11,29 @@ import { Label } from "@/components/Label"
 import { AuthPage } from "@/components/Page"
 import { TOO_MANY_ATTEMPTS } from "@/http"
 import { useAuthPasswordReset } from "@/queries/useAuthPasswordReset"
+import { shared } from "@/sharedStyles"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
+
+const styles = stylex.create({
+  form: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  title: {
+    fontWeight: 500,
+  },
+  fields: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  actions: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+})
 
 function formatError(error: unknown) {
   // oxlint-disable-next-line typescript/consistent-type-assertions
@@ -70,13 +93,13 @@ export function PasswordResetPage() {
     <AuthPage title="Password Reset">
       <form
         onSubmit={handleReset}
-        className="flex flex-col rounded-none bg-[--color-background] p-3 text-[--color-text] sm:rounded-md"
+        {...stylex.props(shared.authPanel, styles.form)}
       >
-        <h1 className="text-xl font-medium">Password Reset</h1>
+        <h1 {...stylex.props(text.xl, styles.title)}>Password Reset</h1>
 
         <FormErrorHandler error={errors.nonFieldErrors} />
 
-        <div className="flex flex-col gap-2">
+        <div {...stylex.props(styles.fields)}>
           <div>
             <Label>Email</Label>
             <EmailInput
@@ -92,7 +115,7 @@ export function PasswordResetPage() {
             <FormErrorHandler error={errors.email} />
           </div>
 
-          <div className="flex items-center justify-between">
+          <div {...stylex.props(styles.actions)}>
             <Button loading={resetPassword.isPending} type="submit">
               Send Reset Email
             </Button>

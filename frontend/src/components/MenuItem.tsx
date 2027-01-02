@@ -1,7 +1,35 @@
+import * as stylex from "@stylexjs/stylex"
 // oxlint-disable-next-line no-restricted-imports
 import { MenuItem as AriaMenuItem, MenuItemProps } from "react-aria-components"
 
-import { clx } from "@/classnames"
+import { shared } from "@/sharedStyles"
+import { colors, durations, palette } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: "0.25rem",
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+  },
+  notInfo: {
+    cursor: "pointer",
+    transitionProperty: "background",
+    transitionDuration: durations.fast,
+    transitionTimingFunction: "ease-out",
+    backgroundColor: { default: null, ":hover": colors.border },
+  },
+  focusVisible: {
+    outlineWidth: { default: null, ":focus-visible": "3px" },
+    outlineOffset: { default: null, ":focus-visible": "-2px" },
+    outlineColor: { default: null, ":focus-visible": palette.focusRing },
+  },
+  destructive: {
+    color: colors.danger,
+  },
+})
 
 export function MenuItem(
   props: Omit<MenuItemProps, "className"> & {
@@ -13,16 +41,12 @@ export function MenuItem(
     <AriaMenuItem
       {...props}
       className={(p) =>
-        clx(
-          "flex items-center justify-between rounded px-2 py-1",
-          !props.isInfo &&
-            "cursor-pointer [transition:background_.12s_ease-out] hover:bg-[--color-border]",
-          // Only show the focus ring on keyboard devices
-          p.isFocusVisible
-            ? "focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-[rgb(47,129,247)]"
-            : "outline-none",
-          props.isDestructive && "text-[--color-danger]",
-        )
+        stylex.props(
+          styles.root,
+          !props.isInfo && styles.notInfo,
+          p.isFocusVisible ? styles.focusVisible : shared.noOutline,
+          props.isDestructive && styles.destructive,
+        ).className ?? ""
       }
     />
   )

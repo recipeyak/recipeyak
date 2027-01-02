@@ -1,15 +1,84 @@
+import * as stylex from "@stylexjs/stylex"
 import { forwardRef } from "react"
 
-import { clx } from "@/classnames"
 import { SearchInput } from "@/components/SearchInput"
+import { shared } from "@/sharedStyles"
+import { text } from "@/textStyles"
+import { breakpoints, colors } from "@/tokens.stylex"
 
-const stylesSuggestion =
-  "px-2 py-2 overflow-x-hidden whitespace-nowrap text-ellipsis"
-
-const styleSuggestionInfo = clx(
-  "text-center text-[--color-text-muted]",
-  stylesSuggestion,
-)
+const styles = stylex.create({
+  root: {
+    pointerEvents: "none",
+    position: "fixed",
+    insetInline: 0,
+    top: "2px",
+    zIndex: 1000,
+    display: "flex",
+    width: "100%",
+    justifyContent: "center",
+  },
+  panel: {
+    pointerEvents: "auto",
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    gap: "0.5rem",
+    borderRadius: "0.75rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.5rem",
+    paddingBottom: "0.25rem",
+    paddingTop: "0.75rem",
+    insetInline: { default: null, [breakpoints.sm]: "unset" },
+    maxWidth: { default: null, [breakpoints.sm]: "600px" },
+  },
+  searchRow: {
+    zIndex: 1,
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: "0.25rem",
+    borderRadius: "0.375rem",
+    backgroundColor: colors.backgroundCard,
+    paddingLeft: "0.25rem",
+  },
+  searchInput: {
+    width: "100%",
+    borderStyle: "none",
+    backgroundColor: "transparent",
+    paddingBlock: "5px",
+    paddingRight: "0.5rem",
+    color: colors.text,
+    "::placeholder": { color: colors.inputPlaceholder },
+  },
+  divider: {
+    backgroundColor: colors.border,
+    margin: 0,
+  },
+  suggestionInfo: {
+    textAlign: "center",
+    color: colors.textMuted,
+  },
+  suggestion: {
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    padding: "0.5rem",
+  },
+  noResults: {
+    paddingTop: "0.5rem",
+  },
+  suggestions: {
+    marginBottom: "0.25rem",
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+})
 
 export const Palette = forwardRef(
   (
@@ -31,15 +100,10 @@ export const Palette = forwardRef(
     ref: React.ForwardedRef<HTMLDivElement>,
   ) => {
     return (
-      <div
-        className="pointer-events-none fixed inset-x-0 top-[2px] z-[1000] flex w-full justify-center"
-        ref={ref}
-      >
-        <div className="pointer-events-auto flex w-full flex-col gap-2 rounded-xl border border-solid border-[--color-border] bg-[--color-background-card] px-2 pb-1 pt-3 sm:inset-x-[unset] sm:max-w-[600px]">
+      <div {...stylex.props(styles.root)} ref={ref}>
+        <div {...stylex.props(styles.panel)}>
           <div
-            className={clx(
-              "z-[1] flex w-full items-center justify-start gap-1 rounded-md bg-[--color-background-card] pl-1",
-            )}
+            {...stylex.props(styles.searchRow)}
             onClick={(e) => {
               // Allow clicking on the input -- it shouldn't close the modal
               e.stopPropagation()
@@ -49,7 +113,7 @@ export const Palette = forwardRef(
             <SearchInput
               value={value}
               autoFocus
-              className="w-full border-none bg-transparent py-[5px] pr-2 text-base text-[--color-text] outline-none placeholder:text-[--color-input-placeholder]"
+              xstyle={[text.base, shared.noOutline, styles.searchInput]}
               placeholder=""
               onChange={(e) => {
                 onChange(e)
@@ -57,13 +121,19 @@ export const Palette = forwardRef(
               onKeyDown={onKeyDown}
             />
           </div>
-          <hr className="m-0" />
+          <hr {...stylex.props(styles.divider)} />
           {suggestions.length === 0 && (
-            <div className={clx(styleSuggestionInfo, "pt-2")}>
+            <div
+              {...stylex.props(
+                styles.suggestionInfo,
+                styles.suggestion,
+                styles.noResults,
+              )}
+            >
               No Results Found
             </div>
           )}
-          <div className="mb-1 flex w-full flex-col gap-1">{suggestions}</div>
+          <div {...stylex.props(styles.suggestions)}>{suggestions}</div>
           {footer}
         </div>
       </div>

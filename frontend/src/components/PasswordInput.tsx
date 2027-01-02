@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { omit } from "lodash-es"
 import { ForwardedRef, forwardRef } from "react"
 
@@ -5,8 +6,9 @@ import { inputStyles } from "@/components/inputStyles"
 
 export const PasswordInput = forwardRef(
   (
-    props: Omit<React.ComponentProps<"input">, "type"> & {
+    props: Omit<React.ComponentProps<"input">, "type" | "className"> & {
       error?: boolean
+      xstyle?: stylex.StyleXStyles
     },
     ref: ForwardedRef<HTMLInputElement>,
   ) => {
@@ -14,8 +16,8 @@ export const PasswordInput = forwardRef(
       // oxlint-disable-next-line react/forbid-elements
       <input
         type="password"
-        className={inputStyles(props)}
-        {...omit(props, "className")}
+        {...stylex.props(inputStyles(props))}
+        {...omit(props, "xstyle")}
         ref={ref}
       />
     )

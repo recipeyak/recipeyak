@@ -1,9 +1,28 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
 import { Button } from "@/components/Buttons"
 import { BetterLabel } from "@/components/Label"
 import { Textarea } from "@/components/Textarea"
 import { useStepCreate } from "@/queries/useStepCreate"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  error: {
+    color: colors.danger,
+  },
+  actions: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: "0.5rem",
+  },
+})
 
 interface IAddStepProps {
   readonly recipeId: number
@@ -39,9 +58,9 @@ function AddStep({ recipeId, onCancel, index, position }: IAddStepProps) {
         }
         addStepToRecipe()
       }}
-      className="flex flex-col gap-2"
+      {...stylex.props(styles.root)}
     >
-      <div className="flex flex-col gap-2">
+      <div {...stylex.props(styles.root)}>
         <BetterLabel>Step {index}</BetterLabel>
         <Textarea
           onChange={(e) => {
@@ -63,10 +82,10 @@ function AddStep({ recipeId, onCancel, index, position }: IAddStepProps) {
         />
         {addStep.error ? (
           // oxlint-disable-next-line react/forbid-elements
-          <p className="text-base text-[--color-danger]">A step is required</p>
+          <p {...stylex.props(text.base, styles.error)}>A step is required</p>
         ) : null}
       </div>
-      <div className="flex justify-end gap-2">
+      <div {...stylex.props(styles.actions)}>
         <Button onClick={onCancel} size="small" type="button">
           Cancel
         </Button>

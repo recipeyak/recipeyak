@@ -1,9 +1,9 @@
+import * as stylex from "@stylexjs/stylex"
 import orderBy from "lodash-es/orderBy"
 import React, { useEffect, useState } from "react"
 import { DialogTrigger } from "react-aria-components"
 import { Link, useLocation } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/Buttons"
 import { Markdown } from "@/components/Markdown"
@@ -28,7 +28,98 @@ import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { useReactionCreate } from "@/queries/useReactionCreate"
 import { useReactionDelete } from "@/queries/useReactionDelete"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
+import { breakpoints, colors, fontSizes, palette } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
+
+const highlightFade = stylex.keyframes({
+  "0%": { backgroundColor: palette.noteHighlight },
+  "100%": { backgroundColor: "rgba(0, 0, 0, 0)" },
+})
+
+const styles = stylex.create({
+  sharedNote: {
+    animationName: highlightFade,
+    animationDuration: "1s",
+    animationTimingFunction: "ease-out",
+  },
+  root: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.25rem",
+  },
+  noteEntry: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+  },
+  noteContent: {
+    width: "100%",
+  },
+  noteHeader: {
+    display: "flex",
+    alignItems: "center",
+  },
+  link: {
+    fontWeight: 700,
+  },
+  timestampLink: {
+    marginLeft: "0.5rem",
+  },
+  reactionPopover: {
+    marginLeft: "auto",
+    display: { default: null, [breakpoints.print]: "none" },
+  },
+  editLink: {
+    marginLeft: "0.5rem",
+    cursor: "pointer",
+    fontSize: fontSizes.sm,
+    color: colors.textMuted,
+    display: { default: null, [breakpoints.print]: "none" },
+  },
+  noteBody: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  editFooter: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  dialogContent: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  dialogActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  editActions: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+  },
+  eventContent: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  divider: {
+    backgroundColor: colors.border,
+    display: { default: null, [breakpoints.print]: "none" },
+  },
+  sectionTitle: {
+    display: { default: "none", [breakpoints.print]: "block" },
+  },
+  noteCreateForm: {
+    paddingBottom: "1rem",
+    display: { default: null, [breakpoints.print]: "none" },
+  },
+  note: {
+    marginBottom: "0.5rem",
+  },
+})
 
 type RecipeTimelineItem = Recipe["timelineItems"][number]
 
@@ -38,11 +129,11 @@ type Upload = Note["attachments"][number]
 function SharedEntry({
   id,
   children,
-  className,
+  xstyle,
 }: {
   readonly id: string
   readonly children: React.ReactNode
-  readonly className?: string
+  readonly xstyle?: stylex.StyleXStyles
 }) {
   const location = useLocation()
   const isSharedNote = location.hash === `#${id}`
@@ -56,7 +147,7 @@ function SharedEntry({
   return (
     <div
       ref={ref}
-      className={clx(isSharedNote && "animate-highlighted-fade", className)}
+      {...stylex.props(isSharedNote && styles.sharedNote, xstyle)}
       id={id}
     >
       {children}
@@ -75,7 +166,7 @@ function Attachments({
     return null
   }
   return (
-    <div className="flex flex-wrap gap-1">
+    <div {...stylex.props(styles.root)}>
       {attachments.map((attachment) => (
         <FilePreview
           key={attachment.id}
@@ -94,14 +185,14 @@ function Attachments({
 interface INoteProps {
   readonly note: Note
   readonly recipeId: number
-  readonly className?: string
+  readonly xstyle?: stylex.StyleXStyles
   readonly readonly?: boolean
   readonly openImage: (id: string) => void
 }
 export function Note({
   note,
   recipeId,
-  className,
+  xstyle,
   openImage,
   readonly,
 }: INoteProps) {
@@ -139,26 +230,23 @@ export function Note({
   const deleteReaction = useReactionDelete()
 
   return (
-    <SharedEntry
-      className={clx("flex items-start gap-2", className)}
-      id={noteHtmlId}
-    >
+    <SharedEntry xstyle={[styles.noteEntry, xstyle]} id={noteHtmlId}>
       <Avatar avatarURL={note.created_by.avatar_url} />
-      <div className="w-full">
-        <div className="flex items-center">
+      <div {...stylex.props(styles.noteContent)}>
+        <div {...stylex.props(styles.noteHeader)}>
           <Link
-            className="font-bold"
+            {...stylex.props(styles.link)}
             to={pathProfileById({ userId: note.created_by.id.toString() })}
           >
             {note.created_by.name}
           </Link>{" "}
-          <a href={`#${noteHtmlId}`} className="ml-2">
+          <a href={`#${noteHtmlId}`} {...stylex.props(styles.timestampLink)}>
             <NoteTimeStamp created={note.created} />
           </a>
           {!readonly && (
             <>
               <ReactionPopover
-                className="ml-auto print:!hidden"
+                xstyle={styles.reactionPopover}
                 onPick={(emoji) => {
                   const existingReaction = findReaction(
                     note.reactions,
@@ -184,7 +272,7 @@ export function Note({
               />
               {note.created_by.id === userId ? (
                 <a
-                  className="ml-2 cursor-pointer text-[0.825rem] text-[--color-text-muted] print:hidden"
+                  {...stylex.props(styles.editLink)}
                   data-testid="edit-note"
                   onClick={() => {
                     setIsEditing(true)
@@ -197,12 +285,12 @@ export function Note({
           )}
         </div>
         {!isEditing ? (
-          <div className="flex flex-col gap-1">
+          <div {...stylex.props(styles.noteBody)}>
             <Markdown>{note.text}</Markdown>
             {(note.attachments.length > 0 ||
               note.reactions.length > 0 ||
               !readonly) && (
-              <div className="flex flex-col gap-1">
+              <div {...stylex.props(styles.noteBody)}>
                 <Attachments
                   attachments={note.attachments}
                   openImage={openImage}
@@ -297,7 +385,7 @@ export function Note({
                   files={files}
                 />
               ) : (
-                <div className="flex flex-wrap gap-1">
+                <div {...stylex.props(styles.root)}>
                   {note.attachments.map((attachment) => (
                     <a
                       key={attachment.id}
@@ -317,7 +405,7 @@ export function Note({
             </UploadContainer>
 
             {isEditing && (
-              <div className="flex items-center justify-between">
+              <div {...stylex.props(styles.editFooter)}>
                 <DialogTrigger>
                   <Button
                     variant="danger"
@@ -327,9 +415,9 @@ export function Note({
                     Delete
                   </Button>
                   <Modal title="Delete Note">
-                    <div className="flex flex-col gap-2">
+                    <div {...stylex.props(styles.dialogContent)}>
                       <div>Are you sure you want to delete this note?</div>
-                      <div className="flex gap-2">
+                      <div {...stylex.props(styles.dialogActions)}>
                         <Button>Cancel</Button>
                         <Button
                           variant="danger"
@@ -347,7 +435,7 @@ export function Note({
                     </div>
                   </Modal>
                 </DialogTrigger>
-                <div className="flex items-center justify-between gap-3">
+                <div {...stylex.props(styles.editActions)}>
                   <Button
                     size="small"
                     onClick={() => {
@@ -404,7 +492,7 @@ function MaybeLink({
     return <b>{children}</b>
   }
   return (
-    <Link to={to} className="font-bold">
+    <Link to={to} {...stylex.props(styles.link)}>
       {children}
     </Link>
   )
@@ -413,7 +501,7 @@ function MaybeLink({
 function TimelineEvent({
   event,
   enableLinking = true,
-  className,
+  xstyle,
 }: {
   readonly event: Pick<
     PickVariant<RecipeTimelineItem, "recipe">,
@@ -427,16 +515,16 @@ function TimelineEvent({
     } | null
   }
   readonly enableLinking?: boolean
-  readonly className?: string
+  readonly xstyle?: stylex.StyleXStyles
 }) {
   const eventId = `event-${event.id}`
   const timestamp = <NoteTimeStamp created={event.created} />
   const action =
     event.action === "created" && event.is_scraped ? "imported" : event.action
   return (
-    <SharedEntry id={eventId} className={clx("flex gap-2", className)}>
+    <SharedEntry id={eventId} xstyle={[styles.dialogActions, xstyle]}>
       <Avatar avatarURL={event.created_by?.avatar_url ?? null} />
-      <div className="flex flex-col">
+      <div {...stylex.props(styles.eventContent)}>
         <div>
           <MaybeLink
             to={
@@ -465,9 +553,12 @@ interface INoteContainerProps {
 export function NoteContainer(props: INoteContainerProps) {
   return (
     <>
-      <hr className="print:hidden" />
-      <SectionTitle className="hidden print:block">Notes</SectionTitle>
-      <NoteCreateForm recipeId={props.recipeId} className="pb-4 print:hidden" />
+      <hr {...stylex.props(styles.divider)} />
+      <SectionTitle xstyle={styles.sectionTitle}>Notes</SectionTitle>
+      <NoteCreateForm
+        recipeId={props.recipeId}
+        xstyle={styles.noteCreateForm}
+      />
       {orderBy(props.timelineItems, "created", "desc").map((timelineItem) => {
         switch (timelineItem.type) {
           case "note": {
@@ -477,7 +568,7 @@ export function NoteContainer(props: INoteContainerProps) {
                 note={timelineItem}
                 openImage={props.openImage}
                 recipeId={props.recipeId}
-                className="mb-2"
+                xstyle={styles.note}
               />
             )
           }
@@ -486,7 +577,7 @@ export function NoteContainer(props: INoteContainerProps) {
               <TimelineEvent
                 key={"recipe-recipe" + String(timelineItem.id)}
                 event={timelineItem}
-                className="mb-2"
+                xstyle={styles.note}
               />
             )
         }

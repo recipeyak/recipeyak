@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { RouteComponentProps } from "react-router"
 import { Link } from "react-router-dom"
 
@@ -6,7 +7,21 @@ import { NavPage } from "@/components/Page"
 import { ProfilePageContainer } from "@/pages/profile/Profile.page"
 import { Note } from "@/pages/recipe-detail/Notes"
 import { useUserCommentsList } from "@/queries/useUserCommentsList"
+import { text } from "@/textStyles"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  comments: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  comment: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+})
 
 export function UserCommentsPage(
   props: RouteComponentProps<{ userId: string }>,
@@ -31,17 +46,17 @@ export function UserCommentsPage(
 
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Comments">
-      <span className="text-2xl">Comments</span>
-      <div className="flex flex-col gap-2">
+      <span {...stylex.props(text["2xl"])}>Comments</span>
+      <div {...stylex.props(styles.comments)}>
         {comments.data?.comments.map((comment) => (
-          <div key={comment.note.id} className="flex flex-col gap-1">
+          <div key={comment.note.id} {...stylex.props(styles.comment)}>
             <Link
               to={
                 recipeURL(comment.recipe.id, comment.recipe.name) +
                 `#note-${comment.note.id}`
               }
             >
-              <div className="text-lg">{comment.recipe.name}</div>
+              <div {...stylex.props(text.lg)}>{comment.recipe.name}</div>
             </Link>
             <Note
               note={comment.note}

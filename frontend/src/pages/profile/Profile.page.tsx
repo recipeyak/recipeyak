@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { parseISO } from "date-fns"
 import { groupBy, orderBy } from "lodash-es"
 import React from "react"
@@ -10,7 +11,53 @@ import { Loader } from "@/components/Loader"
 import { NavPage } from "@/components/Page"
 import { pathProfileById } from "@/paths"
 import { useUserById } from "@/queries/useUserById"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  page: {
+    marginInline: "auto",
+    marginTop: "2rem",
+    display: "flex",
+    maxWidth: "700px",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  link: {
+    alignSelf: "center",
+  },
+  profileHeader: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+  },
+  stats: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+  },
+  stat: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.25rem",
+    borderRadius: "0.375rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCalendarDay,
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+  },
+  activityLink: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+  },
+})
 
 // icons from: https://lucide.dev
 
@@ -166,14 +213,14 @@ export function ProfilePageContainer(props: {
 
   return (
     <NavPage title={props.title}>
-      <div className="mx-auto mt-8 flex max-w-[700px] flex-col gap-2">
+      <div {...stylex.props(styles.page)}>
         <Link
           to={pathProfileById({ userId: props.userId })}
-          className="self-center"
+          {...stylex.props(styles.link)}
         >
-          <div className="flex flex-col items-center">
+          <div {...stylex.props(styles.profileHeader)}>
             <Avatar avatarURL={userInfo.data.avatar_url} size={96} />
-            <span className="text-2xl">{userInfo.data.name}</span>
+            <span {...stylex.props(text["2xl"])}>{userInfo.data.name}</span>
             <span>Joined {joinedDateStr}</span>
           </div>
         </Link>
@@ -244,14 +291,11 @@ export function ProfilePage(props: RouteComponentProps<{ userId: string }>) {
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Profile">
       <div>
-        <span className="text-2xl">Stats</span>
-        <div className="flex flex-wrap items-start gap-2">
+        <span {...stylex.props(text["2xl"])}>Stats</span>
+        <div {...stylex.props(styles.stats)}>
           {allStats.map(({ value, name, icon: Icon, pathName }) => (
             <Link key={name} to={pathName}>
-              <div
-                key={name}
-                className="flex items-center gap-1 rounded-md border border-solid border-[--color-border] bg-[--color-background-calendar-day] px-2 py-1"
-              >
+              <div key={name} {...stylex.props(styles.stat)}>
                 <Icon /> {name} · {formatNumber(value)}
               </div>
             </Link>
@@ -260,7 +304,7 @@ export function ProfilePage(props: RouteComponentProps<{ userId: string }>) {
       </div>
 
       <div>
-        <div className="text-2xl">Activity</div>
+        <div {...stylex.props(text["2xl"])}>Activity</div>
         <ActivityLog activity={userInfo.data.activity} />
       </div>
     </ProfilePageContainer>
@@ -402,7 +446,7 @@ function ActivityLog({
           {/* oxlint-disable-next-line local/no-restricted-syntax */}
           <div style={{ lineHeight: "1.2" }}>
             <Link
-              className="line-clamp-1 text-ellipsis"
+              {...stylex.props(styles.activityLink)}
               to={recipeURL(x.recipe_id, x.recipe_name)}
             >
               {x.recipe_name}

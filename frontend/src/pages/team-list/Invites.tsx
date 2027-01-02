@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { Link } from "react-router-dom"
 
 import { assertNever } from "@/assert"
@@ -18,6 +19,26 @@ import { pathProfileById, pathTeamDetail } from "@/paths"
 import { useInviteAccept } from "@/queries/useInviteAccept"
 import { useInviteDecline } from "@/queries/useInviteDecline"
 import { useInviteList } from "@/queries/useInviteList"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.5rem",
+  },
+  noInvites: {
+    alignSelf: "center",
+    color: colors.textMuted,
+  },
+  link: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+})
 
 function InviteButtons({
   invite,
@@ -37,7 +58,7 @@ function InviteButtons({
   }
   if (invite.status === "open") {
     return (
-      <div className="flex items-center justify-between gap-2">
+      <div {...stylex.props(styles.root)}>
         <Button
           loading={declineInvite.isPending}
           onClick={() => {
@@ -76,7 +97,7 @@ export function Invites() {
 
   if (invites.data.length === 0) {
     return (
-      <div className="self-center text-sm text-[--color-text-muted]">
+      <div {...stylex.props(text.sm, styles.noInvites)}>
         No new notifications.
       </div>
     )
@@ -117,7 +138,7 @@ export function Invites() {
                   return (
                     <Cell>
                       <Link
-                        className="flex items-center gap-2"
+                        {...stylex.props(styles.link)}
                         to={pathProfileById({
                           userId: invite.creator.id.toString(),
                         })}

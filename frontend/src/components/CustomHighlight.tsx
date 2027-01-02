@@ -1,6 +1,13 @@
+import * as stylex from "@stylexjs/stylex"
 import { Hit } from "instantsearch.js"
 import { get } from "lodash-es"
 import { Highlight } from "react-instantsearch"
+
+const styles = stylex.create({
+  highlighted: {
+    fontWeight: 700,
+  },
+})
 
 export function CustomHighlight(props: {
   hit: Omit<Hit, "__position">
@@ -18,7 +25,9 @@ export function CustomHighlight(props: {
       attribute={props.attribute}
       // replace default <mark/> attribute with span to remove yellow highlight.
       highlightedTagName="span"
-      classNames={{ highlighted: "font-bold" }}
+      classNames={{
+        highlighted: stylex.props(styles.highlighted).className,
+      }}
     />
   )
 }

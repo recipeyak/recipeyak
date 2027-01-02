@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import { AxiosError } from "axios"
 import React, { useState } from "react"
@@ -11,7 +12,16 @@ import { AuthPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome, pathLogin } from "@/paths"
 import { useAuthPasswordResetConfirm } from "@/queries/useAuthPasswordResetConfirm"
+import { shared } from "@/sharedStyles"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
+
+const styles = stylex.create({
+  actions: {
+    display: "flex",
+    justifyContent: "space-between",
+  },
+})
 
 type RouteProps = RouteComponentProps<{ uid: string; token: string }>
 
@@ -86,9 +96,9 @@ export function PasswordResetConfirmPage(props: RouteProps) {
 
   return (
     <AuthPage title="Password Reset">
-      <div className="rounded-none bg-[--color-background] p-3 text-[--color-text] sm:rounded-md">
+      <div {...stylex.props(shared.authPanel)}>
         <form onSubmit={handleReset}>
-          <h1 className="text-xl">Password Reset Confirmation</h1>
+          <h1 {...stylex.props(text.xl)}>Password Reset Confirmation</h1>
 
           <FormErrorHandler error={errors.nonFieldErrors} />
 
@@ -117,7 +127,7 @@ export function PasswordResetConfirmPage(props: RouteProps) {
             <FormErrorHandler error={errors.newPassword2} />
           </div>
 
-          <div className="flex justify-between">
+          <div {...stylex.props(styles.actions)}>
             <Button
               variant="primary"
               loading={resetPassword.isPending}

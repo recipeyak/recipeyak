@@ -1,29 +1,48 @@
-import { clx } from "@/classnames"
+import * as stylex from "@stylexjs/stylex"
+
 import { GIT_SHA } from "@/settings"
+import { breakpoints, fontSizes } from "@/tokens.stylex"
 import { useSentryFeedback } from "@/useSentryFeedback"
 
-export const Footer = (props: { className?: string }) => {
+const styles = stylex.create({
+  root: {
+    marginTop: "auto",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingInline: "1rem",
+    paddingBlock: "1.5rem",
+    fontSize: fontSizes.sm,
+  },
+  section: {
+    fontWeight: 600,
+    display: { default: null, [breakpoints.print]: "none" },
+  },
+  link: {
+    fontWeight: 500,
+  },
+  feedback: {
+    cursor: "pointer",
+  },
+})
+
+export const Footer = (props: { xstyle?: stylex.StyleXStyles }) => {
   const feedback = useSentryFeedback()
   return (
-    <footer
-      className={clx(
-        "mt-auto flex items-center justify-between px-4 py-6 text-[14px]",
-        props.className,
-      )}
-    >
-      <span className="font-semibold print:hidden">
+    <footer {...stylex.props(styles.root, props.xstyle)}>
+      <span {...stylex.props(styles.section)}>
         Recipe Yak •{" "}
         <a
           href={`https://github.com/recipeyak/recipeyak/commit/${GIT_SHA}`}
-          className="font-medium"
+          {...stylex.props(styles.link)}
         >
           {GIT_SHA.slice(0, 7)}
         </a>{" "}
       </span>
       {feedback && (
-        <span className="font-semibold print:hidden">
+        <span {...stylex.props(styles.section)}>
           <div
-            className="cursor-pointer"
+            {...stylex.props(styles.feedback)}
             onClick={() => {
               void feedback.open()
             }}

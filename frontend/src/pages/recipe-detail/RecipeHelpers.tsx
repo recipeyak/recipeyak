@@ -1,13 +1,22 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
-import { clx } from "@/classnames"
+import { text } from "@/textStyles"
+
+const styles = stylex.create({
+  title: {
+    fontWeight: 700,
+  },
+})
 
 export function SectionTitle({
   children,
-  className,
+  xstyle,
 }: {
   children: React.ReactNode
-  className?: string
+  xstyle?: stylex.StyleXStyles
 }) {
-  return <h2 className={clx("text-2xl font-bold", className)}>{children}</h2>
+  return (
+    <h2 {...stylex.props(text["2xl"], styles.title, xstyle)}>{children}</h2>
+  )
 }

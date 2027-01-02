@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useRef, useState } from "react"
 
 import { Button } from "@/components/Buttons"
@@ -9,12 +10,23 @@ import { useFileUpload } from "@/pages/recipe-detail/useFileUpload"
 import { useNoteCreate } from "@/queries/useNoteCreate"
 import { toast } from "@/toast"
 
+const styles = stylex.create({
+  actions: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  button: {
+    marginRight: "0.75rem",
+  },
+})
+
 export function NoteCreateForm({
   recipeId,
-  className,
+  xstyle,
 }: {
   recipeId: number
-  className?: string
+  xstyle?: stylex.StyleXStyles
 }) {
   const [draftText, setDraftText] = useState("")
   const [isEditing, setIsEditing] = useState(false)
@@ -90,7 +102,7 @@ export function NoteCreateForm({
     )
 
   return (
-    <div className={className}>
+    <div {...stylex.props(xstyle)}>
       <UploadContainer addFiles={addFiles}>
         <Textarea
           inputRef={ref}
@@ -114,8 +126,8 @@ export function NoteCreateForm({
       </UploadContainer>
 
       {isEditing && (
-        <div className="flex items-center justify-end">
-          <Button size="small" className="mr-3" onClick={onCancel}>
+        <div {...stylex.props(styles.actions)}>
+          <Button size="small" xstyle={styles.button} onClick={onCancel}>
             Cancel
           </Button>
           <Button

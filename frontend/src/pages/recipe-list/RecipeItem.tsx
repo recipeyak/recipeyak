@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   HitAttributeHighlightResult,
   HitHighlightResult,
@@ -5,12 +6,51 @@ import {
 import { memo } from "react"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { CustomHighlight } from "@/components/CustomHighlight"
 import { Image } from "@/components/Image"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
+import { text } from "@/textStyles"
+import { breakpoints } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  link: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  imageFrame: {
+    maxHeight: { default: "128px", [breakpoints.sm]: "180px" },
+    minHeight: { default: "128px", [breakpoints.sm]: "180px" },
+  },
+  details: {
+    display: "flex",
+    height: "100%",
+    flexDirection: "column",
+    gap: "0.25rem",
+    paddingBottom: "0.5rem",
+    paddingTop: "0.25rem",
+    lineHeight: "1.25rem",
+  },
+  archivedat: {
+    textDecorationLine: "line-through",
+  },
+  name: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+    textOverflow: "ellipsis",
+  },
+  author: {
+    display: "block",
+  },
+})
 
 function HighlightIngredients({ hit }: { hit: Hit }) {
   // `ingredients` isn't retrieved (to keep the payload small), so it's only
@@ -23,7 +63,7 @@ function HighlightIngredients({ hit }: { hit: Hit }) {
     return null
   }
   return (
-    <div className="flex flex-col gap-1">
+    <div {...stylex.props(styles.root)}>
       {ingredientHighlights.map((x, index) => {
         // oxlint-disable-next-line typescript/consistent-type-assertions
         const name = x?.name as HitAttributeHighlightResult | null
@@ -57,8 +97,8 @@ export const RecipeListItem = memo(function RecipeListItem({
   const url = recipeURL(hit.id, hit.name)
 
   return (
-    <Link tabIndex={0} to={url} className="flex flex-col">
-      <div className="max-h-[128px] min-h-[128px] sm:max-h-[180px] sm:min-h-[180px]">
+    <Link tabIndex={0} to={url} {...stylex.props(styles.link)}>
+      <div {...stylex.props(styles.imageFrame)}>
         <Image
           // lazy load everything after the first 20ish
           lazyLoad={index > 20}
@@ -79,17 +119,17 @@ export const RecipeListItem = memo(function RecipeListItem({
           grayscale={hit.archived_at != null}
         />
       </div>
-      <div className="flex h-full flex-col gap-1 pb-2 pt-1 leading-5">
+      <div {...stylex.props(styles.details)}>
         <div
-          className={clx(
-            hit.archived_at != null && "line-through",
-            "line-clamp-2 text-ellipsis",
+          {...stylex.props(
+            hit.archived_at != null && styles.archivedat,
+            styles.name,
           )}
         >
           <CustomHighlight attribute="name" hit={hit} />
         </div>
         {hit.author && (
-          <div className="block text-sm">
+          <div {...stylex.props(text.sm, styles.author)}>
             <CustomHighlight attribute="author" hit={hit} />
           </div>
         )}

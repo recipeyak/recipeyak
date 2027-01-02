@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { addWeeks, startOfToday } from "date-fns"
 import { Location } from "history"
 import { clamp } from "lodash-es"
@@ -6,15 +7,53 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useHistory, useLocation } from "react-router"
 
 import { isMobile } from "@/browser"
-import { clx } from "@/classnames"
 import { Palette } from "@/components/Palette"
 import { toISODateString } from "@/date"
 import { isInputFocused } from "@/input"
 import { Kbd } from "@/pages/schedule/Kbd"
 import { pathHome, pathRecipeAdd, pathRecipesList, pathSchedule } from "@/paths"
 import { addQueryParams } from "@/querystring"
+import { colors } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 import { useOnClickOutside } from "@/useOnClickOutside"
+
+const styles = stylex.create({
+  root: {
+    cursor: "pointer",
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    padding: "0.5rem",
+  },
+  currentSelection: {
+    borderRadius: "0.375rem",
+    backgroundColor: colors.borderSelectedDay,
+  },
+  itemContent: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  command: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "pre",
+  },
+  commandHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  commandName: {
+    flexGrow: 0,
+    overflowX: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "pre",
+  },
+})
 
 let currentId = 0
 function id() {
@@ -194,25 +233,17 @@ export function CommandPalette({
         onClick={() => {
           handleSelect(hit)
         }}
-        className={clx(
-          "cursor-pointer overflow-x-hidden text-ellipsis whitespace-nowrap px-2 py-2",
-          isCurrentSelection &&
-            !isMobile() &&
-            "rounded-md bg-[--color-border-selected-day]",
+        {...stylex.props(
+          styles.root,
+          isCurrentSelection && !isMobile() && styles.currentSelection,
         )}
       >
-        <div className="flex items-center gap-2">
-          <div className="flex w-full flex-col overflow-x-hidden text-ellipsis whitespace-pre">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
+        <div {...stylex.props(styles.itemContent)}>
+          <div {...stylex.props(styles.command)}>
+            <div {...stylex.props(styles.commandHeader)}>
+              <div {...stylex.props(styles.itemContent)}>
                 {hit.icon}
-                <div
-                  className={clx(
-                    "grow-0 overflow-x-hidden text-ellipsis whitespace-pre",
-                  )}
-                >
-                  {hit.name}
-                </div>
+                <div {...stylex.props(styles.commandName)}>{hit.name}</div>
               </div>
               {hit.keys && (
                 <div>

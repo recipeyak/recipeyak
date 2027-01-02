@@ -1,9 +1,23 @@
+import * as stylex from "@stylexjs/stylex"
+
+const styles = stylex.create({
+  title: {
+    textAlign: "center",
+    fontSize: "10rem",
+    fontWeight: 700,
+  },
+  message: {
+    textAlign: "center",
+    fontSize: "3rem",
+  },
+})
+
 export const NotFoundPage = () => (
   // oxlint-disable-next-line react/forbid-elements
   <section>
-    <h1 className="text-center text-[10rem] font-bold">404</h1>
+    <h1 {...stylex.props(styles.title)}>404</h1>
 
     {/* oxlint-disable-next-line react/forbid-elements */}
-    <p className="text-center text-[3rem]">Nothing here 🌵</p>
+    <p {...stylex.props(styles.message)}>Nothing here 🌵</p>
   </section>
 )

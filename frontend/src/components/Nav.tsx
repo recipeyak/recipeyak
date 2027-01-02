@@ -1,7 +1,7 @@
+import * as stylex from "@stylexjs/stylex"
 import { Calendar, HomeIcon, LayoutGridIcon, PlusIcon } from "lucide-react"
 import { Menu, MenuTrigger, Separator } from "react-aria-components"
 
-import { clx } from "@/classnames"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/Buttons"
 import { MenuItem } from "@/components/MenuItem"
@@ -19,11 +19,86 @@ import {
 } from "@/paths"
 import { useAuthLogout } from "@/queries/useAuthLogout"
 import { useTeam } from "@/queries/useTeamFetch"
+import { shared } from "@/sharedStyles"
+import { text } from "@/textStyles"
+import { breakpoints } from "@/tokens.stylex"
 import { notUndefined } from "@/typeguard"
 import { useMedia } from "@/useMedia"
 import { useSentryFeedback } from "@/useSentryFeedback"
 import { useTeamId } from "@/useTeamId"
 import { useUser } from "@/useUser"
+
+const styles = stylex.create({
+  button: {
+    gridColumnStart: "3",
+    gridColumnEnd: "4",
+    borderRadius: "9999px",
+    borderStyle: "none",
+    paddingInline: 0,
+    paddingBlock: 0,
+  },
+  userInfo: {
+    paddingBottom: "0.25rem",
+  },
+  navLink: {
+    gridColumnStart: "3",
+    gridColumnEnd: "4",
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
+  },
+  addRecipeItem: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.25rem",
+  },
+  navItemLabel: {
+    display: { default: "none", [breakpoints.xl]: "block" },
+  },
+  navItem: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  root: {
+    gridColumnStart: "3",
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: { default: "0.5rem", [breakpoints.sm]: "1.5rem" },
+  },
+  navbar: {
+    position: "sticky",
+    bottom: { default: 0, [breakpoints.sm]: "unset" },
+    zIndex: { default: 1000, [breakpoints.sm]: "unset" },
+    display: {
+      default: "flex",
+      [breakpoints.print]: "none",
+      [breakpoints.md]: "grid",
+    },
+    height: "3.5rem",
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "1rem",
+    paddingLeft: { default: "1.5rem", [breakpoints.sm]: "0.25rem" },
+    paddingRight: { default: "1.5rem", [breakpoints.sm]: "0.5rem" },
+    paddingBottom: "0.25rem",
+    backdropFilter: { default: "blur(28.5px)", [breakpoints.sm]: "none" },
+    backgroundColor: { default: null, [breakpoints.sm]: "unset" },
+    gridTemplateColumns: {
+      default: null,
+      [breakpoints.md]: "repeat(3, minmax(0, 1fr))",
+    },
+  },
+  homeLink: {
+    gridColumnStart: "1",
+    gridColumnEnd: "2",
+    justifySelf: "start",
+  },
+  homeLabel: {
+    display: { default: "none", [breakpoints.sm]: "block" },
+  },
+})
 
 function UserDropdown() {
   const user = useUser()
@@ -74,12 +149,12 @@ function UserDropdown() {
 
   return (
     <MenuTrigger>
-      <Button className="col-start-3 col-end-4 !rounded-full !border-none !p-0">
+      <Button xstyle={styles.button}>
         <Avatar avatarURL={user.avatarURL} />
       </Button>
       <MenuPopover>
         <Menu
-          className="outline-none"
+          {...stylex.props(shared.noOutline)}
           onAction={(key) => {
             const metadata = menuItems.find(
               (x) => x.type === "menuitem" && x.label === key,
@@ -91,21 +166,21 @@ function UserDropdown() {
           disabledKeys={["meta-info"]}
         >
           <MenuItem id="meta-info" isInfo>
-            <div className="pb-1">
+            <div {...stylex.props(styles.userInfo)}>
               <span>{user.name ?? user.email}</span>
               <span> · </span>
-              <span className="text-sm">{team.data?.name}</span>
-              <div className="text-sm">{user.email}</div>
+              <span {...stylex.props(text.sm)}>{team.data?.name}</span>
+              <div {...stylex.props(text.sm)}>{user.email}</div>
             </div>
           </MenuItem>
-          <Separator className="my-1 h-[1px] bg-[--color-border]" />
+          <Separator {...stylex.props(shared.menuDivider)} />
           {menuItems.map((menuItem) => {
             if (menuItem.type === "separator") {
               return (
                 <Separator
                   id={menuItem.id}
                   key={menuItem.id}
-                  className="my-1 h-[1px] bg-[--color-border]"
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             }
@@ -129,32 +204,23 @@ function NavButtons({ size }: { size: number }) {
   const isSmallerOrGreater = useMedia("(min-width: 640px)")
   const items = (
     <>
-      <NavLink
-        to={pathRecipeAdd({})}
-        className="col-start-3 col-end-4 flex-none"
-      >
-        <div className="flex items-center gap-1">
+      <NavLink to={pathRecipeAdd({})} xstyle={styles.navLink}>
+        <div {...stylex.props(styles.addRecipeItem)}>
           <PlusIcon size={size} />
-          <div className="hidden xl:block">Add Recipe</div>
+          <div {...stylex.props(styles.navItemLabel)}>Add Recipe</div>
         </div>
       </NavLink>
 
-      <NavLink
-        to={pathRecipesList({})}
-        className="col-start-3 col-end-4 flex-none"
-      >
-        <div className="flex items-center gap-2">
+      <NavLink to={pathRecipesList({})} xstyle={styles.navLink}>
+        <div {...stylex.props(styles.navItem)}>
           <LayoutGridIcon size={size} />
-          <div className="hidden xl:block">Browse</div>
+          <div {...stylex.props(styles.navItemLabel)}>Browse</div>
         </div>
       </NavLink>
-      <NavLink
-        to={pathSchedule({})}
-        className="col-start-3 col-end-4 flex-none"
-      >
-        <div className="flex items-center gap-2">
+      <NavLink to={pathSchedule({})} xstyle={styles.navLink}>
+        <div {...stylex.props(styles.navItem)}>
           <Calendar size={size} />
-          <div className="hidden xl:block">Calendar</div>
+          <div {...stylex.props(styles.navItemLabel)}>Calendar</div>
         </div>
       </NavLink>
 
@@ -162,9 +228,7 @@ function NavButtons({ size }: { size: number }) {
     </>
   )
   if (isSmallerOrGreater) {
-    return (
-      <div className="col-start-3 flex justify-end gap-2 sm:gap-6">{items}</div>
-    )
+    return <div {...stylex.props(styles.root)}>{items}</div>
   }
   return items
 }
@@ -173,29 +237,21 @@ export function Navbar({
   includeSearch = true,
   setShowRecipeSearch,
   triggerRef,
-  className,
+  xstyle,
 }: {
   includeSearch?: boolean
   setShowRecipeSearch: React.Dispatch<React.SetStateAction<boolean>>
   triggerRef: React.RefObject<HTMLButtonElement | null>
-  className?: string
+  xstyle?: stylex.StyleXStyles
 }) {
   const isSmallerOrGreater = useMedia("(min-width: 640px)")
   const size = isSmallerOrGreater ? 20 : 24
   return (
-    <nav
-      className={clx(
-        "sticky bottom-0 z-[1000] flex h-[3.5rem] shrink-0 items-center justify-between gap-4 px-6 pb-1 backdrop-blur-[28.5px] print:!hidden sm:bottom-[unset] sm:z-[unset] sm:bg-[unset] sm:px-2 sm:pl-1 sm:backdrop-blur-[unset] md:grid md:grid-cols-3",
-        className,
-      )}
-    >
-      <NavLink
-        to={pathHome({})}
-        className="col-start-1 col-end-2 justify-self-start"
-      >
-        <div className="flex items-center gap-2">
+    <nav {...stylex.props(styles.navbar, xstyle)}>
+      <NavLink to={pathHome({})} xstyle={styles.homeLink}>
+        <div {...stylex.props(styles.navItem)}>
           <HomeIcon size={size} />
-          <div className="hidden sm:block">Home</div>
+          <div {...stylex.props(styles.homeLabel)}>Home</div>
         </div>
       </NavLink>
       {(includeSearch || !isSmallerOrGreater) && (

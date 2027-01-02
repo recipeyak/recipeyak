@@ -1,8 +1,52 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 import { Dialog, Modal as AriaModal, ModalOverlay } from "react-aria-components"
 
-import { clx } from "@/classnames"
 import { ModalCloseButton } from "@/components/CloseButton"
+import { shared } from "@/sharedStyles"
+import { breakpoints, colors, shadows } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  root: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 1000,
+    display: "flex",
+    minHeight: "100%",
+    justifyContent: "center",
+    overflowY: "auto",
+    backgroundColor: colors.modalBackground,
+    padding: { default: null, [breakpoints.sm]: "0.75rem" },
+  },
+  modal: {
+    height: "100%",
+    width: "100%",
+    overflow: "hidden",
+    backgroundColor: colors.backgroundCard,
+    padding: "1.5rem",
+    boxShadow: shadows.modal,
+    borderRadius: { default: null, [breakpoints.sm]: "0.375rem" },
+  },
+  floating: {
+    marginTop: { default: null, [breakpoints.sm]: "8vh" },
+    height: { default: "100%", [breakpoints.sm]: "max-content" },
+    maxWidth: { default: null, [breakpoints.sm]: "28rem" },
+  },
+  dialog: {
+    height: "100%",
+  },
+  content: {
+    display: "flex",
+    height: "100%",
+    flexDirection: "column",
+  },
+  header: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.5rem",
+  },
+})
 
 export function Modal({
   isOpen,
@@ -19,18 +63,19 @@ export function Modal({
 }) {
   return (
     <ModalOverlay
-      className="fixed inset-0 z-[1000] flex min-h-full justify-center overflow-y-auto bg-[--color-modal-background] sm:p-3"
+      {...stylex.props(styles.root)}
       isDismissable
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
       <AriaModal
-        className={clx(
-          "h-full w-full overflow-hidden bg-[--color-background-card] p-6 shadow-xl outline-none sm:rounded-md",
-          !full && "sm:mt-[8vh] sm:h-[max-content] sm:max-w-md",
+        {...stylex.props(
+          shared.noOutline,
+          styles.modal,
+          !full && styles.floating,
         )}
       >
-        <Dialog className="h-full outline-none">
+        <Dialog {...stylex.props(shared.noOutline, styles.dialog)}>
           {({ close }) => (
             <div
               onClick={(e) => {
@@ -38,9 +83,9 @@ export function Modal({
                 // ensure we don't click stuff behind it
                 e.stopPropagation()
               }}
-              className="flex h-full flex-col"
+              {...stylex.props(styles.content)}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div {...stylex.props(styles.header)}>
                 <div>{title}</div>
                 <ModalCloseButton
                   onClose={() => {

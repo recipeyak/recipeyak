@@ -1,7 +1,32 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
 import { Modal } from "@/components/Modal"
 import { Kbd } from "@/pages/schedule/Kbd"
+
+const styles = stylex.create({
+  or: {
+    marginInline: "0.25rem",
+  },
+  content: {
+    marginTop: "0.5rem",
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  heading: {
+    fontWeight: 500,
+  },
+  entries: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.25rem",
+  },
+  keybind: {
+    display: "flex",
+    gap: "0.25rem",
+  },
+})
 
 const keybinds = [
   {
@@ -37,7 +62,7 @@ function KeyBind({ bind }: IKeyBindProps) {
       ) : (
         bind.map((k, i) => (
           <React.Fragment key={k}>
-            {i !== 0 ? <span className="mx-1">or</span> : null}
+            {i !== 0 ? <span {...stylex.props(styles.or)}>or</span> : null}
             <Kbd key={k}>{k}</Kbd>
           </React.Fragment>
         ))
@@ -59,14 +84,16 @@ export default function HelpMenuModal({
       onOpenChange={onOpenChange}
       title="Keybinds & Tips"
       children={
-        <div className="mt-2 flex flex-col gap-1">
+        <div {...stylex.props(styles.content)}>
           <div>
-            <div className="font-medium">Keybinds</div>
-            <div className="flex flex-col gap-1">
+            <div {...stylex.props(styles.heading)}>Keybinds</div>
+            <div {...stylex.props(styles.entries)}>
               {keybinds.map((keybind) => (
                 <div key={keybind.description}>
-                  <div className="font-medium">{keybind.description}</div>
-                  <div className="flex gap-1">
+                  <div {...stylex.props(styles.heading)}>
+                    {keybind.description}
+                  </div>
+                  <div {...stylex.props(styles.keybind)}>
                     <span>Press</span>
                     <KeyBind bind={keybind.key} key={keybind.description} />
                   </div>
@@ -75,11 +102,11 @@ export default function HelpMenuModal({
             </div>
           </div>
           <div>
-            <div className="font-medium">Tips</div>
-            <div className="flex flex-col gap-1">
+            <div {...stylex.props(styles.heading)}>Tips</div>
+            <div {...stylex.props(styles.entries)}>
               {hints.map((hint) => (
                 <div key={hint.title}>
-                  <div className="font-medium">{hint.title}</div>
+                  <div {...stylex.props(styles.heading)}>{hint.title}</div>
                   <div>{hint.description}</div>
                 </div>
               ))}

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   CornerRightDown,
   CornerRightUp,
@@ -11,7 +12,6 @@ import React, { useState } from "react"
 import { Menu, MenuTrigger, Separator } from "react-aria-components"
 import { useDrag, useDrop } from "react-dnd"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { MenuItem } from "@/components/MenuItem"
 import { MenuPopover } from "@/components/MenuPopover"
@@ -22,6 +22,45 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { useSectionCreate } from "@/queries/useSectionCreate"
 import { useSectionDelete } from "@/queries/useSectionDelete"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
+import { shared } from "@/sharedStyles"
+import { text } from "@/textStyles"
+
+const styles = stylex.create({
+  form: {
+    display: "flex",
+    width: "100%",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  editFooter: {
+    display: "flex",
+    justifyContent: "flex-end",
+  },
+  editActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  sectionTitleRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.25rem",
+  },
+  gripVertical: {
+    cursor: "move",
+  },
+  item: {
+    marginTop: "0.5rem",
+    display: "flex",
+    cursor: "auto",
+    userSelect: "text",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    fontWeight: 700,
+  },
+  dragging: {
+    opacity: 0,
+  },
+})
 
 export function Section({
   index,
@@ -117,7 +156,7 @@ export function Section({
           },
         )
       }}
-      className="flex w-full flex-col gap-2"
+      {...stylex.props(styles.form)}
     >
       <TextInput
         autoCapitalize="none"
@@ -129,8 +168,8 @@ export function Section({
         placeholder="for the sauce"
         name="section title"
       />
-      <div className="flex justify-end">
-        <div className="flex gap-2">
+      <div {...stylex.props(styles.editFooter)}>
+        <div {...stylex.props(styles.editActions)}>
           <Button onClick={handleCancel} size="small" type="button">
             Cancel
           </Button>
@@ -148,8 +187,10 @@ export function Section({
       {updateSection.isError && <div>error adding ingredient</div>}
     </form>
   ) : (
-    <div className="flex items-center gap-1">
-      {editingEnabled && <GripVertical size={18} className="cursor-move" />}
+    <div {...stylex.props(styles.sectionTitleRow)}>
+      {editingEnabled && (
+        <GripVertical size={18} {...stylex.props(styles.gripVertical)} />
+      )}
       <span>{title}</span>
     </div>
   )
@@ -157,10 +198,7 @@ export function Section({
   return (
     <li
       ref={editingEnabled ? ref : undefined}
-      className={clx(
-        "mt-2 flex cursor-auto select-text items-start justify-between text-sm font-bold",
-        isDragging && "opacity-0",
-      )}
+      {...stylex.props(text.sm, styles.item, isDragging && styles.dragging)}
     >
       {inner}
       {editingEnabled && (
@@ -372,7 +410,7 @@ function SectionEditMenu({
       <MoreButton />
       <MenuPopover>
         <Menu
-          className="outline-none"
+          {...stylex.props(shared.noOutline)}
           onAction={(actionId) => {
             const action = actions.find(
               (x) => x.type === "action" && x.id === actionId,
@@ -387,7 +425,7 @@ function SectionEditMenu({
               return (
                 <Separator
                   key={"sep" + idx}
-                  className="my-1 h-[1px] bg-[--color-border]"
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             } else {

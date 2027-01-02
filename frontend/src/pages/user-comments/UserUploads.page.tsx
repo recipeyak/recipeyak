@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useRef, useState } from "react"
 import { RouteComponentProps } from "react-router"
 import { Link } from "react-router-dom"
@@ -8,7 +9,22 @@ import { NavPage } from "@/components/Page"
 import { ProfilePageContainer } from "@/pages/profile/Profile.page"
 import { ResponseFromUse } from "@/queries/useQueryUtilTypes"
 import { useUserUploadsList } from "@/queries/useUserUploadsList"
+import { text } from "@/textStyles"
+import { breakpoints } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  root: {
+    marginInline: { default: "-0.75rem", [breakpoints.sm]: 0 },
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "2px",
+  },
+  link: (size: number) => ({
+    height: size,
+    width: size,
+  }),
+})
 
 // NOTE: need to keep in sync with the ProfilePageContainer
 const MAX_WIDTH = 700
@@ -58,7 +74,7 @@ export function UserUploadsPage(
 
   return (
     <ProfilePageContainer userId={props.match.params.userId} title="Uploads">
-      <span className="text-2xl" ref={ref}>
+      <span {...stylex.props(text["2xl"])} ref={ref}>
         Photos
       </span>
       <ImageGrid
@@ -94,16 +110,11 @@ function ImageGrid({
 }) {
   const imageSize = getImageSize(innerPageWidth)
   return (
-    <div className="-mx-3 flex flex-wrap gap-[2px] sm:mx-0">
+    <div {...stylex.props(styles.root)}>
       {uploads.map((upload) => (
         <Link
           key={upload.id}
-          className="h-[--image-size] w-[--image-size]"
-          // oxlint-disable-next-line local/no-restricted-syntax
-          style={{
-            // oxlint-disable-next-line typescript/consistent-type-assertions
-            ["--image-size" as string]: `${imageSize}px`,
-          }}
+          {...stylex.props(styles.link(imageSize))}
           to={
             recipeURL(upload.note.recipe.id, upload.note.recipe.name) +
             `#note-${upload.note.id}`

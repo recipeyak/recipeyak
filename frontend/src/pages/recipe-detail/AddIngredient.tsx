@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useState } from "react"
 
 import { Button } from "@/components/Buttons"
@@ -5,6 +6,45 @@ import { CheckBox } from "@/components/Checkbox"
 import { TextInput } from "@/components/TextInput"
 import { AddSectionForm } from "@/pages/recipe-detail/AddSectionForm"
 import { useIngredientCreate } from "@/queries/useIngredientCreate"
+import { text } from "@/textStyles"
+import { colors } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  fields: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  quantityAndName: {
+    display: "flex",
+    flexDirection: "row",
+    gap: "0.5rem",
+  },
+  textInput: {
+    width: "66.666667%",
+  },
+  error: {
+    color: colors.danger,
+  },
+  label: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    cursor: "pointer",
+    alignItems: "center",
+  },
+  checkBox: {
+    marginRight: "0.5rem",
+  },
+  footer: {
+    display: "flex",
+    justifyContent: "space-between",
+  },
+  actions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 function AddIngredientForm({
   recipeId,
@@ -62,8 +102,8 @@ function AddIngredientForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="mb-2 flex flex-col gap-2">
-        <div className="flex flex-row gap-2">
+      <div {...stylex.props(styles.fields)}>
+        <div {...stylex.props(styles.quantityAndName)}>
           <TextInput
             autoCapitalize="none"
             id="firstinput"
@@ -73,7 +113,7 @@ function AddIngredientForm({
             value={quantity}
             error={createIngredient.isError}
             placeholder="3 lbs"
-            className="!w-2/3"
+            xstyle={styles.textInput}
           />
           <TextInput
             autoCapitalize="none"
@@ -83,7 +123,7 @@ function AddIngredientForm({
             value={name}
             error={createIngredient.isError}
             placeholder="tomato"
-            className="!w-2/3"
+            xstyle={styles.textInput}
           />
         </div>
         <div>
@@ -98,28 +138,28 @@ function AddIngredientForm({
           />
           {createIngredient.isError ? (
             // oxlint-disable-next-line react/forbid-elements
-            <p className="text-base text-[--color-danger]">
+            <p {...stylex.props(text.base, styles.error)}>
               A recipe needs at least one ingredient
             </p>
           ) : null}
         </div>
       </div>
 
-      <label className="mb-2 flex cursor-pointer items-center">
+      <label {...stylex.props(styles.label)}>
         <CheckBox
           onChange={() => {
             setOptional((prev) => !prev)
           }}
           checked={optional}
-          className="mr-2"
+          xstyle={styles.checkBox}
         />
         Optional
       </label>
-      <div className="flex justify-between">
+      <div {...stylex.props(styles.footer)}>
         <Button size="small" type="button" onClick={onChangeSection}>
           Switch to Section
         </Button>
-        <div className="flex gap-2">
+        <div {...stylex.props(styles.actions)}>
           <Button onClick={cancelAddIngredient} size="small" type="button">
             Cancel
           </Button>

@@ -1,9 +1,98 @@
+import * as stylex from "@stylexjs/stylex"
 import { DialogTrigger } from "react-aria-components"
 
 import { Button } from "@/components/Buttons"
 import { Modal } from "@/components/Modal"
 import { RotatingLoader } from "@/components/RoatingLoader"
 import { FilePreview } from "@/pages/recipe-detail/FilePreview"
+import { text } from "@/textStyles"
+import { colors, palette } from "@/tokens.stylex"
+
+const styles = stylex.create({
+  button: {
+    position: "absolute",
+    right: 0,
+    top: "-4px",
+    zIndex: 10,
+    aspectRatio: "1",
+    cursor: "pointer",
+    borderRadius: "100%",
+    borderWidth: 0,
+    backgroundColor: palette.uploadBackground,
+    padding: "0.3rem",
+    fontWeight: 700,
+    lineHeight: 0,
+    color: palette.uploadText,
+  },
+  dialogContent: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  dialogActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  link: {
+    position: "relative",
+  },
+  progressOverlay: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 10,
+    display: "flex",
+    width: "100px",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  progress: {
+    height: "0.2rem",
+    borderRadius: 0,
+    accentColor: colors.primary,
+  },
+  failedOverlay: {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+  },
+  failedIcon: {
+    margin: "auto",
+    fontSize: "2rem",
+  },
+  files: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.25rem",
+    borderWidth: "thin",
+    borderTopStyle: "none",
+    borderRightStyle: "solid",
+    borderBottomStyle: "solid",
+    borderLeftStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    padding: "0.5rem",
+  },
+  label: {
+    marginBottom: "0.5rem",
+    cursor: "pointer",
+    borderBottomRightRadius: "3px",
+    borderBottomLeftRadius: "3px",
+    borderWidth: "thin",
+    borderTopStyle: "none",
+    borderRightStyle: "solid",
+    borderBottomStyle: "solid",
+    borderLeftStyle: "solid",
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundCard,
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+    fontWeight: 500,
+    color: colors.textMuted,
+  },
+  input: {
+    display: "none",
+  },
+})
 
 export type FileUpload = {
   localId: string | undefined
@@ -22,16 +111,13 @@ function DeleteFileButton({
 }) {
   return (
     <DialogTrigger>
-      <Button
-        className="absolute right-0 top-[-4px] z-10 aspect-[1] cursor-pointer rounded-[100%] border-[0px] bg-[#4a4a4a] p-[0.3rem] font-bold leading-[0] text-[#dbdbdb]"
-        variant="nostyle"
-      >
+      <Button xstyle={styles.button} variant="nostyle">
         &times;
       </Button>
       <Modal title="Delete File">
-        <div className="flex flex-col gap-2">
+        <div {...stylex.props(styles.dialogContent)}>
           <div>Are you sure you want to delete this file?</div>
-          <div className="flex gap-2">
+          <div {...stylex.props(styles.dialogActions)}>
             <Button>Cancel</Button>
             <Button
               variant="danger"
@@ -66,7 +152,7 @@ function FileWithStatus({
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="relative"
+        {...stylex.props(styles.link)}
         onClick={(e) => {
           e.stopPropagation()
         }}
@@ -80,22 +166,25 @@ function FileWithStatus({
         {progress != null &&
           // hide the progress bar once it is complete
           progress !== 100 && (
-            <div className="absolute inset-0 z-10 flex w-[100px] items-end justify-center">
+            <div {...stylex.props(styles.progressOverlay)}>
               <progress
                 value={progress}
                 max="100"
-                className="h-[0.2rem] rounded-none accent-[--color-primary]"
+                {...stylex.props(styles.progress)}
               />
             </div>
           )}
       </a>
       {state === "failed" && (
-        <div className="absolute inset-0 flex" title="Image upload failed">
-          <div className="m-auto text-[2rem]">❌</div>
+        <div
+          {...stylex.props(styles.failedOverlay)}
+          title="Image upload failed"
+        >
+          <div {...stylex.props(styles.failedIcon)}>❌</div>
         </div>
       )}
       {state === "loading" && (
-        <div className="absolute inset-0 flex" title="Image uploading...">
+        <div {...stylex.props(styles.failedOverlay)} title="Image uploading...">
           <RotatingLoader />
         </div>
       )}
@@ -115,12 +204,12 @@ export function FileUploader({
   return (
     <>
       {files.length > 0 && (
-        <div className="flex flex-wrap gap-1 border-[thin] border-solid border-[--color-border] bg-[--color-background-card] p-2 [border-top-style:none]">
+        <div {...stylex.props(styles.files)}>
           {files.map((f) => (
             // NOTE(sbdchd): it's important that the `localId` is consistent
             // throughout the upload content, otherwise we'll wipe out the DOM
             // node and there will be a flash as the image changes.
-            <div key={f.localId} className="relative">
+            <div key={f.localId} {...stylex.props(styles.link)}>
               <FileWithStatus
                 progress={f.progress}
                 url={f.url}
@@ -133,13 +222,13 @@ export function FileUploader({
           ))}
         </div>
       )}
-      <label className="mb-2 cursor-pointer rounded-b-[3px] border-[thin] border-solid border-[--color-border] bg-[--color-background-card] px-2 py-1 text-sm font-medium text-[--color-text-muted] [border-top-style:none]">
+      <label {...stylex.props(text.sm, styles.label)}>
         {/* oxlint-disable-next-line react/forbid-elements */}
         <input
           type="file"
           multiple
           accept="image/jpeg, image/png, application/pdf"
-          className="hidden"
+          {...stylex.props(styles.input)}
           onChange={(e) => {
             const newFiles = e.target.files
             if (newFiles != null) {

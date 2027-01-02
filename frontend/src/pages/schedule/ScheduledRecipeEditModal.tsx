@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import {
   addDays,
   addWeeks,
@@ -11,7 +12,6 @@ import { CalendarDays, Trash2 } from "lucide-react"
 import React from "react"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/Buttons"
 import { DateInput } from "@/components/DateInput"
@@ -22,8 +22,123 @@ import { NoteTimeStamp } from "@/pages/recipe-detail/NoteTimestamp"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeDelete } from "@/queries/useScheduledRecipeDelete"
 import { useScheduledRecipeUpdate } from "@/queries/useScheduledRecipeUpdate"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
+import { colors, fontSizes } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
+
+const styles = stylex.create({
+  link: {
+    display: "flex",
+    cursor: "pointer",
+    alignItems: "center",
+    gap: "0.75rem",
+  },
+  recipeDetails: {
+    minWidth: 0,
+  },
+  recipeName: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+    fontSize: fontSizes.lg,
+    lineHeight: 1.25,
+  },
+  archived: {
+    textDecorationLine: "line-through",
+  },
+  author: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+    color: colors.textMuted,
+  },
+  createdBy: {
+    marginTop: "0.375rem",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.375rem",
+    color: colors.textMuted,
+  },
+  content: {
+    marginTop: "1rem",
+    display: "flex",
+    flexDirection: "column",
+    gap: "1.5rem",
+  },
+  actions: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  button: {
+    width: "100%",
+  },
+  root: {
+    flexDirection: "column",
+    borderColor: "transparent",
+    paddingBlock: "0.5rem",
+    fontWeight: 400,
+  },
+  active: {
+    backgroundColor: colors.normalActiveBg,
+  },
+  notActive: {
+    backgroundColor: {
+      default: colors.normalHoverBg,
+      ":hover": colors.normalActiveBg,
+    },
+  },
+  optionLabel: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.375rem",
+    color: colors.text,
+  },
+  mutedText: {
+    color: colors.textMuted,
+  },
+  reschedule: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "0.5rem",
+  },
+  customDate: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  undoToast: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.75rem",
+  },
+  undoToastMessage: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+    minWidth: 0,
+  },
+  undoButton: {
+    flexShrink: 0,
+  },
+  removeButton: {
+    gap: "0.25rem",
+    borderColor: "transparent",
+    backgroundColor: "transparent",
+    fontWeight: 400,
+    color: { default: colors.textMuted, ":hover": colors.danger },
+  },
+})
 
 function formatScheduleDate(date: Date): string {
   return format(
@@ -57,7 +172,7 @@ function RecipeItem({
   } | null
 }) {
   return (
-    <Link to={to} className="flex cursor-pointer items-center gap-3">
+    <Link to={to} {...stylex.props(styles.link)}>
       <Image
         sources={sources}
         width={80}
@@ -66,20 +181,13 @@ function RecipeItem({
         grayscale={archived}
         size="small"
       />
-      <div className="min-w-0">
-        <div
-          className={clx(
-            "line-clamp-2 text-lg leading-tight",
-            archived && "line-through",
-          )}
-        >
+      <div {...stylex.props(styles.recipeDetails)}>
+        <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {name}
         </div>
-        <div className="line-clamp-1 text-ellipsis text-sm text-[--color-text-muted]">
-          {author}
-        </div>
+        <div {...stylex.props(text.sm, styles.author)}>{author}</div>
         {createdBy != null && (
-          <div className="mt-1.5 flex items-center gap-1.5 text-sm text-[--color-text-muted]">
+          <div {...stylex.props(text.sm, styles.createdBy)}>
             <Avatar avatarURL={createdBy.avatar_url} size={20} />
             <span>
               {createdBy.name} · <NoteTimeStamp created={createdAt} />
@@ -133,7 +241,7 @@ export function ScheduledRecipeEditModal({
       }}
       title={formatScheduleDate(date)}
     >
-      <div className="mt-4 flex flex-col gap-6">
+      <div {...stylex.props(styles.content)}>
         <RecipeItem
           to={to}
           sources={primaryImage}
@@ -152,8 +260,13 @@ export function ScheduledRecipeEditModal({
           scheduledId={scheduledId}
         />
 
-        <div className="flex flex-col items-center gap-2">
-          <Button size="normal" variant="primary" to={to} className="w-full">
+        <div {...stylex.props(styles.actions)}>
+          <Button
+            size="normal"
+            variant="primary"
+            to={to}
+            xstyle={styles.button}
+          >
             View Recipe
           </Button>
           <RemoveButton
@@ -191,19 +304,14 @@ function DateOption({
       onClick={onClick}
       active={active}
       disabled={disabled}
-      className={clx(
-        "flex-col !border-transparent !py-2 !font-normal",
-        !disabled &&
-          (active
-            ? "!bg-[--color-normal-active-bg]"
-            : "!bg-[--color-normal-hover-bg] hover:!bg-[--color-normal-active-bg]"),
-      )}
+      xstyle={[
+        styles.root,
+        !disabled && (active ? styles.active : styles.notActive),
+      ]}
     >
-      <span className="flex items-center gap-1.5 text-[--color-text]">
-        {label}
-      </span>
+      <span {...stylex.props(styles.optionLabel)}>{label}</span>
       {detail != null && (
-        <span className="text-sm text-[--color-text-muted]">{detail}</span>
+        <span {...stylex.props(text.sm, styles.mutedText)}>{detail}</span>
       )}
     </Button>
   )
@@ -240,9 +348,9 @@ function RescheduleSection({
     { label: "Next Week", on: addWeeks(today, 1) },
   ]
   return (
-    <div className="flex flex-col gap-2">
-      <div className="text-sm text-[--color-text-muted]">Move to</div>
-      <div className="grid grid-cols-2 gap-2">
+    <div {...stylex.props(styles.reschedule)}>
+      <div {...stylex.props(text.sm, styles.mutedText)}>Move to</div>
+      <div {...stylex.props(styles.grid)}>
         {options.map(({ label, on }) => {
           return (
             <DateOption
@@ -274,7 +382,7 @@ function RescheduleSection({
         />
       </div>
       {showCustom && (
-        <div className="flex gap-2">
+        <div {...stylex.props(styles.customDate)}>
           <DateInput
             value={localDate}
             min={toISODateString(today)}
@@ -323,11 +431,13 @@ function UndoRemoveToast({
   // Rendered by the app's Toaster so it outlives the modal.
   const scheduledRecipeCreate = useScheduleRecipeCreate()
   return (
-    <div className="flex items-center gap-3">
-      <span className="line-clamp-2 min-w-0">Removed {recipeName}</span>
+    <div {...stylex.props(styles.undoToast)}>
+      <span {...stylex.props(styles.undoToastMessage)}>
+        Removed {recipeName}
+      </span>
       <Button
         size="small"
-        className="shrink-0"
+        xstyle={styles.undoButton}
         onClick={() => {
           toast.dismiss(toastId)
           scheduledRecipeCreate.mutate({
@@ -369,7 +479,7 @@ function RemoveButton({
   return (
     <Button
       size="normal"
-      className="gap-1 !border-transparent !bg-transparent !text-sm !font-normal !text-[--color-text-muted] hover:!text-[--color-danger]"
+      xstyle={[text.sm, styles.removeButton]}
       onClick={() => {
         scheduledRecipeDelete.mutate({ scheduledRecipeId: scheduledId })
         onClose()

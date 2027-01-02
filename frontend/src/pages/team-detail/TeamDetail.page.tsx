@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { AxiosError } from "axios"
 import React, { useState } from "react"
 import { DialogTrigger } from "react-aria-components"
@@ -15,7 +16,37 @@ import { Members } from "@/pages/team-detail/Members"
 import { useTeamDelete } from "@/queries/useTeamDelete"
 import { useTeam } from "@/queries/useTeamFetch"
 import { useTeamUpdate } from "@/queries/useTeamUpdate"
+import { text } from "@/textStyles"
 import { teamSettingsURL, teamURL } from "@/urls"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  footer: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  dialogActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  message: {
+    textAlign: "center",
+  },
+  page: {
+    marginInline: "auto",
+    maxWidth: "800px",
+  },
+  title: {
+    padding: "0.75rem",
+    textAlign: "center",
+    fontWeight: 500,
+  },
+})
 
 function TeamSettings({ id, name: initialName }: { id: number; name: string }) {
   const [name, setName] = useState(initialName)
@@ -29,7 +60,7 @@ function TeamSettings({ id, name: initialName }: { id: number; name: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form onSubmit={handleSubmit} {...stylex.props(styles.root)}>
       <Label>Team Name</Label>
       <TextInput
         disabled={false}
@@ -40,13 +71,13 @@ function TeamSettings({ id, name: initialName }: { id: number; name: string }) {
         value={name}
         name="name"
       />
-      <div className="flex items-center justify-between">
+      <div {...stylex.props(styles.footer)}>
         <DialogTrigger>
           <Button variant="danger">Delete Team</Button>
           <Modal title="Delete Team">
-            <div className="flex flex-col gap-2">
+            <div {...stylex.props(styles.root)}>
               <div>Are you sure you want to delete this team "{name}"?</div>
-              <div className="flex gap-2">
+              <div {...stylex.props(styles.dialogActions)}>
                 <Button>Cancel</Button>
                 <Button
                   variant="danger"
@@ -81,7 +112,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
   if (is404(teamInfo.error)) {
     return (
       <NavPage title="Team">
-        <div className="text-center">team not found</div>
+        <div {...stylex.props(styles.message)}>team not found</div>
       </NavPage>
     )
   }
@@ -89,7 +120,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
   if (teamInfo.isError) {
     return (
       <NavPage title="Team">
-        <div className="text-center">error fetching team</div>
+        <div {...stylex.props(styles.message)}>error fetching team</div>
       </NavPage>
     )
   }
@@ -97,7 +128,7 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
   if (teamInfo.isPending) {
     return (
       <NavPage title="Team">
-        <div className="text-center">loading team...</div>
+        <div {...stylex.props(styles.message)}>loading team...</div>
       </NavPage>
     )
   }
@@ -106,10 +137,10 @@ export function TeamDetailPage(props: RouteComponentProps<{ teamId: string }>) {
 
   return (
     <NavPage title="Team">
-      <div className="mx-auto max-w-[800px]">
+      <div {...stylex.props(styles.page)}>
         <Helmet title="Team" />
         <div>
-          <h1 className="p-3 text-center text-4xl font-medium">
+          <h1 {...stylex.props(text["4xl"], styles.title)}>
             {teamInfo.data.name}
           </h1>
         </div>

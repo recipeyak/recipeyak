@@ -80,6 +80,7 @@ import {
 } from "@/settings"
 import { themeSet } from "@/theme"
 import { Toaster } from "@/toast"
+import { colors } from "@/tokens.stylex"
 import { useUserTheme } from "@/useUserTheme"
 
 const history = createBrowserHistory()
@@ -362,8 +363,10 @@ function App() {
                   <Toaster
                     toastOptions={{
                       position: "bottom-center",
-                      className:
-                        "!bg-[--color-background-card] !text-[--color-text] !border-[--color-border]",
+                      style: {
+                        backgroundColor: colors.backgroundCard,
+                        color: colors.text,
+                      },
                     }}
                   />
                   <AppRouter />

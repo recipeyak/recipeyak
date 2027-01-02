@@ -1,9 +1,9 @@
+import * as stylex from "@stylexjs/stylex"
 import { format, isToday, parseISO, startOfWeek } from "date-fns"
 import { orderBy } from "lodash-es"
 import React from "react"
 import { Link } from "react-router-dom"
 
-import { clx } from "@/classnames"
 import { Button } from "@/components/Buttons"
 import { DateInput } from "@/components/DateInput"
 import { Image } from "@/components/Image"
@@ -13,6 +13,58 @@ import { pathSchedule } from "@/paths"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { addQueryParams } from "@/querystring"
+import { text } from "@/textStyles"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  recipeName: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+  },
+  archived: {
+    textDecorationLine: "line-through",
+  },
+  recipeAuthor: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 1,
+    textOverflow: "ellipsis",
+  },
+  content: {
+    display: "flex",
+    height: "100%",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  stack: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  recentSchedules: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  heading: {
+    fontWeight: 500,
+  },
+  recentSchedule: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  link: {
+    flexGrow: 1,
+  },
+})
 
 type RecentSchedule = Recipe["recentSchedules"][number]
 
@@ -31,7 +83,7 @@ function RecipeItem({
   archived: boolean
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div {...stylex.props(styles.root)}>
       <Image
         width={40}
         height={40}
@@ -41,15 +93,10 @@ function RecipeItem({
         rounded
       />
       <div>
-        <div
-          className={clx(
-            "line-clamp-1 text-ellipsis",
-            archived && "line-through",
-          )}
-        >
+        <div {...stylex.props(styles.recipeName, archived && styles.archived)}>
           {name}
         </div>
-        <div className="line-clamp-1 text-ellipsis text-sm">{author}</div>
+        <div {...stylex.props(text.sm, styles.recipeAuthor)}>{author}</div>
       </div>
     </div>
   )
@@ -107,7 +154,7 @@ export function ScheduleModal({
       onOpenChange={onOpenChange}
       title={"Schedule"}
       children={
-        <div className="flex h-full flex-col gap-2">
+        <div {...stylex.props(styles.content)}>
           <RecipeItem
             sources={recipeImageUrl}
             name={recipeName}
@@ -119,7 +166,7 @@ export function ScheduleModal({
             value={toISODateString(isoDate)}
             onChange={handleDateChange}
           />
-          <div className="flex flex-col gap-2">
+          <div {...stylex.props(styles.stack)}>
             <Button
               size="normal"
               variant="primary"
@@ -135,9 +182,9 @@ export function ScheduleModal({
           */}
           {scheduleHistory.length > 0 && (
             <>
-              <div className="flex flex-col">
-                <div className="font-medium">Recent Schedules</div>
-                <div className="flex flex-col gap-2">
+              <div {...stylex.props(styles.recentSchedules)}>
+                <div {...stylex.props(styles.heading)}>Recent Schedules</div>
+                <div {...stylex.props(styles.stack)}>
                   {orderBy(scheduleHistory, (x) => x.on).map((x, i) => {
                     const on = parseISO(x.on)
                     const week = toISODateString(startOfWeek(on))
@@ -146,11 +193,8 @@ export function ScheduleModal({
                       search: addQueryParams(location.search, { week }),
                     }
                     return (
-                      <div
-                        className="flex items-center justify-between"
-                        key={i}
-                      >
-                        <Link to={to} className="grow">
+                      <div key={i} {...stylex.props(styles.recentSchedule)}>
+                        <Link to={to} {...stylex.props(styles.link)}>
                           {format(on, "E")}, {formatHumanDate(on)}
                           {isToday(on)
                             ? // avoid showing "3 hours ago" for today

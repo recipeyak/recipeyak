@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { DialogTrigger } from "react-aria-components"
@@ -10,7 +11,29 @@ import { TextInput } from "@/components/TextInput"
 import { errorMessage, errorStatus } from "@/http"
 import { pathLogin } from "@/paths"
 import { useUserDelete } from "@/queries/useUserDelete"
+import { text } from "@/textStyles"
 import { toast } from "@/toast"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.25rem",
+  },
+  label: {
+    fontWeight: 700,
+  },
+  dialogContent: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  dialogActions: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+})
 
 export function DangerZone() {
   const deleteUser = useUserDelete()
@@ -35,14 +58,14 @@ export function DangerZone() {
   }
   const [value, setValue] = useState("")
   return (
-    <div className="flex flex-col items-start gap-1">
-      <label className="text-xl font-bold">Danger Zone</label>
+    <div {...stylex.props(styles.root)}>
+      <label {...stylex.props(text.xl, styles.label)}>Danger Zone</label>
       <DialogTrigger>
         <Button size="small" variant="danger">
           Permanently Delete My Account
         </Button>
         <Modal title={"Delete Your Account"}>
-          <div className="flex flex-col gap-2">
+          <div {...stylex.props(styles.dialogContent)}>
             <div>Are you sure you want to permanently delete your account?</div>
             <div>
               Please type, 'delete my account', to irrevocably delete your
@@ -54,7 +77,7 @@ export function DangerZone() {
                 setValue(e.target.value)
               }}
             />
-            <div className="flex gap-2">
+            <div {...stylex.props(styles.dialogActions)}>
               <Button>Cancel</Button>
               <Button
                 variant="danger"

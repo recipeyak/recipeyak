@@ -1,24 +1,47 @@
+import * as stylex from "@stylexjs/stylex"
+
 import { Button } from "@/components/Buttons"
 import { NavPage } from "@/components/Page"
 import { Invites } from "@/pages/team-list/Invites"
 import { TeamsList } from "@/pages/team-list/Teams"
 import { pathTeamCreate } from "@/paths"
+import { text } from "@/textStyles"
+
+const styles = stylex.create({
+  page: {
+    marginInline: "auto",
+    display: "flex",
+    maxWidth: "800px",
+    flexDirection: "column",
+    gap: "1rem",
+  },
+  section: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  sectionHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+})
 
 export function TeamListPage() {
   return (
     <NavPage title="Teams">
-      <div className="mx-auto flex max-w-[800px] flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl">Teams</h2>
+      <div {...stylex.props(styles.page)}>
+        <div {...stylex.props(styles.section)}>
+          <div {...stylex.props(styles.sectionHeader)}>
+            <h2 {...stylex.props(text["2xl"])}>Teams</h2>
             <Button to={pathTeamCreate({})}>Create a Team</Button>
           </div>
 
           <TeamsList />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <h2 className="text-2xl">Invites</h2>
+        <div {...stylex.props(styles.section)}>
+          <h2 {...stylex.props(text["2xl"])}>Invites</h2>
           <Invites />
         </div>
       </div>

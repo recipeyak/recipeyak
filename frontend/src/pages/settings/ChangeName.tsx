@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import React from "react"
 
 import { Button } from "@/components/Buttons"
@@ -5,6 +6,31 @@ import { BetterLabel } from "@/components/Label"
 import { TextInput } from "@/components/TextInput"
 import { useUserUpdate } from "@/queries/useUserUpdate"
 import { toast } from "@/toast"
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    alignItems: "center",
+  },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  fieldContent: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "0.25rem",
+  },
+  nameRow: {
+    display: "flex",
+    gap: "0.5rem",
+  },
+  actions: {
+    display: "flex",
+    gap: "0.25rem",
+  },
+})
 
 export function ChangeName(props: { initialValue: string }) {
   const [editing, setEditing] = React.useState(false)
@@ -19,7 +45,7 @@ export function ChangeName(props: { initialValue: string }) {
   }, [props.initialValue])
   return (
     <form
-      className="flex items-center"
+      {...stylex.props(styles.root)}
       onSubmit={(e) => {
         e.preventDefault()
         updateUser.mutate(
@@ -35,10 +61,10 @@ export function ChangeName(props: { initialValue: string }) {
         )
       }}
     >
-      <div className="flex flex-col">
+      <div {...stylex.props(styles.field)}>
         <BetterLabel>Name</BetterLabel>
-        <div className="flex flex-col items-start gap-1">
-          <div className="flex gap-2">
+        <div {...stylex.props(styles.fieldContent)}>
+          <div {...stylex.props(styles.nameRow)}>
             {editing ? (
               <TextInput
                 onKeyDown={(e) => {
@@ -57,7 +83,7 @@ export function ChangeName(props: { initialValue: string }) {
             )}
           </div>
           {editing ? (
-            <div className="flex gap-1">
+            <div {...stylex.props(styles.actions)}>
               <Button type="button" size="small" onClick={cancelEdit}>
                 Cancel
               </Button>
