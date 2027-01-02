@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 
 import { text } from "@/textStyles"
-import { palette } from "@/tokens.stylex"
+import { colors, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -18,8 +18,8 @@ const styles = stylex.create({
     color: palette.successText,
   },
   error: {
-    borderColor: palette.errorBorder,
-    color: palette.errorText,
+    borderColor: colors.danger,
+    color: colors.danger,
   },
 })
 

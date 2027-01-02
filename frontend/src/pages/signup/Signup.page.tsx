@@ -20,15 +20,9 @@ import {
   pathSignup,
 } from "@/paths"
 import { useAuthSignup } from "@/queries/useAuthSignup"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { shared } from "@/sharedStyles"
 
 const styles = stylex.create({
-  tabs: {
-    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
-    backgroundColor: colors.background,
-    padding: "0.75rem",
-    color: colors.text,
-  },
   link: {
     textDecorationLine: "none",
   },
@@ -99,7 +93,7 @@ export function SignupPage() {
 
   return (
     <AuthPage title="Sign Up">
-      <div {...stylex.props(styles.tabs)}>
+      <div {...stylex.props(shared.authPanel)}>
         <Tabs>
           <Tab>
             <Link to={pathLogin({})} {...stylex.props(styles.link)}>

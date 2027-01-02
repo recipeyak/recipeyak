@@ -3,8 +3,8 @@ import { Link } from "react-router-dom"
 
 import { BetterLabel } from "@/components/Label"
 import { pathPassword } from "@/paths"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
-import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -14,14 +14,8 @@ const styles = stylex.create({
   },
   link: {
     alignSelf: "flex-start",
-    borderRadius: "0.375rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: colors.border,
-    backgroundColor: colors.backgroundCard,
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
-    fontWeight: 500,
   },
 })
 
@@ -29,7 +23,10 @@ export function ChangePassword() {
   return (
     <div {...stylex.props(styles.root)}>
       <BetterLabel>Password</BetterLabel>
-      <Link to={pathPassword({})} {...stylex.props(text.xs, styles.link)}>
+      <Link
+        to={pathPassword({})}
+        {...stylex.props(text.xs, shared.linkButton, styles.link)}
+      >
         Change password
       </Link>
     </div>

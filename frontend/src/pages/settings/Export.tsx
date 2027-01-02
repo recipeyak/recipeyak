@@ -2,22 +2,16 @@ import * as stylex from "@stylexjs/stylex"
 import { Download } from "lucide-react"
 
 import { pathRecipesExportJson, pathRecipesExportYaml } from "@/paths"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
-import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   link: {
     display: "flex",
     alignItems: "center",
     gap: "0.5rem",
-    borderRadius: "0.375rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: colors.border,
-    backgroundColor: colors.backgroundCard,
     paddingInline: "0.75rem",
     paddingBlock: "0.5rem",
-    fontWeight: 500,
   },
   root: {
     display: "flex",
@@ -41,7 +35,7 @@ function ExportLink({
   children: React.ReactNode
 }) {
   return (
-    <a href={href} {...stylex.props(styles.link)}>
+    <a href={href} {...stylex.props(shared.linkButton, styles.link)}>
       <Download size={20} />
       <span>{children}</span>
     </a>

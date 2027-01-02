@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Popover as AriaPopover } from "react-aria-components"
 
+import { shared } from "@/sharedStyles"
 import { colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
@@ -15,13 +16,13 @@ const styles = stylex.create({
     backgroundColor: colors.backgroundCalendarDay,
     padding: "0.5rem",
     boxShadow: shadows.popover,
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
 })
 
 export function MenuPopover({ children }: { children: React.ReactNode }) {
-  return <AriaPopover {...stylex.props(styles.root)}>{children}</AriaPopover>
+  return (
+    <AriaPopover {...stylex.props(shared.noOutline, styles.root)}>
+      {children}
+    </AriaPopover>
+  )
 }

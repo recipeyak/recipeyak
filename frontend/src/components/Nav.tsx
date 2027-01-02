@@ -19,8 +19,9 @@ import {
 } from "@/paths"
 import { useAuthLogout } from "@/queries/useAuthLogout"
 import { useTeam } from "@/queries/useTeamFetch"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints } from "@/tokens.stylex"
 import { notUndefined } from "@/typeguard"
 import { useMedia } from "@/useMedia"
 import { useSentryFeedback } from "@/useSentryFeedback"
@@ -36,19 +37,8 @@ const styles = stylex.create({
     paddingInline: 0,
     paddingBlock: 0,
   },
-  menu: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
-  },
   userInfo: {
     paddingBottom: "0.25rem",
-  },
-  divider: {
-    marginBlock: "0.25rem",
-    height: "1px",
-    backgroundColor: colors.border,
   },
   navLink: {
     gridColumnStart: "3",
@@ -164,7 +154,7 @@ function UserDropdown() {
       </Button>
       <MenuPopover>
         <Menu
-          {...stylex.props(styles.menu)}
+          {...stylex.props(shared.noOutline)}
           onAction={(key) => {
             const metadata = menuItems.find(
               (x) => x.type === "menuitem" && x.label === key,
@@ -183,14 +173,14 @@ function UserDropdown() {
               <div {...stylex.props(text.sm)}>{user.email}</div>
             </div>
           </MenuItem>
-          <Separator {...stylex.props(styles.divider)} />
+          <Separator {...stylex.props(shared.menuDivider)} />
           {menuItems.map((menuItem) => {
             if (menuItem.type === "separator") {
               return (
                 <Separator
                   id={menuItem.id}
                   key={menuItem.id}
-                  {...stylex.props(styles.divider)}
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             }

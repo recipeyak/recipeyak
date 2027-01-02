@@ -64,21 +64,16 @@ export const palette = stylex.defineConsts({
   bakingSoda: "#ef4444",
   diffAdded: "#5ede7aa9",
   diffRemoved: "#f26f6fad",
-  errorBorder: "#dc2626",
-  errorText: "#ef4444",
   favorite: "rgb(255, 48, 64)",
   focusRing: "rgb(47,129,247)",
-  formError: "#fb7185",
   imageControl: "rgba(0,0,0,0.46)",
   imageOverlay: "rgba(0, 0, 0, 0.5)",
   lightboxBackdrop: "rgba(0, 0, 0, 0.8)",
   noteHighlight: "rgba(251, 242, 212, 1)",
   primaryImageStar: "#ffbf00",
   reactionHover: "hsla(0,0%,0%,0.04)",
-  selectedVersion: "#374151",
   successBorder: "#16a34a",
   successText: "#22c55e",
-  tableFocusRing: "#475569",
   uploadBackground: "#4a4a4a",
   uploadText: "#dbdbdb",
 })
@@ -112,4 +107,12 @@ export const lineHeights = stylex.defineConsts({
   "2xl": "2rem",
   "3xl": "2.25rem",
   "4xl": "2.5rem",
+})
+
+export const fonts = stylex.defineConsts({
+  serif: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+})
+
+export const durations = stylex.defineConsts({
+  fast: "120ms",
 })

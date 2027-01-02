@@ -7,6 +7,7 @@ import { Image } from "@/components/Image"
 import { isInsideChangeWindow } from "@/date"
 import { DragDrop } from "@/dragDrop"
 import { ScheduledRecipeEditModal } from "@/pages/schedule/ScheduledRecipeEditModal"
+import { shared } from "@/sharedStyles"
 import { fontSizes, palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useGlobalEvent } from "@/useGlobalEvent"
@@ -30,12 +31,6 @@ const styles = stylex.create({
     outlineWidth: { default: null, ":focus-visible": "2px" },
     outlineOffset: { default: null, ":focus-visible": "-2px" },
     outlineColor: { default: null, ":focus-visible": palette.focusRing },
-  },
-  notFocusVisible: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
   recipeName: {
     overflow: "hidden",
@@ -138,7 +133,7 @@ export function CalendarItem({
         <Link
           {...stylex.props(
             styles.link,
-            isFocusVisible ? styles.focusVisible : styles.notFocusVisible,
+            isFocusVisible ? styles.focusVisible : shared.noOutline,
           )}
           to={recipeURL(recipeID, recipeName)}
           onClick={(e) => {

@@ -16,15 +16,9 @@ import { TextInput } from "@/components/TextInput"
 import { TOO_MANY_ATTEMPTS } from "@/http"
 import { pathLogin, pathPasswordReset, pathSignup } from "@/paths"
 import { useAuthLogin } from "@/queries/useAuthLogin"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { shared } from "@/sharedStyles"
 
 const styles = stylex.create({
-  tabs: {
-    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
-    backgroundColor: colors.background,
-    padding: "0.75rem",
-    color: colors.text,
-  },
   link: {
     textDecorationLine: "none",
   },
@@ -93,7 +87,7 @@ export function LoginPage() {
 
   return (
     <AuthPage title="Login">
-      <div {...stylex.props(styles.tabs)}>
+      <div {...stylex.props(shared.authPanel)}>
         <Tabs>
           <Tab isActive>
             <Link to={pathLogin({})} {...stylex.props(styles.link)}>

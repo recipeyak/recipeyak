@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { forwardRef } from "react"
 
 import { SearchInput } from "@/components/SearchInput"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
 import { breakpoints, colors } from "@/tokens.stylex"
 
@@ -51,10 +52,6 @@ const styles = stylex.create({
     paddingBlock: "5px",
     paddingRight: "0.5rem",
     color: colors.text,
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
     "::placeholder": { color: colors.inputPlaceholder },
   },
   divider: {
@@ -116,7 +113,7 @@ export const Palette = forwardRef(
             <SearchInput
               value={value}
               autoFocus
-              xstyle={[text.base, styles.searchInput]}
+              xstyle={[text.base, shared.noOutline, styles.searchInput]}
               placeholder=""
               onChange={(e) => {
                 onChange(e)

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 import TextareaAutosize from "react-textarea-autosize"
 
 import { text } from "@/textStyles"
-import { colors, shadows } from "@/tokens.stylex"
+import { colors, durations, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -30,7 +30,7 @@ const styles = stylex.create({
     boxShadow: shadows.input,
     transitionProperty: "border-color,box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    transitionDuration: "200ms",
+    transitionDuration: durations.fast,
     "::placeholder": { color: colors.inputPlaceholder },
   },
   error: {

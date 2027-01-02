@@ -56,6 +56,7 @@ import { DragDrop, handleDndHover } from "@/dragDrop"
 import { useStepCreate } from "@/queries/useStepCreate"
 import { useStepDelete } from "@/queries/useStepDelete"
 import { useStepUpdate } from "@/queries/useStepUpdate"
+import { shared } from "@/sharedStyles"
 import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
@@ -64,10 +65,6 @@ const styles = stylex.create({
     borderRadius: "0.25rem",
     borderStyle: "none",
     backgroundColor: "unset",
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
   ellipsis: {
     color: colors.text,
@@ -90,17 +87,6 @@ const styles = stylex.create({
     marginLeft: "-0.25rem",
     cursor: "move",
     paddingRight: "0.25rem",
-  },
-  menu: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
-  },
-  divider: {
-    marginBlock: "0.25rem",
-    height: "1px",
-    backgroundColor: colors.border,
   },
   form: {
     display: "flex",
@@ -128,7 +114,11 @@ export function MoreButton() {
     <Button
       size="small"
       variant="nostyle"
-      xstyle={[styles.root, focusVisibleStyles(isFocusVisible)]}
+      xstyle={[
+        shared.noOutline,
+        styles.root,
+        focusVisibleStyles(isFocusVisible),
+      ]}
     >
       <Ellipsis {...stylex.props(styles.ellipsis)} size={20} />
     </Button>
@@ -379,7 +369,7 @@ function StepEditMenu({
       <MoreButton />
       <MenuPopover>
         <Menu
-          {...stylex.props(styles.menu)}
+          {...stylex.props(shared.noOutline)}
           onAction={(actionId) => {
             const action = actions.find(
               (x) => x.type === "action" && x.id === actionId,
@@ -394,7 +384,7 @@ function StepEditMenu({
               return (
                 <Separator
                   key={"sep" + idx}
-                  {...stylex.props(styles.divider)}
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             } else {

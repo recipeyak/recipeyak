@@ -28,7 +28,7 @@ import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { useReactionCreate } from "@/queries/useReactionCreate"
 import { useReactionDelete } from "@/queries/useReactionDelete"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes, palette } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
 
 const highlightFade = stylex.keyframes({
@@ -72,7 +72,7 @@ const styles = stylex.create({
   editLink: {
     marginLeft: "0.5rem",
     cursor: "pointer",
-    fontSize: "0.825rem",
+    fontSize: fontSizes.sm,
     color: colors.textMuted,
     display: { default: null, [breakpoints.print]: "none" },
   },

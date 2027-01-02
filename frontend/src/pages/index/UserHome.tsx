@@ -19,7 +19,7 @@ import { Recipe, RecipeSlide } from "@/pages/index/RecipeSlide"
 import { pathSchedule } from "@/paths"
 import { useRecentlyViewedRecipesList } from "@/queries/useRecentlyViewedRecipesList"
 import { useScheduledRecipeList } from "@/queries/useScheduledRecipeList"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 import { useUser } from "@/useUser"
 
@@ -31,7 +31,7 @@ const styles = stylex.create({
     marginRight: "0.5rem",
     minWidth: "2.5rem",
     textAlign: "right",
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
     fontWeight: 700,
   },
   dayRecipes: {

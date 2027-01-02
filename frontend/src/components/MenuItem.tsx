@@ -2,7 +2,8 @@ import * as stylex from "@stylexjs/stylex"
 // oxlint-disable-next-line no-restricted-imports
 import { MenuItem as AriaMenuItem, MenuItemProps } from "react-aria-components"
 
-import { colors, palette } from "@/tokens.stylex"
+import { shared } from "@/sharedStyles"
+import { colors, durations, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -16,7 +17,7 @@ const styles = stylex.create({
   notInfo: {
     cursor: "pointer",
     transitionProperty: "background",
-    transitionDuration: ".12s",
+    transitionDuration: durations.fast,
     transitionTimingFunction: "ease-out",
     backgroundColor: { default: null, ":hover": colors.border },
   },
@@ -24,12 +25,6 @@ const styles = stylex.create({
     outlineWidth: { default: null, ":focus-visible": "3px" },
     outlineOffset: { default: null, ":focus-visible": "-2px" },
     outlineColor: { default: null, ":focus-visible": palette.focusRing },
-  },
-  notFocusVisible: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
   destructive: {
     color: colors.danger,
@@ -49,7 +44,7 @@ export function MenuItem(
         stylex.props(
           styles.root,
           !props.isInfo && styles.notInfo,
-          p.isFocusVisible ? styles.focusVisible : styles.notFocusVisible,
+          p.isFocusVisible ? styles.focusVisible : shared.noOutline,
           props.isDestructive && styles.destructive,
         ).className ?? ""
       }

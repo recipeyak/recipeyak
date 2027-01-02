@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Link } from "react-router-dom"
 
 import { Image } from "@/components/Image"
+import { fontSizes } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -31,7 +32,7 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 1,
     textOverflow: "ellipsis",
-    fontSize: "0.875em",
+    fontSize: fontSizes.xs,
   },
 })
 

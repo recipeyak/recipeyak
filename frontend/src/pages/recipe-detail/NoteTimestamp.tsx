@@ -1,11 +1,11 @@
 import * as stylex from "@stylexjs/stylex"
 
 import { formatAbsoluteDateTime, formatHumanDateTime } from "@/date"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fontSizes } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
-    fontSize: "0.85rem",
+    fontSize: fontSizes.sm,
     color: { default: colors.textMuted, [breakpoints.print]: "black" },
   },
 })

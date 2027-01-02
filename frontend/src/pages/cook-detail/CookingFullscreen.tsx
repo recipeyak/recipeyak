@@ -13,7 +13,7 @@ import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { notEmpty } from "@/text"
 import { text } from "@/textStyles"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, fonts, fontSizes } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 import { useTeamChannel } from "@/useTeamChannel"
 import { useUser } from "@/useUser"
@@ -58,7 +58,7 @@ const styles = stylex.create({
     fontWeight: 500,
   },
   stepLabel: {
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
     fontWeight: 500,
     textUnderlineOffset: "0.25rem",
   },
@@ -73,7 +73,7 @@ const styles = stylex.create({
   source: {
     display: "flex",
     gap: "0.25rem",
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
   },
   root: {
     position: "fixed",
@@ -101,7 +101,7 @@ const styles = stylex.create({
     paddingBottom: "0.5rem",
   },
   recipeTitle: {
-    fontFamily: "Georgia,serif",
+    fontFamily: fonts.serif,
     fontSize: "2rem",
     lineHeight: "1em",
     cursor: "auto",

@@ -23,7 +23,7 @@ import {
 } from "@/queries/useScheduledRecipeCreate"
 import { useScheduledRecipeDelete } from "@/queries/useScheduledRecipeDelete"
 import { useScheduledRecipeUpdate } from "@/queries/useScheduledRecipeUpdate"
-import { breakpoints, colors } from "@/tokens.stylex"
+import { breakpoints, colors, durations, fontSizes } from "@/tokens.stylex"
 import { useCurrentDay } from "@/useCurrentDay"
 
 const styles = stylex.create({
@@ -35,7 +35,7 @@ const styles = stylex.create({
   },
   title: {
     display: "flex",
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
   },
   day: {
     display: "flex",
@@ -50,7 +50,7 @@ const styles = stylex.create({
     padding: "0.25rem",
     transitionProperty: "background-color,border",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    transitionDuration: "75ms",
+    transitionDuration: durations.fast,
     wordBreak: "break-word",
   },
   selectedDay: {

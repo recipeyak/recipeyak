@@ -12,17 +12,11 @@ import { AuthPage } from "@/components/Page"
 import { PasswordInput } from "@/components/PasswordInput"
 import { pathHome, pathLogin } from "@/paths"
 import { useAuthPasswordResetConfirm } from "@/queries/useAuthPasswordResetConfirm"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
-  panel: {
-    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
-    backgroundColor: colors.background,
-    padding: "0.75rem",
-    color: colors.text,
-  },
   actions: {
     display: "flex",
     justifyContent: "space-between",
@@ -102,7 +96,7 @@ export function PasswordResetConfirmPage(props: RouteProps) {
 
   return (
     <AuthPage title="Password Reset">
-      <div {...stylex.props(styles.panel)}>
+      <div {...stylex.props(shared.authPanel)}>
         <form onSubmit={handleReset}>
           <h1 {...stylex.props(text.xl)}>Password Reset Confirmation</h1>
 

@@ -12,7 +12,7 @@ const styles = stylex.create({
     marginRight: "0.75rem",
     fontWeight: 700,
   },
-  cursor: {
+  draggable: {
     cursor: "move",
   },
 })
@@ -51,7 +51,11 @@ export const BetterLabel = forwardRef(
     return (
       <label
         ref={ref}
-        {...stylex.props(styles.betterLabel, cursor && styles.cursor, xstyle)}
+        {...stylex.props(
+          styles.betterLabel,
+          cursor && styles.draggable,
+          xstyle,
+        )}
         children={children}
         {...props}
       />

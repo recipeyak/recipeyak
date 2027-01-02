@@ -3,6 +3,7 @@ import React from "react"
 import { Dialog, Modal as AriaModal, ModalOverlay } from "react-aria-components"
 
 import { ModalCloseButton } from "@/components/CloseButton"
+import { shared } from "@/sharedStyles"
 import { breakpoints, colors, shadows } from "@/tokens.stylex"
 
 const styles = stylex.create({
@@ -24,10 +25,6 @@ const styles = stylex.create({
     backgroundColor: colors.backgroundCard,
     padding: "1.5rem",
     boxShadow: shadows.modal,
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
     borderRadius: { default: null, [breakpoints.sm]: "0.375rem" },
   },
   floating: {
@@ -37,10 +34,6 @@ const styles = stylex.create({
   },
   dialog: {
     height: "100%",
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
   content: {
     display: "flex",
@@ -75,8 +68,14 @@ export function Modal({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
-      <AriaModal {...stylex.props(styles.modal, !full && styles.floating)}>
-        <Dialog {...stylex.props(styles.dialog)}>
+      <AriaModal
+        {...stylex.props(
+          shared.noOutline,
+          styles.modal,
+          !full && styles.floating,
+        )}
+      >
+        <Dialog {...stylex.props(shared.noOutline, styles.dialog)}>
           {({ close }) => (
             <div
               onClick={(e) => {

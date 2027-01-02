@@ -21,6 +21,7 @@ import { Modal } from "@/components/Modal"
 import { toISODateString } from "@/date"
 import { useScheduleRecipeCreate } from "@/queries/useScheduledRecipeCreate"
 import { useSearchRecipes } from "@/queries/useSearchRecipes"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
 import { colors, fontSizes, palette } from "@/tokens.stylex"
 
@@ -103,10 +104,6 @@ const styles = stylex.create({
   listBox: {
     maxHeight: "375px",
     padding: "0.25rem",
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
   recipeOption: {
     display: "flex",
@@ -183,7 +180,7 @@ const styles = stylex.create({
     flexGrow: 1,
   },
   error: {
-    color: palette.formError,
+    color: colors.danger,
   },
 })
 
@@ -265,7 +262,9 @@ function RecipeSelect({
         <Button xstyle={styles.button}>▼</Button>
       </Group>
       <Popover {...stylex.props(text.base, styles.popover)}>
-        <ListBox<(typeof hits)[number]> {...stylex.props(styles.listBox)}>
+        <ListBox<(typeof hits)[number]>
+          {...stylex.props(shared.noOutline, styles.listBox)}
+        >
           {(hit) => {
             return (
               <UserItem textValue={hit.name}>

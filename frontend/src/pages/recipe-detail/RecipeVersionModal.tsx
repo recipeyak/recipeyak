@@ -19,7 +19,7 @@ import { formatAbsoluteDateTime, formatHumanDate } from "@/date"
 import { RecipeFetchResponse } from "@/queries/useRecipeFetch"
 import { urlToDomain } from "@/text"
 import { text } from "@/textStyles"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import { breakpoints, colors, fonts, palette } from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 
 const styles = stylex.create({
@@ -48,7 +48,7 @@ const styles = stylex.create({
     textDecorationLine: "line-through",
   },
   nameDiff: {
-    fontFamily: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+    fontFamily: fonts.serif,
     fontSize: "2.5rem",
     lineHeight: "2.5rem",
   },
@@ -132,8 +132,9 @@ const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
   },
-  idx: {
-    backgroundColor: palette.selectedVersion,
+  selectedVersion: {
+    backgroundColor: colors.normalActiveBg,
+    color: colors.normalActiveText,
   },
   versionDetails: {
     display: "flex",
@@ -716,7 +717,7 @@ function VersionList({
           key={change.id}
           {...stylex.props(
             styles.version,
-            idx === currentVersion && styles.idx,
+            idx === currentVersion && styles.selectedVersion,
           )}
           onPointerDown={() => {
             setCurrentVersion(idx)

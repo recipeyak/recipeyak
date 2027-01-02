@@ -50,7 +50,7 @@ import { useSectionUpdate } from "@/queries/useSectionUpdate"
 import { useUserFetch } from "@/queries/useUserFetch"
 import { notEmpty } from "@/text"
 import { text } from "@/textStyles"
-import { breakpoints, colors, palette } from "@/tokens.stylex"
+import { breakpoints, colors, fonts, palette } from "@/tokens.stylex"
 import { formatImgOpenGraph } from "@/url"
 import { cookDetailURL } from "@/urls"
 import { useAddSlugToUrl } from "@/useAddSlugToUrl"
@@ -168,7 +168,7 @@ const styles = stylex.create({
   title: {
     cursor: "auto",
     userSelect: "text",
-    fontFamily: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+    fontFamily: fonts.serif,
     fontSize: "2.5rem",
     lineHeight: "2.5rem",
   },

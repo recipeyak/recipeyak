@@ -10,7 +10,13 @@ import { Link } from "react-router-dom"
 import { assertNever } from "@/assert"
 import { focusVisibleStyles } from "@/components/ButtonStyles"
 import { text } from "@/textStyles"
-import { breakpoints, colors, fontSizes, palette } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  durations,
+  fontSizes,
+  palette,
+} from "@/tokens.stylex"
 
 const styles = stylex.create({
   normalDisabled: {
@@ -104,7 +110,7 @@ const styles = stylex.create({
     textDecorationLine: "none",
     transitionProperty: "border-color,background-color",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    transitionDuration: "75ms",
+    transitionDuration: durations.fast,
   },
 })
 

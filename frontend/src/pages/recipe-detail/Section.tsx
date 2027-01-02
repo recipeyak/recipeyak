@@ -22,8 +22,8 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { useSectionCreate } from "@/queries/useSectionCreate"
 import { useSectionDelete } from "@/queries/useSectionDelete"
 import { useSectionUpdate } from "@/queries/useSectionUpdate"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
-import { colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
@@ -59,17 +59,6 @@ const styles = stylex.create({
   },
   dragging: {
     opacity: 0,
-  },
-  menu: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
-  },
-  divider: {
-    marginBlock: "0.25rem",
-    height: "1px",
-    backgroundColor: colors.border,
   },
 })
 
@@ -421,7 +410,7 @@ function SectionEditMenu({
       <MoreButton />
       <MenuPopover>
         <Menu
-          {...stylex.props(styles.menu)}
+          {...stylex.props(shared.noOutline)}
           onAction={(actionId) => {
             const action = actions.find(
               (x) => x.type === "action" && x.id === actionId,
@@ -436,7 +425,7 @@ function SectionEditMenu({
               return (
                 <Separator
                   key={"sep" + idx}
-                  {...stylex.props(styles.divider)}
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             } else {

@@ -1,7 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "react-aria-components"
 
-import { colors, palette } from "@/tokens.stylex"
+import { shared } from "@/sharedStyles"
+import { colors, durations, fontSizes, palette } from "@/tokens.stylex"
 
 const styles = stylex.create({
   link: {
@@ -15,13 +16,13 @@ const styles = stylex.create({
     borderRadius: "0.375rem",
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
     fontWeight: 500,
     lineHeight: 1.5,
     color: colors.text,
     transitionProperty: "background",
     transitionTimingFunction: "ease-out",
-    transitionDuration: ".12s",
+    transitionDuration: durations.fast,
   },
   hovered: {
     backgroundColor: colors.backgroundCalendarDay,
@@ -33,12 +34,6 @@ const styles = stylex.create({
     outlineWidth: { default: null, ":focus-visible": "3px" },
     outlineOffset: { default: null, ":focus-visible": "-2px" },
     outlineColor: { default: null, ":focus-visible": palette.focusRing },
-  },
-  notFocusVisible: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
 })
 
@@ -59,7 +54,7 @@ export const NavLink = ({
           styles.link,
           p.isHovered && styles.hovered,
           p.isPressed && styles.pressed,
-          p.isFocusVisible ? styles.focusVisible : styles.notFocusVisible,
+          p.isFocusVisible ? styles.focusVisible : shared.noOutline,
           xstyle,
         ).className ?? ""
       }

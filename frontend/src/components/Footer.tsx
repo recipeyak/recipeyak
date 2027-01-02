@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 
 import { GIT_SHA } from "@/settings"
-import { breakpoints } from "@/tokens.stylex"
+import { breakpoints, fontSizes } from "@/tokens.stylex"
 import { useSentryFeedback } from "@/useSentryFeedback"
 
 const styles = stylex.create({
@@ -12,7 +12,7 @@ const styles = stylex.create({
     justifyContent: "space-between",
     paddingInline: "1rem",
     paddingBlock: "1.5rem",
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
   },
   section: {
     fontWeight: 600,

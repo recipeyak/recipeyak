@@ -11,18 +11,14 @@ import { Label } from "@/components/Label"
 import { AuthPage } from "@/components/Page"
 import { TOO_MANY_ATTEMPTS } from "@/http"
 import { useAuthPasswordReset } from "@/queries/useAuthPasswordReset"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
 import { toast } from "@/toast"
-import { breakpoints, colors } from "@/tokens.stylex"
 
 const styles = stylex.create({
   form: {
     display: "flex",
     flexDirection: "column",
-    borderRadius: { default: 0, [breakpoints.sm]: "0.375rem" },
-    backgroundColor: colors.background,
-    padding: "0.75rem",
-    color: colors.text,
   },
   title: {
     fontWeight: 500,
@@ -95,7 +91,10 @@ export function PasswordResetPage() {
 
   return (
     <AuthPage title="Password Reset">
-      <form onSubmit={handleReset} {...stylex.props(styles.form)}>
+      <form
+        onSubmit={handleReset}
+        {...stylex.props(shared.authPanel, styles.form)}
+      >
         <h1 {...stylex.props(text.xl, styles.title)}>Password Reset</h1>
 
         <FormErrorHandler error={errors.nonFieldErrors} />

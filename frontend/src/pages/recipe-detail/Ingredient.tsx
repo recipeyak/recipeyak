@@ -24,7 +24,7 @@ import { useIngredientCreate } from "@/queries/useIngredientCreate"
 import { useIngredientDelete } from "@/queries/useIngredientDelete"
 import { useIngredientUpdate } from "@/queries/useIngredientUpdate"
 import { useSectionCreate } from "@/queries/useSectionCreate"
-import { colors } from "@/tokens.stylex"
+import { shared } from "@/sharedStyles"
 
 const styles = stylex.create({
   form: {
@@ -81,17 +81,6 @@ const styles = stylex.create({
     alignItems: "flex-start",
     justifyContent: "space-between",
     gap: "0.25rem",
-  },
-  menu: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
-  },
-  divider: {
-    marginBlock: "0.25rem",
-    height: "1px",
-    backgroundColor: colors.border,
   },
 })
 
@@ -507,7 +496,7 @@ function IngredientEditMenu({
       <MoreButton />
       <MenuPopover>
         <Menu
-          {...stylex.props(styles.menu)}
+          {...stylex.props(shared.noOutline)}
           onAction={(actionId) => {
             const action = actions.find(
               (x) => x.type === "action" && x.id === actionId,
@@ -522,7 +511,7 @@ function IngredientEditMenu({
               return (
                 <Separator
                   key={"sep" + idx}
-                  {...stylex.props(styles.divider)}
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             } else {

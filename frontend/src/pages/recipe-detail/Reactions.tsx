@@ -9,6 +9,7 @@ import { Button } from "@/components/Buttons"
 import { findReaction } from "@/pages/recipe-detail/reactionUtils"
 import { PickVariant } from "@/queries/useQueryUtilTypes"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
 import { breakpoints, colors, palette, shadows } from "@/tokens.stylex"
 import { useUserId } from "@/useUserId"
@@ -17,7 +18,7 @@ const styles = stylex.create({
   button: {
     display: "inline-block",
     cursor: "pointer",
-    borderRadius: "12px",
+    borderRadius: "9999px",
     borderStyle: "none",
     backgroundColor: colors.backgroundCard,
     padding: 0,
@@ -30,7 +31,7 @@ const styles = stylex.create({
   dialog: {
     display: "flex",
     gap: "0.25rem",
-    borderRadius: "3px",
+    borderRadius: "0.375rem",
     borderWidth: "1px",
     borderStyle: "solid",
     borderColor: colors.border,
@@ -38,16 +39,12 @@ const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
     boxShadow: shadows.card,
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
   },
   pickerButton: {
     height: "32px",
     width: "32px",
     cursor: "pointer",
-    borderRadius: "3px",
+    borderRadius: "0.375rem",
     borderStyle: "none",
     padding: "4px",
     textAlign: "center",
@@ -67,7 +64,7 @@ const styles = stylex.create({
   reaction: {
     marginRight: "0.5rem",
     display: "inline-flex",
-    borderRadius: "15px",
+    borderRadius: "9999px",
     backgroundColor: colors.backgroundCard,
     paddingLeft: "0.3rem",
     paddingRight: "0.5rem",
@@ -156,7 +153,10 @@ export function ReactionPopover(props: {
         <Smile {...stylex.props(styles.smile)} size={14} />
       </Button>
       <Popover placement="top">
-        <Dialog aria-label="reactions" {...stylex.props(styles.dialog)}>
+        <Dialog
+          aria-label="reactions"
+          {...stylex.props(shared.noOutline, styles.dialog)}
+        >
           {REACTION_EMOJIS.map((emoji) => (
             <Button
               key={emoji}

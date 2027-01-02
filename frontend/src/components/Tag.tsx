@@ -9,14 +9,14 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "center",
     whiteSpace: "nowrap",
-    borderRadius: "290486px",
+    borderRadius: "9999px",
     backgroundColor: colors.backgroundCard,
     paddingInline: "0.875em",
     fontSize: fontSizes.xs,
     lineHeight: 1.5,
     color: colors.text,
   },
-  fontWeight: {
+  normalWeight: {
     fontWeight: 400,
   },
   selectable: {
@@ -38,7 +38,7 @@ export function Tag({
     <span
       {...stylex.props(
         styles.tag,
-        fontWeight && styles.fontWeight,
+        fontWeight && styles.normalWeight,
         selectable && styles.selectable,
       )}
     >

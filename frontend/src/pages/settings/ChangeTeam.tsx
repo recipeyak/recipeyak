@@ -12,8 +12,8 @@ import { useScheduledRecipeSettingsRegenerateLink } from "@/queries/useScheduled
 import { useScheduledRecipeSettingsUpdate } from "@/queries/useScheduledRecipeSettingsUpdate"
 import { useTeamList } from "@/queries/useTeamList"
 import { useUserUpdate } from "@/queries/useUserUpdate"
+import { shared } from "@/sharedStyles"
 import { text } from "@/textStyles"
-import { colors } from "@/tokens.stylex"
 import { useTeamId } from "@/useTeamId"
 
 const styles = stylex.create({
@@ -46,14 +46,8 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "center",
     gap: "0.5rem",
-    borderRadius: "0.375rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: colors.border,
-    backgroundColor: colors.backgroundCard,
     paddingInline: "0.75rem",
     paddingBlock: "0.25rem",
-    fontWeight: 500,
   },
   calendarActions: {
     display: "flex",
@@ -167,7 +161,7 @@ export function ChangeTeam() {
               <div {...stylex.props(styles.calendarFeed)}>
                 <a
                   href={settings.data.calendarLink}
-                  {...stylex.props(styles.link)}
+                  {...stylex.props(shared.linkButton, styles.link)}
                 >
                   <CalendarIcon size={18} />
                   <span>Add to Calendar</span>

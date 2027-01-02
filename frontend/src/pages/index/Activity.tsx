@@ -23,7 +23,7 @@ import { FilePreview } from "@/pages/recipe-detail/FilePreview"
 import { pathProfileById } from "@/paths"
 import { useActivityList } from "@/queries/useActivityList"
 import { text } from "@/textStyles"
-import { colors, palette } from "@/tokens.stylex"
+import { colors, fontSizes, palette } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
@@ -44,7 +44,7 @@ const styles = stylex.create({
     paddingBottom: "0.25rem",
   },
   quiet: {
-    fontSize: "0.85rem",
+    fontSize: fontSizes.sm,
     color: colors.textMuted,
   },
   avatars: {

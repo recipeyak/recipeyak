@@ -8,13 +8,13 @@ import { TextInput } from "@/components/TextInput"
 import { errorMessage } from "@/http"
 import { useRecipeCreate } from "@/queries/useRecipeCreate"
 import { text } from "@/textStyles"
-import { colors } from "@/tokens.stylex"
+import { colors, fontSizes } from "@/tokens.stylex"
 import { recipeURL } from "@/urls"
 
 const styles = stylex.create({
   fieldLabel: {
     textAlign: "left",
-    fontSize: "14px",
+    fontSize: fontSizes.sm,
     fontWeight: 500,
   },
   fields: {

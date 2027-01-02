@@ -3,7 +3,13 @@ import * as stylex from "@stylexjs/stylex"
 import { Button } from "@/components/Buttons"
 import { SearchIcon } from "@/components/SearchPalette"
 import { isInputFocused } from "@/input"
-import { breakpoints, colors, fontSizes, palette } from "@/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  durations,
+  fontSizes,
+  palette,
+} from "@/tokens.stylex"
 import { useGlobalEvent } from "@/useGlobalEvent"
 import { useMedia } from "@/useMedia"
 
@@ -48,7 +54,7 @@ const styles = stylex.create({
     outlineOffset: "-1px",
     transitionProperty: "background-color",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    transitionDuration: "75ms",
+    transitionDuration: durations.fast,
   },
   inputButton: {
     borderWidth: "1px",

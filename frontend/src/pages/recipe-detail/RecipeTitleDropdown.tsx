@@ -27,22 +27,11 @@ import { pathRecipeDetail } from "@/paths"
 import { useRecipeDelete } from "@/queries/useRecipeDelete"
 import { RecipeFetchResponse as Recipe } from "@/queries/useRecipeFetch"
 import { useRecipeUpdate } from "@/queries/useRecipeUpdate"
+import { shared } from "@/sharedStyles"
 import { toast } from "@/toast"
-import { colors } from "@/tokens.stylex"
 import { cookDetailURL, recipeURL } from "@/urls"
 
 const styles = stylex.create({
-  menu: {
-    outlineWidth: "2px",
-    outlineStyle: "solid",
-    outlineColor: "transparent",
-    outlineOffset: "2px",
-  },
-  divider: {
-    marginBlock: "0.25rem",
-    height: "1px",
-    backgroundColor: colors.border,
-  },
   menuItemContent: {
     display: "flex",
     alignItems: "center",
@@ -235,7 +224,7 @@ export function RecipeTitleDropdown({
       </Button>
       <MenuPopover>
         <Menu
-          {...stylex.props(styles.menu)}
+          {...stylex.props(shared.noOutline)}
           onAction={(key) => {
             const metadata = menuItems.find((x) => x.id === key)
             if (metadata && "label" in metadata) {
@@ -254,7 +243,7 @@ export function RecipeTitleDropdown({
                 <Separator
                   id={menuItem.id}
                   key={menuItem.id}
-                  {...stylex.props(styles.divider)}
+                  {...stylex.props(shared.menuDivider)}
                 />
               )
             }
